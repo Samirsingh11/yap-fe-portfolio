@@ -5,6 +5,7 @@ import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/view/auth_screen.dart';
 import 'package:yap/features/home/view/home_screen.dart';
 import 'package:yap/features/onboarding/view/enter_age_screen.dart';
+import 'package:yap/features/onboarding/view/enter_grade_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   static const id = 'SplashScreen';
@@ -37,6 +38,10 @@ class _SplashScreenState extends State<SplashScreen> {
         // checking user access
         if (user.age == null) {
           Navigator.pushReplacementNamed(context, EnterAgeScreen.id);
+        } else if (user.gradeStatus == null) {
+          // TODO: set age
+
+          Navigator.pushReplacementNamed(context, EnterGradeScreen.id);
         } else {
           Navigator.pushReplacementNamed(context, HomeScreen.id);
         }
