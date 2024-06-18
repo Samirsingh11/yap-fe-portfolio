@@ -11,9 +11,16 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  
+  flutter_bloc: ^8.1.6
+  json_annotation: ^4.9.0
+  freezed_annotation: ^2.4.1
 
 dev_dependencies:
+  freezed: ^2.5.2
+  build_runner: ^2.4.11
   flutter_lints: ^4.0.0
+  json_serializable: ^6.8.0
 
 flutter:
   uses-material-design: true
