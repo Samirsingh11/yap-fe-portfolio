@@ -47,7 +47,7 @@ void _showSnackBar(
   required DismissDirection dismissDirection,
   bool? showCloseIcon,
 }) {
-  if (isNullOrBlank(text)) return;
+  if (isNullOrBlank(text) || !Globals.isAppInForeground) return;
 
   final style = Globals.context.snackBarStyle;
 
