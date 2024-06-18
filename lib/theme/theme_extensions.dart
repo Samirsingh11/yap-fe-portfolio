@@ -7,8 +7,21 @@ extension MyBuildContextExtension on BuildContext {
   TextTheme get textTheme => theme.textTheme;
 
   FigmaTokens get tokens => theme.tokens;
+
+  SnackBarStyle get snackBarStyle => theme.snackBarStyle;
+}
+
+extension TextThemeExtension on TextTheme {
+  TextStyle? get paragraphMedium => const TextStyle(
+        fontFamily: AppTheme.fontFamily,
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+        height: 1.28,
+      );
 }
 
 extension MyThemeExtension on ThemeData {
   FigmaTokens get tokens => extension<FigmaTokens>()!;
+
+  SnackBarStyle get snackBarStyle => extension<SnackBarStyle>()!;
 }

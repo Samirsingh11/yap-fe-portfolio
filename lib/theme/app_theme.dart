@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 part 'figma_tokens.dart';
+part 'snack_bar_style.dart';
 
 class AppTheme {
-  static const _fontFamily = 'VisbyRoundCF';
+  static const fontFamily = 'VisbyRoundCF';
 
   static final lightTheme = ThemeData(
-    fontFamily: _fontFamily,
-    brightness: Brightness.light,
+    fontFamily: fontFamily,
     scaffoldBackgroundColor: Colors.white,
     textSelectionTheme: const TextSelectionThemeData(
       cursorColor: Colors.black,
@@ -26,20 +26,34 @@ class AppTheme {
         systemNavigationBarDividerColor: Colors.transparent,
       ),
     ),
+    colorScheme: const ColorScheme.light(
+      primary: Color(0xFF394BF9),
+    ),
     textTheme: const TextTheme(
       headlineLarge: TextStyle(
-        fontFamily: _fontFamily,
+        fontFamily: fontFamily,
         fontSize: 24,
         fontWeight: FontWeight.w700,
         height: 1.2,
         letterSpacing: -0.24,
       ),
       labelLarge: TextStyle(
-        fontFamily: _fontFamily,
+        fontFamily: fontFamily,
         fontSize: 16,
         fontWeight: FontWeight.w600,
         height: 1.25,
       ),
+      displayLarge: TextStyle(
+        fontFamily: fontFamily,
+        height: 1,
+        fontSize: 48,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.48,
+      ),
+    ),
+    snackBarTheme: const SnackBarThemeData(
+      elevation: 0,
+      behavior: SnackBarBehavior.floating,
     ),
     pageTransitionsTheme: PageTransitionsTheme(
       builders: Map<TargetPlatform, PageTransitionsBuilder>.fromIterable(
@@ -49,12 +63,12 @@ class AppTheme {
     ),
     extensions: {
       FigmaTokens._lightTheme(),
+      SnackBarStyle._lightTheme(),
     },
   );
 
   static final darkTheme = ThemeData(
-    fontFamily: _fontFamily,
-    brightness: Brightness.dark,
+    fontFamily: fontFamily,
     scaffoldBackgroundColor: Colors.black,
     textSelectionTheme: const TextSelectionThemeData(
       cursorColor: Colors.white,
@@ -72,20 +86,34 @@ class AppTheme {
         systemNavigationBarDividerColor: Colors.transparent,
       ),
     ),
+    colorScheme: const ColorScheme.light(
+      primary: Color(0xFF394BF9),
+    ),
     textTheme: const TextTheme(
       headlineLarge: TextStyle(
-        fontFamily: _fontFamily,
+        fontFamily: fontFamily,
         fontSize: 24,
         fontWeight: FontWeight.w700,
         height: 1.2,
         letterSpacing: -0.24,
       ),
       labelLarge: TextStyle(
-        fontFamily: _fontFamily,
+        fontFamily: fontFamily,
         fontSize: 16,
         fontWeight: FontWeight.w600,
         height: 1.25,
       ),
+      displayLarge: TextStyle(
+        fontFamily: fontFamily,
+        height: 1,
+        fontSize: 48,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.48,
+      ),
+    ),
+    snackBarTheme: const SnackBarThemeData(
+      elevation: 0,
+      behavior: SnackBarBehavior.floating,
     ),
     pageTransitionsTheme: PageTransitionsTheme(
       builders: Map<TargetPlatform, PageTransitionsBuilder>.fromIterable(
@@ -95,6 +123,7 @@ class AppTheme {
     ),
     extensions: {
       FigmaTokens._darkTheme(),
+      SnackBarStyle._darkTheme(),
     },
   );
 }
