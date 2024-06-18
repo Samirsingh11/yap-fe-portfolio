@@ -1,4 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:yap/features/auth/view/auth_screen.dart';
+import 'package:yap/features/home/view/home_screen.dart';
+import 'package:yap/features/onboarding/view/enter_age_screen.dart';
+import 'package:yap/features/onboarding/view/enter_grade_screen.dart';
+import 'package:yap/features/onboarding/view/grant_location_permission_screen.dart';
+import 'package:yap/features/onboarding/view/pick_institution_screen.dart';
 import 'package:yap/features/splash/view/splash_screen.dart';
 
 class _CustomRouteBuilder extends MaterialPageRoute {
@@ -32,12 +38,39 @@ class RouteGenerator {
           transitionDurationOverride: transitionDurationOverride,
         );
 
-    // final args = settings.arguments as dynamic;
+    final args = settings.arguments as dynamic;
 
     switch (settings.name) {
       case SplashScreen.id:
         return routeBuilder(
           builder: (_) => const SplashScreen(),
+        );
+      case AuthScreen.id:
+        return routeBuilder(
+          builder: (_) => const AuthScreen(),
+        );
+      case EnterAgeScreen.id:
+        return routeBuilder(
+          builder: (_) => const EnterAgeScreen(),
+        );
+      case GrantLocationPermissionScreen.id:
+        return routeBuilder(
+          builder: (_) => GrantLocationPermissionScreen(
+            canPop: args['canPop'] ?? true,
+            onPermissionGrant: args['onPermissionGrant'],
+          ),
+        );
+      case EnterGradeScreen.id:
+        return routeBuilder(
+          builder: (_) => const EnterGradeScreen(),
+        );
+      case PickInstitutionScreen.id:
+        return routeBuilder(
+          builder: (_) => const PickInstitutionScreen(),
+        );
+      case HomeScreen.id:
+        return routeBuilder(
+          builder: (_) => const HomeScreen(),
         );
       default:
         return routeBuilder(
