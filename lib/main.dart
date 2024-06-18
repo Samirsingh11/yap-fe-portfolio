@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yap/theme/app_theme.dart';
 
 void main() {
   runApp(const _MainApp());
@@ -9,6 +10,11 @@ class _MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp();
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      themeMode: ThemeMode.light,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+    );
   }
 }
