@@ -37,6 +37,13 @@ class AppTheme {
         height: 1.2,
         letterSpacing: -0.24,
       ),
+      headlineSmall: TextStyle(
+        fontFamily: fontFamily,
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        height: 1.2,
+        letterSpacing: -0.18,
+      ),
       labelLarge: TextStyle(
         fontFamily: fontFamily,
         fontSize: 16,

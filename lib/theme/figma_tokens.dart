@@ -3,6 +3,8 @@ part of 'app_theme.dart';
 class FigmaTokens extends ThemeExtension<FigmaTokens> {
   const FigmaTokens._({
     required this.contentPrimaryColor,
+    required this.contentTertiaryColor,
+    required this.contentAccentColor,
     required this.contentDisabledColor,
     required this.surfaceSecondaryColor,
   })  : staticWhite = const Color(0xFFFFFFFF),
@@ -10,6 +12,8 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
 
   // content
   final Color contentPrimaryColor;
+  final Color contentTertiaryColor;
+  final Color contentAccentColor;
   final Color contentDisabledColor;
 
   // surface
@@ -21,6 +25,8 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
 
   factory FigmaTokens._lightTheme() => const FigmaTokens._(
         contentPrimaryColor: Color(0xFF171717),
+        contentTertiaryColor: Color(0xFF717171),
+        contentAccentColor: Color(0xFF394BF9),
         contentDisabledColor: Color(0xFFDDDDDD),
         surfaceSecondaryColor: Color(0xFFF7F7F7),
       );
@@ -30,11 +36,15 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
   @override
   ThemeExtension<FigmaTokens> copyWith({
     Color? contentPrimaryColor,
+    Color? contentTertiaryColor,
+    Color? contentAccentColor,
     Color? contentDisabledColor,
     Color? surfaceSecondaryColor,
   }) {
     return FigmaTokens._(
       contentPrimaryColor: contentPrimaryColor ?? this.contentPrimaryColor,
+      contentTertiaryColor: contentTertiaryColor ?? this.contentTertiaryColor,
+      contentAccentColor: contentAccentColor ?? this.contentAccentColor,
       contentDisabledColor: contentDisabledColor ?? this.contentDisabledColor,
       surfaceSecondaryColor:
           surfaceSecondaryColor ?? this.surfaceSecondaryColor,
@@ -52,6 +62,16 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
       contentPrimaryColor: Color.lerp(
         contentPrimaryColor,
         other.contentPrimaryColor,
+        t,
+      )!,
+      contentTertiaryColor: Color.lerp(
+        contentTertiaryColor,
+        other.contentTertiaryColor,
+        t,
+      )!,
+      contentAccentColor: Color.lerp(
+        contentAccentColor,
+        other.contentAccentColor,
         t,
       )!,
       contentDisabledColor: Color.lerp(
