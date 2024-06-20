@@ -1,0 +1,76 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:yap/theme/theme_extensions.dart';
+
+class SearchField extends StatelessWidget {
+  const SearchField({
+    super.key,
+    this.hintText,
+    this.focusNode,
+    this.onChanged,
+    this.keyboardType,
+    this.textInputAction,
+    this.onFieldSubmitted,
+    this.autofocus = false,
+    this.inputFormatters = const [],
+    this.textCapitalization = TextCapitalization.none,
+  });
+
+  final String? hintText;
+  final bool autofocus;
+  final TextCapitalization textCapitalization;
+  final FocusNode? focusNode;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final void Function(String)? onChanged;
+  final void Function(String)? onFieldSubmitted;
+  final List<TextInputFormatter> inputFormatters;
+
+  @override
+  Widget build(BuildContext context) {
+    final border = OutlineInputBorder(
+      borderSide: BorderSide.none,
+      borderRadius: BorderRadius.circular(10.0),
+    );
+
+    return TextFormField(
+      autofocus: autofocus,
+      inputFormatters: inputFormatters,
+      textCapitalization: textCapitalization,
+      onChanged: onChanged,
+      keyboardType: keyboardType,
+      minLines: 1,
+      maxLines: 1,
+      cursorHeight: 20,
+      textInputAction: textInputAction,
+      onFieldSubmitted: onFieldSubmitted,
+      textAlignVertical: TextAlignVertical.center,
+      style: context.textTheme.labelLarge?.copyWith(
+        color: context.tokens.contentPrimaryColor,
+      ),
+      decoration: InputDecoration(
+        border: border,
+        enabledBorder: border,
+        focusedBorder: border,
+        errorBorder: border,
+        disabledBorder: border,
+        focusedErrorBorder: InputBorder.none,
+        hintText: hintText,
+        hintStyle: context.textTheme.labelLarge?.copyWith(
+          color: context.tokens.contentTertiaryColor,
+        ),
+        filled: true,
+        fillColor: context.tokens.surfaceSecondaryColor,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        prefixIcon: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
+          child: SvgPicture.asset('assets/icons/search.svg'),
+        ),
+        prefixIconConstraints:
+            const BoxConstraints(maxHeight: 20, minWidth: 20),
+      ),
+    );
+  }
+}

@@ -5,11 +5,13 @@ class GradientButton extends StatelessWidget {
   const GradientButton({
     super.key,
     required this.text,
+    this.prefixIcon,
     required this.onTap,
     this.applyGradient = true,
   });
 
   final String text;
+  final Widget? prefixIcon;
   final bool applyGradient;
   final VoidCallback? onTap;
 
@@ -45,15 +47,22 @@ class GradientButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(
             horizontal: 16,
           ).copyWith(top: 16.5, bottom: 18.5),
-          child: Center(
-            child: Text(
-              text,
-              style: context.textTheme.labelLarge?.copyWith(
-                color: applyGradient
-                    ? context.tokens.staticWhite
-                    : context.tokens.contentPrimaryColor,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (prefixIcon != null) ...{
+                prefixIcon!,
+                const SizedBox(width: 8),
+              },
+              Text(
+                text,
+                style: context.textTheme.labelLarge?.copyWith(
+                  color: applyGradient
+                      ? context.tokens.staticWhite
+                      : context.tokens.contentPrimaryColor,
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),

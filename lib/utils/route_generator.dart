@@ -3,6 +3,7 @@ import 'package:yap/features/auth/view/auth_screen.dart';
 import 'package:yap/features/home/view/home_screen.dart';
 import 'package:yap/features/onboarding/view/enter_age_screen.dart';
 import 'package:yap/features/onboarding/view/enter_grade_screen.dart';
+import 'package:yap/features/onboarding/view/grant_contacts_permission_screen.dart';
 import 'package:yap/features/onboarding/view/grant_location_permission_screen.dart';
 import 'package:yap/features/onboarding/view/pick_institution_screen.dart';
 import 'package:yap/features/splash/view/splash_screen.dart';
@@ -67,6 +68,12 @@ class RouteGenerator {
       case PickInstitutionScreen.id:
         return routeBuilder(
           builder: (_) => const PickInstitutionScreen(),
+        );
+      case GrantContactsPermissionScreen.id:
+        return routeBuilder(
+          builder: (_) => GrantContactsPermissionScreen(
+            onPermissionGrant: args['onPermissionGrant'],
+          ),
         );
       case HomeScreen.id:
         return routeBuilder(

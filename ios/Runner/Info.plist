@@ -45,6 +45,8 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSContactsUsageDescription</key>
+	<string>Allow Yap to access your contacts.</string>
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>Allow Yap to access your location.</string>
     <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
