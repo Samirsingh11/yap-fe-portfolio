@@ -3,14 +3,22 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pinput/pinput.dart';
+import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/home/view/home_screen.dart';
+import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
+import 'package:yap/features/sign_up/sign_up_repository.dart';
 import 'package:yap/features/sign_up/view/add_name_screen.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
+import 'package:yap/widgets/custom_snack_bar.dart';
 import 'package:yap/widgets/loading_overlay.dart';
 
 class SignUpVerifyOtpScreen extends StatefulWidget {
-  const SignUpVerifyOtpScreen({super.key});
+  const SignUpVerifyOtpScreen({super.key, required this.phoneNumber});
+
+  final String phoneNumber;
 
   static const id = 'SignUpVerifyOtpScreen';
 
@@ -44,15 +52,33 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
     super.dispose();
   }
 
-  Future<void> _sendOtp() async {
+  Future<void> _sendOtp({bool resend = false}) async {
+    if (resend) isOverlayLoading = true;
     setState(() => _otpSent = false);
-    await Future.delayed(const Duration(seconds: 2));
+
+    try {
+      await SignUpRepository.instance.sendOtp(
+        type: 'SIGNUP',
+        phoneNumber: widget.phoneNumber,
+      );
+    } catch (_) {
+      if (resend) isOverlayLoading = false;
+      setState(() => _otpSent = true);
+      return;
+    }
+
+    if (resend) isOverlayLoading = false;
     setState(() => _otpSent = true);
+
     _onCodeSent();
   }
 
   void _onCodeSent() {
-    _otpFocusNode.requestFocus();
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _otpFocusNode.requestFocus());
+
+    _timeLeftForResentOtpNotifier.value =
+        Constants.otpExpirationDuration.inSeconds;
 
     _timer = Timer.periodic(
       const Duration(seconds: 1),
@@ -72,17 +98,40 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
 
   Future<void> _verifyOtp() async {
     setState(() => isOverlayLoading = true);
-    await Future.delayed(const Duration(seconds: 2));
+
+    try {
+      final meta = BlocProvider.of<OnboardingBloc>(context).getUserMeta();
+
+      final user = await SignUpRepository.instance.verifyOtp(
+        type: 'SIGNUP',
+        otp: _otpController.text,
+        phoneNumber: widget.phoneNumber,
+        meta: meta,
+      );
+
+      // TODO: initialize constants
+
+      // ignore: use_build_context_synchronously
+      BlocProvider.of<AuthBloc>(context).add(AuthSetUser(user));
+    } catch (_) {
+      _otpController.clear();
+      setState(() => isOverlayLoading = false);
+      return;
+    }
+
     setState(() => isOverlayLoading = false);
     _onVerify();
   }
 
   void _onVerify() {
-    Navigator.pushNamedAndRemoveUntil(
-      context,
-      AddNameScreen.id,
-      (_) => false,
-    );
+    final user = AuthBloc.getCurrentUser(context);
+
+    if (user.firstName == null) {
+      Navigator.pushNamedAndRemoveUntil(
+          context, AddNameScreen.id, (_) => false);
+    } else {
+      Navigator.pushNamedAndRemoveUntil(context, HomeScreen.id, (_) => false);
+    }
   }
 
   @override
@@ -99,7 +148,7 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
             const SizedBox(height: 108),
             Text(
               _otpSent
-                  ? 'enter the code we text you\non +1 0000000000.'
+                  ? 'enter the code we text you\non +1 ${widget.phoneNumber}.'
                   : 'hold tight we’re just\nconfirming it’s you',
               textAlign: TextAlign.center,
               style: context.textTheme.headlineMedium?.copyWith(
@@ -175,7 +224,7 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
                                   TextSpan(
                                     text: 'resend',
                                     recognizer: TapGestureRecognizer()
-                                      ..onTap = _sendOtp,
+                                      ..onTap = () => _sendOtp(resend: true),
                                     style: context.textTheme.paragraphMedium
                                         ?.copyWith(
                                       color: context.tokens.contentTagColor,

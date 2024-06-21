@@ -8,3 +8,9 @@ abstract class AuthEvent {
 class AuthInitialize extends AuthEvent {
   const AuthInitialize();
 }
+
+class AuthSetUser extends AuthEvent {
+  final User user;
+
+  const AuthSetUser(this.user);
+}

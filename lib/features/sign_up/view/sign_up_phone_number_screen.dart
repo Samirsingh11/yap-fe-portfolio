@@ -66,7 +66,6 @@ class _SignUpPhoneNumberScreenState extends State<SignUpPhoneNumberScreen> {
                         // TODO: set contact to bloc
                       }
                     },
-                    keyboardType: TextInputType.number,
                   ),
                 ),
               ),
@@ -90,7 +89,9 @@ class _SignUpPhoneNumberScreenState extends State<SignUpPhoneNumberScreen> {
               Navigator.pushNamed(
                 context,
                 SignUpVerifyOtpScreen.id,
-                arguments: {},
+                arguments: {
+                  'phoneNumber': _phoneNumberController.text,
+                },
               );
             },
           ),

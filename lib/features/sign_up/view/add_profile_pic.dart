@@ -71,10 +71,9 @@ class _AddProfilePicState extends State<AddProfilePic> {
               child: selectedImage != null
                   ? null
                   : Text(
-                      // TODO: update font
                       'AS',
                       textAlign: TextAlign.center,
-                      style: context.textTheme.headlineLarge?.copyWith(
+                      style: context.textTheme.kalam?.copyWith(
                         color: context.tokens.contentPrimaryColor,
                       ),
                     ),

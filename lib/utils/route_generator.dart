@@ -76,14 +76,21 @@ class RouteGenerator {
         return routeBuilder(
           builder: (_) => BlocProvider.value(
             value: BlocCache.getBloc<OnboardingBloc>(),
-            child: const EnterGradeScreen(),
+            child: EnterGradeScreen(
+              latitude: args['latitude'],
+              longitude: args['longitude'],
+            ),
           ),
         );
       case PickInstitutionScreen.id:
         return routeBuilder(
           builder: (_) => BlocProvider.value(
             value: BlocCache.getBloc<OnboardingBloc>(),
-            child: const PickInstitutionScreen(),
+            child: PickInstitutionScreen(
+              latitude: args['latitude'],
+              longitude: args['longitude'],
+              gradeStatus: args['gradeStatus'],
+            ),
           ),
         );
       case GrantContactsPermissionScreen.id:
@@ -98,7 +105,16 @@ class RouteGenerator {
         );
       case SignUpVerifyOtpScreen.id:
         return routeBuilder(
-          builder: (_) => const SignUpVerifyOtpScreen(),
+          builder: (_) => MultiBlocProvider(
+            providers: [
+              BlocProvider.value(
+                value: BlocCache.getBloc<OnboardingBloc>(),
+              ),
+            ],
+            child: SignUpVerifyOtpScreen(
+              phoneNumber: args['phoneNumber'],
+            ),
+          ),
         );
       case HomeScreen.id:
         return routeBuilder(

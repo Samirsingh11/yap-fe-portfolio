@@ -13,7 +13,7 @@ import 'package:yap/widgets/loading_overlay.dart';
 class GrantLocationPermissionScreen extends StatefulWidget {
   static const id = 'GrantLocationPermissionScreen';
 
-  final void Function(BuildContext)? onPermissionGrant;
+  final void Function(BuildContext, double, double)? onPermissionGrant;
   final bool canPop;
 
   static bool get isOpen => _isOpen;
@@ -84,11 +84,12 @@ class _GrantLocationPermissionScreenState
     if (!_isOverlayLoading) setState(() => _isOverlayLoading = true);
 
     try {
-      await LocationService.updateCurrentLocation();
+      await LocationService.updateCurrentLocation(
+        updateLocation: (location) => widget.onPermissionGrant
+            ?.call(context, location.latitude, location.longitude),
+      );
 
       if (!mounted) return;
-
-      widget.onPermissionGrant?.call(context);
     } catch (_) {
       _isHandled = false;
     }

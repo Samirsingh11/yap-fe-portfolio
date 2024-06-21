@@ -52,10 +52,14 @@ class EnterAgeScreen extends StatelessWidget {
                       context,
                       GrantLocationPermissionScreen.id,
                       arguments: {
-                        'onPermissionGrant': (context) {
+                        'onPermissionGrant': (context, latitude, longitude) {
                           Navigator.pushReplacementNamed(
                             context,
                             EnterGradeScreen.id,
+                            arguments: {
+                              'latitude': latitude,
+                              'longitude': longitude,
+                            },
                           );
                         },
                       },

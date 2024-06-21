@@ -103,12 +103,16 @@ class LocationService {
     }
   }
 
-  static Future<void> updateCurrentLocation() async {
+  static Future<void> updateCurrentLocation({
+    ValueChanged<Position>? updateLocation,
+  }) async {
     final currLocationData = await _getCurrentLocation();
 
-    return await AuthRepository.instance.updateCoordinates(
+    await AuthRepository.instance.updateCoordinates(
       latitude: currLocationData.latitude,
       longitude: currLocationData.longitude,
     );
+
+    updateLocation?.call(currLocationData);
   }
 }

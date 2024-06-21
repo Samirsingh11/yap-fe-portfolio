@@ -26,6 +26,14 @@ extension TextThemeExtension on TextTheme {
         height: 1.33,
         letterSpacing: -0.18,
       );
+
+  TextStyle? get kalam => const TextStyle(
+        fontFamily: 'Kalam',
+        fontSize: 90.72,
+        fontWeight: FontWeight.w400,
+        height: 1,
+        letterSpacing: -5.44,
+      );
 }
 
 extension MyThemeExtension on ThemeData {

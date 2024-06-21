@@ -9,7 +9,14 @@ import 'package:yap/widgets/gradient_button.dart';
 class EnterGradeScreen extends StatefulWidget {
   static const id = 'EnterGradeScreen';
 
-  const EnterGradeScreen({super.key});
+  const EnterGradeScreen({
+    super.key,
+    required this.latitude,
+    required this.longitude,
+  });
+
+  final double latitude;
+  final double longitude;
 
   @override
   State<EnterGradeScreen> createState() => _EnterGradeScreenState();
@@ -35,7 +42,15 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
 
     setState(() {});
 
-    Navigator.pushNamed(context, PickInstitutionScreen.id);
+    Navigator.pushNamed(
+      context,
+      PickInstitutionScreen.id,
+      arguments: {
+        'latitude': widget.latitude,
+        'longitude': widget.longitude,
+        'gradeStatus': _selectedGrade,
+      },
+    );
   }
 
   @override

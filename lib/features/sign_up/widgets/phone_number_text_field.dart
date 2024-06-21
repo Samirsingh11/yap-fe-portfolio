@@ -9,7 +9,6 @@ class PhoneNumberTextField extends StatelessWidget {
     this.controller,
     this.focusNode,
     this.onChanged,
-    this.keyboardType,
     this.textInputAction,
     this.onFieldSubmitted,
     this.autofocus = false,
@@ -22,7 +21,6 @@ class PhoneNumberTextField extends StatelessWidget {
   final TextEditingController? controller;
   final TextCapitalization textCapitalization;
   final FocusNode? focusNode;
-  final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final void Function(String)? onChanged;
   final void Function(String)? onFieldSubmitted;
@@ -36,7 +34,7 @@ class PhoneNumberTextField extends StatelessWidget {
       controller: controller,
       textCapitalization: textCapitalization,
       onChanged: onChanged,
-      keyboardType: keyboardType,
+      keyboardType: TextInputType.phone,
       minLines: 1,
       maxLines: 1,
       cursorHeight: 58,

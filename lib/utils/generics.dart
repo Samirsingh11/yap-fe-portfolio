@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
@@ -23,6 +24,16 @@ bool checkStringContainsAlphanumerics(
 
     return false;
   });
+}
+
+Map<String, dynamic> decodeJWT(String token) {
+  final parts = token.split('.');
+
+  final payloadBase64 = parts[1];
+  final normalizedPayload = base64.normalize(payloadBase64);
+  final payloadString = utf8.decode(base64.decode(normalizedPayload));
+  final decodedPayload = jsonDecode(payloadString);
+  return decodedPayload;
 }
 
 Future<int> getAndroidDeviceSdkVersion() async {

@@ -14,6 +14,7 @@ class OnboardingTextField extends StatelessWidget {
     this.autofocus = false,
     this.inputFormatters = const [],
     this.textCapitalization = TextCapitalization.none,
+    this.autofillHints,
   });
 
   final String? hintText;
@@ -25,6 +26,7 @@ class OnboardingTextField extends StatelessWidget {
   final void Function(String)? onChanged;
   final void Function(String)? onFieldSubmitted;
   final List<TextInputFormatter> inputFormatters;
+  final Iterable<String>? autofillHints;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +46,7 @@ class OnboardingTextField extends StatelessWidget {
       style: context.textTheme.displayLarge?.copyWith(
         color: context.tokens.contentPrimaryColor,
       ),
+      autofillHints: autofillHints,
       decoration: InputDecoration(
         border: InputBorder.none,
         enabledBorder: InputBorder.none,

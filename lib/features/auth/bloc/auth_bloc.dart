@@ -12,6 +12,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   AuthBloc(this._repo) : super(const AuthInitial()) {
     on<AuthInitialize>(_onAuthInitialize);
+    on<AuthSetUser>(_onAuthSetUser);
+  }
+
+  static User getCurrentUser(
+    BuildContext context, {
+    bool listen = false,
+  }) {
+    final authBloc = BlocProvider.of<AuthBloc>(context, listen: listen);
+    final currUser = (authBloc.state as AuthSuccess).user!;
+    return currUser;
   }
 
   void _onAuthInitialize(
@@ -27,5 +37,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       addError(e, s);
       emit(const AuthFailure());
     }
+  }
+
+  void _onAuthSetUser(
+    AuthSetUser event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthSuccess(user: event.user));
   }
 }

@@ -7,6 +7,7 @@ class SearchField extends StatelessWidget {
   const SearchField({
     super.key,
     this.hintText,
+    this.controller,
     this.focusNode,
     this.onChanged,
     this.keyboardType,
@@ -19,6 +20,7 @@ class SearchField extends StatelessWidget {
 
   final String? hintText;
   final bool autofocus;
+  final TextEditingController? controller;
   final TextCapitalization textCapitalization;
   final FocusNode? focusNode;
   final TextInputType? keyboardType;
@@ -37,6 +39,7 @@ class SearchField extends StatelessWidget {
     return TextFormField(
       autofocus: autofocus,
       inputFormatters: inputFormatters,
+      controller: controller,
       textCapitalization: textCapitalization,
       onChanged: onChanged,
       keyboardType: keyboardType,

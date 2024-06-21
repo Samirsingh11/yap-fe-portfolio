@@ -10,6 +10,11 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     on<OnboardingUpdate>(_onOnboardingUpdate);
   }
 
+  Map<String, dynamic>? getUserMeta() {
+    if (state is! OnboardingLoaded) return null;
+    return (state as OnboardingLoaded).data;
+  }
+
   void _onOnboardingUpdate(
     OnboardingUpdate event,
     Emitter<OnboardingState> emit,
