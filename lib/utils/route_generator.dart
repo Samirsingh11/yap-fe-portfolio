@@ -6,6 +6,10 @@ import 'package:yap/features/onboarding/view/enter_grade_screen.dart';
 import 'package:yap/features/onboarding/view/grant_contacts_permission_screen.dart';
 import 'package:yap/features/onboarding/view/grant_location_permission_screen.dart';
 import 'package:yap/features/onboarding/view/pick_institution_screen.dart';
+import 'package:yap/features/sign_up/view/add_gender_screen.dart';
+import 'package:yap/features/sign_up/view/add_name_screen.dart';
+import 'package:yap/features/sign_up/view/sign_up_phone_number_screen.dart';
+import 'package:yap/features/sign_up/view/sign_up_verify_otp_screen.dart';
 import 'package:yap/features/splash/view/splash_screen.dart';
 
 class _CustomRouteBuilder extends MaterialPageRoute {
@@ -75,9 +79,25 @@ class RouteGenerator {
             onPermissionGrant: args['onPermissionGrant'],
           ),
         );
+      case SignUpPhoneNumberScreen.id:
+        return routeBuilder(
+          builder: (_) => const SignUpPhoneNumberScreen(),
+        );
+      case SignUpVerifyOtpScreen.id:
+        return routeBuilder(
+          builder: (_) => const SignUpVerifyOtpScreen(),
+        );
       case HomeScreen.id:
         return routeBuilder(
           builder: (_) => const HomeScreen(),
+        );
+      case AddNameScreen.id:
+        return routeBuilder(
+          builder: (_) => const AddNameScreen(),
+        );
+      case AddGenderScreen.id:
+        return routeBuilder(
+          builder: (_) => const AddGenderScreen(),
         );
       default:
         return routeBuilder(

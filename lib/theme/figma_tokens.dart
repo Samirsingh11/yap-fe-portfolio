@@ -6,6 +6,7 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
     required this.contentTertiaryColor,
     required this.contentAccentColor,
     required this.contentDisabledColor,
+    required this.contentTagColor,
     required this.surfaceSecondaryColor,
   })  : staticWhite = const Color(0xFFFFFFFF),
         staticBlack = const Color(0xFF000000);
@@ -15,6 +16,7 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
   final Color contentTertiaryColor;
   final Color contentAccentColor;
   final Color contentDisabledColor;
+  final Color contentTagColor;
 
   // surface
   final Color surfaceSecondaryColor;
@@ -28,6 +30,7 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
         contentTertiaryColor: Color(0xFF717171),
         contentAccentColor: Color(0xFF394BF9),
         contentDisabledColor: Color(0xFFDDDDDD),
+        contentTagColor: Color(0xFF2495E0),
         surfaceSecondaryColor: Color(0xFFF7F7F7),
       );
 
@@ -46,6 +49,7 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
       contentTertiaryColor: contentTertiaryColor ?? this.contentTertiaryColor,
       contentAccentColor: contentAccentColor ?? this.contentAccentColor,
       contentDisabledColor: contentDisabledColor ?? this.contentDisabledColor,
+      contentTagColor: contentTagColor ?? this.contentTagColor,
       surfaceSecondaryColor:
           surfaceSecondaryColor ?? this.surfaceSecondaryColor,
     );
@@ -77,6 +81,11 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
       contentDisabledColor: Color.lerp(
         contentDisabledColor,
         other.contentDisabledColor,
+        t,
+      )!,
+      contentTagColor: Color.lerp(
+        contentTagColor,
+        other.contentTagColor,
         t,
       )!,
       surfaceSecondaryColor: Color.lerp(

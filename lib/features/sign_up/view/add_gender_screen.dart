@@ -1,0 +1,71 @@
+import 'package:flutter/material.dart';
+import 'package:yap/features/sign_up/enum/gender.dart';
+import 'package:yap/theme/theme_extensions.dart';
+
+class AddGenderScreen extends StatefulWidget {
+  const AddGenderScreen({super.key});
+
+  static const id = 'AddGenderScreen';
+
+  @override
+  State<AddGenderScreen> createState() => _AddGenderScreenState();
+}
+
+class _AddGenderScreenState extends State<AddGenderScreen> {
+  Widget _buildItem(Gender gender) {
+    return Expanded(
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: context.tokens.surfaceSecondaryColor,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Image.asset(gender.assetPath),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            gender.name,
+            style: context.textTheme.labelLarge?.copyWith(
+              color: context.tokens.contentPrimaryColor,
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(),
+      body: ListView(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        children: [
+          const SizedBox(height: 108),
+          Text(
+            'what’s your gender?',
+            textAlign: TextAlign.center,
+            style: context.textTheme.headlineLarge?.copyWith(
+              color: context.tokens.contentPrimaryColor,
+            ),
+          ),
+          const SizedBox(height: 24),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _buildItem(Gender.boy),
+              const SizedBox(width: 12),
+              _buildItem(Gender.girl),
+              const SizedBox(width: 12),
+              _buildItem(Gender.nonbinary),
+            ],
+          )
+        ],
+      ),
+    );
+  }
+}

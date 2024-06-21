@@ -37,6 +37,13 @@ class AppTheme {
         height: 1.2,
         letterSpacing: -0.24,
       ),
+      headlineMedium: TextStyle(
+        fontFamily: fontFamily,
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        height: 1.2,
+        letterSpacing: -0.2,
+      ),
       headlineSmall: TextStyle(
         fontFamily: fontFamily,
         fontSize: 18,
@@ -56,6 +63,13 @@ class AppTheme {
         fontSize: 48,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.48,
+      ),
+      displayMedium: TextStyle(
+        fontFamily: fontFamily,
+        height: 1.2,
+        fontSize: 40,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.4,
       ),
     ),
     snackBarTheme: const SnackBarThemeData(

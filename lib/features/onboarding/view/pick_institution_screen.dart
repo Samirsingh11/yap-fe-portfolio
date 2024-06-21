@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:yap/features/home/view/home_screen.dart';
 import 'package:yap/features/onboarding/model/institution.dart';
 import 'package:yap/features/onboarding/view/grant_contacts_permission_screen.dart';
+import 'package:yap/features/sign_up/view/sign_up_phone_number_screen.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/paginated_model.dart';
 import 'package:yap/widgets/search_field.dart';
@@ -68,7 +68,7 @@ class _PickInstitutionScreenState extends State<PickInstitutionScreen> {
                             'onPermissionGrant': (context) {
                               Navigator.pushReplacementNamed(
                                 context,
-                                HomeScreen.id,
+                                SignUpPhoneNumberScreen.id,
                               );
                             },
                           },
@@ -118,7 +118,7 @@ class InstitutionCard extends StatelessWidget {
                   if (institution.address != null)
                     Text(
                       institution.address!,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: context.textTheme.paragraphMedium?.copyWith(
                         color: context.tokens.contentTertiaryColor,

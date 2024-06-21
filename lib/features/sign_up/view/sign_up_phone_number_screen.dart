@@ -1,0 +1,101 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:yap/features/sign_up/view/sign_up_verify_otp_screen.dart';
+import 'package:yap/features/sign_up/widgets/phone_number_text_field.dart';
+import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/widgets/gradient_button.dart';
+
+class SignUpPhoneNumberScreen extends StatefulWidget {
+  const SignUpPhoneNumberScreen({super.key});
+
+  static const id = 'SignUpPhoneNumberScreen';
+
+  @override
+  State<SignUpPhoneNumberScreen> createState() =>
+      _SignUpPhoneNumberScreenState();
+}
+
+class _SignUpPhoneNumberScreenState extends State<SignUpPhoneNumberScreen> {
+  final _phoneNumberController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(),
+      body: ListView(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        children: [
+          const SizedBox(height: 108),
+          Text(
+            'what’s your phone number',
+            textAlign: TextAlign.center,
+            style: context.textTheme.headlineLarge?.copyWith(
+              color: context.tokens.contentPrimaryColor,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                '+1',
+                style: context.textTheme.displayMedium?.copyWith(
+                  color: context.tokens.contentTertiaryColor,
+                  decoration: TextDecoration.underline,
+                  decorationColor: context.tokens.contentTertiaryColor,
+                ),
+              ),
+              const SizedBox(width: 8),
+              IntrinsicWidth(
+                child: ListenableBuilder(
+                  listenable: _phoneNumberController,
+                  builder: (context, child) => PhoneNumberTextField(
+                    autofocus: true,
+                    hintText: _phoneNumberController.text.isEmpty
+                        ? '0000000000'
+                        : null,
+                    controller: _phoneNumberController,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(10),
+                    ],
+                    onChanged: (contact) {
+                      if (contact.length == 10) {
+                        // TODO: set contact to bloc
+                      }
+                    },
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      bottomNavigationBar: ListenableBuilder(
+        listenable: _phoneNumberController,
+        builder: (context, child) => Opacity(
+          opacity: _phoneNumberController.text.length == 10 ? 1 : 0.5,
+          child: child,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20).copyWith(
+            bottom: MediaQuery.viewInsetsOf(context).bottom + 20,
+          ),
+          child: GradientButton(
+            text: 'continue',
+            onTap: () {
+              Navigator.pushNamed(
+                context,
+                SignUpVerifyOtpScreen.id,
+                arguments: {},
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}

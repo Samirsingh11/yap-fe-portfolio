@@ -5,6 +5,23 @@ import 'package:yap/utils/custom_bloc_observer.dart';
 
 bool isNullOrBlank(String? data) => data?.trim().isEmpty ?? true;
 
+bool checkStringContainsAlphanumerics(
+  String data, {
+  List<String>? allowedCharacters,
+}) {
+  final list = data.toLowerCase().split('');
+  return list.every((e) {
+    if (int.tryParse(e) != null) return true;
+
+    final ascii = e.codeUnitAt(0);
+    if (ascii >= 97 && ascii <= 122) return true;
+
+    if (allowedCharacters != null) return allowedCharacters.contains(e);
+
+    return false;
+  });
+}
+
 Future<bool> handlePermission(
   Permission permission, {
   bool openAppSettingsIfRequired = true,
