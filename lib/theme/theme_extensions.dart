@@ -18,6 +18,14 @@ extension TextThemeExtension on TextTheme {
         fontWeight: FontWeight.w500,
         height: 1.28,
       );
+
+  TextStyle? get labelXLarge => const TextStyle(
+        fontFamily: AppTheme.fontFamily,
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
+        height: 1.33,
+        letterSpacing: -0.18,
+      );
 }
 
 extension MyThemeExtension on ThemeData {

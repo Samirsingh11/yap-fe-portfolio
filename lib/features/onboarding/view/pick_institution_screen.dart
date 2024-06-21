@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
 import 'package:yap/features/onboarding/model/institution.dart';
 import 'package:yap/features/onboarding/view/grant_contacts_permission_screen.dart';
 import 'package:yap/features/sign_up/view/sign_up_phone_number_screen.dart';
@@ -59,7 +61,10 @@ class _PickInstitutionScreenState extends State<PickInstitutionScreen> {
                       onTap: () {
                         final institution = _institutions[index];
 
-                        // TODO: add institution to bloc
+                        BlocProvider.of<OnboardingBloc>(
+                          context,
+                          listen: false,
+                        ).add(OnboardingUpdate(institution: institution));
 
                         Navigator.pushNamed(
                           context,

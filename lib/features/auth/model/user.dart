@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:yap/features/auth/enum/grade_status.dart';
+import 'package:yap/features/onboarding/model/phase_of_life.dart';
 
 part 'user.freezed.dart';
 part 'user.g.dart';
@@ -7,10 +8,44 @@ part 'user.g.dart';
 @freezed
 class User with _$User {
   const factory User({
-    required String id,
+    required int id,
     int? age,
     GradeStatus? gradeStatus,
+    @JsonKey(
+      readValue: _phoneNumberReadValue,
+      fromJson: _phoneNumberFromJson,
+    )
+    PhoneNumber? phoneNumber,
+    String? firstName,
+    String? lastName,
+    String? profilePic,
+    @JsonKey(name: 'current_pol') PhaseOfLife? phaseOfLife,
+    @Default(0) @JsonKey(name: 'num_of_friends') int friendCount,
+    @Default(0) @JsonKey(name: 'num_of_yaps') int yapCount,
+    String? instaId,
+    @Default(false) bool hasSeenOnboardingScreen,
   }) = _User;
 
   factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
+}
+
+Object? _phoneNumberReadValue(Map json, _) => json;
+PhoneNumber? _phoneNumberFromJson(Map<String, dynamic> json) =>
+    PhoneNumber.fromJson(json);
+
+class PhoneNumber {
+  PhoneNumber({
+    required this.id,
+    required this.number,
+  });
+
+  final int id;
+  final String number;
+
+  factory PhoneNumber.fromJson(Map<String, dynamic> json) => PhoneNumber(
+        id: json['id'],
+        number: json['number'],
+      );
+
+  Map<String, dynamic> toJson() => {'id': id, 'number': number};
 }

@@ -55,5 +55,9 @@
     <string>Allow Yap to access your location.</string>
     <key>NSLocationAlwaysUsageDescription</key>
     <string>Allow Yap to access your location.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Allow Yap to access your camera.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+   	<string>Allow Yap to access your photos.</string>
 </dict>
 </plist>

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yap/features/auth/view/auth_screen.dart';
 import 'package:yap/features/home/view/home_screen.dart';
+import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
 import 'package:yap/features/onboarding/view/enter_age_screen.dart';
 import 'package:yap/features/onboarding/view/enter_grade_screen.dart';
 import 'package:yap/features/onboarding/view/grant_contacts_permission_screen.dart';
@@ -8,9 +10,11 @@ import 'package:yap/features/onboarding/view/grant_location_permission_screen.da
 import 'package:yap/features/onboarding/view/pick_institution_screen.dart';
 import 'package:yap/features/sign_up/view/add_gender_screen.dart';
 import 'package:yap/features/sign_up/view/add_name_screen.dart';
+import 'package:yap/features/sign_up/view/add_profile_pic.dart';
 import 'package:yap/features/sign_up/view/sign_up_phone_number_screen.dart';
 import 'package:yap/features/sign_up/view/sign_up_verify_otp_screen.dart';
 import 'package:yap/features/splash/view/splash_screen.dart';
+import 'package:yap/utils/bloc_cache.dart';
 
 class _CustomRouteBuilder extends MaterialPageRoute {
   final Duration? transitionDurationOverride;
@@ -56,7 +60,10 @@ class RouteGenerator {
         );
       case EnterAgeScreen.id:
         return routeBuilder(
-          builder: (_) => const EnterAgeScreen(),
+          builder: (_) => BlocProvider.value(
+            value: BlocCache.getBloc<OnboardingBloc>(),
+            child: const EnterAgeScreen(),
+          ),
         );
       case GrantLocationPermissionScreen.id:
         return routeBuilder(
@@ -67,11 +74,17 @@ class RouteGenerator {
         );
       case EnterGradeScreen.id:
         return routeBuilder(
-          builder: (_) => const EnterGradeScreen(),
+          builder: (_) => BlocProvider.value(
+            value: BlocCache.getBloc<OnboardingBloc>(),
+            child: const EnterGradeScreen(),
+          ),
         );
       case PickInstitutionScreen.id:
         return routeBuilder(
-          builder: (_) => const PickInstitutionScreen(),
+          builder: (_) => BlocProvider.value(
+            value: BlocCache.getBloc<OnboardingBloc>(),
+            child: const PickInstitutionScreen(),
+          ),
         );
       case GrantContactsPermissionScreen.id:
         return routeBuilder(
@@ -98,6 +111,10 @@ class RouteGenerator {
       case AddGenderScreen.id:
         return routeBuilder(
           builder: (_) => const AddGenderScreen(),
+        );
+      case AddProfilePic.id:
+        return routeBuilder(
+          builder: (_) => const AddProfilePic(),
         );
       default:
         return routeBuilder(

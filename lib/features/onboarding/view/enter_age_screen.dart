@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
 import 'package:yap/features/onboarding/view/enter_grade_screen.dart';
 import 'package:yap/features/onboarding/view/grant_location_permission_screen.dart';
 import 'package:yap/features/onboarding/widgets/onboarding_text_field.dart';
@@ -36,9 +38,15 @@ class EnterAgeScreen extends StatelessWidget {
                   FilteringTextInputFormatter.digitsOnly,
                   LengthLimitingTextInputFormatter(2),
                 ],
-                onChanged: (age) {
-                  if (age.length == 2) {
-                    // TODO: set age to bloc
+                onChanged: (value) {
+                  if (value.length == 2) {
+                    final age = int.tryParse(value);
+                    if (age == null) return;
+
+                    BlocProvider.of<OnboardingBloc>(
+                      context,
+                      listen: false,
+                    ).add(OnboardingUpdate(age: age));
 
                     Navigator.pushNamed(
                       context,

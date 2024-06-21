@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yap/features/sign_up/enum/gender.dart';
+import 'package:yap/features/sign_up/view/add_profile_pic.dart';
 import 'package:yap/theme/theme_extensions.dart';
 
 class AddGenderScreen extends StatefulWidget {
@@ -16,13 +17,20 @@ class _AddGenderScreenState extends State<AddGenderScreen> {
     return Expanded(
       child: Column(
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: context.tokens.surfaceSecondaryColor,
-              borderRadius: BorderRadius.circular(8),
+          InkWell(
+            onTap: () {
+              // TODO: update gender in bloc
+
+              Navigator.pushNamed(context, AddProfilePic.id);
+            },
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: context.tokens.surfaceSecondaryColor,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Image.asset(gender.assetPath),
             ),
-            child: Image.asset(gender.assetPath),
           ),
           const SizedBox(height: 8),
           Text(

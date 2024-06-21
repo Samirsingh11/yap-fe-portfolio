@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yap/features/auth/enum/grade_status.dart';
+import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
 import 'package:yap/features/onboarding/view/pick_institution_screen.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/widgets/gradient_button.dart';
@@ -25,6 +27,12 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
 
   void _onSelectGrade(GradeStatus grade) {
     _selectedGrade = grade;
+
+    BlocProvider.of<OnboardingBloc>(
+      context,
+      listen: false,
+    ).add(OnboardingUpdate(gradeStatus: _selectedGrade));
+
     setState(() {});
 
     Navigator.pushNamed(context, PickInstitutionScreen.id);

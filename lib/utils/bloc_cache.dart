@@ -1,0 +1,50 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
+
+class BlocCache {
+  const BlocCache._internal();
+
+  static const _instance = BlocCache._internal();
+  static BlocCache get instance => _instance;
+
+  static final _cachedBlocs = <Type, Bloc>{};
+
+  static final _blocReferences = <Type, Bloc Function()>{
+    OnboardingBloc: () => OnboardingBloc(),
+  };
+
+  static Future<void> clearBlocs() async {
+    if (_cachedBlocs.isEmpty) return;
+
+    try {
+      final futures = <Future>[];
+
+      for (final bloc in _cachedBlocs.values) {
+        if (!bloc.isClosed) futures.add(bloc.close());
+      }
+
+      await Future.wait(futures);
+
+      _cachedBlocs.clear();
+    } catch (_) {}
+  }
+
+  static T getBloc<T>() {
+    final cache = _cachedBlocs[T];
+    if (cache == null) {
+      final createdBloc = _blocReferences[T]?.call();
+
+      assert(
+        createdBloc != null,
+        'Bloc $T handler is not registered',
+      );
+
+      _cachedBlocs[T] = createdBloc!;
+    } else if (cache.isClosed) {
+      final createdBloc = _blocReferences[T]!();
+      _cachedBlocs[T] = createdBloc;
+    }
+
+    return _cachedBlocs[T]! as T;
+  }
+}
