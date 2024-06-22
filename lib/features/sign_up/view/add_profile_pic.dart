@@ -1,8 +1,13 @@
 import 'dart:io' show File;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
+import 'package:yap/features/sign_up/enum/gender.dart';
+import 'package:yap/features/sign_up/sign_up_repository.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/generics.dart';
@@ -28,14 +33,62 @@ class _AddProfilePicState extends State<AddProfilePic> {
   File? selectedImage;
 
   @override
+  void initState() {
+    super.initState();
+    _init();
+  }
+
+  void _init() {
+    try {
+      final meta = BlocProvider.of<SignUpBloc>(context).getUserMeta();
+      if (meta?['profile_pic'] != null) {
+        selectedImage = File(meta?['profile_pic']);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _updateImage(File? file) async {
+    setState(() => selectedImage = file);
+    String? path;
+    if (file != null) {
+      path = await storeFileInTempDirectory(file);
+    }
+    // ignore: use_build_context_synchronously
+    final user = AuthBloc.getCurrentUser(context);
+
+    // ignore: use_build_context_synchronously
+    BlocProvider.of<SignUpBloc>(context).add(
+      SignUpAddProfilePic(user.id, profilePic: path),
+    );
+  }
+
+  Future<void> _updateDetails({bool includeProfilePic = true}) async {
+    setState(() => isOverlayLoading = true);
+
+    try {
+      final meta = BlocProvider.of<SignUpBloc>(context).getUserMeta()!;
+
+      await SignUpRepository.instance.updateOtherDetails(
+        firstName: meta['first_name'],
+        lastName: meta['last_name'],
+        gender: Gender.fromJson(meta['gender']),
+        profilePic: includeProfilePic ? selectedImage : null,
+      );
+    } catch (_) {}
+
+    setState(() => isOverlayLoading = false);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final fullName = BlocProvider.of<SignUpBloc>(context).getFullName();
     return LoadingOverlay(
       isLoading: isOverlayLoading,
       child: Scaffold(
         appBar: AppBar(
           actions: [
             TextButton(
-              onPressed: () {},
+              onPressed: () => _updateDetails(includeProfilePic: false),
               style: TextButton.styleFrom(
                 overlayColor: Colors.transparent,
                 splashFactory: NoSplash.splashFactory,
@@ -70,13 +123,19 @@ class _AddProfilePicState extends State<AddProfilePic> {
                   selectedImage != null ? FileImage(selectedImage!) : null,
               child: selectedImage != null
                   ? null
-                  : Text(
-                      'AS',
-                      textAlign: TextAlign.center,
-                      style: context.textTheme.kalam?.copyWith(
-                        color: context.tokens.contentPrimaryColor,
-                      ),
-                    ),
+                  : fullName == null
+                      ? Icon(
+                          Icons.add,
+                          size: 60,
+                          color: context.tokens.contentPrimaryColor,
+                        )
+                      : Text(
+                          getInitials(fullName),
+                          textAlign: TextAlign.center,
+                          style: context.textTheme.kalam?.copyWith(
+                            color: context.tokens.contentPrimaryColor,
+                          ),
+                        ),
             ),
             const SizedBox(height: 16),
             Text(
@@ -90,63 +149,65 @@ class _AddProfilePicState extends State<AddProfilePic> {
         ),
         bottomNavigationBar: Padding(
           padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              GradientButton(
-                text: 'choose a photo',
-                onTap: () async {
-                  setState(() => isOverlayLoading = true);
+          child: selectedImage == null
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    GradientButton(
+                      text: 'choose a photo',
+                      onTap: () async {
+                        setState(() => isOverlayLoading = true);
 
-                  try {
-                    final hasPermission = await requestPhotosPermission();
-                    if (hasPermission) {
-                      final imgFile = await pickImage(ImageSource.gallery);
-                      if (imgFile != null) {
-                        setState(() => selectedImage = imgFile);
-                      }
-                    }
-                  } catch (e, s) {
-                    handleError(
-                      e,
-                      stackTrace: s,
-                      id: '${AddProfilePic.id}.gallery',
-                      showSnackBar: false,
-                    );
-                  }
+                        try {
+                          final hasPermission = await requestPhotosPermission();
+                          if (hasPermission) {
+                            final imgFile =
+                                await pickImage(ImageSource.gallery);
+                            if (imgFile != null) _updateImage(imgFile);
+                          }
+                        } catch (e, s) {
+                          handleError(
+                            e,
+                            stackTrace: s,
+                            id: '${AddProfilePic.id}.gallery',
+                            showSnackBar: false,
+                          );
+                        }
 
-                  setState(() => isOverlayLoading = false);
-                },
-              ),
-              const SizedBox(height: 12),
-              GradientButton(
-                text: 'take a photo',
-                onTap: () async {
-                  setState(() => isOverlayLoading = true);
+                        setState(() => isOverlayLoading = false);
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    GradientButton(
+                      text: 'take a photo',
+                      onTap: () async {
+                        setState(() => isOverlayLoading = true);
 
-                  try {
-                    final hasPermission =
-                        await handlePermission(Permission.camera);
-                    if (hasPermission) {
-                      final imgFile = await pickImage(ImageSource.camera);
-                      if (imgFile != null) {
-                        setState(() => selectedImage = imgFile);
-                      }
-                    }
-                  } catch (e, s) {
-                    handleError(
-                      e,
-                      stackTrace: s,
-                      id: '${AddProfilePic.id}.camera',
-                      showSnackBar: false,
-                    );
-                  }
+                        try {
+                          final hasPermission =
+                              await handlePermission(Permission.camera);
+                          if (hasPermission) {
+                            final imgFile = await pickImage(ImageSource.camera);
+                            if (imgFile != null) _updateImage(imgFile);
+                          }
+                        } catch (e, s) {
+                          handleError(
+                            e,
+                            stackTrace: s,
+                            id: '${AddProfilePic.id}.camera',
+                            showSnackBar: false,
+                          );
+                        }
 
-                  setState(() => isOverlayLoading = false);
-                },
-              ),
-            ],
-          ),
+                        setState(() => isOverlayLoading = false);
+                      },
+                    ),
+                  ],
+                )
+              : GradientButton(
+                  text: 'continue',
+                  onTap: _updateDetails,
+                ),
         ),
       ),
     );

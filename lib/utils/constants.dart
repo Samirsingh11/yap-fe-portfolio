@@ -22,4 +22,7 @@ class Constants {
   static const appInstallPath = '/constants/update_count';
 
   static late bool checkMsgConditionForUnauthorizedStatusCode = true;
+  static late Duration? dioSendTimeoutS3Upload = const Duration(seconds: 60000);
+  static late Duration? dioReceiveTimeoutS3Upload = Duration(seconds: 60000);
+  static late bool useS3UploadSuccessChecks = true;
 }

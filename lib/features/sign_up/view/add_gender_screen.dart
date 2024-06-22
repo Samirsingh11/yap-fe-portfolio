@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
 import 'package:yap/features/sign_up/enum/gender.dart';
 import 'package:yap/features/sign_up/view/add_profile_pic.dart';
 import 'package:yap/theme/theme_extensions.dart';
@@ -19,7 +22,10 @@ class _AddGenderScreenState extends State<AddGenderScreen> {
         children: [
           InkWell(
             onTap: () {
-              // TODO: update gender in bloc
+              final user = AuthBloc.getCurrentUser(context);
+              BlocProvider.of<SignUpBloc>(context).add(
+                SignUpAddGender(user.id, gender: gender.name),
+              );
 
               Navigator.pushNamed(context, AddProfilePic.id);
             },

@@ -2,8 +2,17 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/home/view/home_screen.dart';
+import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
+import 'package:yap/features/sign_up/view/add_gender_screen.dart';
+import 'package:yap/features/sign_up/view/add_name_screen.dart';
+import 'package:yap/features/sign_up/view/add_profile_pic.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
 
@@ -24,6 +33,30 @@ bool checkStringContainsAlphanumerics(
 
     return false;
   });
+}
+
+String convertCamelCaseToSnakeCase(String data) {
+  final res = data.replaceAllMapped(
+    RegExp(r'[A-Z]'),
+    (match) => '_${match.group(0)}',
+  );
+
+  return res.toLowerCase();
+}
+
+Future<String> storeFileInTempDirectory(File file) async {
+  try {
+    final tempDir = await getTemporaryDirectory();
+    final tempPath = tempDir.path;
+
+    final fileName = file.uri.pathSegments.last;
+    final tempFile = File('$tempPath/$fileName');
+
+    await file.copy(tempFile.path);
+    return tempFile.path;
+  } catch (e) {
+    throw Exception('Error storing file in temporary directory: $e');
+  }
 }
 
 Map<String, dynamic> decodeJWT(String token) {
@@ -162,4 +195,40 @@ Future<File?> pickImage(
 
     return null;
   }
+}
+
+String validateUserAccess(BuildContext context) {
+  final user = AuthBloc.getCurrentUser(context);
+
+  if (user.hasSeenOnboardingScreen) {
+    return HomeScreen.id;
+  }
+
+  final data = BlocProvider.of<SignUpBloc>(context).getUserMeta() ?? {};
+
+  final navigationMap = {
+    'first_name': AddNameScreen.id,
+    'gender': AddGenderScreen.id,
+    'profile_pic': AddProfilePic.id,
+  };
+
+  final destination = navigationMap.entries
+      .firstWhere(
+        (entry) => !data.containsKey(entry.key),
+        orElse: () => const MapEntry('profile_pic', AddProfilePic.id),
+      )
+      .value;
+
+  return destination;
+}
+
+String getInitials(String name) {
+  List<String> splitStr = name.trim().split(" ");
+  String result = '';
+  for (int i = 0; i < splitStr.length; i++) {
+    if (splitStr[i].isNotEmpty) {
+      result = result + splitStr[i][0].toUpperCase();
+    }
+  }
+  return result;
 }

@@ -8,6 +8,7 @@ import 'package:yap/features/onboarding/view/enter_grade_screen.dart';
 import 'package:yap/features/onboarding/view/grant_contacts_permission_screen.dart';
 import 'package:yap/features/onboarding/view/grant_location_permission_screen.dart';
 import 'package:yap/features/onboarding/view/pick_institution_screen.dart';
+import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
 import 'package:yap/features/sign_up/view/add_gender_screen.dart';
 import 'package:yap/features/sign_up/view/add_name_screen.dart';
 import 'package:yap/features/sign_up/view/add_profile_pic.dart';
@@ -110,6 +111,9 @@ class RouteGenerator {
               BlocProvider.value(
                 value: BlocCache.getBloc<OnboardingBloc>(),
               ),
+              BlocProvider.value(
+                value: BlocCache.getBloc<SignUpBloc>(),
+              ),
             ],
             child: SignUpVerifyOtpScreen(
               phoneNumber: args['phoneNumber'],
@@ -122,15 +126,24 @@ class RouteGenerator {
         );
       case AddNameScreen.id:
         return routeBuilder(
-          builder: (_) => const AddNameScreen(),
+          builder: (_) => BlocProvider.value(
+            value: BlocCache.getBloc<SignUpBloc>(),
+            child: const AddNameScreen(),
+          ),
         );
       case AddGenderScreen.id:
         return routeBuilder(
-          builder: (_) => const AddGenderScreen(),
+          builder: (_) => BlocProvider.value(
+            value: BlocCache.getBloc<SignUpBloc>(),
+            child: const AddGenderScreen(),
+          ),
         );
       case AddProfilePic.id:
         return routeBuilder(
-          builder: (_) => const AddProfilePic(),
+          builder: (_) => BlocProvider.value(
+            value: BlocCache.getBloc<SignUpBloc>(),
+            child: const AddProfilePic(),
+          ),
         );
       default:
         return routeBuilder(

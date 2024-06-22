@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/onboarding/widgets/onboarding_text_field.dart';
+import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
 import 'package:yap/features/sign_up/view/add_gender_screen.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
+import 'package:yap/utils/generics.dart';
 import 'package:yap/utils/text_input_formatters.dart';
+import 'package:yap/widgets/custom_snack_bar.dart';
 
 class AddNameScreen extends StatefulWidget {
   const AddNameScreen({super.key});
@@ -62,7 +67,42 @@ class _AddNameScreenState extends State<AddNameScreen> {
               onChanged: (value) => setState(() => enteredLastName = value),
               autofillHints: const [AutofillHints.familyName],
               onFieldSubmitted: (_) {
-                // TODO: update first & last name in bloc
+                if (isNullOrBlank(enteredFirstName)) {
+                  showErrorSnackBar('First name is required');
+                  return;
+                }
+
+                final isValidFn = checkStringContainsAlphanumerics(
+                  enteredFirstName!,
+                  allowedCharacters: [' '],
+                );
+                final isValidLn = checkStringContainsAlphanumerics(
+                  enteredLastName ?? '',
+                  allowedCharacters: [' '],
+                );
+
+                if (!isValidFn) {
+                  showErrorSnackBar(
+                    'First name can only contain alphanumerics!',
+                  );
+                  return;
+                }
+                if (!isValidLn) {
+                  showErrorSnackBar(
+                    'Last name can only contain alphanumerics!',
+                  );
+                  return;
+                }
+
+                final user = AuthBloc.getCurrentUser(context);
+
+                BlocProvider.of<SignUpBloc>(context).add(
+                  SignUpAddName(
+                    user.id,
+                    firstName: enteredFirstName!,
+                    lastName: enteredLastName,
+                  ),
+                );
 
                 Navigator.pushNamed(context, AddGenderScreen.id);
               },

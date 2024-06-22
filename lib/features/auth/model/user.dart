@@ -10,6 +10,7 @@ class User with _$User {
   const factory User({
     required int id,
     int? age,
+    String? gender,
     GradeStatus? gradeStatus,
     @JsonKey(
       readValue: _phoneNumberReadValue,
