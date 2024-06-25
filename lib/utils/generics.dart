@@ -232,3 +232,24 @@ String getInitials(String name) {
   }
   return result;
 }
+
+bool checkListEquals<T>(
+  List<T> list1,
+  List<T> list2, {
+  bool sortBeforeChecks = true,
+}) {
+  if (list1.length != list2.length) {
+    return false;
+  }
+
+  if (sortBeforeChecks) {
+    list1.sort();
+    list2.sort();
+  }
+
+  for (int i = 0; i < list1.length; i++) {
+    if (list1[i] != list2[i]) return false;
+  }
+
+  return true;
+}
