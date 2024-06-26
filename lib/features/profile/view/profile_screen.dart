@@ -26,64 +26,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           buildProfile(context),
           buildSuggestedUsers(),
           buildProductDetails(context),
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                DefaultTabController(
-                  length: 1,
-                  child: Column(
-                    children: [
-                      TabBar(
-                        labelPadding: const EdgeInsets.only(left: 20),
-                        tabAlignment: TabAlignment.start,
-                        isScrollable: true,
-                        dividerColor: context.tokens.surfaceSecondaryColor,
-                        labelStyle: context.textTheme.labelLarge?.copyWith(
-                          color: context.tokens.contentPrimaryColor,
-                        ),
-                        indicatorColor: context.tokens.contentPrimaryColor,
-                        splashFactory: NoSplash.splashFactory,
-                        overlayColor:
-                            WidgetStateProperty.all(Colors.transparent),
-                        tabs: const [Tab(text: 'top DRIPs')],
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: context.tokens.surfaceSecondaryColor,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              Text(
-                                '🧭',
-                                style: context.textTheme.labelMedium?.copyWith(
-                                  color: context.tokens.contentPrimaryColor,
-                                  fontSize: 24,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'always wanted to be friends with them',
-                                style: context.textTheme.labelMedium?.copyWith(
-                                  color: context.tokens.contentPrimaryColor,
-                                ),
-                              )
-                            ],
-                          ),
-                        ),
-                      )
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          )
+          buildDrips(context)
         ],
       ),
     );
@@ -416,6 +359,66 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ],
                 ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Padding buildDrips(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          DefaultTabController(
+            length: 1,
+            child: Column(
+              children: [
+                TabBar(
+                  labelPadding: const EdgeInsets.only(left: 20),
+                  tabAlignment: TabAlignment.start,
+                  isScrollable: true,
+                  dividerColor: context.tokens.surfaceSecondaryColor,
+                  labelStyle: context.textTheme.labelLarge?.copyWith(
+                    color: context.tokens.contentPrimaryColor,
+                  ),
+                  indicatorColor: context.tokens.contentPrimaryColor,
+                  splashFactory: NoSplash.splashFactory,
+                  overlayColor: WidgetStateProperty.all(Colors.transparent),
+                  tabs: const [Tab(text: 'top DRIPs')],
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: context.tokens.surfaceSecondaryColor,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        Text(
+                          '🧭',
+                          style: context.textTheme.labelMedium?.copyWith(
+                            color: context.tokens.contentPrimaryColor,
+                            fontSize: 24,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'always wanted to be friends with them',
+                          style: context.textTheme.labelMedium?.copyWith(
+                            color: context.tokens.contentPrimaryColor,
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+                )
               ],
             ),
           ),

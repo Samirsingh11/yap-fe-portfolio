@@ -36,7 +36,7 @@ class _CustomRouteBuilder extends MaterialPageRoute {
 }
 
 class RouteGenerator {
-  static const initialRoute = ProfileScreen.id;
+  static const initialRoute = SplashScreen.id;
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     MaterialPageRoute routeBuilder({
