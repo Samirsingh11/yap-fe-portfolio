@@ -57,6 +57,20 @@ class AppTheme {
         fontWeight: FontWeight.w600,
         height: 1.25,
       ),
+      labelMedium: TextStyle(
+        fontFamily: fontFamily,
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        height: 1.28,
+        letterSpacing: 0,
+      ),
+      labelSmall: TextStyle(
+        fontFamily: fontFamily,
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        height: 1.33,
+        letterSpacing: -0.12,
+      ),
       displayLarge: TextStyle(
         fontFamily: fontFamily,
         height: 1,
@@ -81,6 +95,12 @@ class AppTheme {
         TargetPlatform.values,
         value: (_) => const CupertinoPageTransitionsBuilder(),
       ),
+    ),
+    dividerTheme: const DividerThemeData(
+      thickness: 1,
+      indent: 0,
+      endIndent: 0,
+      color: Color(0xFFF7F7F7),
     ),
     extensions: {
       FigmaTokens._lightTheme(),

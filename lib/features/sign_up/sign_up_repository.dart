@@ -42,6 +42,7 @@ class SignUpRepository with BaseRepository {
 
     final data = {
       'verification_data': {
+        'type': type,
         'phone_number': phoneNumber,
         'otp': otp,
       },

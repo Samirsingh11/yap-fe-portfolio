@@ -1,26 +1,89 @@
 import 'package:flutter/material.dart';
 import 'package:yap/theme/theme_extensions.dart';
 
+enum GradientButtonType {
+  gradient,
+  compactAndRounded,
+  icon,
+}
+
 class GradientButton extends StatelessWidget {
   const GradientButton({
     super.key,
-    required this.text,
+    required String this.text,
     this.prefixIcon,
     required this.onTap,
     this.applyGradient = true,
-  });
+  }) : type = GradientButtonType.gradient;
 
-  final String text;
+  const GradientButton.compactAndRounded({
+    super.key,
+    required String this.text,
+    this.prefixIcon,
+    required this.onTap,
+    this.applyGradient = true,
+  }) : type = GradientButtonType.compactAndRounded;
+
+  const GradientButton.icon({
+    super.key,
+    required Widget icon,
+    required this.onTap,
+    this.applyGradient = true,
+  })  : prefixIcon = icon,
+        text = null,
+        type = GradientButtonType.icon;
+
+  final String? text;
   final Widget? prefixIcon;
   final bool applyGradient;
+  final GradientButtonType type;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final double radius = switch (type) {
+      GradientButtonType.gradient => 4,
+      GradientButtonType.compactAndRounded => 120,
+      GradientButtonType.icon => 69,
+    };
+
+    final double iconGap = switch (type) {
+      GradientButtonType.gradient => 8,
+      GradientButtonType.compactAndRounded => 4,
+      GradientButtonType.icon => 0,
+    };
+
+    final EdgeInsets padding = switch (type) {
+      GradientButtonType.gradient => const EdgeInsets.symmetric(
+          horizontal: 16,
+        ).copyWith(top: 16.5, bottom: 18.5),
+      GradientButtonType.compactAndRounded => applyGradient
+          ? const EdgeInsets.symmetric(
+              horizontal: 12,
+            ).copyWith(top: 8, bottom: 10)
+          : const EdgeInsets.symmetric(vertical: 10, horizontal: 24),
+      GradientButtonType.icon => EdgeInsets.zero,
+    };
+
+    final TextStyle? style = switch (type) {
+      GradientButtonType.gradient => context.textTheme.labelLarge?.copyWith(
+          color: applyGradient
+              ? context.tokens.staticWhite
+              : context.tokens.contentPrimaryColor,
+        ),
+      GradientButtonType.compactAndRounded =>
+        context.textTheme.labelMedium?.copyWith(
+          color: applyGradient
+              ? context.tokens.staticWhite
+              : context.tokens.contentTertiaryColor,
+        ),
+      GradientButtonType.icon => null,
+    };
+
     return Container(
       clipBehavior: Clip.hardEdge,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(radius),
         border: Border.all(
           width: 1,
           color: applyGradient
@@ -44,24 +107,15 @@ class GradientButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 16,
-          ).copyWith(top: 16.5, bottom: 18.5),
+          padding: padding,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (prefixIcon != null) ...{
                 prefixIcon!,
-                const SizedBox(width: 8),
+                SizedBox(width: iconGap),
               },
-              Text(
-                text,
-                style: context.textTheme.labelLarge?.copyWith(
-                  color: applyGradient
-                      ? context.tokens.staticWhite
-                      : context.tokens.contentPrimaryColor,
-                ),
-              ),
+              if (text != null) Text(text!, style: style),
             ],
           ),
         ),

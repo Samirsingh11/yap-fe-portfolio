@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_fgbg/flutter_fgbg.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:yap/features/onboarding/services/onboarding_contacts_service.dart';
 import 'package:yap/services/contacts_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/constants.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
 import 'package:yap/widgets/gradient_button.dart';
@@ -41,7 +43,8 @@ class _GrantContactsPermissionScreenState
   @override
   void initState() {
     (() async {
-      _isPermissionGranted = await ContactsService.isPermissionGranted();
+      _isPermissionGranted =
+          await ContactsService.isContactsPermissionGranted();
       if (_isPermissionGranted) {
         _onContactPermissionGranted();
       } else {
@@ -60,9 +63,11 @@ class _GrantContactsPermissionScreenState
     if (!_isOverlayLoading) setState(() => _isOverlayLoading = true);
 
     try {
-      // TODO: read contacts
       if (!mounted) return;
       widget.onPermissionGrant?.call(context);
+
+      await Future.delayed(Constants.screenTransitionDuration * 1.05);
+      OnBoardingContactsService.startReadingContacts();
     } catch (_) {
       _isHandled = false;
     }
@@ -75,7 +80,8 @@ class _GrantContactsPermissionScreenState
     return FGBGNotifier(
       onEvent: (event) async {
         if (event == FGBGType.foreground) {
-          _isPermissionGranted = await ContactsService.isPermissionGranted();
+          _isPermissionGranted =
+              await ContactsService.isContactsPermissionGranted();
           if (_isPermissionGranted) _onContactPermissionGranted();
         }
       },

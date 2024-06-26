@@ -1,8 +1,12 @@
 class Constants {
   static Duration otpExpirationDuration = const Duration(seconds: 30);
+  static const screenTransitionDuration = Duration(milliseconds: 600);
 
   static const firstNameLimit = 30;
   static const lastNameLimit = 30;
+
+  static const minImageAspectRatio = 0.5;
+  static const maxImageAspectRatio = 1.5;
 
   // ignore: unused_field
   static const _devApiBaseUrl = '_devApiBaseUrl';
@@ -25,4 +29,6 @@ class Constants {
   static late Duration? dioSendTimeoutS3Upload = const Duration(seconds: 60000);
   static late Duration? dioReceiveTimeoutS3Upload = Duration(seconds: 60000);
   static late bool useS3UploadSuccessChecks = true;
+  static late bool clearMemoryCacheOnImageLoadError = true;
+  static late bool useCachedImage = true;
 }
