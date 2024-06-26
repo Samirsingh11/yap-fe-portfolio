@@ -11,6 +11,7 @@ import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/logger.dart';
 import 'package:yap/utils/route_generator.dart';
+import 'package:yap/widgets/custom_cached_network_image.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,8 +28,19 @@ void main() async {
   runApp(const _MainApp());
 }
 
-class _MainApp extends StatelessWidget {
+class _MainApp extends StatefulWidget {
   const _MainApp();
+
+  @override
+  State<_MainApp> createState() => _MainAppState();
+}
+
+class _MainAppState extends State<_MainApp> {
+  @override
+  void initState() {
+    CustomCachedNetworkImage.initializeLogLevel();
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {

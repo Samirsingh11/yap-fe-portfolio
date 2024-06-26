@@ -8,6 +8,10 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
     required this.contentDisabledColor,
     required this.contentTagColor,
     required this.surfaceSecondaryColor,
+    required this.borderPrimary,
+    required this.shimmerBaseColor,
+    required this.shimmerHighlightColor,
+    required this.placeholderBgColor,
   })  : staticWhite = const Color(0xFFFFFFFF),
         staticBlack = const Color(0xFF000000);
 
@@ -25,6 +29,16 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
   final Color staticWhite;
   final Color staticBlack;
 
+  // border
+  final Color borderPrimary;
+
+  // shimmer
+  final Color shimmerBaseColor;
+  final Color shimmerHighlightColor;
+
+  // random
+  final Color placeholderBgColor;
+
   factory FigmaTokens._lightTheme() => const FigmaTokens._(
         contentPrimaryColor: Color(0xFF171717),
         contentTertiaryColor: Color(0xFF717171),
@@ -32,6 +46,10 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
         contentDisabledColor: Color(0xFFDDDDDD),
         contentTagColor: Color(0xFF2495E0),
         surfaceSecondaryColor: Color(0xFFF7F7F7),
+        borderPrimary: Color(0xFFF7F7F7),
+        shimmerBaseColor: Color(0xFFF4F4F4),
+        shimmerHighlightColor: Colors.white,
+        placeholderBgColor: Color(0xFFF7F7F7),
       );
 
   factory FigmaTokens._darkTheme() => FigmaTokens._lightTheme();
@@ -42,7 +60,12 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
     Color? contentTertiaryColor,
     Color? contentAccentColor,
     Color? contentDisabledColor,
+    Color? contentTagColor,
     Color? surfaceSecondaryColor,
+    Color? borderPrimary,
+    Color? shimmerBaseColor,
+    Color? shimmerHighlightColor,
+    Color? placeholderBgColor,
   }) {
     return FigmaTokens._(
       contentPrimaryColor: contentPrimaryColor ?? this.contentPrimaryColor,
@@ -52,6 +75,11 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
       contentTagColor: contentTagColor ?? this.contentTagColor,
       surfaceSecondaryColor:
           surfaceSecondaryColor ?? this.surfaceSecondaryColor,
+      borderPrimary: borderPrimary ?? this.borderPrimary,
+      shimmerBaseColor: shimmerBaseColor ?? this.shimmerBaseColor,
+      shimmerHighlightColor:
+          shimmerHighlightColor ?? this.shimmerHighlightColor,
+      placeholderBgColor: placeholderBgColor ?? this.placeholderBgColor,
     );
   }
 
@@ -91,6 +119,26 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
       surfaceSecondaryColor: Color.lerp(
         surfaceSecondaryColor,
         other.surfaceSecondaryColor,
+        t,
+      )!,
+      borderPrimary: Color.lerp(
+        borderPrimary,
+        other.borderPrimary,
+        t,
+      )!,
+      shimmerBaseColor: Color.lerp(
+        shimmerBaseColor,
+        other.shimmerBaseColor,
+        t,
+      )!,
+      shimmerHighlightColor: Color.lerp(
+        shimmerHighlightColor,
+        other.shimmerHighlightColor,
+        t,
+      )!,
+      placeholderBgColor: Color.lerp(
+        placeholderBgColor,
+        other.placeholderBgColor,
         t,
       )!,
     );

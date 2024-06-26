@@ -41,3 +41,7 @@ extension MyThemeExtension on ThemeData {
 
   SnackBarStyle get snackBarStyle => extension<SnackBarStyle>()!;
 }
+
+extension ColorX on Color {
+  ColorFilter? get srcInColorFilter => ColorFilter.mode(this, BlendMode.srcIn);
+}

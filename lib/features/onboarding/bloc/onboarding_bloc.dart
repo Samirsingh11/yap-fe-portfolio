@@ -32,6 +32,8 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       data['grade_status'] = event.gradeStatus!.name;
     }
     if (event.institution != null) data['institution'] = event.institution!.id;
+    if (event.latitude != null) data['lat'] = event.latitude;
+    if (event.longitude != null) data['long'] = event.longitude;
 
     emit(OnboardingLoaded(data: data));
   }

@@ -53,6 +53,16 @@ class EnterAgeScreen extends StatelessWidget {
                       GrantLocationPermissionScreen.id,
                       arguments: {
                         'onPermissionGrant': (context, latitude, longitude) {
+                          BlocProvider.of<OnboardingBloc>(
+                            context,
+                            listen: false,
+                          ).add(
+                            OnboardingUpdate(
+                              latitude: latitude,
+                              longitude: longitude,
+                            ),
+                          );
+
                           Navigator.pushReplacementNamed(
                             context,
                             EnterGradeScreen.id,
