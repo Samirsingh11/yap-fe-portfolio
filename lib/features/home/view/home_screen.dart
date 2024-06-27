@@ -57,9 +57,8 @@ class _HomeScreenState extends State<HomeScreen> {
           CenteredTabBarChild(
             title: 'yap',
             backgroundColor: Colors.blue,
-            titleSelectedColor: Theme.of(context).tokens.staticWhite,
-            titleUnselectedColor:
-                Theme.of(context).tokens.staticWhite.withOpacity(0.5),
+            titleSelectedColor: context.tokens.staticWhite,
+            titleUnselectedColor: context.tokens.staticWhite.withOpacity(0.5),
             builder: (_) => const Center(child: Text('yap')),
           ),
           CenteredTabBarChild(
