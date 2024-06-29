@@ -91,6 +91,14 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
                   ],
                 ),
               ),
+              GradientButton(
+                text: 'high school',
+                applyGradient: false,
+                onTap: () => setState(() {
+                  _selectedGrade = null;
+                  _showYears = false;
+                }),
+              )
             } else ...{
               ...{
                 GradeStatus.grade9,
