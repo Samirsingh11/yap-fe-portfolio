@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_fgbg/flutter_fgbg.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:permission_handler/permission_handler.dart'
+    as PermissionHandler;
 import 'package:yap/services/location_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/generics.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
 import 'package:yap/widgets/gradient_button.dart';
@@ -88,6 +91,14 @@ class _GrantLocationPermissionScreenState
         updateLocation: (location) => widget.onPermissionGrant
             ?.call(context, location.latitude, location.longitude),
       );
+
+      final handledPermission = await handlePermission(
+          PermissionHandler.Permission.notification,
+          openAppSettingsIfRequired: true);
+
+      if (handledPermission) {
+        await initializeFcmToken();
+      }
 
       if (!mounted) return;
     } catch (_) {

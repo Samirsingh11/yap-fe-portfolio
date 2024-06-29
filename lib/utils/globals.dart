@@ -10,6 +10,8 @@ class Globals {
 
   static String? lastAuthenticatedUserId;
 
+  static String? fcmToken;
+
   static bool isAppInForeground = true;
 
   static final navigatorKey = GlobalKey<NavigatorState>();

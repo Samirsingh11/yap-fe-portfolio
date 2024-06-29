@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:firebase_notifications_handler/firebase_notifications_handler.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -15,6 +16,7 @@ import 'package:yap/features/sign_up/view/add_gender_screen.dart';
 import 'package:yap/features/sign_up/view/add_name_screen.dart';
 import 'package:yap/features/sign_up/view/add_profile_pic.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
 
 import 'constants.dart';
@@ -100,6 +102,24 @@ Future<bool> requestPhotosPermission({
   );
 }
 
+Future<String?> initializeFcmToken() async {
+  try {
+    Globals.fcmToken ??=
+        await FirebaseNotificationsHandler.initializeFcmToken();
+
+    return Globals.fcmToken;
+  } catch (e, s) {
+    handleError(
+      e,
+      stackTrace: s,
+      id: 'initializeFcmToken',
+      showSnackBar: false,
+    );
+  }
+
+  return null;
+}
+
 Future<bool> handlePermission(
   Permission permission, {
   bool openAppSettingsIfRequired = true,
@@ -107,6 +127,7 @@ Future<bool> handlePermission(
   try {
     if (Platform.isIOS) {
       final currStatus = await permission.status;
+
       if (currStatus.isPermanentlyDenied) {
         if (openAppSettingsIfRequired) {
           openAppSettings();
