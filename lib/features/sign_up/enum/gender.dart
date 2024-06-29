@@ -64,4 +64,15 @@ enum Gender {
         return 'assets/images/non_binary.png';
     }
   }
+
+  String get inboxAssetPath {
+    switch (this) {
+      case Gender.boy:
+        return 'assets/images/boy.png';
+      case Gender.girl:
+        return 'assets/images/girl.png';
+      case Gender.nonbinary:
+        return 'assets/images/non_binary.png';
+    }
+  }
 }

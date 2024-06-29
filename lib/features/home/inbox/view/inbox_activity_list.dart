@@ -1,0 +1,108 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
+import 'package:yap/features/home/inbox/widgets/inbox_activity_tile.dart';
+import 'package:yap/features/home/yap_scroll_controllers.dart';
+import 'package:yap/widgets/custom_loader.dart';
+
+class InboxActivityList extends StatefulWidget {
+  const InboxActivityList({super.key});
+
+  @override
+  State<InboxActivityList> createState() => _InboxActivityListState();
+}
+
+class _InboxActivityListState extends State<InboxActivityList> {
+  @override
+  void setState(VoidCallback fn) {
+    if (mounted) super.setState(fn);
+  }
+
+  bool _loadMoreError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _registerListener();
+  }
+
+  void _registerListener() {
+    final scrollController = YapScrollControllers.inboxActivities.controller;
+
+    scrollController.addListener(() {
+      final pos = scrollController.position;
+
+      if (pos.userScrollDirection == ScrollDirection.reverse &&
+          pos.pixels > pos.maxScrollExtent &&
+          _loadMoreError) {
+        setState(() => _loadMoreError = false);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<InboxActivityBloc, InboxActivityState>(
+      listener: (context, state) {
+        if (state is InboxActivityFailure ||
+            state is InboxActivityLoaded && state.isFromLoadMoreError) {
+          if (!_loadMoreError) {
+            Future.delayed(
+              const Duration(milliseconds: 100),
+              () => setState(() => _loadMoreError = true),
+            );
+          }
+        }
+      },
+      child: BlocBuilder<InboxActivityBloc, InboxActivityState>(
+        builder: (context, state) {
+          final response = (state as InboxActivityLoaded).activities;
+
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: CustomScrollView(
+              controller: YapScrollControllers.inboxActivities.controller,
+              slivers: [
+                CupertinoSliverRefreshControl(
+                  onRefresh: () async {
+                    final bloc = BlocProvider.of<InboxActivityBloc>(context);
+                    bloc.add(const InboxActivityInitialize());
+                  },
+                  builder: (_, __, ___, ____, _____) => const CustomLoader(),
+                ),
+                SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      if (index.isOdd) {
+                        return const SizedBox(height: 12);
+                      }
+
+                      index ~/= 2;
+
+                      if (response.hasMore && index == response.length) {
+                        BlocProvider.of<InboxActivityBloc>(
+                          context,
+                          listen: false,
+                        ).add(InboxActivityLoadMore(response));
+
+                        return const CustomLoader();
+                      }
+
+                      return InboxActivityTile(activity: response[index]);
+                    },
+                    childCount: response.length * 2 -
+                        1 +
+                        (response.hasMore && !state.isFromLoadMoreError
+                            ? 2
+                            : 0),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

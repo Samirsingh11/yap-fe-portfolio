@@ -14,11 +14,13 @@ class ProfileScreen extends StatefulWidget {
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
-class _ProfileScreenState extends State<ProfileScreen> {
+class _ProfileScreenState extends State<ProfileScreen>
+    with AutomaticKeepAliveClientMixin<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
+    super.build(context);
+
     return Scaffold(
-      appBar: AppBar(),
       body: ListView(
         shrinkWrap: true,
         padding: const EdgeInsets.symmetric(vertical: 12),
@@ -409,10 +411,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          'always wanted to be friends with them',
-                          style: context.textTheme.labelMedium?.copyWith(
-                            color: context.tokens.contentPrimaryColor,
+                        Expanded(
+                          child: Text(
+                            'always wanted to be friends with them',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.textTheme.labelMedium?.copyWith(
+                              color: context.tokens.contentPrimaryColor,
+                            ),
                           ),
                         )
                       ],
@@ -426,4 +432,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
+
+  @override
+  bool get wantKeepAlive => true;
 }

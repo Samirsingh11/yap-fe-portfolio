@@ -1,4 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
+import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
+import 'package:yap/features/home/inbox/inbox_repository.dart';
 import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
 import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
 
@@ -13,6 +16,10 @@ class BlocCache {
   static final _blocReferences = <Type, Bloc Function()>{
     OnboardingBloc: () => OnboardingBloc(),
     SignUpBloc: () => SignUpBloc(),
+    InboxActivityBloc: () =>
+        InboxActivityBloc(FakeInboxRepositoryImpl.instance),
+    InboxNotificationBloc: () =>
+        InboxNotificationBloc(FakeInboxRepositoryImpl.instance),
   };
 
   static Future<void> clearBlocs() async {

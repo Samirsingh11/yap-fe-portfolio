@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yap/features/add/view/add_friend_screen.dart';
+import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
+import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
+import 'package:yap/features/home/inbox/view/inbox_screen.dart';
+import 'package:yap/features/profile/view/profile_screen.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/widgets/centered_tab_bar.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -48,11 +55,21 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           CenteredTabBarChild(
             title: 'add+',
-            builder: (_) => const Center(child: Text('add+')),
+            builder: (_) => const AddFriendScreen(),
           ),
           CenteredTabBarChild(
             title: 'inbox',
-            builder: (_) => const Center(child: Text('inbox')),
+            builder: (_) => MultiBlocProvider(
+              providers: [
+                BlocProvider.value(
+                  value: BlocCache.getBloc<InboxActivityBloc>(),
+                ),
+                BlocProvider.value(
+                  value: BlocCache.getBloc<InboxNotificationBloc>(),
+                ),
+              ],
+              child: const InboxScreen(),
+            ),
           ),
           CenteredTabBarChild(
             title: 'yap',
@@ -63,7 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           CenteredTabBarChild(
             title: 'profile',
-            builder: (_) => const Center(child: Text('profile+')),
+            builder: (_) => const ProfileScreen(),
           ),
           CenteredTabBarChild(
             title: 'settings',

@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:timeago/timeago.dart' as timeago;
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/home/view/home_screen.dart';
 import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
@@ -15,6 +16,8 @@ import 'package:yap/features/sign_up/view/add_name_screen.dart';
 import 'package:yap/features/sign_up/view/add_profile_pic.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
+
+import 'constants.dart';
 
 bool isNullOrBlank(String? data) => data?.trim().isEmpty ?? true;
 
@@ -252,4 +255,48 @@ bool checkListEquals<T>(
   }
 
   return true;
+}
+
+Duration getScrollDuration(ScrollController controller) {
+  const minScrollDuration = Duration(milliseconds: 250);
+  const defaultScrollDuration = Duration(milliseconds: 500);
+  const maxScrollDuration = Duration(seconds: 1, milliseconds: 500);
+
+  double scrollOffsetRatio = 1;
+
+  try {
+    if (controller.positions.isNotEmpty) {
+      final scrollOffset = controller.offset;
+      final maxScrollOffset = controller.position.maxScrollExtent;
+      scrollOffsetRatio =
+          maxScrollOffset == 0 ? 0 : scrollOffset / maxScrollOffset;
+    }
+
+    final duration = defaultScrollDuration * scrollOffsetRatio;
+    final scrollDuration = duration < minScrollDuration
+        ? minScrollDuration
+        : duration > maxScrollDuration
+            ? maxScrollDuration
+            : duration;
+
+    return scrollDuration;
+  } catch (_) {
+    return defaultScrollDuration;
+  }
+}
+
+DateTime getServerTimestamp() {
+  final now = DateTime.now();
+  return now.add(Constants.serverTimestampAndDeviceTimeDifference);
+}
+
+String getTimeStamp(String timeStamp) {
+  final time = DateTime.parse(timeStamp);
+  final result = timeago.format(
+    time,
+    locale: 'en_short',
+    clock: getServerTimestamp(),
+  );
+
+  return result.replaceFirst('~', '');
 }
