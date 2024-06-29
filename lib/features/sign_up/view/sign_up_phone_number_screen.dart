@@ -64,6 +64,13 @@ class _SignUpPhoneNumberScreenState extends State<SignUpPhoneNumberScreen> {
                     onChanged: (contact) {
                       if (contact.length == 10) {
                         // TODO: set contact to bloc
+                        Navigator.pushNamed(
+                          context,
+                          SignUpVerifyOtpScreen.id,
+                          arguments: {
+                            'phoneNumber': _phoneNumberController.text,
+                          },
+                        );
                       }
                     },
                   ),
