@@ -12,18 +12,13 @@ class SuggestedUser with _$SuggestedUser {
     required int id,
     String? firstName,
     String? lastName,
-    double? number,
     String? profilePic,
     String? subtitle,
     String? title,
-    String? hintName,
+    String? initials,
   }) = _SuggestedUser;
 
-  String get name =>
-      title ??
-      (number != null
-          ? number.toString()
-          : '${firstName ?? ''} ${lastName ?? ''}');
+  String get name => title ?? '${firstName ?? ''} ${lastName ?? ''}';
 
   factory SuggestedUser.fromJson(Map<String, dynamic> json) =>
       _$SuggestedUserFromJson(json);

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:yap/features/add/model/add_friend_reponse.dart';
-import 'package:yap/features/add/model/suggested_user.dart';
+import 'package:yap/features/home/add/model/add_friend_response.dart';
+import 'package:yap/features/home/add/model/suggested_user.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
@@ -23,6 +23,7 @@ class SuggestedUserTile extends StatelessWidget {
       leading: CustomCachedNetworkImage(
         url: null,
         name: user.name,
+        initials: user.initials,
         isCircle: true,
         width: 40,
         height: 40,

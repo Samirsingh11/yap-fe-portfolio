@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:yap/features/add/view/add_friend_screen.dart';
+import 'package:yap/features/home/add/view/add_friend_screen.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
 import 'package:yap/features/home/inbox/view/inbox_screen.dart';
-import 'package:yap/features/profile/view/profile_screen.dart';
+import 'package:yap/features/home/profile/view/profile_screen.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/widgets/centered_tab_bar.dart';

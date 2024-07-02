@@ -8,7 +8,7 @@ import 'package:yap/features/onboarding/view/enter_grade_screen.dart';
 import 'package:yap/features/onboarding/view/grant_contacts_permission_screen.dart';
 import 'package:yap/features/onboarding/view/grant_location_permission_screen.dart';
 import 'package:yap/features/onboarding/view/pick_institution_screen.dart';
-import 'package:yap/features/profile/view/profile_screen.dart';
+import 'package:yap/features/home/profile/view/profile_screen.dart';
 import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
 import 'package:yap/features/sign_up/view/add_gender_screen.dart';
 import 'package:yap/features/sign_up/view/add_name_screen.dart';

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:yap/features/add/add_friends_repository.dart';
-import 'package:yap/features/add/model/add_friend_reponse.dart';
-import 'package:yap/features/add/widgets/suggested_user_tile.dart';
+import 'package:yap/features/home/add/add_friends_repository.dart';
+import 'package:yap/features/home/add/model/add_friend_response.dart';
+import 'package:yap/features/home/add/widgets/suggested_user_tile.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/services/contacts_service.dart';

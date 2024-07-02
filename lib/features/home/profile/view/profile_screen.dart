@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:yap/features/profile/widgets/suggested_user_tile.dart';
+import 'package:yap/features/home/profile/widgets/suggested_user_tile.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';

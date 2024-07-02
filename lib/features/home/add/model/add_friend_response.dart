@@ -1,4 +1,4 @@
-import 'package:yap/features/add/model/suggested_user.dart';
+import 'package:yap/features/home/add/model/suggested_user.dart';
 import 'package:yap/utils/paginated_model.dart';
 
 enum AddFriendResponseButtonType {
