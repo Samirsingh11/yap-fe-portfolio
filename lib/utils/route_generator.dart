@@ -123,7 +123,9 @@ class RouteGenerator {
         );
       case HomeScreen.id:
         return routeBuilder(
-          builder: (_) => const HomeScreen(),
+          builder: (_) => HomeScreen(
+            key: HomeScreen.updateScreenKey(),
+          ),
         );
       case AddNameScreen.id:
         return routeBuilder(

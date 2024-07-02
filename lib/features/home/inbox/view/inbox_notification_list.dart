@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
 import 'package:yap/features/home/inbox/model/inbox_notification.dart';
 import 'package:yap/features/home/inbox/widgets/inbox_notification_tile.dart';
+import 'package:yap/features/home/view/home_screen.dart';
 import 'package:yap/features/home/yap_scroll_controllers.dart';
 import 'package:yap/widgets/custom_loader.dart';
 
@@ -117,6 +118,16 @@ class _InboxNotificationListState extends State<InboxNotificationList> {
         ),
       InboxNotificationType.notif => InboxNotifNotificationTile(
           notification: inbox as InboxNotifNotification,
+          onTap: () {
+            if (inbox.seen) return;
+
+            BlocProvider.of<InboxNotificationBloc>(
+              context,
+              listen: false,
+            ).add(InboxNotificationMarkRead(inbox.id));
+
+            HomeScreen.currentScreenKey.currentState?.onSwitch(0);
+          },
         ),
     };
   }

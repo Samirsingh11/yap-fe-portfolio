@@ -19,7 +19,7 @@ class InboxActivityLoadMore extends InboxActivityEvent {
 }
 
 class InboxActivityUpdate extends InboxActivityEvent {
-  final String id;
+  final int id;
   final InboxActivity updatedInbox;
 
   const InboxActivityUpdate({
@@ -29,13 +29,13 @@ class InboxActivityUpdate extends InboxActivityEvent {
 }
 
 class InboxActivityMarkRead extends InboxActivityEvent {
-  final String id;
+  final int id;
 
   const InboxActivityMarkRead(this.id);
 }
 
 class InboxActivityAddFirstLetter extends InboxActivityEvent {
-  final String id;
+  final int id;
   final String firstLetter;
 
   const InboxActivityAddFirstLetter(this.id, this.firstLetter);

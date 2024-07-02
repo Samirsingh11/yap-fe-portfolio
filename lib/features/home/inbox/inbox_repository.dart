@@ -9,13 +9,13 @@ abstract class InboxRepository {
     String? paginationKey,
   });
 
-  Future<void> markReadActivity(String id);
+  Future<void> markReadActivity(int id);
 
   Future<PaginationModel<InboxNotification>> getInboxNotification({
     String? paginationKey,
   });
 
-  Future<void> markReadNotification(String id);
+  Future<void> markReadNotification(int id);
 }
 
 class FakeInboxRepositoryImpl extends InboxRepository with BaseRepository {
@@ -50,7 +50,7 @@ class FakeInboxRepositoryImpl extends InboxRepository with BaseRepository {
   }
 
   @override
-  Future<void> markReadActivity(String id) async {}
+  Future<void> markReadActivity(int id) async {}
 
   @override
   Future<PaginationModel<InboxNotification>> getInboxNotification(
@@ -60,7 +60,7 @@ class FakeInboxRepositoryImpl extends InboxRepository with BaseRepository {
     final activityData = List<InboxNotification>.generate(
       10,
       (index) => InboxNotification.activity(
-        id: index,
+        id: 2 * index,
         hintTextGender: index.isOdd ? Gender.girl : Gender.boy,
         creationDatetime: DateTime.now().toIso8601String(),
         title: '{0} received',
@@ -75,7 +75,7 @@ class FakeInboxRepositoryImpl extends InboxRepository with BaseRepository {
     final notifData = List<InboxNotification>.generate(
       10,
       (index) => InboxNotification.notif(
-        id: index,
+        id: 2 * index + 1,
         creationDatetime: DateTime.now().toIso8601String(),
         title: '{0}, {1} and 13 others joined your school',
         subTitle: '',
@@ -100,7 +100,7 @@ class FakeInboxRepositoryImpl extends InboxRepository with BaseRepository {
   }
 
   @override
-  Future<void> markReadNotification(String id) async {}
+  Future<void> markReadNotification(int id) async {}
 }
 
 class InboxRepositoryImpl extends InboxRepository with BaseRepository {
@@ -133,7 +133,7 @@ class InboxRepositoryImpl extends InboxRepository with BaseRepository {
   }
 
   @override
-  Future<void> markReadActivity(String id) async {
+  Future<void> markReadActivity(int id) async {
     await dio.patch(
       '/activities/seen',
       queryParameters: {'id': id},
@@ -163,7 +163,7 @@ class InboxRepositoryImpl extends InboxRepository with BaseRepository {
   }
 
   @override
-  Future<void> markReadNotification(String id) async {
+  Future<void> markReadNotification(int id) async {
     await dio.patch(
       '/notifications/seen',
       queryParameters: {'id': id},

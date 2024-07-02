@@ -10,10 +10,22 @@ import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/widgets/centered_tab_bar.dart';
 
+typedef HomeScreenKeyGetter = GlobalKey<_HomeScreenState>;
+
 class HomeScreen extends StatefulWidget {
   static const id = 'HomeScreen';
 
   const HomeScreen({super.key});
+
+  static HomeScreenKeyGetter? _screenKey;
+
+  static HomeScreenKeyGetter updateScreenKey() {
+    _screenKey = GlobalKey<_HomeScreenState>();
+    return _screenKey!;
+  }
+
+  static HomeScreenKeyGetter get currentScreenKey =>
+      _screenKey ??= GlobalKey<_HomeScreenState>();
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -26,6 +38,11 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   int _selectedIndex = 2;
+
+  void onSwitch(int index) {
+    _selectedIndex = index;
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,10 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
       extendBodyBehindAppBar: true,
       body: CenteredTabBar(
         defaultSelectedIndex: _selectedIndex,
-        onSwitch: (index) {
-          _selectedIndex = index;
-          setState(() {});
-        },
+        onSwitch: onSwitch,
         children: [
           CenteredTabBarChild(
             title: 'add+',

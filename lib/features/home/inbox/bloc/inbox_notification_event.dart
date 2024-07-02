@@ -19,7 +19,7 @@ class InboxNotificationLoadMore extends InboxNotificationEvent {
 }
 
 class InboxNotificationUpdate extends InboxNotificationEvent {
-  final String id;
+  final int id;
   final InboxNotification updatedInbox;
 
   const InboxNotificationUpdate({
@@ -29,7 +29,7 @@ class InboxNotificationUpdate extends InboxNotificationEvent {
 }
 
 class InboxNotificationMarkRead extends InboxNotificationEvent {
-  final String id;
+  final int id;
 
   const InboxNotificationMarkRead(this.id);
 }

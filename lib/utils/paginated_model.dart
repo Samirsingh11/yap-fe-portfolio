@@ -251,7 +251,7 @@ class PaginationModel<T> {
   }
 
   bool updateItemWithId(
-    String id, {
+    int id, {
     required T Function(T) updater,
   }) {
     final index = data.indexWhere((e) => idGetter(e) == id);

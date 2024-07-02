@@ -252,9 +252,12 @@ class _ProfileScreenState extends State<ProfileScreen>
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            const SizedBox(width: 12),
-            for (int i = 0; i < 5; i++) const SuggestedUserTile(),
-            const SizedBox(width: 12),
+            const SizedBox(width: 20),
+            for (int i = 0; i < 5; i++) ...{
+              const SuggestedUserTile(),
+              const SizedBox(width: 12),
+            },
+            const SizedBox(width: 8),
           ],
         ),
       ),
