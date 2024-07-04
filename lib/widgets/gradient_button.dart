@@ -105,7 +105,7 @@ class GradientButton extends StatelessWidget {
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(radius),
         child: Padding(
           padding: padding,
           child: Row(
