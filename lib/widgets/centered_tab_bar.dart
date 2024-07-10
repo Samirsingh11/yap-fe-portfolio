@@ -3,6 +3,7 @@ import 'package:yap/theme/theme_extensions.dart';
 
 class CenteredTabBarChild {
   final String title;
+  final bool builderCoversFullScreen;
   final Widget Function(BuildContext) builder;
   final Color? backgroundColor;
   final Color? titleSelectedColor;
@@ -11,6 +12,7 @@ class CenteredTabBarChild {
   const CenteredTabBarChild({
     required this.title,
     required this.builder,
+    this.builderCoversFullScreen = false,
     this.backgroundColor,
     this.titleSelectedColor,
     this.titleUnselectedColor,
@@ -28,6 +30,9 @@ class CenteredTabBar extends StatefulWidget {
   final int? defaultSelectedIndex;
   final List<CenteredTabBarChild> children;
   final void Function(int)? onSwitch;
+
+  static double getTopPadding(BuildContext context) =>
+      MediaQuery.paddingOf(context).top + 46;
 
   @override
   State<CenteredTabBar> createState() => _CenteredTabBarState();
@@ -176,13 +181,18 @@ class _CenteredTabBarState extends State<CenteredTabBar> {
           physics: const NeverScrollableScrollPhysics(),
           controller: _pageController,
           itemCount: widget.children.length,
-          itemBuilder: (context, index) => Material(
-            color: widget.children[index].backgroundColor,
-            child: Padding(
-              padding: EdgeInsets.only(top: padding.top + 46),
-              child: widget.children[index].builder(context),
-            ),
-          ),
+          itemBuilder: (context, index) =>
+              widget.children[index].builderCoversFullScreen
+                  ? widget.children[index].builder(context)
+                  : Material(
+                      color: widget.children[index].backgroundColor,
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          top: CenteredTabBar.getTopPadding(context),
+                        ),
+                        child: widget.children[index].builder(context),
+                      ),
+                    ),
         ),
         ...tabWidgets,
       ],

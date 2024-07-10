@@ -6,6 +6,8 @@ import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
 import 'package:yap/features/home/inbox/view/inbox_screen.dart';
 import 'package:yap/features/home/profile/view/profile_screen.dart';
+import 'package:yap/features/home/questions/view/questions_screen.dart';
+import 'package:yap/features/home/settings/view/settings_screen.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/widgets/centered_tab_bar.dart';
@@ -24,8 +26,7 @@ class HomeScreen extends StatefulWidget {
     return _screenKey!;
   }
 
-  static HomeScreenKeyGetter get currentScreenKey =>
-      _screenKey ??= GlobalKey<_HomeScreenState>();
+  static HomeScreenKeyGetter get currentScreenKey => _screenKey ??= GlobalKey<_HomeScreenState>();
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -52,13 +53,10 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: Colors.transparent,
         automaticallyImplyLeading: false,
         systemOverlayStyle: SystemUiOverlayStyle(
-          statusBarBrightness:
-              _selectedIndex == 2 ? Brightness.dark : Brightness.light,
+          statusBarBrightness: _selectedIndex == 2 ? Brightness.dark : Brightness.light,
           statusBarColor: Colors.transparent,
-          statusBarIconBrightness:
-              _selectedIndex == 2 ? Brightness.light : Brightness.dark,
-          systemNavigationBarIconBrightness:
-              _selectedIndex == 2 ? Brightness.dark : Brightness.light,
+          statusBarIconBrightness: _selectedIndex == 2 ? Brightness.light : Brightness.dark,
+          systemNavigationBarIconBrightness: _selectedIndex == 2 ? Brightness.dark : Brightness.light,
           systemNavigationBarDividerColor: Colors.transparent,
         ),
       ),
@@ -90,7 +88,8 @@ class _HomeScreenState extends State<HomeScreen> {
             backgroundColor: Colors.blue,
             titleSelectedColor: context.tokens.staticWhite,
             titleUnselectedColor: context.tokens.staticWhite.withOpacity(0.5),
-            builder: (_) => const Center(child: Text('yap')),
+            builderCoversFullScreen: true,
+            builder: (_) => const QuestionsScreen(),
           ),
           CenteredTabBarChild(
             title: 'profile',
@@ -98,7 +97,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           CenteredTabBarChild(
             title: 'settings',
-            builder: (_) => const Center(child: Text('settings+')),
+            builder: (_) => const SettingsScreen(),
           ),
         ],
       ),
