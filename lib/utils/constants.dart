@@ -8,11 +8,14 @@ class Constants {
   static const minImageAspectRatio = 0.5;
   static const maxImageAspectRatio = 1.5;
 
+  static const tncLink = 'https://portfolio.example.invalid/terms';
+  static const privacyPolicyLink = 'https://portfolio.example.invalid/privacy-policy';
+
   // ignore: unused_field
   static const _devApiBaseUrl = '_devApiBaseUrl';
 
   // ignore: unused_field
-  static const _productionApiBaseUrl = '_productionApiBaseUrl';
+  static const _productionApiBaseUrl = 'http://localhost:3001';
 
   static const apiBaseUrl = _productionApiBaseUrl;
 
