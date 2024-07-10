@@ -11,6 +11,7 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
     required this.surfacePrimaryColor,
     required this.surfacePrimaryInvertedColor,
     required this.surfaceSecondaryColor,
+    required this.surfaceTertiaryColor,
     required this.borderPrimary,
     required this.shimmerBaseColor,
     required this.shimmerHighlightColor,
@@ -31,6 +32,7 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
   final Color surfacePrimaryColor;
   final Color surfacePrimaryInvertedColor;
   final Color surfaceSecondaryColor;
+  final Color surfaceTertiaryColor;
 
   // static
   final Color staticWhite;
@@ -57,6 +59,7 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
         surfacePrimaryColor: Color(0xFFFFFFFF),
         surfacePrimaryInvertedColor: Color(0xFF171717),
         surfaceSecondaryColor: Color(0xFFF7F7F7),
+        surfaceTertiaryColor: Color(0xFFDDDDDD),
         borderPrimary: Color(0xFFF7F7F7),
         shimmerBaseColor: Color(0xFFF4F4F4),
         shimmerHighlightColor: Colors.white,
@@ -77,6 +80,7 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
     Color? surfacePrimaryColor,
     Color? surfacePrimaryInvertedColor,
     Color? surfaceSecondaryColor,
+    Color? surfaceTertiaryColor,
     Color? borderPrimary,
     Color? shimmerBaseColor,
     Color? shimmerHighlightColor,
@@ -96,6 +100,7 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
           surfacePrimaryInvertedColor ?? this.surfacePrimaryInvertedColor,
       surfaceSecondaryColor:
           surfaceSecondaryColor ?? this.surfaceSecondaryColor,
+      surfaceTertiaryColor: surfaceTertiaryColor ?? this.surfaceTertiaryColor,
       borderPrimary: borderPrimary ?? this.borderPrimary,
       shimmerBaseColor: shimmerBaseColor ?? this.shimmerBaseColor,
       shimmerHighlightColor:
@@ -158,6 +163,8 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
         other.surfaceSecondaryColor,
         t,
       )!,
+      surfaceTertiaryColor:
+          Color.lerp(surfaceTertiaryColor, other.surfaceTertiaryColor, t)!,
       borderPrimary: Color.lerp(
         borderPrimary,
         other.borderPrimary,

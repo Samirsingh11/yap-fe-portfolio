@@ -4,6 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_fgbg/flutter_fgbg.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/home/add/bloc/users_bloc.dart';
+import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
+import 'package:yap/features/onboarding/onboarding_repository.dart';
+import 'package:yap/features/relations/bloc/relations_bloc.dart';
 import 'package:yap/services/hive_storage.dart';
 import 'package:yap/services/local_storage.dart';
 import 'package:yap/theme/app_theme.dart';
@@ -56,6 +60,15 @@ class _MainAppState extends State<_MainApp> {
           providers: [
             BlocProvider(
               create: (_) => AuthBloc(AuthRepository.instance),
+            ),
+            BlocProvider(
+              create: (_) => OnboardingBloc(),
+            ),
+            BlocProvider(
+              create: (_) => RelationsBloc(),
+            ),
+            BlocProvider(
+              create: (_) => UsersBloc(),
             ),
           ],
           child: MaterialApp(

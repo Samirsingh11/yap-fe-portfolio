@@ -20,39 +20,61 @@ class OnboardingRepository with BaseRepository {
     String? query,
     int? paginationKey,
   }) async {
-    // final res = await dio.get(
-    //   '/search/insti',
-    //   queryParameters: {
-    //     'latitude': latitude,
-    //     'longitude': longitude,
-    //     'grade_status': gradeStatus.name,
-    //     if (query != null) 'query': query,
-    //     if (paginationKey != null) 'pagination_key': paginationKey
-    //   },
-    // );
+    try {
+      final res = await dio.post(
+        '/search/insti',
+        data: {
+          'latitude': latitude,
+          'longitude': longitude,
+          'grade_status': gradeStatus.name,
+          if (query != null) 'query': query,
+          if (paginationKey != null) 'pagination_key': paginationKey
+        },
+      );
 
-    // final data = res.data
-    //     .map((e) => Institution.fromJson(e))
-    //     .toList()
-    //     .cast<Institution>();
+      final data = res.data
+          .map((e) => Institution.fromJson(e))
+          .toList()
+          .cast<Institution>();
 
-    await Future.delayed(Duration(seconds: 2));
+      // await Future.delayed(Duration(seconds: 2));
 
-    final data = List.generate(
-      20,
-      (index) => Institution(
-        id: index + (paginationKey ?? 0),
-        name: 'King Martin Luther High School',
-        address: 'Queens Village, New York',
-        members: 8888,
-      ),
-    );
+      // final data = List.generate(
+      //   20,
+      //   (index) => Institution(
+      //     id: 1,
+      //     name: 'King Martin Luther High School',
+      //     address: 'Queens Village, New York',
+      //     members: 8888,
+      //   ),
+      // );
 
-    return PaginationModel<Institution>(
-      data: data,
-      itemsPerPage: data.length,
-      paginationKeyGetter: (e) => e.id,
-      idGetter: (e) => e.id,
-    );
+      return PaginationModel<Institution>(
+        data: data as dynamic,
+        itemsPerPage: 10,
+        hasMoreOverride: (data as List).length == 10,
+        paginationKeyGetter: (e) => e.id,
+        idGetter: (e) => e.id,
+      );
+    } catch (e, s) {
+      await Future.delayed(Duration(seconds: 2));
+
+      final data = List.generate(
+        20,
+        (index) => Institution(
+          id: 1,
+          name: 'King Martin Luther High School',
+          address: 'Queens Village, New York',
+          members: 8888,
+        ),
+      );
+
+      return PaginationModel<Institution>(
+        data: data,
+        itemsPerPage: data.length,
+        paginationKeyGetter: (e) => e.id,
+        idGetter: (e) => e.id,
+      );
+    }
   }
 }

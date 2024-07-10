@@ -6,18 +6,25 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pinput/pinput.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/auth/enum/otp_verify.dart';
 import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
-import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
+import 'package:yap/features/onboarding_suggestion/bloc/onboarding_suggestions_bloc.dart';
+import 'package:yap/features/onboarding_suggestion/model/onBoarding_user_model.dart';
 import 'package:yap/features/sign_up/sign_up_repository.dart';
+import 'package:yap/services/contacts_service.dart';
+import 'package:yap/services/hive_storage.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/widgets/loading_overlay.dart';
 
 class SignUpVerifyOtpScreen extends StatefulWidget {
-  const SignUpVerifyOtpScreen({super.key, required this.phoneNumber});
+  const SignUpVerifyOtpScreen(
+      {super.key, required this.phoneNumber, required this.type});
 
   final String phoneNumber;
+
+  final OtpType type;
 
   static const id = 'SignUpVerifyOtpScreen';
 
@@ -39,6 +46,11 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
   void initState() {
     super.initState();
 
+    BlocProvider.of<OnboardingSuggestionsBloc>(
+      context,
+      listen: false,
+    ).add(OnboardingSuggestionInitialize());
+
     _sendOtp();
   }
 
@@ -57,7 +69,7 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
 
     try {
       await SignUpRepository.instance.sendOtp(
-        type: 'SIGNUP',
+        type: widget.type,
         phoneNumber: widget.phoneNumber,
       );
     } catch (_) {
@@ -102,36 +114,43 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
       final meta = BlocProvider.of<OnboardingBloc>(context).getUserMeta();
 
       final user = await SignUpRepository.instance.verifyOtp(
-        type: 'SIGNUP',
+        type: widget.type,
         otp: _otpController.text,
         phoneNumber: widget.phoneNumber,
         meta: meta,
       );
+      final Map<String, OnBoardingUserResponse>? suggestions =
+          await ContactsService.computeDifferenceAndUpdate(
+              currentUserId: user.id,
+              currentUserPhoneNumber: user.phoneNumber!.number,
+              forceUpdateOverride: true);
 
-      // TODO: initialize constants
-
-      // ignore: use_build_context_synchronously
-      BlocProvider.of<AuthBloc>(context).add(AuthSetUser(user));
-    } catch (_) {
+      if (mounted) {
+        if (suggestions != null) {
+          BlocProvider.of<OnboardingSuggestionsBloc>(context)
+              .add(OnboardingSuggestionLoaded(data: suggestions));
+        }
+        BlocProvider.of<AuthBloc>(context).add(AuthSetUser(user));
+        setState(() => isOverlayLoading = false);
+      }
+    } catch (error) {
+      print(error);
       _otpController.clear();
       setState(() => isOverlayLoading = false);
       return;
     }
-
-    setState(() => isOverlayLoading = false);
-    _onVerify();
   }
 
   void _onVerify() {
-    final user = AuthBloc.getCurrentUser(context);
-    BlocProvider.of<SignUpBloc>(context).add(SignUpLoadData(user.id));
+    HiveStorage.remove('onBoardingData');
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<SignUpBloc, SignUpState>(
+    return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
-        if (state is SignUpLoaded) {
+        if (state is AuthAuthenticated) {
+          _onVerify();
           final destination = validateUserAccess(context);
           Navigator.pushNamedAndRemoveUntil(context, destination, (_) => false);
         }

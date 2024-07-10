@@ -250,6 +250,27 @@ class PaginationModel<T> {
     }
   }
 
+  factory PaginationModel.fromJson(
+      Map<String, dynamic> json, T Function(Object? json) fromJsonT) {
+    return PaginationModel<T>(
+      data: (json['data'] as List).map(fromJsonT).toList(),
+      itemsPerPage: json['itemsPerPage'] as int,
+      paginationKeyGetter: (json['paginationKeyGetter'] as dynamic Function(T)),
+      idGetter: (json['idGetter'] as int Function(T)),
+      allowMultipleItemsWithSameId:
+          json['allowMultipleItemsWithSameId'] as bool,
+      meta: json['meta'] as Map<String, dynamic>?,
+    );
+  }
+
+  Map<String, dynamic> toJson(Object Function(T value) toJsonT) => {
+        'paginationKey': paginationKey,
+        'data': data.map(toJsonT).toList(),
+        'itemsPerPage': itemsPerPage,
+        'allowMultipleItemsWithSameId': allowMultipleItemsWithSameId,
+        'meta': meta,
+      };
+
   bool updateItemWithId(
     int id, {
     required T Function(T) updater,

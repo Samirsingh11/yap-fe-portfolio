@@ -10,16 +10,17 @@ enum AddFriendResponseButtonType {
 }
 
 class AddFriendResponse {
-  AddFriendResponse({
-    required this.maxResults,
-    this.paginationResults,
-    required this.results,
-    this.type = AddFriendResponseButtonType.add,
-    this.continious = false,
-  });
+  AddFriendResponse(
+      {required this.maxResults,
+      this.paginationResults,
+      required this.results,
+      this.type = AddFriendResponseButtonType.add,
+      this.continious = false,
+      required this.pageType});
 
   final int maxResults;
   final int? paginationResults;
+  final int pageType;
   final PaginationModel<SuggestedUser> results;
   final AddFriendResponseButtonType type;
   final bool continious;

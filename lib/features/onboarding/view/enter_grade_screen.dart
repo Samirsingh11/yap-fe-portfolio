@@ -32,7 +32,7 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
 
   GradeStatus? _selectedGrade;
 
-  void _onSelectGrade(GradeStatus grade) {
+  void _onSelectGrade(GradeStatus grade, {bool navigate = true}) {
     _selectedGrade = grade;
 
     BlocProvider.of<OnboardingBloc>(
@@ -42,15 +42,50 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
 
     setState(() {});
 
-    Navigator.pushNamed(
-      context,
-      PickInstitutionScreen.id,
-      arguments: {
-        'latitude': widget.latitude,
-        'longitude': widget.longitude,
-        'gradeStatus': _selectedGrade,
-      },
-    );
+    if (navigate) {
+      Navigator.pushNamed(
+        context,
+        PickInstitutionScreen.id,
+        arguments: {
+          'latitude': widget.latitude,
+          'longitude': widget.longitude,
+          'gradeStatus': _selectedGrade,
+          'inCollege': _showYears
+        },
+      );
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkDataAndNavigate();
+    });
+  }
+
+  void _checkDataAndNavigate() {
+    final onBoardingBlocState =
+        BlocProvider.of<OnboardingBloc>(context, listen: false).state;
+    if (onBoardingBlocState is OnboardingLoaded) {
+      String? gradeStatusStr = onBoardingBlocState.data['grade_status'];
+
+      if (gradeStatusStr != null) {
+        final GradeStatus gradeStatus = GradeStatus.fromName(gradeStatusStr);
+        final bool show_year = [
+          GradeStatus.year1,
+          GradeStatus.year2,
+          GradeStatus.year3,
+          GradeStatus.year4,
+          GradeStatus.others
+        ].contains(gradeStatus)
+            ? true
+            : false;
+
+        _showYears = show_year;
+        _onSelectGrade(gradeStatus, navigate: false);
+      }
+    }
   }
 
   @override
@@ -64,7 +99,7 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           children: [
             Text(
-              'what grade are you in?',
+              _showYears ? 'what year are you in?' : 'what grade are you in?',
               textAlign: TextAlign.center,
               style: context.textTheme.headlineLarge?.copyWith(
                 color: context.tokens.contentPrimaryColor,
@@ -85,14 +120,22 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
                     GradientButton(
                       text: grade.name,
                       applyGradient: _selectedGrade == grade,
-                      onTap: () => _onSelectGrade(grade),
+                      onTap: () {
+                        BlocProvider.of<OnboardingBloc>(
+                          context,
+                          listen: false,
+                        ).add(
+                          OnboardingUpdate(isInitialized: false),
+                        );
+                        _onSelectGrade(grade);
+                      },
                     ),
                     const SizedBox(height: 16),
                   ],
                 ),
               ),
               GradientButton(
-                text: 'high school',
+                text: 'in high school',
                 applyGradient: false,
                 onTap: () => setState(() {
                   _selectedGrade = null;
@@ -112,7 +155,15 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
                     GradientButton(
                       text: grade.name,
                       applyGradient: _selectedGrade == grade,
-                      onTap: () => _onSelectGrade(grade),
+                      onTap: () {
+                        BlocProvider.of<OnboardingBloc>(
+                          context,
+                          listen: false,
+                        ).add(
+                          OnboardingUpdate(isInitialized: false),
+                        );
+                        _onSelectGrade(grade);
+                      },
                     ),
                     const SizedBox(height: 16),
                   ],

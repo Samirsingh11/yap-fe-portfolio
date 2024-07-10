@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/onboarding/widgets/onboarding_text_field.dart';
 import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
 import 'package:yap/features/sign_up/view/add_gender_screen.dart';
@@ -21,8 +22,51 @@ class AddNameScreen extends StatefulWidget {
 }
 
 class _AddNameScreenState extends State<AddNameScreen> {
-  String? enteredFirstName;
-  String? enteredLastName;
+  final TextEditingController _firstNameController = TextEditingController();
+  final TextEditingController _lastNameController = TextEditingController();
+
+  void _checkDataAndNavigate() {
+    final authState = BlocProvider.of<AuthBloc>(context, listen: false).state;
+    if (authState is AuthAuthenticated) {
+      User? user = authState.user;
+      String? firstName = user.firstName;
+      String? lastName = user.lastName;
+
+      if (firstName != null) {
+        // enteredFirstName = firstName;
+        // enteredLastName = lastName;
+        _firstNameController.text = firstName;
+        if (lastName != null) {
+          _lastNameController.text = lastName;
+        }
+
+        BlocProvider.of<SignUpBloc>(context).add(
+          SignUpAddName(
+            user.id,
+            firstName: _firstNameController.text,
+            lastName: _lastNameController.text,
+          ),
+        );
+
+        Navigator.pushNamed(context, AddGenderScreen.id);
+      }
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkDataAndNavigate();
+    });
+  }
+
+  @override
+  void dispose() {
+    _lastNameController.dispose();
+    _firstNameController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +90,7 @@ class _AddNameScreenState extends State<AddNameScreen> {
             OnboardingTextField(
               autofocus: true,
               hintText: 'first name',
+              controller: _firstNameController,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
               inputFormatters: [
@@ -53,31 +98,32 @@ class _AddNameScreenState extends State<AddNameScreen> {
                 LengthLimitingTextInputFormatter(Constants.firstNameLimit),
               ],
               autofillHints: const [AutofillHints.givenName],
-              onChanged: (value) => setState(() => enteredFirstName = value),
+              // onChanged: (value) => setState(() => enteredFirstName = value),
             ),
             OnboardingTextField(
               autofocus: false,
               hintText: 'last name',
+              controller: _lastNameController,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.done,
               inputFormatters: [
                 NameInputTextFormatter(),
                 LengthLimitingTextInputFormatter(Constants.lastNameLimit),
               ],
-              onChanged: (value) => setState(() => enteredLastName = value),
+              // onChanged: (value) => setState(() => enteredLastName = value),
               autofillHints: const [AutofillHints.familyName],
               onFieldSubmitted: (_) {
-                if (isNullOrBlank(enteredFirstName)) {
+                if (isNullOrBlank(_firstNameController.text)) {
                   showErrorSnackBar('First name is required');
                   return;
                 }
 
                 final isValidFn = checkStringContainsAlphanumerics(
-                  enteredFirstName!,
+                  _firstNameController.text,
                   allowedCharacters: [' '],
                 );
                 final isValidLn = checkStringContainsAlphanumerics(
-                  enteredLastName ?? '',
+                  _lastNameController.text ?? '',
                   allowedCharacters: [' '],
                 );
 
@@ -94,17 +140,20 @@ class _AddNameScreenState extends State<AddNameScreen> {
                   return;
                 }
 
-                final user = AuthBloc.getCurrentUser(context);
+                final user = BlocProvider.of<AuthBloc>(context, listen: false)
+                    .getCurrentUser(context);
 
-                BlocProvider.of<SignUpBloc>(context).add(
-                  SignUpAddName(
-                    user.id,
-                    firstName: enteredFirstName!,
-                    lastName: enteredLastName,
-                  ),
-                );
+                if (user != null) {
+                  BlocProvider.of<SignUpBloc>(context).add(
+                    SignUpAddName(
+                      user.id,
+                      firstName: _firstNameController.text,
+                      lastName: _lastNameController.text,
+                    ),
+                  );
 
-                Navigator.pushNamed(context, AddGenderScreen.id);
+                  Navigator.pushNamed(context, AddGenderScreen.id);
+                }
               },
             ),
           ],

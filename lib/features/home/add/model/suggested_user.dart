@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:yap/features/relations/enum/relations_enum.dart';
 
 part 'suggested_user.freezed.dart';
 part 'suggested_user.g.dart';
@@ -16,10 +17,14 @@ class SuggestedUser with _$SuggestedUser {
     String? subtitle,
     String? title,
     String? initials,
+    @Default(false) bool? isTick,
+    @Default(RelationsStatusEnum.none) status,
   }) = _SuggestedUser;
 
   String get name => title ?? '${firstName ?? ''} ${lastName ?? ''}';
 
   factory SuggestedUser.fromJson(Map<String, dynamic> json) =>
       _$SuggestedUserFromJson(json);
+
+  SuggestedUser setTick(bool value) => copyWith(isTick: value);
 }

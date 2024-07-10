@@ -39,6 +39,7 @@ dependencies:
     git:
       url: https://github.com/rithik-dev/firebase_notifications_handler.git
       ref: b867bbf0572e19644acb72dc7ba52f4e195d1093
+  url_launcher: ^6.3.0
 
 dev_dependencies:
   build_runner: ^2.4.11

@@ -15,6 +15,7 @@ class OnboardingTextField extends StatelessWidget {
     this.inputFormatters = const [],
     this.textCapitalization = TextCapitalization.none,
     this.autofillHints,
+    this.controller,
   });
 
   final String? hintText;
@@ -27,10 +28,12 @@ class OnboardingTextField extends StatelessWidget {
   final void Function(String)? onFieldSubmitted;
   final List<TextInputFormatter> inputFormatters;
   final Iterable<String>? autofillHints;
+  final TextEditingController? controller;
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      controller: controller,
       autofocus: autofocus,
       inputFormatters: inputFormatters,
       textCapitalization: textCapitalization,

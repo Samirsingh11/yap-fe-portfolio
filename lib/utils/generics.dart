@@ -222,9 +222,10 @@ Future<File?> pickImage(
 }
 
 String validateUserAccess(BuildContext context) {
-  final user = AuthBloc.getCurrentUser(context);
+  // final user = AuthBloc.getCurrentUser(context);
+  final user = BlocProvider.of<AuthBloc>(context).getCurrentUser(context)!;
 
-  if (user.hasSeenOnboardingScreen) {
+  if (!user.hasNotSeenOnboardingScreen) {
     return HomeScreen.id;
   }
 

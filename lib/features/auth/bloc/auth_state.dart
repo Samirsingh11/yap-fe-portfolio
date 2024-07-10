@@ -13,10 +13,20 @@ class AuthLoading extends AuthState {
   const AuthLoading();
 }
 
-class AuthSuccess extends AuthState {
-  final User? user;
+class AuthNotAuthenticated extends AuthState {
+  final bool forceLoggedOut;
 
-  const AuthSuccess({required this.user});
+  const AuthNotAuthenticated({required this.forceLoggedOut});
+}
+
+class AuthAuthenticated extends AuthState {
+  final User user;
+  final bool fromInitialize;
+
+  const AuthAuthenticated(
+    this.user, {
+    this.fromInitialize = false,
+  });
 }
 
 class AuthFailure extends AuthState {

@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:yap/features/auth/enum/otp_verify.dart';
 import 'package:yap/features/sign_up/view/sign_up_verify_otp_screen.dart';
 import 'package:yap/features/sign_up/widgets/phone_number_text_field.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/widgets/gradient_button.dart';
 
 class SignUpPhoneNumberScreen extends StatefulWidget {
-  const SignUpPhoneNumberScreen({super.key});
+  const SignUpPhoneNumberScreen({super.key, required this.type});
+
+  final OtpType type;
 
   static const id = 'SignUpPhoneNumberScreen';
 
@@ -63,12 +66,12 @@ class _SignUpPhoneNumberScreenState extends State<SignUpPhoneNumberScreen> {
                     ],
                     onChanged: (contact) {
                       if (contact.length == 10) {
-                        // TODO: set contact to bloc
                         Navigator.pushNamed(
                           context,
                           SignUpVerifyOtpScreen.id,
                           arguments: {
                             'phoneNumber': _phoneNumberController.text,
+                            'type': widget.type
                           },
                         );
                       }
@@ -98,6 +101,7 @@ class _SignUpPhoneNumberScreenState extends State<SignUpPhoneNumberScreen> {
                 SignUpVerifyOtpScreen.id,
                 arguments: {
                   'phoneNumber': _phoneNumberController.text,
+                  'type': widget.type
                 },
               );
             },

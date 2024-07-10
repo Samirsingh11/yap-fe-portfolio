@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yap/features/auth/view/auth_screen.dart';
+import 'package:yap/features/home/add/view/detailed_add_friends_screen.dart';
 import 'package:yap/features/home/view/home_screen.dart';
-import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
+
 import 'package:yap/features/onboarding/view/enter_age_screen.dart';
 import 'package:yap/features/onboarding/view/enter_grade_screen.dart';
 import 'package:yap/features/onboarding/view/grant_contacts_permission_screen.dart';
 import 'package:yap/features/onboarding/view/grant_location_permission_screen.dart';
 import 'package:yap/features/onboarding/view/pick_institution_screen.dart';
 import 'package:yap/features/home/profile/view/profile_screen.dart';
+import 'package:yap/features/onboarding_suggestion/bloc/onboarding_suggestions_bloc.dart';
+import 'package:yap/features/onboarding_suggestion/views/onboarding_suggestions_screen.dart';
 import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
 import 'package:yap/features/sign_up/view/add_gender_screen.dart';
 import 'package:yap/features/sign_up/view/add_name_screen.dart';
@@ -56,16 +59,27 @@ class RouteGenerator {
         return routeBuilder(
           builder: (_) => const SplashScreen(),
         );
+      case OnboardingFriendsSuggestion.id:
+        // return routeBuilder(
+        //   builder: (_) => const OnboardingFriendsSuggestion(),
+        //              providers: [
+        //       BlocProvider.value(
+        //         value: BlocCache.getBloc<SignUpBloc>(),
+        //       ),
+        //     ],
+        // );
+        return routeBuilder(
+            builder: (_) => BlocProvider.value(
+                  value: BlocCache.getBloc<OnboardingSuggestionsBloc>(),
+                  child: const OnboardingFriendsSuggestion(),
+                ));
       case AuthScreen.id:
         return routeBuilder(
           builder: (_) => const AuthScreen(),
         );
       case EnterAgeScreen.id:
         return routeBuilder(
-          builder: (_) => BlocProvider.value(
-            value: BlocCache.getBloc<OnboardingBloc>(),
-            child: const EnterAgeScreen(),
-          ),
+          builder: (_) => const EnterAgeScreen(),
         );
       case GrantLocationPermissionScreen.id:
         return routeBuilder(
@@ -76,48 +90,52 @@ class RouteGenerator {
         );
       case EnterGradeScreen.id:
         return routeBuilder(
-          builder: (_) => BlocProvider.value(
-            value: BlocCache.getBloc<OnboardingBloc>(),
-            child: EnterGradeScreen(
-              latitude: args['latitude'],
-              longitude: args['longitude'],
-            ),
+          builder: (_) => EnterGradeScreen(
+            latitude: args['latitude'],
+            longitude: args['longitude'],
           ),
         );
       case PickInstitutionScreen.id:
         return routeBuilder(
-          builder: (_) => BlocProvider.value(
-            value: BlocCache.getBloc<OnboardingBloc>(),
-            child: PickInstitutionScreen(
-              latitude: args['latitude'],
-              longitude: args['longitude'],
-              gradeStatus: args['gradeStatus'],
-            ),
+          builder: (_) => PickInstitutionScreen(
+            latitude: args['latitude'],
+            longitude: args['longitude'],
+            gradeStatus: args['gradeStatus'],
+            inCollege: args['inCollege'],
           ),
         );
       case GrantContactsPermissionScreen.id:
         return routeBuilder(
-          builder: (_) => GrantContactsPermissionScreen(
-            onPermissionGrant: args['onPermissionGrant'],
-          ),
-        );
+            builder: (_) => BlocProvider.value(
+                  value: BlocCache.getBloc<OnboardingSuggestionsBloc>(),
+                  child: GrantContactsPermissionScreen(
+                    onPermissionGrant: args['onPermissionGrant'],
+                  ),
+                ));
       case SignUpPhoneNumberScreen.id:
         return routeBuilder(
-          builder: (_) => const SignUpPhoneNumberScreen(),
+          builder: (_) => SignUpPhoneNumberScreen(
+            type: args['type'],
+          ),
         );
+      case DetailedAddFriendsScreen.id:
+        return routeBuilder(
+            builder: (_) => DetailedAddFriendsScreen(
+                response: args['response'], pageTitle: args['pageTitle']));
       case SignUpVerifyOtpScreen.id:
         return routeBuilder(
           builder: (_) => MultiBlocProvider(
             providers: [
               BlocProvider.value(
-                value: BlocCache.getBloc<OnboardingBloc>(),
+                value: BlocCache.getBloc<SignUpBloc>(),
               ),
               BlocProvider.value(
-                value: BlocCache.getBloc<SignUpBloc>(),
+                value: BlocCache.getBloc<OnboardingSuggestionsBloc>(),
               ),
             ],
             child: SignUpVerifyOtpScreen(
               phoneNumber: args['phoneNumber'],
+              type: args['type'],
             ),
           ),
         );

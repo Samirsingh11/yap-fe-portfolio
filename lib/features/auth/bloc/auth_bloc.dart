@@ -15,12 +15,19 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthSetUser>(_onAuthSetUser);
   }
 
-  static User getCurrentUser(
+  User? getCurrentUser(
     BuildContext context, {
     bool listen = false,
   }) {
     final authBloc = BlocProvider.of<AuthBloc>(context, listen: listen);
-    final currUser = (authBloc.state as AuthSuccess).user!;
+    final currUser = (authBloc.state is AuthAuthenticated)
+        ? (authBloc.state as AuthAuthenticated).user
+        : null;
+
+    if (currUser == null) {
+      emit(AuthNotAuthenticated(forceLoggedOut: true));
+    }
+
     return currUser;
   }
 
@@ -28,21 +35,41 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthInitialize event,
     Emitter<AuthState> emit,
   ) async {
-    emit(const AuthLoading());
+    final currUser =
+        state is AuthAuthenticated ? (state as AuthAuthenticated).user : null;
+
+    if (state is AuthAuthenticated) emit(const AuthLoading());
 
     try {
-      final user = await _repo.getUser();
-      emit(AuthSuccess(user: user));
+      final user = currUser ?? await _repo.getUser();
+      if (user != null) {
+        emit(AuthAuthenticated(user,
+            fromInitialize: true)); // Use 'user' instead of 'currUser'
+      } else {
+        emit(const AuthNotAuthenticated(forceLoggedOut: false));
+      }
     } catch (e, s) {
       addError(e, s);
       emit(const AuthFailure());
     }
   }
 
-  void _onAuthSetUser(
-    AuthSetUser event,
-    Emitter<AuthState> emit,
-  ) async {
-    emit(AuthSuccess(user: event.user));
+  void _onAuthSetUser(AuthSetUser event, Emitter<AuthState> emit) async {
+    _updateUser(
+      state: state,
+      emitter: emit,
+      user: event.user,
+    );
+  }
+
+  // functions
+  User _updateUser({
+    required AuthState state,
+    required Emitter<AuthState> emitter,
+    required User user,
+  }) {
+    final newUser = user;
+    emitter(AuthAuthenticated(newUser, fromInitialize: false));
+    return newUser;
   }
 }

@@ -4,31 +4,27 @@ enum Gender {
   girl,
   nonbinary;
 
-  static Gender fromJson(String str) {
+  static Gender fromJson(int str) {
     switch (str) {
-      case 'male':
+      case 0:
         return Gender.boy;
-      case 'female':
+      case 1:
         return Gender.girl;
-      case 'boy':
-        return Gender.boy;
-      case 'girl':
-        return Gender.girl;
-      case 'nonbinary':
+      case 2:
         return Gender.nonbinary;
       default:
         return Gender.nonbinary;
     }
   }
 
-  String get apiString {
+  int get apiString {
     switch (this) {
       case Gender.boy:
-        return 'male';
+        return 0;
       case Gender.girl:
-        return 'female';
+        return 1;
       case Gender.nonbinary:
-        return 'nonbinary';
+        return 2;
     }
   }
 
@@ -38,17 +34,6 @@ enum Gender {
         return 'boy';
       case Gender.girl:
         return 'girl';
-      case Gender.nonbinary:
-        return 'non-binary';
-    }
-  }
-
-  String get osFeedGenderName {
-    switch (this) {
-      case Gender.boy:
-        return 'male';
-      case Gender.girl:
-        return 'female';
       case Gender.nonbinary:
         return 'non-binary';
     }

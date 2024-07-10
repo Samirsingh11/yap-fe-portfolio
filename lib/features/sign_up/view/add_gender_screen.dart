@@ -16,23 +16,59 @@ class AddGenderScreen extends StatefulWidget {
 }
 
 class _AddGenderScreenState extends State<AddGenderScreen> {
+  Gender? selectedGender;
+
+  void _checkDataAndNavigate() {
+    final state = BlocProvider.of<AuthBloc>(context).state;
+
+    if (state is AuthAuthenticated) {
+      final gender = state.user.gender;
+
+      if (gender != null) {
+        BlocProvider.of<SignUpBloc>(context).add(
+          SignUpAddGender(state.user.id, gender: gender),
+        );
+
+        selectedGender = Gender.fromJson(gender);
+        setState(() {});
+        Navigator.pushNamed(context, AddProfilePic.id);
+      }
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkDataAndNavigate();
+    });
+  }
+
   Widget _buildItem(Gender gender) {
     return Expanded(
       child: Column(
         children: [
           InkWell(
             onTap: () {
-              final user = AuthBloc.getCurrentUser(context);
-              BlocProvider.of<SignUpBloc>(context).add(
-                SignUpAddGender(user.id, gender: gender.name),
-              );
+              final user =
+                  BlocProvider.of<AuthBloc>(context).getCurrentUser(context);
+              if (user != null) {
+                BlocProvider.of<SignUpBloc>(context).add(
+                  SignUpAddGender(user.id, gender: gender.apiString),
+                );
 
-              Navigator.pushNamed(context, AddProfilePic.id);
+                selectedGender = gender;
+                setState(() {});
+
+                Navigator.pushNamed(context, AddProfilePic.id);
+              }
             },
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: context.tokens.surfaceSecondaryColor,
+                color: selectedGender == gender
+                    ? context.tokens.surfaceTertiaryColor
+                    : context.tokens.surfaceSecondaryColor,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Image.asset(gender.assetPath),

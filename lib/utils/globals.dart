@@ -6,9 +6,11 @@ class Globals {
 
   static String? deviceId;
 
+  static int? userId;
+
   static Version? appVersion;
 
-  static String? lastAuthenticatedUserId;
+  static int? lastAuthenticatedUserId;
 
   static String? fcmToken;
 

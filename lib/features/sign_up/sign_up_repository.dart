@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io' show File;
 
 import 'package:dio/dio.dart';
+import 'package:yap/features/auth/enum/otp_verify.dart';
 import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/sign_up/enum/gender.dart';
 import 'package:yap/services/s3_upload_handler.dart';
@@ -16,16 +17,14 @@ class SignUpRepository with BaseRepository {
   static final _instance = SignUpRepository._internal();
 
   Future<void> sendOtp({
-    required String type,
+    required OtpType type,
     required String phoneNumber,
   }) async {
-    return await Future.delayed(Duration(seconds: 2));
-
     await dio.post(
-      '/verification/send_otp',
+      '/auth/req_otp',
       data: {
-        'type': type,
-        'phone_number': phoneNumber,
+        'type': type.name,
+        'phone_number': int.parse(phoneNumber),
       },
       options: CustomDioOptions(showErrorSnackBar: true),
     );
@@ -34,29 +33,25 @@ class SignUpRepository with BaseRepository {
   Future<User> verifyOtp({
     required String phoneNumber,
     required String otp,
-    required String type,
-    Map? meta,
+    required OtpType type,
+    Map<String, dynamic>? meta,
   }) async {
-    await Future.delayed(Duration(seconds: 2));
-    return User(id: 1);
-
-    final data = {
+    final Map data = {
       'verification_data': {
-        'type': type,
-        'phone_number': phoneNumber,
+        'type': type.name,
+        'phone_number': int.parse(phoneNumber),
         'otp': otp,
       },
-      'user_signup_obj': meta,
     };
+
+    if (type == OtpType.SIGNUP) {
+      data['user_signup_obj'] = meta;
+    }
 
     String baseUrl;
     final options = CustomDioOptions(showErrorSnackBar: true);
 
-    if (type == 'EDIT_PROFILE') {
-      baseUrl = '/phone-number-records';
-    } else {
-      baseUrl = '/verification/verify';
-    }
+    baseUrl = '/auth/verification';
 
     final res = await dio.post(baseUrl, data: data, options: options);
 
@@ -75,8 +70,8 @@ class SignUpRepository with BaseRepository {
       imageUrl = await S3UploadHandler.instance.uploadFile(profilePic);
     }
 
-    await dio.patch(
-      'user/details/update',
+    await dio.post(
+      '/user/details/update',
       data: {
         'first_name': firstName,
         if (lastName != null) 'last_mame': lastName,

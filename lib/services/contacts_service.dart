@@ -2,22 +2,25 @@ import 'dart:convert';
 
 import 'package:fast_contacts/fast_contacts.dart' as fast_contacts;
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_isolate/flutter_isolate.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:yap/features/relations/models/friend_suggestions.dart';
+import 'package:yap/features/home/add/model/suggested_user.dart';
+import 'package:yap/features/onboarding_suggestion/model/onBoarding_user_model.dart';
 import 'package:yap/services/hive_storage.dart';
 import 'package:yap/services/local_storage.dart';
 import 'package:yap/utils/base_repository.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/utils/logger.dart';
+import 'package:yap/utils/paginated_model.dart';
 
 class YapContact {
   final String? contactId;
   final String? contactJsonString;
   final List<String> phones;
 
-  // final List<String> emails;
+  final List<String> emails;
   final String displayName;
   final Uint8List? photo;
 
@@ -28,7 +31,7 @@ class YapContact {
     this.contactJsonString,
     required this.displayName,
     required this.phones,
-    // required this.emails,
+    required this.emails,
     this.photo,
   });
 
@@ -37,7 +40,7 @@ class YapContact {
     String? contactJsonString,
     String? displayName,
     List<String>? phones,
-    // List<String>? emails,
+    List<String>? emails,
     Uint8List? photo,
   }) {
     return YapContact(
@@ -45,7 +48,7 @@ class YapContact {
       contactJsonString: contactJsonString ?? this.contactJsonString,
       displayName: displayName ?? this.displayName,
       phones: phones ?? this.phones,
-      // emails: emails ?? this.emails,
+      emails: emails ?? this.emails,
       photo: photo ?? this.photo,
     );
   }
@@ -61,15 +64,15 @@ class YapContact {
       return phone.toString();
     }
 
-    // String parseEmail(dynamic email) {
-    //   if (email is String) {
-    //     return email;
-    //   } else if (email is Map) {
-    //     return email['address'];
-    //   }
-    //
-    //   return email.toString();
-    // }
+    String parseEmail(dynamic email) {
+      if (email is String) {
+        return email;
+      } else if (email is Map) {
+        return email['address'];
+      }
+
+      return email.toString();
+    }
 
     Uint8List? parsePhoto(dynamic photo) {
       if (photo is Uint8List) {
@@ -87,7 +90,7 @@ class YapContact {
       contactJsonString: json['contactJsonString'],
       displayName: json['displayName'],
       phones: json['phones'].map(parsePhone).cast<String>().toList(),
-      // emails: json['emails'].map(parseEmail).cast<String>().toList(),
+      emails: json['emails'].map(parseEmail).cast<String>().toList(),
       photo: parsePhoto(json['photo']),
     );
   }
@@ -100,7 +103,7 @@ class YapContact {
       if (!excludeContactObj) 'contactJsonString': contactJsonString,
       'displayName': displayName,
       'phones': phones,
-      // 'emails': emails,
+      'emails': emails,
       'photo': photo,
     };
 
@@ -166,13 +169,13 @@ class ContactsService {
           dataMap[normalizedPhone]['names'] = [contact.displayName];
         }
 
-        // if (contact.emails.isNotEmpty) {
-        //   if (dataMap[normalizedPhone].containsKey('emails')) {
-        //     dataMap[normalizedPhone]['emails']!.addAll(contact.emails);
-        //   } else {
-        //     dataMap[normalizedPhone]['emails'] = contact.emails;
-        //   }
-        // }
+        if (contact.emails.isNotEmpty) {
+          if (dataMap[normalizedPhone].containsKey('emails')) {
+            dataMap[normalizedPhone]['emails']!.addAll(contact.emails);
+          } else {
+            dataMap[normalizedPhone]['emails'] = contact.emails;
+          }
+        }
       }
     }
 
@@ -190,7 +193,7 @@ class ContactsService {
         'phone': phoneNumber,
         'photo': data['photo'],
         'is_valid': data['isValid'],
-        // 'emails': data['emails']?.toSet().toList() ?? [],
+        'emails': data['emails']?.toSet().toList() ?? [],
       });
     });
 
@@ -198,10 +201,10 @@ class ContactsService {
   }
 
   static List<YapContact>? _getContactsFromLocalStorage({
-    required String? currentUserId,
+    required int? currentUserId,
   }) {
     final lastAuthenticatedUserId =
-        LocalStorage.read<String>('lastAuthenticatedUserId');
+        LocalStorage.read<int>('lastAuthenticatedUserId');
 
     if (lastAuthenticatedUserId == currentUserId) {
       final list = HiveStorage.read<List>(hiveStorageKey);
@@ -240,7 +243,7 @@ class ContactsService {
     }).toList();
   }
 
-  static Future<FriendSuggestions?> _updateContactsInBackend(
+  static Future<Map<String, OnBoardingUserResponse>?> _updateContactsInBackend(
     List contacts, {
     bool forceUpdate = false,
   }) {
@@ -253,7 +256,7 @@ class ContactsService {
   }
 
   static bool initializeFromLocalStorage({
-    required String? currentUserId,
+    required int? currentUserId,
   }) {
     try {
       final contacts = _getContactsFromLocalStorage(
@@ -373,8 +376,8 @@ class ContactsService {
       final contacts = await fast_contacts.FastContacts.getAllContacts(
         fields: [
           fast_contacts.ContactField.displayName,
-          // ContactField.emailAddresses,
           fast_contacts.ContactField.phoneNumbers,
+          fast_contacts.ContactField.emailAddresses,
         ],
       );
 
@@ -391,7 +394,7 @@ class ContactsService {
             phones: contact.phones
                 .map((e) => _normalizePhoneNumber(e.number).phoneNumber)
                 .toList(),
-            // emails: contact.emails.map((e) => e.address).toList(),
+            emails: contact.emails.map((e) => e.address).toList(),
           ).toJson(),
         );
       }
@@ -407,8 +410,9 @@ class ContactsService {
     }
   }
 
-  static Future<FriendSuggestions?> computeDifferenceAndUpdate({
-    required String? currentUserId,
+  static Future<Map<String, OnBoardingUserResponse>?>
+      computeDifferenceAndUpdate({
+    required int? currentUserId,
     required String? currentUserPhoneNumber,
     bool? forceUpdateOverride,
     bool onlyIfHasAccess = false,
@@ -491,10 +495,10 @@ class ContactsService {
         diffList.add(deviceContactsMap[key]);
       }
 
-      // if (!checkListEquals(
-      //     localStorageMap[key]['emails'], deviceContactsMap[key]?['emails'])) {
-      //   diffList.add(deviceContactsMap[key]);
-      // }
+      if (!checkListEquals(
+          localStorageMap[key]['emails'], deviceContactsMap[key]?['emails'])) {
+        diffList.add(deviceContactsMap[key]);
+      }
     });
 
     for (final contactFromStorage in contactsFromLocalStorage) {
@@ -516,7 +520,7 @@ class ContactsService {
     }
 
     if (diffList.isNotEmpty) {
-      FriendSuggestions? suggestions;
+      Map<String, OnBoardingUserResponse>? suggestions;
 
       try {
         suggestions = await _updateContactsInBackend(diffList);
@@ -593,7 +597,7 @@ class ContactsService {
   }
 
   static Future<List<YapContact>?> getValidContacts({
-    String? yapUserId,
+    int? yapUserId,
     bool checkLocalStorage = true,
     required String? currentUserPhoneNumber,
     void Function(List<YapContact>)? onLoadPhotos,
@@ -636,11 +640,11 @@ class ContactsService {
       if (normalizedPhones.isNotEmpty) {
         normalizedContacts.add(
           YapContact(
-            contactId: contact.contactId,
-            displayName: contact.displayName,
-            phones: normalizedPhones,
-            photo: contact.photo,
-          ),
+              contactId: contact.contactId,
+              displayName: contact.displayName,
+              phones: normalizedPhones,
+              photo: contact.photo,
+              emails: contact.emails),
         );
       }
     }
@@ -719,16 +723,38 @@ class _ContactsRepository with BaseRepository {
 
   static _ContactsRepository get instance => _instance;
 
-  Future<FriendSuggestions?> updateContactsInBackend(
+  Future<Map<String, OnBoardingUserResponse>?> updateContactsInBackend(
     List contacts, {
     required bool forceUpdate,
   }) async {
-    final res = await dio.patch(
-      '/contacts_info/${forceUpdate ? 'force_update' : 'update'}',
+    final res = await dio.post(
+      '/contacts',
       options: CustomDioOptions(showErrorSnackBar: false),
-      data: {'contacts': contacts},
+      data: {'contacts': contacts, 'force': forceUpdate},
     );
 
-    return FriendSuggestions.fromJson(res.data);
+    if ((res.data is Map<String, dynamic>) &&
+        (res.data as Map<String, dynamic>).isNotEmpty) {
+      return (res.data as Map<String, dynamic>).map(
+        (key, value) {
+          final data = (value as List).length < 1
+              ? <SuggestedUser>[]
+              : (value as List)
+                  .map((e) {
+                    SuggestedUser.fromJson(e);
+                  })
+                  .toList()
+                  .cast<SuggestedUser>();
+
+          return MapEntry(
+            key,
+            OnBoardingUserResponse(
+              results: data,
+            ),
+          );
+        },
+      );
+    }
+    return null;
   }
 }

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/onboarding_suggestion/views/onboarding_suggestions_screen.dart';
 import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
 import 'package:yap/features/sign_up/enum/gender.dart';
 import 'package:yap/features/sign_up/sign_up_repository.dart';
@@ -54,12 +55,15 @@ class _AddProfilePicState extends State<AddProfilePic> {
       path = await storeFileInTempDirectory(file);
     }
     // ignore: use_build_context_synchronously
-    final user = AuthBloc.getCurrentUser(context);
+    // final user = AuthBloc.getCurrentUser(context);
+    final user = BlocProvider.of<AuthBloc>(context).getCurrentUser(context);
 
     // ignore: use_build_context_synchronously
-    BlocProvider.of<SignUpBloc>(context).add(
-      SignUpAddProfilePic(user.id, profilePic: path),
-    );
+    if (user != null) {
+      BlocProvider.of<SignUpBloc>(context).add(
+        SignUpAddProfilePic(user.id, profilePic: path),
+      );
+    }
   }
 
   Future<void> _updateDetails({bool includeProfilePic = true}) async {
@@ -74,9 +78,18 @@ class _AddProfilePicState extends State<AddProfilePic> {
         gender: Gender.fromJson(meta['gender']),
         profilePic: includeProfilePic ? selectedImage : null,
       );
-    } catch (_) {}
+    } catch (e, s) {
+      handleError(
+        e,
+        stackTrace: s,
+        id: AddProfilePic.id,
+        showSnackBar: false,
+      );
+    }
 
     setState(() => isOverlayLoading = false);
+
+    Navigator.pushNamed(context, OnboardingFriendsSuggestion.id);
   }
 
   @override

@@ -21,7 +21,7 @@ class SignUpBloc extends Bloc<SignUpEvent, SignUpState> {
     try {
       if (state is! SignUpLoaded) return null;
       final data = (state as SignUpLoaded).data;
-      String fullName = data['first_name'] + (data['last_name'] ?? '');
+      String fullName = data['first_name'] + ' ' + (data['last_name'] ?? '');
       return fullName;
     } catch (_) {
       return null;

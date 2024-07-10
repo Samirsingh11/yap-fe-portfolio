@@ -18,7 +18,7 @@ class SignUpAddName extends SignUpEvent {
 
 class SignUpAddGender extends SignUpEvent {
   final int id;
-  final String gender;
+  final int gender;
 
   SignUpAddGender(this.id, {required this.gender});
 }

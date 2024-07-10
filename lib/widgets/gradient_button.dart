@@ -8,28 +8,31 @@ enum GradientButtonType {
 }
 
 class GradientButton extends StatelessWidget {
-  const GradientButton({
-    super.key,
-    required String this.text,
-    this.prefixIcon,
-    required this.onTap,
-    this.applyGradient = true,
-  }) : type = GradientButtonType.gradient;
+  const GradientButton(
+      {super.key,
+      required String this.text,
+      this.prefixIcon,
+      required this.onTap,
+      this.applyGradient = true,
+      this.textColor})
+      : type = GradientButtonType.gradient;
 
-  const GradientButton.compactAndRounded({
-    super.key,
-    required String this.text,
-    this.prefixIcon,
-    required this.onTap,
-    this.applyGradient = true,
-  }) : type = GradientButtonType.compactAndRounded;
+  const GradientButton.compactAndRounded(
+      {super.key,
+      required String this.text,
+      this.prefixIcon,
+      required this.onTap,
+      this.applyGradient = true,
+      this.textColor})
+      : type = GradientButtonType.compactAndRounded;
 
-  const GradientButton.icon({
-    super.key,
-    required Widget icon,
-    required this.onTap,
-    this.applyGradient = true,
-  })  : prefixIcon = icon,
+  const GradientButton.icon(
+      {super.key,
+      required Widget icon,
+      required this.onTap,
+      this.applyGradient = true,
+      this.textColor})
+      : prefixIcon = icon,
         text = null,
         type = GradientButtonType.icon;
 
@@ -38,6 +41,7 @@ class GradientButton extends StatelessWidget {
   final bool applyGradient;
   final GradientButtonType type;
   final VoidCallback? onTap;
+  final Color? textColor;
 
   @override
   Widget build(BuildContext context) {
@@ -69,13 +73,13 @@ class GradientButton extends StatelessWidget {
       GradientButtonType.gradient => context.textTheme.labelLarge?.copyWith(
           color: applyGradient
               ? context.tokens.staticWhite
-              : context.tokens.contentPrimaryColor,
+              : textColor ?? context.tokens.contentTertiaryColor,
         ),
       GradientButtonType.compactAndRounded =>
         context.textTheme.labelMedium?.copyWith(
           color: applyGradient
               ? context.tokens.staticWhite
-              : context.tokens.contentTertiaryColor,
+              : textColor ?? context.tokens.contentTertiaryColor,
         ),
       GradientButtonType.icon => null,
     };

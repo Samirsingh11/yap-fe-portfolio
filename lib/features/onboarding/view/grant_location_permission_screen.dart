@@ -87,11 +87,6 @@ class _GrantLocationPermissionScreenState
     if (!_isOverlayLoading) setState(() => _isOverlayLoading = true);
 
     try {
-      await LocationService.updateCurrentLocation(
-        updateLocation: (location) => widget.onPermissionGrant
-            ?.call(context, location.latitude, location.longitude),
-      );
-
       final handledPermission = await handlePermission(
           PermissionHandler.Permission.notification,
           openAppSettingsIfRequired: true);
@@ -99,6 +94,11 @@ class _GrantLocationPermissionScreenState
       if (handledPermission) {
         await initializeFcmToken();
       }
+
+      await LocationService.updateCurrentLocation(
+        updateLocation: (location) => widget.onPermissionGrant
+            ?.call(context, location.latitude, location.longitude),
+      );
 
       if (!mounted) return;
     } catch (_) {

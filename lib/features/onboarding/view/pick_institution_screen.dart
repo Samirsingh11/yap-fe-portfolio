@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yap/features/auth/enum/grade_status.dart';
+import 'package:yap/features/auth/enum/otp_verify.dart';
 import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
 import 'package:yap/features/onboarding/model/institution.dart';
 import 'package:yap/features/onboarding/onboarding_repository.dart';
@@ -22,11 +23,13 @@ class PickInstitutionScreen extends StatefulWidget {
     required this.latitude,
     required this.longitude,
     required this.gradeStatus,
+    required this.inCollege,
   });
 
   final double latitude;
   final double longitude;
   final GradeStatus gradeStatus;
+  final bool inCollege;
 
   @override
   State<PickInstitutionScreen> createState() => _PickInstitutionScreenState();
@@ -62,6 +65,27 @@ class _PickInstitutionScreenState extends State<PickInstitutionScreen> {
     bool isFromInit = false,
     String? query,
   }) async {
+    // final onBoardingBlocState =
+    //     BlocProvider.of<OnboardingBloc>(context, listen: false).state;
+
+    // if (onBoardingBlocState is OnboardingLoaded) {
+    //   final int? initialData = onBoardingBlocState.data['institution'];
+
+    //   if (initialData != null) {
+    //     Navigator.pushNamed(
+    //       context,
+    //       GrantContactsPermissionScreen.id,
+    //       arguments: {
+    //         'onPermissionGrant': (context) {
+    //           Navigator.pushReplacementNamed(
+    //               context, SignUpPhoneNumberScreen.id,
+    //               arguments: {'type': OtpType.SIGNUP});
+    //         },
+    //       },
+    //     );
+    //   }
+    // }
+
     try {
       final res = await OnboardingRepository.instance.getInstitutions(
         latitude: widget.latitude,
@@ -91,7 +115,9 @@ class _PickInstitutionScreenState extends State<PickInstitutionScreen> {
   @override
   void initState() {
     _registerListener();
-    _init(isFromInit: true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _init(isFromInit: true);
+    });
     super.initState();
   }
 
@@ -112,7 +138,7 @@ class _PickInstitutionScreenState extends State<PickInstitutionScreen> {
         child: Column(
           children: [
             Text(
-              'pick your school',
+              widget.inCollege ? 'pick you college' : 'pick your school',
               textAlign: TextAlign.center,
               style: context.textTheme.headlineLarge?.copyWith(
                 color: context.tokens.contentPrimaryColor,
@@ -157,7 +183,9 @@ class _PickInstitutionScreenState extends State<PickInstitutionScreen> {
                                     context,
                                     listen: false,
                                   ).add(
-                                    OnboardingUpdate(institution: institution),
+                                    OnboardingUpdate(
+                                        institution: institution,
+                                        isInitialized: false),
                                   );
 
                                   Navigator.pushNamed(
@@ -166,9 +194,10 @@ class _PickInstitutionScreenState extends State<PickInstitutionScreen> {
                                     arguments: {
                                       'onPermissionGrant': (context) {
                                         Navigator.pushReplacementNamed(
-                                          context,
-                                          SignUpPhoneNumberScreen.id,
-                                        );
+                                            context, SignUpPhoneNumberScreen.id,
+                                            arguments: {
+                                              'type': OtpType.SIGNUP
+                                            });
                                       },
                                     },
                                   );

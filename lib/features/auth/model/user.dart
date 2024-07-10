@@ -10,7 +10,7 @@ class User with _$User {
   const factory User({
     required int id,
     int? age,
-    String? gender,
+    int? gender,
     GradeStatus? gradeStatus,
     @JsonKey(
       readValue: _phoneNumberReadValue,
@@ -24,7 +24,9 @@ class User with _$User {
     @Default(0) @JsonKey(name: 'num_of_friends') int friendCount,
     @Default(0) @JsonKey(name: 'num_of_yaps') int yapCount,
     String? instaId,
-    @Default(false) bool hasSeenOnboardingScreen,
+    @JsonKey(name: 'has_not_seen_onboarding_screen')
+    @Default(true)
+    bool hasNotSeenOnboardingScreen,
   }) = _User;
 
   factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
@@ -45,7 +47,7 @@ class PhoneNumber {
 
   factory PhoneNumber.fromJson(Map<String, dynamic> json) => PhoneNumber(
         id: json['id'],
-        number: json['number'],
+        number: json['number'].toString(),
       );
 
   Map<String, dynamic> toJson() => {'id': id, 'number': number};

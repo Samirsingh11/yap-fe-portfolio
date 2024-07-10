@@ -1,9 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_fgbg/flutter_fgbg.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/onboarding/services/onboarding_contacts_service.dart';
+import 'package:yap/features/onboarding_suggestion/bloc/onboarding_suggestions_bloc.dart';
+import 'package:yap/features/onboarding_suggestion/model/onBoarding_user_model.dart';
 import 'package:yap/services/contacts_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
@@ -67,7 +72,23 @@ class _GrantContactsPermissionScreenState
       widget.onPermissionGrant?.call(context);
 
       await Future.delayed(Constants.screenTransitionDuration * 1.05);
-      OnBoardingContactsService.startReadingContacts();
+      final authState = BlocProvider.of<AuthBloc>(context).state;
+
+      if (authState is AuthAuthenticated) {
+        final User user = authState.user;
+        final Map<String, OnBoardingUserResponse>? onBoardingSuggestions =
+            await ContactsService.computeDifferenceAndUpdate(
+          currentUserId: user.id,
+          currentUserPhoneNumber: user.phoneNumber!.number,
+        );
+
+        if (onBoardingSuggestions != null) {
+          BlocProvider.of<OnboardingSuggestionsBloc>(context)
+              .add(OnboardingSuggestionLoaded(data: onBoardingSuggestions));
+        }
+      } else {
+        await ContactsService.readContacts(onLoadPhotos: null);
+      }
     } catch (_) {
       _isHandled = false;
     }

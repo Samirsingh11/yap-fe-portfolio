@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yap/features/home/add/add_friends_repository.dart';
+import 'package:yap/features/home/add/bloc/users_bloc.dart';
 import 'package:yap/features/home/add/model/add_friend_response.dart';
+import 'package:yap/features/home/add/model/suggested_user.dart';
+import 'package:yap/features/home/add/view/detailed_add_friends_screen.dart';
 import 'package:yap/features/home/add/widgets/suggested_user_tile.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/model/user.dart';
@@ -34,17 +37,43 @@ class _AddFriendScreenState extends State<AddFriendScreen>
 
   void _init({String? query}) async {
     setState(() => isLoading = true);
-    try {
-      response = await AddFriendsRepository.instance.fetchFriends();
-    } catch (e, s) {
-      handleError(
-        e,
-        stackTrace: s,
-        id: AddFriendScreen.id,
-        showSnackBar: false,
-      );
+    if (query == null) {
+      try {
+        response = await AddFriendsRepository.instance.fetchFriends();
+      } catch (e, s) {
+        handleError(
+          e,
+          stackTrace: s,
+          id: AddFriendScreen.id,
+          showSnackBar: false,
+        );
+      }
+    } else {
+      try {
+        response =
+            await AddFriendsRepository.instance.searchFriends(query: query);
+      } catch (e, s) {
+        handleError(e,
+            stackTrace: s, id: AddFriendScreen.id, showSnackBar: false);
+      }
     }
+
+    if (response != null && mounted) {
+      final List<SuggestedUser> suggestedUsers =
+          response!.values.expand((r) => r.results.data).toList();
+      BlocProvider.of<UsersBloc>(context)
+          .add(UserAddEvent(data: suggestedUsers));
+    }
+
     setState(() => isLoading = false);
+  }
+
+  void _onSeeAllClick(
+      BuildContext context, String title, AddFriendResponse response) {
+    Navigator.pushNamed(context, DetailedAddFriendsScreen.id, arguments: {
+      'pageTitle': title,
+      'response': response,
+    });
   }
 
   @override
@@ -81,18 +110,18 @@ class _AddFriendScreenState extends State<AddFriendScreen>
     }
 
     User? loggedInUser =
-        authBlocState is AuthSuccess ? authBlocState.user : null;
+        authBlocState is AuthAuthenticated ? authBlocState.user : null;
 
     if (!_hasContactsPermission) return;
 
     final didInit = ContactsService.initializeFromLocalStorage(
-      currentUserId: loggedInUser?.id.toString(),
+      currentUserId: loggedInUser?.id,
     );
     if (didInit && mounted) setState(() {});
 
     try {
       final suggestions = await ContactsService.computeDifferenceAndUpdate(
-        currentUserId: loggedInUser?.id.toString(),
+        currentUserId: loggedInUser?.id,
         currentUserPhoneNumber: loggedInUser?.phoneNumber?.number,
         // forceUpdateOverride: loggedInUser?.contactsSyncFailed,
       );
@@ -122,32 +151,44 @@ class _AddFriendScreenState extends State<AddFriendScreen>
     super.build(context);
 
     return Scaffold(
-      body: isLoading
-          ? const Center(child: CustomLoader())
-          : ListView(
-              shrinkWrap: true,
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              children: [
-                Padding(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
-                  child: SearchField(
-                    hintText: 'search friends on yap',
-                    controller: _searchController,
-                    onChanged: (v) async {
-                      // TODO: search
-                      // debouncer.run(() => _init(query: _searchController.text));
-                    },
-                  ),
-                ),
-                for (final entry in response!.entries)
-                  buildSuggestedUsers(
-                    context,
-                    title: entry.key,
-                    response: entry.value,
-                  ),
-              ],
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+            child: SearchField(
+              hintText: 'search friends on yap',
+              controller: _searchController,
+              onChanged: (v) async {
+                // TODO: search
+                debouncer.run(() => _init(query: _searchController.text));
+              },
             ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  if (isLoading)
+                    SizedBox(
+                      height: MediaQuery.of(context).size.height -
+                          MediaQuery.of(context).size.height * 0.21,
+                      child: const Center(
+                        child: CustomLoader(),
+                      ),
+                    ),
+                  if (!isLoading)
+                    for (final entry in response!.entries)
+                      buildSuggestedUsers(
+                        context,
+                        title: entry.key,
+                        response: entry.value,
+                      ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -162,32 +203,38 @@ class _AddFriendScreenState extends State<AddFriendScreen>
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
-              child: Row(
-                children: [
-                  Text(
-                    title,
-                    style: context.textTheme.headlineSmall?.copyWith(
-                      color: context.tokens.contentPrimaryColor,
-                    ),
+              child: Row(children: [
+                Text(
+                  title,
+                  style: context.textTheme.headlineSmall?.copyWith(
+                    color: context.tokens.contentPrimaryColor,
                   ),
-                  const Spacer(),
-                  if (!response.continious)
-                    Text(
-                      'see all',
-                      style: context.textTheme.labelMedium?.copyWith(
-                        color: context.tokens.contentPrimaryColor,
-                      ),
-                    ),
-                  const CustomSvgIcon(
-                    'assets/icons/chevron-right.svg',
-                    height: 14,
-                    width: 14,
-                  ),
-                ],
-              ),
+                ),
+                const Spacer(),
+                if (!response.continious)
+                  GestureDetector(
+                      onTap: () {
+                        _onSeeAllClick(context, title, response);
+                      },
+                      child: Row(
+                        children: [
+                          Text(
+                            'see all',
+                            style: context.textTheme.labelMedium?.copyWith(
+                              color: context.tokens.contentPrimaryColor,
+                            ),
+                          ),
+                          const CustomSvgIcon(
+                            'assets/icons/chevron-right.svg',
+                            height: 14,
+                            width: 14,
+                          ),
+                        ],
+                      ))
+              ]),
             ),
             for (int i = 0; i < response.resultsLength; i++)
-              SuggestedUserTile(user: response.results[i], type: response.type),
+              SuggestedUserTile(user: response.results[i]),
           ],
         ),
       ],

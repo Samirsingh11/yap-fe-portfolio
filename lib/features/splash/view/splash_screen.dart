@@ -2,10 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/auth/enum/grade_status.dart';
+import 'package:yap/features/auth/enum/otp_verify.dart';
 import 'package:yap/features/auth/view/auth_screen.dart';
 import 'package:yap/features/home/view/home_screen.dart';
+import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
 import 'package:yap/features/onboarding/view/enter_age_screen.dart';
 import 'package:yap/features/onboarding/view/enter_grade_screen.dart';
+import 'package:yap/features/onboarding/view/grant_location_permission_screen.dart';
+import 'package:yap/features/onboarding/view/pick_institution_screen.dart';
+import 'package:yap/features/sign_up/view/add_gender_screen.dart';
+import 'package:yap/features/sign_up/view/add_name_screen.dart';
+import 'package:yap/features/sign_up/view/add_profile_pic.dart';
+import 'package:yap/features/sign_up/view/sign_up_phone_number_screen.dart';
+import 'package:yap/services/contacts_service.dart';
+import 'package:yap/services/token_storage.dart';
 
 class SplashScreen extends StatefulWidget {
   static const id = 'SplashScreen';
@@ -24,6 +35,21 @@ class _SplashScreenState extends State<SplashScreen> {
 
   Future<void> _initState() async {
     final authBloc = BlocProvider.of<AuthBloc>(context);
+    final onBoardingBloc = BlocProvider.of<OnboardingBloc>(context);
+
+    TokensStorage.initializeTokens();
+    onBoardingBloc.add(OnboardingInitialize());
+    await onBoardingBloc.stream.firstWhere((e) => e is! OnBoardingDataLoading);
+    final onBoardingBlocState = onBoardingBloc.state;
+
+    if (!mounted) return;
+
+    if ((onBoardingBlocState is OnboardingLoaded) &&
+        onBoardingBlocState.data.isNotEmpty) {
+      Navigator.pushReplacementNamed(context, AuthScreen.id);
+      Navigator.pushNamed(context, EnterAgeScreen.id);
+      return;
+    }
 
     authBloc.add(const AuthInitialize());
     await authBloc.stream.firstWhere((e) => e is! AuthLoading);
@@ -31,25 +57,26 @@ class _SplashScreenState extends State<SplashScreen> {
 
     if (!mounted) return;
 
-    if (authState is AuthSuccess) {
-      if (authState.user != null) {
-        final user = authState.user!;
-
-        // checking user access
-        if (user.age == null) {
-          Navigator.pushReplacementNamed(context, EnterAgeScreen.id);
-        } else if (user.gradeStatus == null) {
-          // TODO: set age
-
-          Navigator.pushReplacementNamed(context, EnterGradeScreen.id);
-        } else {
-          Navigator.pushReplacementNamed(context, HomeScreen.id);
-        }
+    if (authState is AuthAuthenticated) {
+      final user = authState.user;
+      ContactsService.computeDifferenceAndUpdate(
+          currentUserId: user.id,
+          currentUserPhoneNumber: user.phoneNumber!.number,
+          forceUpdateOverride: user.hasNotSeenOnboardingScreen);
+      if (user.firstName == null ||
+          user.gender == null ||
+          (user.profilePic == null && user.hasNotSeenOnboardingScreen)) {
+        Navigator.pushReplacementNamed(context, AddNameScreen.id);
+        return;
       } else {
-        Navigator.pushReplacementNamed(context, AuthScreen.id);
+        Navigator.pushReplacementNamed(context, HomeScreen.id);
+        return;
       }
-    } else {
-      // TODO: handle failure
+    } else if (authState is AuthNotAuthenticated) {
+      Navigator.pushReplacementNamed(context, AuthScreen.id);
+      return;
+    } else if (authState is AuthFailure) {
+      // handle failure
     }
   }
 

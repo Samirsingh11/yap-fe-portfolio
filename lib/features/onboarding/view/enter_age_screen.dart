@@ -7,79 +7,128 @@ import 'package:yap/features/onboarding/view/grant_location_permission_screen.da
 import 'package:yap/features/onboarding/widgets/onboarding_text_field.dart';
 import 'package:yap/theme/theme_extensions.dart';
 
-class EnterAgeScreen extends StatelessWidget {
+class EnterAgeScreen extends StatefulWidget {
   static const id = 'EnterAgeScreen';
 
-  const EnterAgeScreen({super.key});
+  const EnterAgeScreen({
+    super.key,
+  });
+
+  @override
+  State<EnterAgeScreen> createState() => _EnterAgeScreen();
+}
+
+class _EnterAgeScreen extends State<EnterAgeScreen> {
+  final TextEditingController _ageController = TextEditingController();
+
+  @override
+  void setState(VoidCallback fn) {
+    if (mounted) super.setState(fn);
+  }
+
+  void _onChangeAction(BuildContext context, {int? age, bool navigate = true}) {
+    age = age ?? int.tryParse(_ageController.text)!;
+
+    BlocProvider.of<OnboardingBloc>(
+      context,
+      listen: false,
+    ).add(OnboardingUpdate(age: age));
+
+    if (navigate) {
+      Navigator.pushNamed(
+        context,
+        GrantLocationPermissionScreen.id,
+        arguments: {
+          'onPermissionGrant': (_, latitude, longitude) {
+            BlocProvider.of<OnboardingBloc>(
+              context,
+              listen: false,
+            ).add(
+              OnboardingUpdate(
+                latitude: latitude,
+                longitude: longitude,
+              ),
+            );
+
+            Navigator.pushReplacementNamed(
+              context,
+              EnterGradeScreen.id,
+              arguments: {
+                'latitude': latitude,
+                'longitude': longitude,
+              },
+            );
+          },
+        },
+      );
+    }
+  }
+
+  void _checkAgeAndNavigate(BuildContext context) async {
+    final onBoardingBlocState =
+        BlocProvider.of<OnboardingBloc>(context, listen: false).state;
+    if (onBoardingBlocState is OnboardingLoaded) {
+      final blockData = onBoardingBlocState.data;
+      final age = blockData.isNotEmpty ? blockData['age'] : null;
+      if (age != null) {
+        _ageController.text = age.toString();
+
+        _onChangeAction(context, navigate: false);
+      }
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkAgeAndNavigate(context);
+    });
+  }
+
+  @override
+  void dispose() {
+    _ageController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(toolbarHeight: 0),
-      extendBodyBehindAppBar: true,
+      appBar: AppBar(),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Center(
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              Text(
-                'how old are you?',
-                textAlign: TextAlign.center,
-                style: context.textTheme.headlineLarge?.copyWith(
-                  color: context.tokens.contentPrimaryColor,
-                ),
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            const SizedBox(height: 135),
+            Text(
+              'how old are you?',
+              textAlign: TextAlign.center,
+              style: context.textTheme.headlineLarge?.copyWith(
+                color: context.tokens.contentPrimaryColor,
               ),
-              const SizedBox(height: 16),
-              OnboardingTextField(
-                autofocus: true,
-                hintText: '18',
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(2),
-                ],
-                onChanged: (value) {
-                  if (value.length == 2) {
-                    final age = int.tryParse(value);
-                    if (age == null) return;
+            ),
+            const SizedBox(height: 16),
+            OnboardingTextField(
+              controller: _ageController,
+              autofocus: true,
+              hintText: '18',
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(2),
+              ],
+              onChanged: (value) {
+                if (value.length == 2) {
+                  final age = int.tryParse(value);
+                  if (age == null) return;
 
-                    BlocProvider.of<OnboardingBloc>(
-                      context,
-                      listen: false,
-                    ).add(OnboardingUpdate(age: age));
-
-                    Navigator.pushNamed(
-                      context,
-                      GrantLocationPermissionScreen.id,
-                      arguments: {
-                        'onPermissionGrant': (_, latitude, longitude) {
-                          BlocProvider.of<OnboardingBloc>(
-                            context,
-                            listen: false,
-                          ).add(
-                            OnboardingUpdate(
-                              latitude: latitude,
-                              longitude: longitude,
-                            ),
-                          );
-
-                          Navigator.pushReplacementNamed(
-                            context,
-                            EnterGradeScreen.id,
-                            arguments: {
-                              'latitude': latitude,
-                              'longitude': longitude,
-                            },
-                          );
-                        },
-                      },
-                    );
-                  }
-                },
-                keyboardType: TextInputType.number,
-              ),
-            ],
-          ),
+                  _onChangeAction(context);
+                }
+              },
+              keyboardType: TextInputType.number,
+            ),
+          ],
         ),
       ),
     );
