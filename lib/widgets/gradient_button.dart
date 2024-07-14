@@ -8,31 +8,31 @@ enum GradientButtonType {
 }
 
 class GradientButton extends StatelessWidget {
-  const GradientButton(
-      {super.key,
-      required String this.text,
-      this.prefixIcon,
-      required this.onTap,
-      this.applyGradient = true,
-      this.textColor})
-      : type = GradientButtonType.gradient;
+  const GradientButton({
+    super.key,
+    required String this.text,
+    this.prefixIcon,
+    required this.onTap,
+    this.applyGradient = true,
+    this.textColor,
+  }) : type = GradientButtonType.gradient;
 
-  const GradientButton.compactAndRounded(
-      {super.key,
-      required String this.text,
-      this.prefixIcon,
-      required this.onTap,
-      this.applyGradient = true,
-      this.textColor})
-      : type = GradientButtonType.compactAndRounded;
+  const GradientButton.compactAndRounded({
+    super.key,
+    required String this.text,
+    this.prefixIcon,
+    required this.onTap,
+    this.applyGradient = true,
+    this.textColor,
+  }) : type = GradientButtonType.compactAndRounded;
 
-  const GradientButton.icon(
-      {super.key,
-      required Widget icon,
-      required this.onTap,
-      this.applyGradient = true,
-      this.textColor})
-      : prefixIcon = icon,
+  const GradientButton.icon({
+    super.key,
+    required Widget icon,
+    required this.onTap,
+    this.applyGradient = true,
+    this.textColor,
+  })  : prefixIcon = icon,
         text = null,
         type = GradientButtonType.icon;
 
@@ -46,7 +46,7 @@ class GradientButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double radius = switch (type) {
-      GradientButtonType.gradient => 4,
+      GradientButtonType.gradient => 8,
       GradientButtonType.compactAndRounded => 120,
       GradientButtonType.icon => 69,
     };
@@ -84,6 +84,9 @@ class GradientButton extends StatelessWidget {
       GradientButtonType.icon => null,
     };
 
+    final bool disabled = onTap == null;
+    final double opacity = onTap == null ? 0.5 : 1;
+
     return Container(
       clipBehavior: Clip.hardEdge,
       decoration: BoxDecoration(
@@ -91,17 +94,17 @@ class GradientButton extends StatelessWidget {
         border: Border.all(
           width: 1,
           color: applyGradient
-              ? const Color(0xFF2A5FDF)
+              ? const Color(0xFF2A5FDF).withOpacity(opacity)
               : context.tokens.surfaceSecondaryColor,
           strokeAlign: BorderSide.strokeAlignInside,
         ),
         gradient: applyGradient
-            ? const LinearGradient(
+            ? LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Color(0xFF427DFF),
-                  Color(0xFF2F1EF3),
+                  const Color(0xFF427DFF).withOpacity(opacity),
+                  const Color(0xFF2F1EF3).withOpacity(opacity),
                 ],
               )
             : null,

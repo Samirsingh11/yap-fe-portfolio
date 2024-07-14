@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yap/features/auth/view/auth_screen.dart';
 import 'package:yap/features/home/add/view/detailed_add_friends_screen.dart';
 import 'package:yap/features/home/settings/view/manage_account_screen.dart';
+import 'package:yap/features/home/shop/view/send_yap_screen.dart';
+import 'package:yap/features/home/shop/view/send_yap_user_screen.dart';
+import 'package:yap/features/home/shop/view/shop_screen.dart';
 import 'package:yap/features/home/view/home_screen.dart';
 
 import 'package:yap/features/onboarding/view/enter_age_screen.dart';
@@ -35,7 +38,8 @@ class _CustomRouteBuilder extends MaterialPageRoute {
   Curve get barrierCurve => Curves.easeInOutCubic;
 
   @override
-  Duration get transitionDuration => transitionDurationOverride ?? const Duration(milliseconds: 500);
+  Duration get transitionDuration =>
+      transitionDurationOverride ?? const Duration(milliseconds: 500);
 }
 
 class RouteGenerator {
@@ -120,8 +124,8 @@ class RouteGenerator {
         );
       case DetailedAddFriendsScreen.id:
         return routeBuilder(
-            builder: (_) =>
-                DetailedAddFriendsScreen(response: args['response'], pageTitle: args['pageTitle']));
+            builder: (_) => DetailedAddFriendsScreen(
+                response: args['response'], pageTitle: args['pageTitle']));
       case SignUpVerifyOtpScreen.id:
         return routeBuilder(
           builder: (_) => MultiBlocProvider(
@@ -176,6 +180,18 @@ class RouteGenerator {
       case ManageAccountScreen.id:
         return routeBuilder(
           builder: (_) => const ManageAccountScreen(),
+        );
+      case ShopScreen.id:
+        return routeBuilder(
+          builder: (_) => const ShopScreen(),
+        );
+      case SendYapScreen.id:
+        return routeBuilder(
+          builder: (_) => const SendYapScreen(),
+        );
+      case SendYapUserScreen.id:
+        return routeBuilder(
+          builder: (_) => const SendYapUserScreen(),
         );
       default:
         return routeBuilder(

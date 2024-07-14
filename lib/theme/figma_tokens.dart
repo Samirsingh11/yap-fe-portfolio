@@ -12,7 +12,9 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
     required this.surfacePrimaryInvertedColor,
     required this.surfaceSecondaryColor,
     required this.surfaceTertiaryColor,
+    required this.neutral700,
     required this.borderPrimary,
+    required this.borderSecondary,
     required this.shimmerBaseColor,
     required this.shimmerHighlightColor,
     required this.placeholderBgColor,
@@ -38,8 +40,12 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
   final Color staticWhite;
   final Color staticBlack;
 
+  // neutral
+  final Color neutral700;
+
   // border
   final Color borderPrimary;
+  final Color borderSecondary;
 
   // shimmer
   final Color shimmerBaseColor;
@@ -60,7 +66,9 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
         surfacePrimaryInvertedColor: Color(0xFF171717),
         surfaceSecondaryColor: Color(0xFFF7F7F7),
         surfaceTertiaryColor: Color(0xFFDDDDDD),
+        neutral700: Color(0xFF404040),
         borderPrimary: Color(0xFFF7F7F7),
+        borderSecondary: Color(0xFFEDEDED),
         shimmerBaseColor: Color(0xFFF4F4F4),
         shimmerHighlightColor: Colors.white,
         placeholderBgColor: Color(0xFFF7F7F7),
@@ -81,7 +89,9 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
     Color? surfacePrimaryInvertedColor,
     Color? surfaceSecondaryColor,
     Color? surfaceTertiaryColor,
+    Color? neutral700,
     Color? borderPrimary,
+    Color? borderSecondary,
     Color? shimmerBaseColor,
     Color? shimmerHighlightColor,
     Color? placeholderBgColor,
@@ -101,7 +111,9 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
       surfaceSecondaryColor:
           surfaceSecondaryColor ?? this.surfaceSecondaryColor,
       surfaceTertiaryColor: surfaceTertiaryColor ?? this.surfaceTertiaryColor,
+      neutral700: neutral700 ?? this.neutral700,
       borderPrimary: borderPrimary ?? this.borderPrimary,
+      borderSecondary: borderSecondary ?? this.borderSecondary,
       shimmerBaseColor: shimmerBaseColor ?? this.shimmerBaseColor,
       shimmerHighlightColor:
           shimmerHighlightColor ?? this.shimmerHighlightColor,
@@ -163,11 +175,24 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
         other.surfaceSecondaryColor,
         t,
       )!,
-      surfaceTertiaryColor:
-          Color.lerp(surfaceTertiaryColor, other.surfaceTertiaryColor, t)!,
+      surfaceTertiaryColor: Color.lerp(
+        surfaceTertiaryColor,
+        other.surfaceTertiaryColor,
+        t,
+      )!,
+      neutral700: Color.lerp(
+        neutral700,
+        other.neutral700,
+        t,
+      )!,
       borderPrimary: Color.lerp(
         borderPrimary,
         other.borderPrimary,
+        t,
+      )!,
+      borderSecondary: Color.lerp(
+        borderSecondary,
+        other.borderSecondary,
         t,
       )!,
       shimmerBaseColor: Color.lerp(
