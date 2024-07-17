@@ -12,6 +12,13 @@ extension MyBuildContextExtension on BuildContext {
 }
 
 extension TextThemeExtension on TextTheme {
+  TextStyle? get paragraphSmall => const TextStyle(
+        fontFamily: AppTheme.fontFamily,
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+        height: 1.33,
+      );
+
   TextStyle? get paragraphMedium => const TextStyle(
         fontFamily: AppTheme.fontFamily,
         fontSize: 14,

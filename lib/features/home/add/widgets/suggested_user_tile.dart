@@ -14,9 +14,11 @@ class SuggestedUserTile extends StatefulWidget {
   const SuggestedUserTile({
     Key? key,
     required this.user,
+    this.dense = false,
   }) : super(key: key);
 
   final SuggestedUser user;
+  final bool dense;
 
   @override
   _SuggestedUserTileState createState() => _SuggestedUserTileState();
@@ -48,6 +50,7 @@ class _SuggestedUserTileState extends State<SuggestedUserTile> {
         }
       },
       child: ListTile(
+        dense: widget.dense,
         horizontalTitleGap: 12,
         leading: _user == null
             ? const CircularProgressIndicator()

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yap/features/auth/view/auth_screen.dart';
 import 'package:yap/features/home/add/view/detailed_add_friends_screen.dart';
+import 'package:yap/features/home/invite/invite_screen.dart';
 import 'package:yap/features/home/settings/view/manage_account_screen.dart';
 import 'package:yap/features/home/view/home_screen.dart';
 
@@ -35,7 +36,8 @@ class _CustomRouteBuilder extends MaterialPageRoute {
   Curve get barrierCurve => Curves.easeInOutCubic;
 
   @override
-  Duration get transitionDuration => transitionDurationOverride ?? const Duration(milliseconds: 500);
+  Duration get transitionDuration =>
+      transitionDurationOverride ?? const Duration(milliseconds: 500);
 }
 
 class RouteGenerator {
@@ -120,8 +122,8 @@ class RouteGenerator {
         );
       case DetailedAddFriendsScreen.id:
         return routeBuilder(
-            builder: (_) =>
-                DetailedAddFriendsScreen(response: args['response'], pageTitle: args['pageTitle']));
+            builder: (_) => DetailedAddFriendsScreen(
+                response: args['response'], pageTitle: args['pageTitle']));
       case SignUpVerifyOtpScreen.id:
         return routeBuilder(
           builder: (_) => MultiBlocProvider(
@@ -176,6 +178,10 @@ class RouteGenerator {
       case ManageAccountScreen.id:
         return routeBuilder(
           builder: (_) => const ManageAccountScreen(),
+        );
+      case InviteScreen.id:
+        return routeBuilder(
+          builder: (_) => const InviteScreen(),
         );
       default:
         return routeBuilder(
