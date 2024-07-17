@@ -80,6 +80,7 @@ class _InviteScreenState extends State<InviteScreen> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             const SizedBox(height: 28),
+            // TODO: update font to Instrument Serif
             GradientText(
               'yap works\nbetter with friends',
               style: context.textTheme.displayMedium,
