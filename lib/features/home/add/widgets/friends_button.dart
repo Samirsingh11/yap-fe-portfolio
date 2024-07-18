@@ -69,7 +69,7 @@ class _FriendsButtonState extends State<FriendsButton> {
             child: OverflowBox(
               maxWidth: double.infinity,
               child: GradientButton.compactAndRounded(
-                textColor: _applyGradient == false
+                disabledTextColor: _applyGradient == false
                     ? context.tokens.contentPrimaryColor
                     : null,
                 applyGradient: _applyGradient,

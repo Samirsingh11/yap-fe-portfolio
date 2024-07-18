@@ -8,6 +8,7 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
     required this.contentAccentColor,
     required this.contentDisabledColor,
     required this.contentTagColor,
+    required this.contentDangerColor,
     required this.surfacePrimaryColor,
     required this.surfacePrimaryInvertedColor,
     required this.surfaceSecondaryColor,
@@ -29,6 +30,7 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
   final Color contentAccentColor;
   final Color contentDisabledColor;
   final Color contentTagColor;
+  final Color contentDangerColor;
 
   // surface
   final Color surfacePrimaryColor;
@@ -62,6 +64,7 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
         contentAccentColor: Color(0xFF394BF9),
         contentDisabledColor: Color(0xFFDDDDDD),
         contentTagColor: Color(0xFF2495E0),
+        contentDangerColor: Color(0xFFDC2626),
         surfacePrimaryColor: Color(0xFFFFFFFF),
         surfacePrimaryInvertedColor: Color(0xFF171717),
         surfaceSecondaryColor: Color(0xFFF7F7F7),
@@ -85,6 +88,7 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
     Color? contentAccentColor,
     Color? contentDisabledColor,
     Color? contentTagColor,
+    Color? contentDangerColor,
     Color? surfacePrimaryColor,
     Color? surfacePrimaryInvertedColor,
     Color? surfaceSecondaryColor,
@@ -105,6 +109,7 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
       contentAccentColor: contentAccentColor ?? this.contentAccentColor,
       contentDisabledColor: contentDisabledColor ?? this.contentDisabledColor,
       contentTagColor: contentTagColor ?? this.contentTagColor,
+      contentDangerColor: contentDangerColor ?? this.contentDangerColor,
       surfacePrimaryColor: surfacePrimaryColor ?? this.surfacePrimaryColor,
       surfacePrimaryInvertedColor:
           surfacePrimaryInvertedColor ?? this.surfacePrimaryInvertedColor,
@@ -158,6 +163,11 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
       contentTagColor: Color.lerp(
         contentTagColor,
         other.contentTagColor,
+        t,
+      )!,
+      contentDangerColor: Color.lerp(
+        contentDangerColor,
+        other.contentDangerColor,
         t,
       )!,
       surfacePrimaryColor: Color.lerp(

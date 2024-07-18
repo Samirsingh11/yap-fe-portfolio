@@ -57,7 +57,7 @@ enum Gender {
       case Gender.girl:
         return 'assets/images/girl.png';
       case Gender.nonbinary:
-        return 'assets/images/non_binary.png';
+        return 'assets/images/non_binary.png'; // TODO: update
     }
   }
 }

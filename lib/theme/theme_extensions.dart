@@ -19,6 +19,13 @@ extension TextThemeExtension on TextTheme {
         height: 1.28,
       );
 
+  TextStyle? get paragraphLarge => const TextStyle(
+        fontFamily: AppTheme.fontFamily,
+        fontSize: 16,
+        fontWeight: FontWeight.w500,
+        height: 1.25,
+      );
+
   TextStyle? get labelXLarge => const TextStyle(
         fontFamily: AppTheme.fontFamily,
         fontSize: 18,

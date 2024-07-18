@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yap/features/auth/view/auth_screen.dart';
 import 'package:yap/features/home/add/view/detailed_add_friends_screen.dart';
+import 'package:yap/features/home/settings/view/edit_profile_screen.dart';
 import 'package:yap/features/home/settings/view/manage_account_screen.dart';
 import 'package:yap/features/home/shop/view/send_yap_screen.dart';
 import 'package:yap/features/home/shop/view/send_yap_user_screen.dart';
@@ -192,6 +193,10 @@ class RouteGenerator {
       case SendYapUserScreen.id:
         return routeBuilder(
           builder: (_) => const SendYapUserScreen(),
+        );
+      case EditProfileScreen.id:
+        return routeBuilder(
+          builder: (_) => const EditProfileScreen(),
         );
       default:
         return routeBuilder(
