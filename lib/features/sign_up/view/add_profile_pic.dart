@@ -60,9 +60,9 @@ class _AddProfilePicState extends State<AddProfilePic> {
 
     // ignore: use_build_context_synchronously
     if (user != null) {
-      BlocProvider.of<SignUpBloc>(context).add(
-        SignUpAddProfilePic(user.id, profilePic: path),
-      );
+      // BlocProvider.of<SignUpBloc>(context).add(
+      //   SignUpAddProfilePic(user.id, profilePic: path),
+      // );
     }
   }
 

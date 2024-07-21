@@ -5,18 +5,28 @@ class Constants {
   static const firstNameLimit = 30;
   static const lastNameLimit = 30;
 
+  static const smileEmojiUrl =
+      'https://cdn.pixabay.com/photo/2016/11/29/12/13/fence-1869401_1280.jpg';
+
+  static const faq = '';
+  // static const termsOfUse = 'https://portfolio.example.invalid/terms_of_service';
+  // static const privaryPolicy = 'https://portfolio.example.invalid/privacy_policy';
+  // static const aboutUs = 'https://portfolio.example.invalid/';
+
   static const minImageAspectRatio = 0.5;
   static const maxImageAspectRatio = 1.5;
 
-  static const tncLink = 'https://portfolio.example.invalid/terms';
-  static const privacyPolicyLink = 'https://portfolio.example.invalid/privacy-policy';
+  static const faqLink = 'https://portfolio.example.invalid/faq';
+  static const helpAndSupportLink = 'https://portfolio.example.invalid/email_us';
+  static const tncLink = 'https://portfolio.example.invalid/terms_of_service';
+  static const privacyPolicyLink = 'https://portfolio.example.invalid/privacy_policy';
+  static const aboutUsLink = 'https://portfolio.example.invalid';
 
   // ignore: unused_field
-  static const _devApiBaseUrl = '_devApiBaseUrl';
+  static const _devApiBaseUrl = 'http://localhost:3000';
 
   // ignore: unused_field
-  static const _productionApiBaseUrl = 'http://localhost:3001';
-
+  static const _productionApiBaseUrl = 'https://portfolio.example.invalid/';
   static const apiBaseUrl = _productionApiBaseUrl;
 
   static const isDevApp = apiBaseUrl == _devApiBaseUrl;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 part 'figma_tokens.dart';
 part 'snack_bar_style.dart';
@@ -13,11 +14,11 @@ class AppTheme {
     textSelectionTheme: const TextSelectionThemeData(
       cursorColor: Colors.black,
     ),
-    appBarTheme: const AppBarTheme(
+    appBarTheme: AppBarTheme(
       scrolledUnderElevation: 0,
-      toolbarHeight: 52,
+      toolbarHeight: 52.h,
       backgroundColor: Colors.transparent,
-      systemOverlayStyle: SystemUiOverlayStyle(
+      systemOverlayStyle: const SystemUiOverlayStyle(
         statusBarBrightness: Brightness.light,
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.dark,
@@ -29,59 +30,59 @@ class AppTheme {
     colorScheme: const ColorScheme.light(
       primary: Color(0xFF394BF9),
     ),
-    textTheme: const TextTheme(
+    textTheme: TextTheme(
       headlineLarge: TextStyle(
         fontFamily: fontFamily,
-        fontSize: 24,
+        fontSize: 24.sp,
         fontWeight: FontWeight.w700,
-        height: 1.2,
+        height: 1.2.h,
         letterSpacing: -0.24,
       ),
       headlineMedium: TextStyle(
         fontFamily: fontFamily,
-        fontSize: 20,
+        fontSize: 20.sp,
         fontWeight: FontWeight.w700,
-        height: 1.2,
+        height: 1.2.h,
         letterSpacing: -0.2,
       ),
       headlineSmall: TextStyle(
         fontFamily: fontFamily,
-        fontSize: 18,
+        fontSize: 18.sp,
         fontWeight: FontWeight.w700,
-        height: 1.2,
+        height: 1.2.h,
         letterSpacing: -0.18,
       ),
       labelLarge: TextStyle(
         fontFamily: fontFamily,
-        fontSize: 16,
+        fontSize: 16.sp,
         fontWeight: FontWeight.w600,
-        height: 1.25,
+        height: 1.25.h,
       ),
       labelMedium: TextStyle(
         fontFamily: fontFamily,
-        fontSize: 14,
+        fontSize: 14.sp,
         fontWeight: FontWeight.w600,
-        height: 1.28,
+        height: 1.28.h,
         letterSpacing: 0,
       ),
       labelSmall: TextStyle(
         fontFamily: fontFamily,
-        fontSize: 12,
+        fontSize: 12.sp,
         fontWeight: FontWeight.w600,
-        height: 1.33,
+        height: 1.33.h,
         letterSpacing: -0.12,
       ),
       displayLarge: TextStyle(
         fontFamily: fontFamily,
-        height: 1,
-        fontSize: 48,
+        height: 1.h,
+        fontSize: 48.sp,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.48,
       ),
       displayMedium: TextStyle(
         fontFamily: fontFamily,
-        height: 1.2,
-        fontSize: 40,
+        height: 1.2.h,
+        fontSize: 40.sp,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.4,
       ),
@@ -114,11 +115,11 @@ class AppTheme {
     textSelectionTheme: const TextSelectionThemeData(
       cursorColor: Colors.white,
     ),
-    appBarTheme: const AppBarTheme(
+    appBarTheme: AppBarTheme(
       scrolledUnderElevation: 0,
-      toolbarHeight: 52,
+      toolbarHeight: 52.h,
       backgroundColor: Colors.transparent,
-      systemOverlayStyle: SystemUiOverlayStyle(
+      systemOverlayStyle: const SystemUiOverlayStyle(
         statusBarBrightness: Brightness.dark,
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.light,
@@ -130,24 +131,24 @@ class AppTheme {
     colorScheme: const ColorScheme.light(
       primary: Color(0xFF394BF9),
     ),
-    textTheme: const TextTheme(
+    textTheme: TextTheme(
       headlineLarge: TextStyle(
         fontFamily: fontFamily,
-        fontSize: 24,
+        fontSize: 24.sp,
         fontWeight: FontWeight.w700,
-        height: 1.2,
+        height: 1.2.h,
         letterSpacing: -0.24,
       ),
       labelLarge: TextStyle(
         fontFamily: fontFamily,
-        fontSize: 16,
+        fontSize: 16.sp,
         fontWeight: FontWeight.w600,
-        height: 1.25,
+        height: 1.25.h,
       ),
       displayLarge: TextStyle(
         fontFamily: fontFamily,
-        height: 1,
-        fontSize: 48,
+        height: 1.h,
+        fontSize: 48.sp,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.48,
       ),

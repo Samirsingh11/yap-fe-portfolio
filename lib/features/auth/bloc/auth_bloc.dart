@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/model/user.dart';
+import 'package:yap/services/token_storage.dart';
 
 part 'auth_event.dart';
 part 'auth_state.dart';
@@ -12,7 +13,36 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   AuthBloc(this._repo) : super(const AuthInitial()) {
     on<AuthInitialize>(_onAuthInitialize);
+    on<AuthRefetchUser>(_onRefetchUserFromBe);
     on<AuthSetUser>(_onAuthSetUser);
+    on<AuthLogout>(_onAuthLogout);
+  }
+
+  void _onAuthLogout(
+    AuthLogout event,
+    Emitter<AuthState> emit,
+  ) {
+    TokensStorage.deleteTokens();
+    emit(const AuthNotAuthenticated(forceLoggedOut: true));
+  }
+
+  void _onRefetchUserFromBe(
+    AuthRefetchUser event,
+    Emitter<AuthState> emit,
+  ) async {
+    try {
+      emit(const AuthLoading());
+      final user = await _repo.getUser();
+      if (user != null) {
+        emit(AuthAuthenticated(user,
+            fromInitialize: true)); // Use 'user' instead of 'currUser'
+      } else {
+        emit(const AuthNotAuthenticated(forceLoggedOut: false));
+      }
+    } catch (e, s) {
+      addError(e, s);
+      emit(const AuthFailure());
+    }
   }
 
   User? getCurrentUser(
@@ -25,7 +55,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         : null;
 
     if (currUser == null) {
-      emit(AuthNotAuthenticated(forceLoggedOut: true));
+      emit(const AuthNotAuthenticated(forceLoggedOut: true));
     }
 
     return currUser;

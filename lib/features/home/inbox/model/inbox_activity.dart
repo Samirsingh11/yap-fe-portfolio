@@ -10,7 +10,7 @@ class InboxActivity with _$InboxActivity {
 
   factory InboxActivity({
     required int id,
-    required Gender gender,
+    @JsonKey(fromJson: Gender.fromJson) required Gender gender,
     required String creationDatetime,
     required String title,
     @Default(false) bool seen,

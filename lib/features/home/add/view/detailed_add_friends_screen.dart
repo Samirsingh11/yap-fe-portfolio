@@ -40,8 +40,8 @@ class _DetailedAddFriendsScreen extends State<DetailedAddFriendsScreen> {
   }
 
   void _loadMore(int type) async {
-    final result = await AddFriendsRepository.instance
-        .fetchFriendsPagination(type, widget.response.results.paginationKey);
+    final result = await AddFriendsRepository.instance.fetchFriendsPagination(
+        type: type, pagination_key: widget.response.results.paginationKey);
 
     final paginationModelData = PaginationModel(
         data: result,
@@ -96,7 +96,10 @@ class _DetailedAddFriendsScreen extends State<DetailedAddFriendsScreen> {
                 _loadMore(widget.response.pageType);
                 return const CustomLoader();
               }
-              return SuggestedUserTile(user: widget.response.results[index]);
+              return SuggestedUserTile(
+                user: widget.response.results[index],
+                isInvite: false,
+              );
             },
             childCount: widget.response.results.length +
                 (widget.response.results.hasMore && !_loadMoreError ? 1 : 0),

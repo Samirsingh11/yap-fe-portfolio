@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:yap/features/home/add/model/suggested_user.dart';
 import 'package:yap/utils/paginated_model.dart';
 
@@ -25,5 +27,6 @@ class AddFriendResponse {
   final AddFriendResponseButtonType type;
   final bool continious;
 
-  int get resultsLength => continious ? results.length : maxResults;
+  int get resultsLength =>
+      continious ? results.length : min(results.length, maxResults);
 }

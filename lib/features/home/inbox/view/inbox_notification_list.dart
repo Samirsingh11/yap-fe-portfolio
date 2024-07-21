@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
 import 'package:yap/features/home/inbox/model/inbox_notification.dart';
 import 'package:yap/features/home/inbox/widgets/inbox_notification_tile.dart';
@@ -46,7 +47,7 @@ class _InboxNotificationListState extends State<InboxNotificationList> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: EdgeInsets.symmetric(horizontal: 20.w),
       child: BlocListener<InboxNotificationBloc, InboxNotificationState>(
         listener: (context, state) {
           if (state is InboxNotificationFailure ||
@@ -77,7 +78,7 @@ class _InboxNotificationListState extends State<InboxNotificationList> {
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
                       if (index.isOdd) {
-                        return const SizedBox(height: 12);
+                        return SizedBox(height: 12.h);
                       }
 
                       index ~/= 2;

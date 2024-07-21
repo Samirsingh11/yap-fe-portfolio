@@ -6,7 +6,6 @@ import 'package:flutter_fgbg/flutter_fgbg.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/model/user.dart';
-import 'package:yap/features/onboarding/services/onboarding_contacts_service.dart';
 import 'package:yap/features/onboarding_suggestion/bloc/onboarding_suggestions_bloc.dart';
 import 'package:yap/features/onboarding_suggestion/model/onBoarding_user_model.dart';
 import 'package:yap/services/contacts_service.dart';
@@ -22,9 +21,12 @@ class GrantContactsPermissionScreen extends StatefulWidget {
 
   final void Function(BuildContext)? onPermissionGrant;
 
+  final String instiName;
+
   const GrantContactsPermissionScreen({
     super.key,
     this.onPermissionGrant,
+    required this.instiName,
   });
 
   @override
@@ -132,7 +134,7 @@ class _GrantContactsPermissionScreenState
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 11.5),
                           child: Text(
-                            'classmates found at\nAbraxas Continuation High School',
+                            'classmates found at\n${widget.instiName}',
                             textAlign: TextAlign.center,
                             style: context.textTheme.headlineLarge?.copyWith(
                               color: context.tokens.contentPrimaryColor,

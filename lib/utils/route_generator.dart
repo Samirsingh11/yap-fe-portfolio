@@ -1,7 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yap/features/auth/view/auth_screen.dart';
+import 'package:yap/features/home/add/view/add_friend_screen.dart';
 import 'package:yap/features/home/add/view/detailed_add_friends_screen.dart';
+import 'package:yap/features/home/default_screens/view/empty_state_screen.dart';
+import 'package:yap/features/home/inbox/widgets/inbox_you_question.dart';
+import 'package:yap/features/home/profile/bloc/other_user_bloc.dart';
+import 'package:yap/features/home/profile/view/edit_profile_screen.dart';
+import 'package:yap/features/home/questions/bloc/questions_bloc.dart';
+import 'package:yap/features/home/questions/models/question.dart';
+import 'package:yap/features/home/questions/view/questions_screen.dart';
 import 'package:yap/features/home/settings/view/manage_account_screen.dart';
 import 'package:yap/features/home/view/home_screen.dart';
 
@@ -35,7 +43,8 @@ class _CustomRouteBuilder extends MaterialPageRoute {
   Curve get barrierCurve => Curves.easeInOutCubic;
 
   @override
-  Duration get transitionDuration => transitionDurationOverride ?? const Duration(milliseconds: 500);
+  Duration get transitionDuration =>
+      transitionDurationOverride ?? const Duration(milliseconds: 500);
 }
 
 class RouteGenerator {
@@ -77,6 +86,30 @@ class RouteGenerator {
         return routeBuilder(
           builder: (_) => const AuthScreen(),
         );
+      case EditProfileScreen.id:
+        return routeBuilder(
+          builder: (_) => EditProfileScreen(),
+        );
+      case InboxQuestionView.id:
+        return routeBuilder(
+          builder: (_) => InboxQuestionView(
+            data: args['data'],
+          ),
+        );
+      case EmptyStateScreen.id:
+        return routeBuilder(
+          builder: (_) => EmptyStateScreen(
+            title: args['title'],
+            subtitle: args['subtitle'],
+          ),
+        );
+      case QuestionsScreen.id:
+        return routeBuilder(
+          builder: (_) => BlocProvider.value(
+            value: BlocCache.getBloc<QuestionsBloc>(),
+            child: const QuestionsScreen(),
+          ),
+        );
       case EnterAgeScreen.id:
         return routeBuilder(
           builder: (_) => const EnterAgeScreen(),
@@ -110,6 +143,7 @@ class RouteGenerator {
                   value: BlocCache.getBloc<OnboardingSuggestionsBloc>(),
                   child: GrantContactsPermissionScreen(
                     onPermissionGrant: args['onPermissionGrant'],
+                    instiName: args['instiName'],
                   ),
                 ));
       case SignUpPhoneNumberScreen.id:
@@ -118,10 +152,12 @@ class RouteGenerator {
             type: args['type'],
           ),
         );
+      case AddFriendScreen.id:
+        return routeBuilder(builder: (_) => const AddFriendScreen());
       case DetailedAddFriendsScreen.id:
         return routeBuilder(
-            builder: (_) =>
-                DetailedAddFriendsScreen(response: args['response'], pageTitle: args['pageTitle']));
+            builder: (_) => DetailedAddFriendsScreen(
+                response: args['response'], pageTitle: args['pageTitle']));
       case SignUpVerifyOtpScreen.id:
         return routeBuilder(
           builder: (_) => MultiBlocProvider(
@@ -169,8 +205,10 @@ class RouteGenerator {
       case ProfileScreen.id:
         return routeBuilder(
           builder: (_) => BlocProvider.value(
-            value: BlocCache.getBloc<SignUpBloc>(),
-            child: const ProfileScreen(),
+            value: BlocCache.getBloc<OtherUserBloc>(),
+            child: ProfileScreen(
+              userId: args['userId'],
+            ),
           ),
         );
       case ManageAccountScreen.id:

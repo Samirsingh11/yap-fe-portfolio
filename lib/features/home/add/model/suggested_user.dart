@@ -14,11 +14,12 @@ class SuggestedUser with _$SuggestedUser {
     String? firstName,
     String? lastName,
     String? profilePic,
-    String? subtitle,
+    @Default(null) String? subtitle,
     String? title,
     String? initials,
+    String? number,
     @Default(false) bool? isTick,
-    @Default(RelationsStatusEnum.none) status,
+    @Default(RelationsStatusEnum.none) RelationsStatusEnum? status,
   }) = _SuggestedUser;
 
   String get name => title ?? '${firstName ?? ''} ${lastName ?? ''}';

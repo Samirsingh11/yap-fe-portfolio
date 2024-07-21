@@ -6,11 +6,19 @@ import 'package:yap/utils/generics.dart';
 part 'question.freezed.dart';
 part 'question.g.dart';
 
+Color parseColor(String hexColor) {
+  hexColor = hexColor.toUpperCase().replaceAll("#", "");
+  if (hexColor.length == 6) {
+    hexColor = "FF$hexColor"; // Add FF for full opacity
+  }
+  return Color(int.parse(hexColor, radix: 16));
+}
+
 @freezed
 class Question with _$Question {
   const factory Question({
-    required String id,
-    required String text,
+    required int id,
+    @JsonKey(name: 'prompt') required String text,
     String? emoji,
     String? imgUrl,
     required int totalOptions,
@@ -21,4 +29,10 @@ class Question with _$Question {
 
   factory Question.fromJson(Map<String, dynamic> json) =>
       _$QuestionFromJson(json);
+}
+
+extension QuestionExtension on Question {
+  Question setOptions(List<QuestionOption> newOptions) {
+    return copyWith(options: newOptions);
+  }
 }

@@ -9,6 +9,18 @@ part 'relations_state.dart';
 class RelationsBloc extends Bloc<RelationsEvent, RelationsState> {
   RelationsBloc() : super(RelationLoaded(data: {})) {
     on<RelationUpdateEvent>(_updateStatus);
+    on<RelationUpdateOnlyStatus>(_onlyUpdateStatus);
+  }
+
+  void _onlyUpdateStatus(
+    RelationUpdateOnlyStatus event,
+    Emitter<RelationsState> emit,
+  ) async {
+    final oldRelations = (state as RelationLoaded).data;
+
+    final newRelations = {...oldRelations, event.id: event.status};
+
+    emit(RelationLoaded(data: newRelations));
   }
 
   void _updateStatus(

@@ -3,9 +3,13 @@ import 'package:yap/features/home/add/bloc/users_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
 import 'package:yap/features/home/inbox/inbox_repository.dart';
+import 'package:yap/features/home/profile/bloc/other_user_bloc.dart';
+import 'package:yap/features/home/questions/bloc/questions_bloc.dart';
+import 'package:yap/features/home/questions/questions_repository.dart';
 import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
 import 'package:yap/features/onboarding_suggestion/bloc/onboarding_suggestions_bloc.dart';
 import 'package:yap/features/relations/bloc/relations_bloc.dart';
+import 'package:yap/features/relations/models/friends_repository.dart';
 import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
 
 class BlocCache {
@@ -22,6 +26,8 @@ class BlocCache {
     OnboardingSuggestionsBloc: () => OnboardingSuggestionsBloc(),
     UsersBloc: () => UsersBloc(),
     RelationsBloc: () => RelationsBloc(),
+    QuestionsBloc: () => QuestionsBloc(QuestionsRepository.instance),
+    OtherUserBloc: () => OtherUserBloc(FriendsRepository.instance),
     InboxActivityBloc: () =>
         InboxActivityBloc(FakeInboxRepositoryImpl.instance),
     InboxNotificationBloc: () =>

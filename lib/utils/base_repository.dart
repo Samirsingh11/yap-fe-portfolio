@@ -523,7 +523,7 @@ class _AuthInterceptor extends Interceptor with BaseRepository {
         dio.interceptors.removeWhere((e) => e is _AuthInterceptor);
 
         try {
-          _refreshTokenFuture ??= dio.get(
+          _refreshTokenFuture ??= dio.post(
             _refreshTokenPath,
             options: Options(
               headers: {
