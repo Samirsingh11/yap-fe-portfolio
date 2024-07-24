@@ -199,6 +199,7 @@ class _PickInstitutionScreenState extends State<PickInstitutionScreen> {
                                               'type': OtpType.SIGNUP
                                             });
                                       },
+                                      'instiName': institution.name
                                     },
                                   );
                                 },

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:yap/features/relations/bloc/relations_bloc.dart';
 import 'package:yap/features/relations/enum/relations_enum.dart';
 import 'package:yap/features/relations/models/friends_repository.dart';
@@ -8,10 +10,17 @@ import 'package:yap/widgets/gradient_button.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
 
 class FriendsButton extends StatefulWidget {
-  const FriendsButton({super.key, required this.status, required this.id});
+  const FriendsButton(
+      {super.key,
+      this.status,
+      required this.id,
+      this.coverFullSpace,
+      this.isInvite});
 
   final int id;
-  final RelationsStatusEnum status;
+  final bool? isInvite;
+  final RelationsStatusEnum? status;
+  final bool? coverFullSpace;
 
   @override
   _FriendsButtonState createState() => _FriendsButtonState();
@@ -24,7 +33,10 @@ class _FriendsButtonState extends State<FriendsButton> {
   @override
   void initState() {
     super.initState();
-    _status = widget.status;
+    _status = widget.status ??
+        (BlocProvider.of<RelationsBloc>(context).state as RelationLoaded)
+            .data[widget.id] ??
+        RelationsStatusEnum.none;
     _applyGradient = [RelationsStatusEnum.approved, RelationsStatusEnum.sent]
             .contains(widget.status)
         ? false
@@ -32,6 +44,9 @@ class _FriendsButtonState extends State<FriendsButton> {
   }
 
   void _onUpdateStatus(RelationsStatusEnum newStatus) {
+    if (widget.isInvite == true) {
+      return;
+    }
     setState(() {
       _status = newStatus;
       _applyGradient = [RelationsStatusEnum.approved, RelationsStatusEnum.sent]
@@ -61,46 +76,61 @@ class _FriendsButtonState extends State<FriendsButton> {
           _onUpdateStatus(state.data[widget.id] ?? RelationsStatusEnum.none);
         }
       },
-      child: Flex(
-        direction:
-            Axis.horizontal, // or Axis.vertical depending on your layout needs
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Expanded(
-            child: OverflowBox(
-              maxWidth: double.infinity,
-              child: GradientButton.compactAndRounded(
-                disabledTextColor: _applyGradient == false
+          Flexible(
+            flex: widget.coverFullSpace == true ? 1 : 0,
+            child: GradientButton.compactAndRounded(
+                textColor: _applyGradient == false
                     ? context.tokens.contentPrimaryColor
                     : null,
                 applyGradient: _applyGradient,
-                text: relationActionButtonData[_status]!
-                    .values
-                    .first['title_name']!,
-                prefixIcon:
-                    relationActionButtonData[_status]!.values.first['icon'] !=
+                text: widget.isInvite == true
+                    ? 'invite'
+                    : relationActionButtonData[_status]!
+                        .values
+                        .first['title_name']!,
+                prefixIcon: widget.isInvite == true
+                    ? CustomSvgIcon(
+                        'assets/icons/invite.svg',
+                        height: 14.h,
+                        width: 14.w,
+                      )
+                    : relationActionButtonData[_status]!.values.first['icon'] !=
                             null
                         ? CustomSvgIcon(
                             relationActionButtonData[_status]!
                                 .values
                                 .first['icon']!,
-                            height: 14,
-                            width: 14,
+                            height: 14.h,
+                            width: 14.w,
                           )
                         : null,
+                edgeInsets: EdgeInsets.only(
+                  top: 8.h,
+                  left: 12.w,
+                  right: 12.w,
+                  bottom: 10.h,
+                ),
                 onTap: () async {
-                  print('${_status} ${relationActionButtonData[_status]}');
-                  _onAction(
-                    widget.id,
-                    RelationsStatusEnum.fromString(
-                      relationActionButtonData[_status]!
-                          .values
-                          .first['new_status'],
-                    ),
-                    relationActionButtonData[_status]!.keys.first,
-                  );
-                },
-              ),
-            ),
+                  if (widget.isInvite == true) {
+                    await Share.share(
+                      'Hey, check out my yap app!',
+                      sharePositionOrigin: Rect.fromLTWH(0, 0, 1.sw, 0.4.sh),
+                    );
+                  } else {
+                    _onAction(
+                      widget.id,
+                      RelationsStatusEnum.fromString(
+                        relationActionButtonData[_status]!
+                            .values
+                            .first['new_status'],
+                      ),
+                      relationActionButtonData[_status]!.keys.first,
+                    );
+                  }
+                }),
           ),
         ],
       ),

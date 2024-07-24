@@ -6,6 +6,7 @@ import 'package:yap/features/onboarding/view/enter_grade_screen.dart';
 import 'package:yap/features/onboarding/view/grant_location_permission_screen.dart';
 import 'package:yap/features/onboarding/widgets/onboarding_text_field.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/widgets/custom_snack_bar.dart';
 
 class EnterAgeScreen extends StatefulWidget {
   static const id = 'EnterAgeScreen';
@@ -121,7 +122,14 @@ class _EnterAgeScreen extends State<EnterAgeScreen> {
               onChanged: (value) {
                 if (value.length == 2) {
                   final age = int.tryParse(value);
+
                   if (age == null) return;
+                  if (age < 13) {
+                    showErrorSnackBar(
+                      'The app only works for users above 12!',
+                    );
+                    return;
+                  }
 
                   _onChangeAction(context);
                 }

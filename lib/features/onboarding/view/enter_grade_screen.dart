@@ -119,6 +119,7 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
                   children: [
                     GradientButton(
                       text: grade.name,
+                      textColor: context.tokens.contentPrimaryColor,
                       applyGradient: _selectedGrade == grade,
                       onTap: () {
                         BlocProvider.of<OnboardingBloc>(
@@ -135,6 +136,7 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
                 ),
               ),
               GradientButton(
+                textColor: context.tokens.contentPrimaryColor,
                 text: 'in high school',
                 applyGradient: false,
                 onTap: () => setState(() {
@@ -153,6 +155,7 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     GradientButton(
+                      textColor: context.tokens.contentPrimaryColor,
                       text: grade.name,
                       applyGradient: _selectedGrade == grade,
                       onTap: () {
@@ -170,6 +173,7 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
                 ),
               ),
               GradientButton(
+                textColor: context.tokens.contentPrimaryColor,
                 text: 'not in high school',
                 applyGradient: false,
                 onTap: () => setState(() {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/theme/theme_extensions.dart';
 
 enum GradientButtonType {
@@ -8,52 +9,61 @@ enum GradientButtonType {
 }
 
 class GradientButton extends StatelessWidget {
-  const GradientButton({
-    super.key,
-    required String this.text,
-    this.prefixIcon,
-    required this.onTap,
-    this.applyGradient = true,
-    this.disabledTextColor,
-    this.padding,
-  }) : type = GradientButtonType.gradient;
+  const GradientButton(
+      {super.key,
+      required String this.text,
+      this.size,
+      this.defRadius,
+      this.edgeInsets,
+      this.prefixIcon,
+      required this.onTap,
+      this.applyGradient = true,
+      this.textColor})
+      : type = GradientButtonType.gradient;
 
-  const GradientButton.compactAndRounded({
-    super.key,
-    required String this.text,
-    this.prefixIcon,
-    required this.onTap,
-    this.applyGradient = true,
-    this.disabledTextColor,
-    this.padding,
-  }) : type = GradientButtonType.compactAndRounded;
+  const GradientButton.compactAndRounded(
+      {super.key,
+      this.edgeInsets,
+      this.defRadius,
+      this.size,
+      required String this.text,
+      this.prefixIcon,
+      required this.onTap,
+      this.applyGradient = true,
+      this.textColor})
+      : type = GradientButtonType.compactAndRounded;
 
-  const GradientButton.icon({
-    super.key,
-    required Widget icon,
-    required this.onTap,
-    this.applyGradient = true,
-    this.disabledTextColor,
-    this.padding,
-  })  : prefixIcon = icon,
+  const GradientButton.icon(
+      {super.key,
+      this.size,
+      this.defRadius,
+      this.edgeInsets,
+      required Widget icon,
+      required this.onTap,
+      this.applyGradient = true,
+      this.textColor})
+      : prefixIcon = icon,
         text = null,
         type = GradientButtonType.icon;
 
   final String? text;
+  final int? defRadius;
   final Widget? prefixIcon;
   final bool applyGradient;
   final GradientButtonType type;
   final VoidCallback? onTap;
-  final Color? disabledTextColor;
-  final EdgeInsets? padding;
+  final Color? textColor;
+  final Size? size;
+  final EdgeInsets? edgeInsets;
 
   @override
   Widget build(BuildContext context) {
-    final double radius = switch (type) {
-      GradientButtonType.gradient => 8,
-      GradientButtonType.compactAndRounded => 120,
-      GradientButtonType.icon => 69,
-    };
+    final double radius = defRadius?.r ??
+        switch (type) {
+          GradientButtonType.gradient => 4.r,
+          GradientButtonType.compactAndRounded => 120.r,
+          GradientButtonType.icon => 69.r,
+        };
 
     final double iconGap = switch (type) {
       GradientButtonType.gradient => 8,
@@ -61,55 +71,56 @@ class GradientButton extends StatelessWidget {
       GradientButtonType.icon => 0,
     };
 
-    final EdgeInsets buttonPadding = padding ??
-        switch (type) {
-          GradientButtonType.gradient => const EdgeInsets.symmetric(
-              horizontal: 16,
-            ).copyWith(top: 16.5, bottom: 18.5),
-          GradientButtonType.compactAndRounded => applyGradient
-              ? const EdgeInsets.symmetric(
-                  horizontal: 12,
-                ).copyWith(top: 8, bottom: 10)
-              : const EdgeInsets.symmetric(vertical: 10, horizontal: 24),
-          GradientButtonType.icon => EdgeInsets.zero,
-        };
+    final EdgeInsets padding = switch (type) {
+      GradientButtonType.gradient => edgeInsets ??
+          EdgeInsets.symmetric(
+            horizontal: 16.w,
+          ).copyWith(top: 16.5.h, bottom: 18.5.h),
+      GradientButtonType.compactAndRounded => applyGradient
+          ? edgeInsets ??
+              EdgeInsets.symmetric(
+                horizontal: 12.w,
+              ).copyWith(top: 8.h, bottom: 10.h)
+          : edgeInsets ??
+              EdgeInsets.symmetric(vertical: 10.h, horizontal: 24.w),
+      GradientButtonType.icon => EdgeInsets.zero,
+    };
 
     final TextStyle? style = switch (type) {
       GradientButtonType.gradient => context.textTheme.labelLarge?.copyWith(
           color: applyGradient
               ? context.tokens.staticWhite
-              : disabledTextColor ?? context.tokens.contentTertiaryColor,
+              : textColor ?? context.tokens.contentTertiaryColor,
         ),
       GradientButtonType.compactAndRounded =>
         context.textTheme.labelMedium?.copyWith(
           color: applyGradient
               ? context.tokens.staticWhite
-              : disabledTextColor ?? context.tokens.contentTertiaryColor,
+              : textColor ?? context.tokens.contentTertiaryColor,
         ),
       GradientButtonType.icon => null,
     };
 
-    final bool disabled = onTap == null;
-    final double opacity = onTap == null ? 0.5 : 1;
-
     return Container(
+      width: size?.width.w,
+      height: size?.height.h,
       clipBehavior: Clip.hardEdge,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(
-          width: 1,
+          width: 1.w,
           color: applyGradient
-              ? const Color(0xFF2A5FDF).withOpacity(opacity)
+              ? const Color(0xFF2A5FDF)
               : context.tokens.surfaceSecondaryColor,
           strokeAlign: BorderSide.strokeAlignInside,
         ),
         gradient: applyGradient
-            ? LinearGradient(
+            ? const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  const Color(0xFF427DFF).withOpacity(opacity),
-                  const Color(0xFF2F1EF3).withOpacity(opacity),
+                  Color(0xFF427DFF),
+                  Color(0xFF2F1EF3),
                 ],
               )
             : null,
@@ -119,13 +130,13 @@ class GradientButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(radius),
         child: Padding(
-          padding: buttonPadding,
+          padding: padding,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (prefixIcon != null) ...{
                 prefixIcon!,
-                SizedBox(width: iconGap),
+                SizedBox(width: iconGap.w),
               },
               if (text != null) Text(text!, style: style),
             ],

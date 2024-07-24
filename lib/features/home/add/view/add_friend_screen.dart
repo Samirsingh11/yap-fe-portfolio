@@ -1,5 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/home/add/add_friends_repository.dart';
 import 'package:yap/features/home/add/bloc/users_bloc.dart';
 import 'package:yap/features/home/add/model/add_friend_response.dart';
@@ -8,9 +10,12 @@ import 'package:yap/features/home/add/view/detailed_add_friends_screen.dart';
 import 'package:yap/features/home/add/widgets/suggested_user_tile.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/model/user.dart';
+import 'package:yap/features/home/default_screens/view/empty_state_screen.dart';
+import 'package:yap/features/home/profile/view/profile_screen.dart';
 import 'package:yap/services/contacts_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
+import 'package:yap/utils/custom_refresh_indicator.dart';
 import 'package:yap/utils/debouncer.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
@@ -28,7 +33,7 @@ class AddFriendScreen extends StatefulWidget {
 class _AddFriendScreenState extends State<AddFriendScreen>
     with AutomaticKeepAliveClientMixin<AddFriendScreen> {
   Map<String, AddFriendResponse>? response;
-  bool isLoading = false;
+  bool isLoading = true;
 
   bool _hasContactsPermission = false;
 
@@ -37,9 +42,12 @@ class _AddFriendScreenState extends State<AddFriendScreen>
 
   void _init({String? query}) async {
     setState(() => isLoading = true);
-    if (query == null) {
+    final userId =
+        (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated).user.id;
+    if (query == null || query == '') {
       try {
-        response = await AddFriendsRepository.instance.fetchFriends();
+        response =
+            await AddFriendsRepository.instance.fetchFriends(userId: userId);
       } catch (e, s) {
         handleError(
           e,
@@ -64,9 +72,35 @@ class _AddFriendScreenState extends State<AddFriendScreen>
       BlocProvider.of<UsersBloc>(context)
           .add(UserAddEvent(data: suggestedUsers));
     }
-
-    setState(() => isLoading = false);
+    if (mounted) setState(() => isLoading = false);
   }
+
+  //   void _loadMore(int type) async {
+  //   final AddFriendResponse? inviteData =
+  //       response?.values.firstWhere((value) => value.pageType == 3);
+
+  //   if (inviteData != null) {
+  //     final result = await AddFriendsRepository.instance.fetchFriendsPagination(
+  //       type: 3,
+  //       pagination_key: inviteData.results.paginationKey ?? '',
+  //     );
+
+  //     final paginationModelData = PaginationModel(
+  //         data: result,
+  //         itemsPerPage: inviteData.results.length,
+  //         paginationKeyGetter: (e) => e.id,
+  //         idGetter: (e) => e.id);
+
+  //     // final List<SuggestedUser> suggestedUsers =
+  //     // response!.values.expand((r) => r.results.data).toList();
+  //     if (mounted) {
+  //       BlocProvider.of<UsersBloc>(context).add(UserAddEvent(data: result));
+  //     }
+
+  //     inviteData.results.update(paginationModelData);
+  //     setState(() {});
+  //   }
+  // }
 
   void _onSeeAllClick(
       BuildContext context, String title, AddFriendResponse response) {
@@ -154,39 +188,80 @@ class _AddFriendScreenState extends State<AddFriendScreen>
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+            padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 20.w),
             child: SearchField(
               hintText: 'search friends on yap',
               controller: _searchController,
               onChanged: (v) async {
-                // TODO: search
                 debouncer.run(() => _init(query: _searchController.text));
               },
             ),
           ),
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  if (isLoading)
-                    SizedBox(
-                      height: MediaQuery.of(context).size.height -
-                          MediaQuery.of(context).size.height * 0.21,
-                      child: const Center(
-                        child: CustomLoader(),
+          if (response != null && response!.entries.isNotEmpty)
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    if (isLoading)
+                      SizedBox(
+                        height: MediaQuery.of(context).size.height -
+                            MediaQuery.of(context).size.height * 0.21,
+                        child: const Center(
+                          child: CustomLoader(),
+                        ),
                       ),
-                    ),
-                  if (!isLoading)
-                    for (final entry in response!.entries)
-                      buildSuggestedUsers(
-                        context,
-                        title: entry.key,
-                        response: entry.value,
-                      ),
-                ],
+                    if (!isLoading && response!.entries.isNotEmpty)
+                      for (final entry in response!.entries)
+                        buildSuggestedUsers(context,
+                            title: entry.key,
+                            response: entry.value,
+                            pageType: entry.value.pageType),
+                  ],
+                ),
               ),
             ),
-          ),
+          // Expanded(
+          //   child: CustomRefreshIndicator(
+          //     customLoader: CustomLoader(),
+          //     onRefresh: () async {
+          //       print('hehehehe refresh');
+          //       await Future.delayed(const Duration(seconds: 2));
+          //       // Your refresh logic here
+          //     },
+          //     child: SingleChildScrollView(
+          //       physics:
+          //           AlwaysScrollableScrollPhysics(), // Ensure scrolling is always enabled
+          //       child: Column(
+          //         children: [
+          //           if (isLoading)
+          //             SizedBox(
+          //               height: MediaQuery.of(context).size.height -
+          //                   MediaQuery.of(context).size.height * 0.21,
+          //               child: const Center(
+          //                 child: CustomLoader(),
+          //               ),
+          //             ),
+          //           if (!isLoading && response!.entries.isNotEmpty)
+          //             for (final entry in response!.entries)
+          //               buildSuggestedUsers(
+          //                 context,
+          //                 title: entry.key,
+          //                 response: entry.value,
+          //                 pageType: entry.value.pageType,
+          //               ),
+          //         ],
+          //       ),
+          //     ),
+          //   ),
+          // ),
+          if (response != null && response!.entries.isEmpty)
+            Expanded(
+                child: EmptyStateScreen(
+                    title: _searchController.text != '' ||
+                            _searchController.text != null
+                        ? 'no such user found'
+                        : 'no activity',
+                    subtitle: ''))
         ],
       ),
     );
@@ -195,6 +270,7 @@ class _AddFriendScreenState extends State<AddFriendScreen>
   Column buildSuggestedUsers(
     BuildContext context, {
     required String title,
+    required int pageType,
     required AddFriendResponse response,
   }) {
     return Column(
@@ -202,7 +278,7 @@ class _AddFriendScreenState extends State<AddFriendScreen>
         Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+              padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 20.w),
               child: Row(children: [
                 Text(
                   title,
@@ -211,7 +287,8 @@ class _AddFriendScreenState extends State<AddFriendScreen>
                   ),
                 ),
                 const Spacer(),
-                if (!response.continious)
+                if (response.results.length > response.maxResults &&
+                    !response.continious)
                   GestureDetector(
                       onTap: () {
                         _onSeeAllClick(context, title, response);
@@ -224,17 +301,28 @@ class _AddFriendScreenState extends State<AddFriendScreen>
                               color: context.tokens.contentPrimaryColor,
                             ),
                           ),
-                          const CustomSvgIcon(
+                          CustomSvgIcon(
                             'assets/icons/chevron-right.svg',
-                            height: 14,
-                            width: 14,
+                            height: 14.h,
+                            width: 14.w,
                           ),
                         ],
                       ))
               ]),
             ),
-            for (int i = 0; i < response.resultsLength; i++)
-              SuggestedUserTile(user: response.results[i]),
+            for (int i = 0; i < response.resultsLength; i++) ...[
+              InkWell(
+                onTap: () {
+                  if (response.pageType != 3) {
+                    Navigator.pushNamed(context, ProfileScreen.id,
+                        arguments: {'userId': response.results.data[i].id});
+                  }
+                },
+                child: SuggestedUserTile(
+                    user: response.results.data[i], isInvite: pageType == 3),
+              ),
+              if (response.resultsLength - 1 != i) SizedBox(height: 12.h),
+            ]
           ],
         ),
       ],

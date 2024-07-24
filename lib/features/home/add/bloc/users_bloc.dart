@@ -25,16 +25,10 @@ class UsersBloc extends Bloc<UsersEvent, UsersState> {
     final loadedState =
         Map<int, SuggestedUser>.from((state as UserLoadedState).data);
 
-    print('Initial State: ${loadedState}');
-
     toUpdateData.forEach((r) {
       loadedState[r.id] = r;
     });
 
-    print('Updated State: ${loadedState}');
-
     emit(UserLoadedState(data: loadedState));
-
-    print('Emitted State: ${state}');
   }
 }

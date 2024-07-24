@@ -1,12 +1,27 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:yap/features/home/default_screens/view/empty_state_screen.dart';
+import 'package:yap/features/home/questions/bloc/questions_bloc.dart';
 import 'package:yap/features/home/questions/models/question.dart';
+import 'package:yap/features/home/questions/models/question_more_options.dart';
 import 'package:yap/features/home/questions/models/question_option.dart';
+import 'package:yap/features/home/questions/questions_repository.dart';
+import 'package:yap/features/home/view/bloc/home_screen_bloc.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/widgets/centered_tab_bar.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
+import 'package:yap/widgets/custom_loader.dart';
+import 'package:yap/widgets/custom_svg_icon.dart';
+import 'package:yap/widgets/gradient_button.dart';
 
 class QuestionsScreen extends StatefulWidget {
   const QuestionsScreen({super.key});
+
+  static const id = 'QuestionsScreen';
 
   @override
   State<QuestionsScreen> createState() => _QuestionsScreenState();
@@ -18,29 +33,105 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
     if (mounted) super.setState(fn);
   }
 
+  bool _isLoading = false;
+  bool _isFailed = false;
+  bool _showNextPollInCounter = false;
+  int? selectedOpt;
+  bool attempted = false;
+  bool _showCoinsEarnedScreen = false;
+
   static const _switchDuration = Duration(milliseconds: 750);
   static const _curve = Curves.easeInOutCubic;
 
   int totalQuestions = 12;
 
+  List<Question> question = [];
+
   late final PageController _contentPageController;
 
+  void questionAttempt(
+      {int? optionId,
+      required int activityId,
+      bool callNextQuestion = false}) async {
+    await QuestionsRepository.instance
+        .attemptOption(activityId: activityId, optionId: optionId);
+
+    if (mounted) {
+      setState(() {
+        selectedOpt = optionId;
+        attempted = true;
+      });
+      if (callNextQuestion) {
+        _nextQuestion();
+      }
+    }
+  }
+
+  void _closeCoinsEarned(bool open) {
+    setState(() {
+      _showCoinsEarnedScreen = open;
+      _showNextPollInCounter = true;
+      question = [];
+      _isLoading = false;
+      _isFailed = false;
+    });
+  }
+
+  void _shuffleOptions({
+    required int activityId,
+  }) async {
+    final QuestionMoreOptions newOptions =
+        await QuestionsRepository.instance.moreOptions(activityId: activityId);
+
+    final index = question.indexWhere((r) => r.id == activityId);
+    if (index != -1) {
+      question = [...question];
+      final updatedQuestion = question[index].copyWith(
+        options: newOptions.options,
+        setNumber: newOptions.setNo,
+      );
+      question[index] = updatedQuestion;
+    }
+
+    setState(() {});
+  }
+
   void _nextQuestion() async {
-    final nextPage = _contentPageController.page!.round() + 1;
+    if (attempted) {
+      final nextPage = _contentPageController.page!.round() + 1;
 
-    if (nextPage == totalQuestions) return;
+      if (nextPage == totalQuestions) {
+        BlocProvider.of<HomeScreenBloc>(context)
+            .add(HomeScreenQuestionAttemptedEvent(attempted: false));
+        setState(() {
+          _showCoinsEarnedScreen = true;
+          _isLoading = false;
+          _isFailed = false;
+        });
 
-    await _contentPageController.animateToPage(
-      nextPage,
-      duration: _switchDuration,
-      curve: _curve,
-    );
+        return;
+      }
+
+      await _contentPageController.animateToPage(
+        nextPage,
+        duration: _switchDuration,
+        curve: _curve,
+      );
+
+      setState(() {
+        attempted = false;
+        selectedOpt = null;
+      });
+    }
   }
 
   @override
   void initState() {
     super.initState();
     _contentPageController = PageController();
+    final QuestionsState initState =
+        BlocProvider.of<QuestionsBloc>(context).state;
+    BlocProvider.of<QuestionsBloc>(context).add(QuestionsInitial());
   }
 
   @override
@@ -51,216 +142,497 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return BlocListener<QuestionsBloc, QuestionsState>(
+        listener: (context, state) {
+          if (state is QuestionsLoaded) {
+            if (state.nextPollIn != null) {
+              BlocProvider.of<HomeScreenBloc>(context)
+                  .add(HomeScreenQuestionAttemptedEvent(attempted: true));
+              setState(() {
+                _showNextPollInCounter = true;
+                _isLoading = false;
+                _isFailed = false;
+              });
+            } else if (state.questions != null && state.questions!.isNotEmpty) {
+              BlocProvider.of<HomeScreenBloc>(context)
+                  .add(HomeScreenQuestionAttemptedEvent(attempted: false));
+              setState(() {
+                question = state.questions!;
+                _isLoading = false;
+                _isFailed = false;
+                _showNextPollInCounter = false;
+              });
+            }
+          } else if (state is QuestionFailed) {
+            BlocProvider.of<HomeScreenBloc>(context)
+                .add(HomeScreenQuestionAttemptedEvent(attempted: true));
+            setState(() {
+              _isFailed = true;
+              _isLoading = false;
+              _showNextPollInCounter = false;
+            });
+          } else if (state is QuestionLoading) {
+            BlocProvider.of<HomeScreenBloc>(context)
+                .add(HomeScreenQuestionAttemptedEvent(attempted: true));
+            setState(() {
+              _isFailed = false;
+              _isLoading = true;
+              _showNextPollInCounter = false;
+            });
+          }
+        },
+        child: _isFailed
+            ? const EmptyStateScreen(
+                title: 'uh oh! looks like something broke',
+                subtitle: 'try again shortly')
+            : _isLoading
+                ? const CustomLoader()
+                : _showCoinsEarnedScreen
+                    ? _CoinsEarned(
+                        closeCoinsEarned: _closeCoinsEarned, coins: 24)
+                    : question.isEmpty
+                        ? _QuestionAllAttempted()
+                        : Scaffold(
+                            backgroundColor: Colors.transparent,
+                            body: PageView.builder(
+                              controller: _contentPageController,
+                              physics: const NeverScrollableScrollPhysics(),
+                              scrollDirection: Axis.vertical,
+                              itemBuilder: (context, index) => _QuestionView(
+                                  question: question[index],
+                                  switchDuration: _switchDuration,
+                                  curve: _curve,
+                                  currQuestionNumber: index +
+                                      1 +
+                                      (totalQuestions - question.length),
+                                  totalQuestionsCount: totalQuestions,
+                                  nextQuestion: _nextQuestion,
+                                  questionAttempted: questionAttempt,
+                                  shuffleOptions: _shuffleOptions,
+                                  selectedOpt: selectedOpt,
+                                  isLastQuestion: (index +
+                                          1 +
+                                          (totalQuestions - question.length)) ==
+                                      totalQuestions),
+                              itemCount: totalQuestions,
+                            ),
+                          ));
+  }
+}
+
+class _QuestionAllAttempted extends StatelessWidget {
+  const _QuestionAllAttempted();
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      floatingActionButton: FloatingActionButton(
-        onPressed: _nextQuestion,
-        child: const Icon(Icons.skip_next),
-      ),
-      body: PageView.builder(
-        controller: _contentPageController,
-        physics: const NeverScrollableScrollPhysics(),
-        scrollDirection: Axis.vertical,
-        itemBuilder: (context, index) => _QuestionView(
-          question: Question(
-            id: '1',
-            color: Colors.red,
-            text: 'always wanted to be friends with them',
-            setNumber: 1,
-            totalOptions: 12,
-            imgUrl: 'https://picsum.photos/seed/3332132/1600/900',
-            options: [
-              QuestionOption(
-                id: '1',
-                type: 'type',
-                name: 'abc dsandsakj k dsakj dkajs kj kads ',
+        body: Center(
+      child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20.w),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset(
+                'assets/images/questions_lock.png',
+                height: 120.h,
+                width: 120.w,
               ),
-              QuestionOption(
-                id: '2',
-                type: 'type',
-                name: 'Naman',
+              SizedBox(
+                height: 16.h,
               ),
-              QuestionOption(
-                id: '3',
-                type: 'type',
-                name: 'Jaons',
+              Text(
+                'play again!',
+                style: context.textTheme.headlineLarge
+                    ?.copyWith(color: context.tokens.contentPrimaryColor),
               ),
-              QuestionOption(
-                id: '4',
-                type: 'type',
-                name: 'Hardik',
+              SizedBox(height: 16.h),
+              Text('new poll starts in 59:43s',
+                  style: context.textTheme.labelLarge
+                      ?.copyWith(color: context.tokens.contentTertiaryColor)),
+              SizedBox(
+                height: 32.h,
               ),
+              Image.asset(
+                'assets/images/decorative_bar.png',
+                width: 264.w,
+                height: 16.h,
+              ),
+              SizedBox(
+                height: 32.h,
+              ),
+              GradientButton.compactAndRounded(
+                  text: 'invite friends',
+                  prefixIcon: Image.asset(
+                    'assets/images/iMessage.png',
+                    height: 20.h,
+                    width: 20.w,
+                  ),
+                  size: Size(320.w, 48.h),
+                  defRadius: 8,
+                  edgeInsets: EdgeInsets.symmetric(horizontal: 20.w)
+                      .copyWith(top: 2.h, bottom: 8.h),
+                  onTap: () {})
             ],
-          ),
-          switchDuration: _switchDuration,
-          curve: _curve,
-          currQuestionNumber: index,
-          totalQuestionsCount: totalQuestions,
-        ),
-        itemCount: totalQuestions,
-      ),
-    );
+          )),
+    ));
   }
 }
 
 class _QuestionView extends StatelessWidget {
-  const _QuestionView({
-    required this.question,
-    required this.switchDuration,
-    required this.curve,
-    required this.currQuestionNumber,
-    required this.totalQuestionsCount,
-  });
+  const _QuestionView(
+      {required this.question,
+      required this.switchDuration,
+      required this.curve,
+      required this.currQuestionNumber,
+      required this.totalQuestionsCount,
+      required this.nextQuestion,
+      required this.selectedOpt,
+      required this.questionAttempted,
+      required this.shuffleOptions,
+      required this.isLastQuestion});
 
   final Question question;
   final Duration switchDuration;
   final Curve curve;
   final int currQuestionNumber;
   final int totalQuestionsCount;
+  final int? selectedOpt;
+  final bool isLastQuestion;
 
-  Widget _buildOption(
-    BuildContext context, {
-    required QuestionOption option,
-  }) {
-    return Container(
-      height: 60,
-      decoration: BoxDecoration(
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0xFFDADADA),
-            offset: Offset(0, 4),
-            blurRadius: 0,
-            spreadRadius: 0,
-            blurStyle: BlurStyle.inner,
-          ),
-        ],
-        color: context.tokens.staticWhite,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      padding: const EdgeInsets.all(12),
-      child: Row(
-        children: [
-          CustomCachedNetworkImage(
-            url: option.imageUrl,
-            padding: 0,
-            isCircle: true,
-            height: 36,
-            width: 36,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              option.name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 15,
-                height: 1.2,
-                fontWeight: FontWeight.w500,
-                color: context.tokens.staticBlack,
-              ),
+  final void Function() nextQuestion;
+  final void Function(
+      {int? optionId,
+      required int activityId,
+      bool callNextQuestion}) questionAttempted;
+
+  final void Function({required int activityId}) shuffleOptions;
+
+  Widget _buildOption(BuildContext context,
+      {required QuestionOption option, required int? selectedOpt}) {
+    return GestureDetector(
+        onTap: () =>
+            questionAttempted(optionId: option.id, activityId: question.id),
+        child: Opacity(
+          opacity: selectedOpt != null
+              ? option.id != selectedOpt
+                  ? 0.3
+                  : 1
+              : 1,
+          child: Container(
+            height: 60.h,
+            decoration: BoxDecoration(
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0xFFDADADA),
+                  offset: Offset(0, 4),
+                  blurRadius: 0,
+                  spreadRadius: 0,
+                  blurStyle: BlurStyle.inner,
+                ),
+              ],
+              color: context.tokens.staticWhite,
+              borderRadius: BorderRadius.circular(12.r),
+            ),
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+            child: Row(
+              children: [
+                CustomCachedNetworkImage(
+                  url: option.imageUrl,
+                  name: option.name,
+                  padding: 0,
+                  isCircle: true,
+                  height: 36.h,
+                  width: 36.w,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    option.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 15.sp,
+                      height: 0.h,
+                      fontWeight: FontWeight.w500,
+                      color: context.tokens.staticBlack,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
-      ),
-    );
+        ));
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: question.color,
-      body: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 20,
-        ).copyWith(
-          top: CenteredTabBar.getTopPadding(context),
-        ),
-        child: Column(
-          children: [
-            LinearProgressIndicator(
-              backgroundColor: context.tokens.staticWhite.withOpacity(0.15),
-              valueColor: AlwaysStoppedAnimation(
-                context.tokens.staticWhite,
-              ),
-              value: currQuestionNumber / totalQuestionsCount,
-              borderRadius: BorderRadius.circular(99),
+    return GestureDetector(
+        onVerticalDragEnd: (details) {
+          if (details.velocity.pixelsPerSecond.dy < 0) {
+            nextQuestion();
+          }
+        },
+        child: Scaffold(
+          backgroundColor: question.color,
+          body: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: 20.w,
+            ).copyWith(
+              top: CenteredTabBar.getTopPadding(context),
             ),
-            const SizedBox(height: 12),
-            Container(
-              decoration: BoxDecoration(
-                color: context.tokens.staticWhite,
-                borderRadius: BorderRadius.circular(8),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0xFFDADADA),
-                    offset: Offset(0, 2),
-                    blurRadius: 0,
-                    spreadRadius: 0,
-                    blurStyle: BlurStyle.inner,
+            child: Column(
+              children: [
+                LinearProgressIndicator(
+                  backgroundColor: context.tokens.staticWhite.withOpacity(0.15),
+                  valueColor: AlwaysStoppedAnimation(
+                    context.tokens.staticWhite,
                   ),
-                ],
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                ).copyWith(top: 2, bottom: 4),
-                child: Text(
-                  '${currQuestionNumber.toString().padLeft(2, '0')}/${totalQuestionsCount.toString().padLeft(2, '0')}',
-                  textAlign: TextAlign.center,
-                  style: context.textTheme.labelMedium?.copyWith(
-                    color: context.tokens.staticBlack,
+                  value: currQuestionNumber / totalQuestionsCount,
+                  borderRadius: BorderRadius.circular(99.r),
+                ),
+                SizedBox(height: 12.h),
+                Container(
+                  decoration: BoxDecoration(
+                    color: context.tokens.staticWhite,
+                    borderRadius: BorderRadius.circular(8.r),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0xFFDADADA),
+                        offset: Offset(0, 2),
+                        blurRadius: 0,
+                        spreadRadius: 0,
+                        blurStyle: BlurStyle.inner,
+                      ),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 8.w,
+                    ).copyWith(top: 2.h, bottom: 4.h),
+                    child: Text(
+                      '${currQuestionNumber.toString().padLeft(2, '0')}/${totalQuestionsCount.toString().padLeft(2, '0')}',
+                      textAlign: TextAlign.center,
+                      style: context.textTheme.labelMedium?.copyWith(
+                        color: context.tokens.staticBlack,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 56),
-            Container(
-              height: 120,
-              width: 120,
-              color: Colors.black,
-            ),
-            const SizedBox(height: 32),
-            Text(
-              question.text,
-              textAlign: TextAlign.center,
-              style: context.textTheme.headlineLarge?.copyWith(
-                color: context.tokens.staticWhite,
-              ),
-            ),
-            const SizedBox(height: 68),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildOption(context, option: question.options[0]),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildOption(context, option: question.options[1]),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildOption(context, option: question.options[2]),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildOption(context, option: question.options[3]),
-                ),
-              ],
-            ),
-            const SizedBox(height: 40),
-            Row(
-              children: [
-                // GradientButton.icon(
-                //   text: 'shuffle',
-                //   onTap: () {},
+                SizedBox(height: 56.h),
+                // Container(
+                //   height: 120,
+                //   width: 120,
+                //   color: Colors.black,
                 // ),
+                // EmojiBuilder(
+                //   emoji: question.emoji!,
+                //   height: (Platform.isIOS ? 120 : 100).r,
+                // ),
+                // CustomCachedNetworkImage(url: url)
+                CustomCachedNetworkImage(
+                  url: question.imgUrl,
+                  isCircle: false,
+                  width: 120.w,
+                  height: 120.h,
+                ),
+                SizedBox(height: 32.h),
+                SizedBox(
+                  height: 125.h,
+                  child: Text(
+                    question.text,
+                    textAlign: TextAlign.center,
+                    style: context.textTheme.headlineLarge?.copyWith(
+                      color: context.tokens.staticWhite,
+                    ),
+                  ),
+                ),
+
+                // add padding until 420 px diff current screen size
+                // SizedBox(height: question.text.length > 32 ? 36.h : 68.h),
+                // SizedBox(
+                //   height: (420 - MediaQuery.of(context).size.height.h)
+                //       .clamp(0, 100), // Adjust 100 to your needs
+                // ),
+
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildOption(context,
+                          option: question.options[0],
+                          selectedOpt: selectedOpt),
+                    ),
+                    SizedBox(width: 12.w),
+                    Expanded(
+                      child: _buildOption(context,
+                          option: question.options[1],
+                          selectedOpt: selectedOpt),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 12.h),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildOption(context,
+                          option: question.options[2],
+                          selectedOpt: selectedOpt),
+                    ),
+                    SizedBox(width: 12.w),
+                    Expanded(
+                      child: _buildOption(context,
+                          option: question.options[3],
+                          selectedOpt: selectedOpt),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 40.h),
+                if (selectedOpt == null) ...[
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20.w),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        GestureDetector(
+                          onTap: () =>
+                              {shuffleOptions(activityId: question.id)},
+                          child: SizedBox(
+                            height: 41.h,
+                            width: 97.w,
+                            child: Image.asset('assets/images/shuffle_img.png'),
+                          ),
+                        ),
+                        SizedBox(width: 48.w),
+                        GestureDetector(
+                          onTap: () => {
+                            questionAttempted(
+                                activityId: question.id,
+                                callNextQuestion: true,
+                                optionId: null)
+                          },
+                          child: SizedBox(
+                            height: 41.h,
+                            width: 97.w,
+                            child: Image.asset('assets/images/yapRewind.png'),
+                          ),
+                        )
+                      ],
+                    ),
+                  )
+                ],
+                if (selectedOpt != null && !isLastQuestion) ...[
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20.w),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Opacity(
+                            opacity: 0.80,
+                            child: Column(
+                              children: [
+                                CustomSvgIcon(
+                                  'assets/icons/chevron-up-double.svg',
+                                  width: 20.w,
+                                  height: 20.h,
+                                ),
+                                Text(
+                                  'swipe up to continue',
+                                  style: context.textTheme.labelMedium
+                                      ?.copyWith(
+                                          color: context.tokens.staticWhite),
+                                ),
+                              ],
+                            ))
+                      ],
+                    ),
+                  )
+                ],
+                if (selectedOpt != null && isLastQuestion) ...[
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20.w),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        GestureDetector(
+                            onTap: () {
+                              nextQuestion();
+                            },
+                            child: Image.asset(
+                              'assets/images/tap_to_continue.png',
+                              width: 130.w,
+                              height: 41.h,
+                            ))
+                      ],
+                    ),
+                  )
+                ]
               ],
             ),
+          ),
+        ));
+  }
+}
+
+class _CoinsEarned extends StatelessWidget {
+  _CoinsEarned({this.coins, required this.closeCoinsEarned});
+
+  final int? coins;
+  final void Function(bool open) closeCoinsEarned;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        actions: [
+          IconButton(
+            icon: CustomSvgIcon(
+              'assets/icons/x-close.svg',
+              height: 24.h,
+              width: 24.w,
+            ),
+            onPressed: () {
+              closeCoinsEarned(false);
+            },
+          ),
+        ],
+      ),
+      body: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 20.w),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            SizedBox(
+              height: 136.h,
+            ),
+            Image.asset(
+              'assets/images/coins.png',
+              height: 120.h,
+              width: 120.w,
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 16.h),
+              child: Text(
+                'congratulations 🥳\nyou earned ${coins ?? 24} coins',
+                style: context.textTheme.headlineLarge
+                    ?.copyWith(color: context.tokens.contentPrimaryColor),
+                textAlign: TextAlign.center, // Align text to center
+              ),
+            ),
+            Text(
+              'checkout the shop in your profile to cash out these coins.',
+              style: context.textTheme.labelLarge
+                  ?.copyWith(color: context.tokens.contentTertiaryColor),
+              textAlign: TextAlign.center, // Align text to center
+            ),
+            SizedBox(height: 32.h),
+            GradientButton.compactAndRounded(
+                text: 'continue',
+                size: Size(320.w, 48.h),
+                defRadius: 8,
+                edgeInsets: EdgeInsets.symmetric(horizontal: 20.w)
+                    .copyWith(top: 2.h, bottom: 8.h),
+                onTap: () {
+                  closeCoinsEarned(false);
+                })
           ],
         ),
       ),

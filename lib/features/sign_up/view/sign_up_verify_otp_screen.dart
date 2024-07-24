@@ -134,7 +134,6 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
         setState(() => isOverlayLoading = false);
       }
     } catch (error) {
-      print(error);
       _otpController.clear();
       setState(() => isOverlayLoading = false);
       return;

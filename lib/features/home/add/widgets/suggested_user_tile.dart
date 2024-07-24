@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/home/add/bloc/users_bloc.dart';
 import 'package:yap/features/home/add/model/add_friend_response.dart';
@@ -14,9 +15,11 @@ class SuggestedUserTile extends StatefulWidget {
   const SuggestedUserTile({
     Key? key,
     required this.user,
+    required this.isInvite,
   }) : super(key: key);
 
   final SuggestedUser user;
+  final bool isInvite;
 
   @override
   _SuggestedUserTileState createState() => _SuggestedUserTileState();
@@ -34,59 +37,82 @@ class _SuggestedUserTileState extends State<SuggestedUserTile> {
   @override
   Widget build(BuildContext context) {
     return BlocListener<UsersBloc, UsersState>(
-      listenWhen: (previous, current) {
-        if (current is UserLoadedState && previous is UserLoadedState) {
-          return previous.data[widget.user.id] == current.data[widget.user.id];
-        }
-        return false;
-      },
-      listener: (context, state) {
-        if (state is UserLoadedState) {
-          setState(() {
-            _user = state.data[widget.user.id];
-          });
-        }
-      },
-      child: ListTile(
-        horizontalTitleGap: 12,
-        leading: _user == null
-            ? const CircularProgressIndicator()
-            : CustomCachedNetworkImage(
-                url: null,
-                name: _user!.name,
-                initials: _user!.initials,
-                isCircle: true,
-                width: 40,
-                height: 40,
+        listenWhen: (previous, current) {
+          if (current is UserLoadedState && previous is UserLoadedState) {
+            return previous.data[widget.user.id] ==
+                current.data[widget.user.id];
+          }
+          return false;
+        },
+        listener: (context, state) {
+          if (state is UserLoadedState) {
+            setState(() {
+              _user = state.data[widget.user.id];
+            });
+          }
+        },
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: 20.w,
+            vertical: 8.h,
+          ),
+          child: Row(
+            children: [
+              _user == null
+                  ? const CircularProgressIndicator()
+                  : CustomCachedNetworkImage(
+                      url: null,
+                      name: _user!.name,
+                      initials: _user!.initials,
+                      isCircle: true,
+                      width: 40.w,
+                      height: 40.h,
+                    ),
+              SizedBox(width: 12.w),
+              Expanded(
+                  child: _user == null
+                      ? Text(
+                          'Loading...',
+                          style: context.textTheme.labelLarge?.copyWith(
+                            color: context.tokens.contentPrimaryColor,
+                          ),
+                          textAlign: TextAlign.center,
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              _user!.name,
+                              style: context.textTheme.labelLarge?.copyWith(
+                                color: context.tokens.contentPrimaryColor,
+                              ),
+                            ),
+                            if (_user!.subtitle != 'null' &&
+                                _user!.subtitle != null) ...[
+                              SizedBox(height: 4.h),
+                              Text(
+                                _user!.subtitle!,
+                                style:
+                                    context.textTheme.paragraphMedium?.copyWith(
+                                  color: context.tokens.contentTertiaryColor,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ]
+                          ],
+                        )),
+              // SizedBox(width: 12.w), // Gap between text and button
+              SizedBox(
+                width: 110.w,
+                child: FriendsButton(
+                    status: _user!.status,
+                    id: _user!.id,
+                    isInvite: widget.isInvite),
               ),
-        title: _user == null
-            ? Text(
-                'Loading...',
-                style: context.textTheme.labelLarge?.copyWith(
-                  color: context.tokens.contentPrimaryColor,
-                ),
-              )
-            : Text(
-                _user!.name,
-                style: context.textTheme.labelLarge?.copyWith(
-                  color: context.tokens.contentPrimaryColor,
-                ),
-              ),
-        subtitle: _user!.subtitle == null
-            ? null
-            : Text(
-                _user!.subtitle!,
-                style: context.textTheme.paragraphMedium?.copyWith(
-                  color: context.tokens.contentTertiaryColor,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-        trailing: SizedBox(
-          width: 110, // Adjust the width as per your design
-          child: FriendsButton(status: _user!.status, id: _user!.id),
-        ),
-      ),
-    );
+            ],
+          ),
+        ));
   }
 }

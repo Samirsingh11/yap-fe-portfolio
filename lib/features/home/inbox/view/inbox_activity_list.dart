@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
 import 'package:yap/features/home/inbox/widgets/inbox_activity_tile.dart';
 import 'package:yap/features/home/yap_scroll_controllers.dart';
@@ -60,7 +61,7 @@ class _InboxActivityListState extends State<InboxActivityList> {
           final response = (state as InboxActivityLoaded).activities;
 
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: EdgeInsets.symmetric(horizontal: 20.h),
             child: CustomScrollView(
               controller: YapScrollControllers.inboxActivities.controller,
               slivers: [
@@ -75,7 +76,7 @@ class _InboxActivityListState extends State<InboxActivityList> {
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
                       if (index.isOdd) {
-                        return const SizedBox(height: 12);
+                        return SizedBox(height: 12.h);
                       }
 
                       index ~/= 2;

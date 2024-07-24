@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/theme/theme_extensions.dart';
 
 class CenteredTabBarChild {
@@ -32,21 +34,25 @@ class CenteredTabBar extends StatefulWidget {
   final void Function(int)? onSwitch;
 
   static double getTopPadding(BuildContext context) =>
-      MediaQuery.paddingOf(context).top + 46;
+      MediaQuery.paddingOf(context).top + 46.h;
 
   @override
   State<CenteredTabBar> createState() => _CenteredTabBarState();
 }
 
-class _CenteredTabBarState extends State<CenteredTabBar> {
+class _CenteredTabBarState extends State<CenteredTabBar>
+    with SingleTickerProviderStateMixin {
   static const _switchDuration = Duration(milliseconds: 350);
   static const _curve = Curves.easeInOutCubic;
 
-  late final PageController _pageController;
-
   late int _selectedIdx;
+  late int _previousIdx;
 
-  final _isAnimatingNotifier = ValueNotifier(false);
+  late final AnimationController _animationController;
+  late Animation<Offset> _slideAnimation;
+  late Animation<double> _fadeAnimation;
+
+  final List<Widget?> _screenCache = [];
 
   Color? _selectedTitleColor;
   Color? _unselectedTitleColor;
@@ -59,32 +65,83 @@ class _CenteredTabBarState extends State<CenteredTabBar> {
   @override
   void initState() {
     super.initState();
-
     _selectedIdx = widget.defaultSelectedIndex ?? (widget.children.length ~/ 2);
+    _previousIdx = _selectedIdx;
 
+    _screenCache.length = widget.children.length;
     _updateTitleColors();
-    _pageController = PageController(initialPage: _selectedIdx);
+
+    _animationController = AnimationController(
+      vsync: this,
+      duration: _switchDuration,
+    );
+
+    _slideAnimation = Tween<Offset>(
+      begin: Offset.zero,
+      end: Offset.zero,
+    ).animate(CurvedAnimation(
+      parent: _animationController,
+      curve: _curve,
+    ));
+
+    _fadeAnimation = Tween<double>(
+      begin: 1.0,
+      end: 0.0,
+    ).animate(CurvedAnimation(
+      parent: _animationController,
+      curve: _curve,
+    ));
   }
 
   @override
   void dispose() {
-    _pageController.dispose();
+    _animationController.dispose();
     super.dispose();
+  }
+
+  void _onTabTapped(int index) {
+    if (_selectedIdx == index) return;
+
+    setState(() {
+      _previousIdx = _selectedIdx;
+      _selectedIdx = index;
+      _updateTitleColors();
+
+      final direction = _selectedIdx > _previousIdx ? 1.0 : -1.0;
+      _slideAnimation = Tween<Offset>(
+        begin: Offset(direction, 0.0),
+        end: Offset.zero,
+      ).animate(CurvedAnimation(
+        parent: _animationController,
+        curve: _curve,
+      ));
+
+      _fadeAnimation = Tween<double>(
+        begin: 0.0,
+        end: 1.0,
+      ).animate(CurvedAnimation(
+        parent: _animationController,
+        curve: _curve,
+      ));
+
+      _animationController.forward(from: 0.0);
+    });
+
+    widget.onSwitch?.call(index);
   }
 
   @override
   Widget build(BuildContext context) {
+    _updateTitleColors();
     final screenWidth = MediaQuery.sizeOf(context).width;
     final titleWidth = screenWidth / 3;
 
     final tabWidgets = <Widget>[];
-
     final padding = MediaQuery.paddingOf(context);
 
     for (int i = 0; i < widget.children.length; i++) {
       final isSelected = _selectedIdx == i;
       final pos = i - _selectedIdx;
-
       final currChild = widget.children[i];
 
       tabWidgets.add(
@@ -94,81 +151,41 @@ class _CenteredTabBarState extends State<CenteredTabBar> {
           left: (pos + 1) * titleWidth,
           width: titleWidth,
           duration: _switchDuration,
-          child: ValueListenableBuilder(
-            valueListenable: _isAnimatingNotifier,
-            builder: (context, isAnimating, _) {
-              return InkWell(
-                splashColor: Colors.transparent,
-                highlightColor: Colors.transparent,
-                hoverColor: Colors.transparent,
-                onTap: isAnimating
-                    ? null
-                    : () {
-                        _isAnimatingNotifier.value = true;
-
-                        _selectedIdx = i;
-                        setState(() {});
-
-                        _pageController.animateToPage(
-                          i,
-                          duration: _switchDuration,
-                          curve: _curve,
-                        );
-
-                        Future.delayed(
-                          Duration(
-                            microseconds: _switchDuration.inMicroseconds ~/ 2,
-                          ),
-                          () {
-                            _updateTitleColors();
-                            setState(() {});
-
-                            widget.onSwitch?.call(i);
-                          },
-                        );
-
-                        Future.delayed(
-                          _switchDuration,
-                          () => _isAnimatingNotifier.value = false,
-                        );
-                      },
-                child: AnimatedAlign(
-                  duration: _switchDuration,
-                  curve: _curve,
-                  alignment: isSelected
-                      ? Alignment.center
-                      : (pos < 0
-                          ? Alignment.centerLeft
-                          : Alignment.centerRight),
-                  child: AnimatedPadding(
-                    duration: _switchDuration,
-                    curve: _curve,
-                    padding: (isSelected
-                            ? EdgeInsets.zero
-                            : (pos < 0
-                                ? const EdgeInsets.only(left: 20)
-                                : const EdgeInsets.only(right: 20)))
-                        .copyWith(top: 12, bottom: 12),
-                    child: Text(
-                      currChild.title,
-                      style: Theme.of(context)
-                          .textTheme
-                          .headlineSmall
-                          ?.copyWith(
-                            color: isSelected
-                                ? _selectedTitleColor ??
-                                    Theme.of(context).tokens.contentPrimaryColor
-                                : _unselectedTitleColor ??
-                                    Theme.of(context)
-                                        .tokens
-                                        .contentPrimaryColor
-                                        .withOpacity(0.5),
-                          ),
-                    ),
-                  ),
+          child: InkWell(
+            splashColor: Colors.transparent,
+            highlightColor: Colors.transparent,
+            hoverColor: Colors.transparent,
+            onTap: () => _onTabTapped(i),
+            child: AnimatedAlign(
+              duration: _switchDuration,
+              curve: _curve,
+              alignment: isSelected
+                  ? Alignment.center
+                  : (pos < 0 ? Alignment.centerLeft : Alignment.centerRight),
+              child: AnimatedPadding(
+                duration: _switchDuration,
+                curve: _curve,
+                padding: (isSelected
+                        ? EdgeInsets.zero
+                        : (pos < 0
+                            ? EdgeInsets.only(left: 20.w)
+                            : EdgeInsets.only(right: 20.w)))
+                    .copyWith(top: 12.h, bottom: 12.h),
+                child: Text(
+                  currChild.title,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        color: isSelected
+                            ? _selectedTitleColor ??
+                                Theme.of(context).tokens.contentPrimaryColor
+                            : _unselectedTitleColor ??
+                                Theme.of(context)
+                                    .tokens
+                                    .contentPrimaryColor
+                                    .withOpacity(0.5),
+                      ),
                 ),
-              );
-            },
+              ),
+            ),
           ),
         ),
       );
@@ -177,22 +194,31 @@ class _CenteredTabBarState extends State<CenteredTabBar> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        PageView.builder(
-          physics: const NeverScrollableScrollPhysics(),
-          controller: _pageController,
-          itemCount: widget.children.length,
-          itemBuilder: (context, index) =>
-              widget.children[index].builderCoversFullScreen
-                  ? widget.children[index].builder(context)
-                  : Material(
-                      color: widget.children[index].backgroundColor,
-                      child: Padding(
-                        padding: EdgeInsets.only(
-                          top: CenteredTabBar.getTopPadding(context),
-                        ),
-                        child: widget.children[index].builder(context),
-                      ),
-                    ),
+        SlideTransition(
+          position: _slideAnimation,
+          child: FadeTransition(
+            opacity: _fadeAnimation,
+            child: IndexedStack(
+              index: _selectedIdx,
+              children: List.generate(widget.children.length, (index) {
+                if (_screenCache[index] == null) {
+                  _screenCache[index] =
+                      widget.children[index].builderCoversFullScreen
+                          ? widget.children[index].builder(context)
+                          : Material(
+                              color: widget.children[index].backgroundColor,
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                  top: CenteredTabBar.getTopPadding(context),
+                                ),
+                                child: widget.children[index].builder(context),
+                              ),
+                            );
+                }
+                return _screenCache[index]!;
+              }),
+            ),
+          ),
         ),
         ...tabWidgets,
       ],

@@ -10,3 +10,10 @@ class RelationUpdateEvent extends RelationsEvent {
   final RelationActionTypeEnum action;
   final RelationsStatusEnum newStatus;
 }
+
+class RelationUpdateOnlyStatus extends RelationsEvent {
+  RelationUpdateOnlyStatus({required this.id, required this.status});
+
+  final int id;
+  final RelationsStatusEnum status;
+}

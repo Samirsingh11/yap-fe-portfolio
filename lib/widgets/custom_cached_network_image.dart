@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/generics.dart';
@@ -157,7 +158,7 @@ class _CustomCachedNetworkImageState extends State<CustomCachedNetworkImage> {
       loaderHeight ??= Constants.minImageAspectRatio * width!;
     }
 
-    final fit = widget.zoomToFit ? BoxFit.cover : null;
+    final fit = widget.zoomToFit ? BoxFit.fill : null;
 
     Widget loaderBuilder(BuildContext context) {
       return SizedBox(
@@ -193,7 +194,7 @@ class _CustomCachedNetworkImageState extends State<CustomCachedNetworkImage> {
       width: width,
       child: Container(
         clipBehavior: Clip.hardEdge,
-        margin: EdgeInsets.all(widget.padding ?? 5),
+        margin: EdgeInsets.all(widget.padding ?? 0),
         decoration: BoxDecoration(
           borderRadius: widget.isCircle
               ? null
@@ -268,9 +269,14 @@ class _CustomCachedNetworkImageState extends State<CustomCachedNetworkImage> {
         : Container(
             decoration: BoxDecoration(
               shape: widget.isCircle ? BoxShape.circle : BoxShape.rectangle,
-              color: _isNameNotValid
-                  ? widget.errorColor ?? context.tokens.placeholderBgColor
-                  : color ?? Theme.of(context).colorScheme.primary,
+              gradient: const LinearGradient(
+                begin: Alignment(0.00, -1.00),
+                end: Alignment(0, 1),
+                colors: [
+                  Color(0xFFAB59EC),
+                  Color(0xFFDA5F6E),
+                ],
+              ),
             ),
             height: widget.height,
             width: width,
@@ -300,7 +306,7 @@ class _CustomCachedNetworkImageState extends State<CustomCachedNetworkImage> {
   }
 
   Widget _placeholderImage() {
-    final errorSvgPath = widget.errorSvgPath ?? 'assets/icons/logo-bw.svg';
+    final errorSvgPath = widget.errorSvgPath ?? 'assets/icons/app_logo.svg';
 
     return Padding(
       padding: EdgeInsets.all(widget.errorIconPadding),

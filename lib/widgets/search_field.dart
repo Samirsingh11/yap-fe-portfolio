@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:yap/theme/theme_extensions.dart';
 
@@ -33,7 +34,7 @@ class SearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     final border = OutlineInputBorder(
       borderSide: BorderSide.none,
-      borderRadius: BorderRadius.circular(10.0),
+      borderRadius: BorderRadius.circular(10.0.r),
     );
 
     return TextFormField(
@@ -65,14 +66,12 @@ class SearchField extends StatelessWidget {
         ),
         filled: true,
         fillColor: context.tokens.surfaceSecondaryColor,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
         prefixIcon: Padding(
           padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
           child: SvgPicture.asset('assets/icons/search.svg'),
         ),
-        prefixIconConstraints:
-            const BoxConstraints(maxHeight: 20, minWidth: 20),
+        prefixIconConstraints: BoxConstraints(maxHeight: 20.h, minWidth: 20.w),
       ),
     );
   }

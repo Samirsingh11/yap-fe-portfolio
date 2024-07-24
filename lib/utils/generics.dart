@@ -4,10 +4,13 @@ import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_notifications_handler/firebase_notifications_handler.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:path/path.dart' as path;
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'dart:ui' as ui;
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/home/view/home_screen.dart';
@@ -39,6 +42,63 @@ bool checkStringContainsAlphanumerics(
     return false;
   });
 }
+
+Future<File> imageFromWidget(BuildContext context, Widget widget,
+    {required String fileName}) async {
+  // Create a RenderRepaintBoundary to capture the widget
+  final RenderRepaintBoundary boundary = RenderRepaintBoundary();
+
+  // Create a new widget with a RepaintBoundary
+  final repaintBoundaryWidget = RepaintBoundary(
+    child: SizedBox(
+      width: 300, // Adjust width as needed
+      height: 300, // Adjust height as needed
+      child: widget,
+    ),
+  );
+
+  // Build the widget tree
+  final result = Container(
+    child: repaintBoundaryWidget,
+  );
+
+  // Render the boundary to an image
+  final ui.Image image =
+      await boundary.toImage(pixelRatio: 3.0); // Adjust pixel ratio as needed
+
+  // Convert the image to a PNG byte array
+  final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+  final bytes = byteData!.buffer.asUint8List();
+
+  // Get the directory for saving the image
+  final directory = await getTemporaryDirectory();
+  final file = File('${directory.path}/$fileName');
+
+  // Write the bytes to a file
+  await file.writeAsBytes(bytes);
+
+  return file;
+}
+
+// Future<File> imageFromWidget(
+//   BuildContext context,
+//   Widget widget, {
+//   String? fileName,
+// }) async {
+//   final u8intList = await ScreenshotController().captureFromWidget(
+//     context: context,
+//     pixelRatio: 11,
+//     widget,
+//   );
+
+//   final tempDir = await getApplicationDocumentsDirectory();
+//   final imgPath = path.join(
+//     tempDir.path,
+//     fileName ?? 'temp${DateTime.now().microsecondsSinceEpoch}.png',
+//   );
+
+//   return await File(imgPath).writeAsBytes(u8intList);
+// }
 
 Color colorFromHex(String hexString) {
   final buffer = StringBuffer();
@@ -264,6 +324,8 @@ String getInitials(String name) {
       result = result + splitStr[i][0].toUpperCase();
     }
   }
+
+  result = result.trim();
   return result;
 }
 
@@ -322,11 +384,11 @@ DateTime getServerTimestamp() {
 }
 
 String getTimeStamp(String timeStamp) {
-  final time = DateTime.parse(timeStamp);
+  final time = DateTime.parse(timeStamp).toUtc();
   final result = timeago.format(
     time,
     locale: 'en_short',
-    clock: getServerTimestamp(),
+    clock: getServerTimestamp().toUtc(),
   );
 
   return result.replaceFirst('~', '');
