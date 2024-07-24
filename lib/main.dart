@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,6 +14,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/onboarding/onboarding_repository.dart';
 import 'package:yap/features/relations/bloc/relations_bloc.dart';
 import 'package:yap/features/relations/models/friends_repository.dart';
+import 'package:yap/firebase_options.dart';
 import 'package:yap/services/hive_storage.dart';
 import 'package:yap/services/local_storage.dart';
 import 'package:yap/theme/app_theme.dart';
@@ -34,6 +36,11 @@ void main() async {
   ]);
 
   Bloc.observer = CustomBlocObserver();
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
   runApp(const _MainApp());
 }
 
