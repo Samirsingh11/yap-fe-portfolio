@@ -26,6 +26,14 @@ class AppTheme {
         systemNavigationBarIconBrightness: Brightness.light,
         systemNavigationBarDividerColor: Colors.transparent,
       ),
+      titleTextStyle: TextStyle(
+        fontFamily: AppTheme.fontFamily,
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
+        height: 1.33,
+        letterSpacing: -0.18,
+        color: Color(0xFF171717),
+      ),
     ),
     colorScheme: const ColorScheme.light(
       primary: Color(0xFF394BF9),

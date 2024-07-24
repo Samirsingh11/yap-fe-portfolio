@@ -22,6 +22,7 @@ import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/logger.dart';
 import 'package:yap/utils/route_generator.dart';
+import 'package:yap/widgets/bottom_sheet/bloc/bottom_sheet_bloc.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 
 void main() async {
@@ -70,6 +71,9 @@ class _MainAppState extends State<_MainApp> {
         },
         child: MultiBlocProvider(
             providers: [
+              BlocProvider<BottomSheetBloc>(
+                create: (_) => BottomSheetBloc(),
+              ),
               BlocProvider(
                 create: (_) => AuthBloc(AuthRepository.instance),
               ),

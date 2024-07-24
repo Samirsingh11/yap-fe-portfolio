@@ -11,6 +11,9 @@ import 'package:yap/features/home/questions/bloc/questions_bloc.dart';
 import 'package:yap/features/home/questions/models/question.dart';
 import 'package:yap/features/home/questions/view/questions_screen.dart';
 import 'package:yap/features/home/settings/view/manage_account_screen.dart';
+import 'package:yap/features/home/shop/view/send_yap_screen.dart';
+import 'package:yap/features/home/shop/view/send_yap_user_screen.dart';
+import 'package:yap/features/home/shop/view/shop_screen.dart';
 import 'package:yap/features/home/view/home_screen.dart';
 
 import 'package:yap/features/onboarding/view/enter_age_screen.dart';
@@ -86,10 +89,7 @@ class RouteGenerator {
         return routeBuilder(
           builder: (_) => const AuthScreen(),
         );
-      case EditProfileScreen.id:
-        return routeBuilder(
-          builder: (_) => EditProfileScreen(),
-        );
+
       case InboxQuestionView.id:
         return routeBuilder(
           builder: (_) => InboxQuestionView(
@@ -214,6 +214,22 @@ class RouteGenerator {
       case ManageAccountScreen.id:
         return routeBuilder(
           builder: (_) => const ManageAccountScreen(),
+        );
+      case ShopScreen.id:
+        return routeBuilder(
+          builder: (_) => const ShopScreen(),
+        );
+      case SendYapScreen.id:
+        return routeBuilder(
+          builder: (_) => const SendYapScreen(),
+        );
+      case SendYapUserScreen.id:
+        return routeBuilder(
+          builder: (_) => const SendYapUserScreen(),
+        );
+      case EditProfileScreen.id:
+        return routeBuilder(
+          builder: (_) => const EditProfileScreen(),
         );
       default:
         return routeBuilder(

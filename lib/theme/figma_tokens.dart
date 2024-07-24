@@ -8,11 +8,14 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
     required this.contentAccentColor,
     required this.contentDisabledColor,
     required this.contentTagColor,
+    required this.contentDangerColor,
     required this.surfacePrimaryColor,
     required this.surfacePrimaryInvertedColor,
     required this.surfaceSecondaryColor,
     required this.surfaceTertiaryColor,
+    required this.neutral700,
     required this.borderPrimary,
+    required this.borderSecondary,
     required this.shimmerBaseColor,
     required this.shimmerHighlightColor,
     required this.placeholderBgColor,
@@ -27,6 +30,7 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
   final Color contentAccentColor;
   final Color contentDisabledColor;
   final Color contentTagColor;
+  final Color contentDangerColor;
 
   // surface
   final Color surfacePrimaryColor;
@@ -38,8 +42,12 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
   final Color staticWhite;
   final Color staticBlack;
 
+  // neutral
+  final Color neutral700;
+
   // border
   final Color borderPrimary;
+  final Color borderSecondary;
 
   // shimmer
   final Color shimmerBaseColor;
@@ -56,11 +64,14 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
         contentAccentColor: Color(0xFF394BF9),
         contentDisabledColor: Color(0xFFDDDDDD),
         contentTagColor: Color(0xFF2495E0),
+        contentDangerColor: Color(0xFFDC2626),
         surfacePrimaryColor: Color(0xFFFFFFFF),
         surfacePrimaryInvertedColor: Color(0xFF171717),
         surfaceSecondaryColor: Color(0xFFF7F7F7),
         surfaceTertiaryColor: Color(0xFFDDDDDD),
+        neutral700: Color(0xFF404040),
         borderPrimary: Color(0xFFF7F7F7),
+        borderSecondary: Color(0xFFEDEDED),
         shimmerBaseColor: Color(0xFFF4F4F4),
         shimmerHighlightColor: Colors.white,
         placeholderBgColor: Color(0xFFF7F7F7),
@@ -77,11 +88,14 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
     Color? contentAccentColor,
     Color? contentDisabledColor,
     Color? contentTagColor,
+    Color? contentDangerColor,
     Color? surfacePrimaryColor,
     Color? surfacePrimaryInvertedColor,
     Color? surfaceSecondaryColor,
     Color? surfaceTertiaryColor,
+    Color? neutral700,
     Color? borderPrimary,
+    Color? borderSecondary,
     Color? shimmerBaseColor,
     Color? shimmerHighlightColor,
     Color? placeholderBgColor,
@@ -95,13 +109,16 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
       contentAccentColor: contentAccentColor ?? this.contentAccentColor,
       contentDisabledColor: contentDisabledColor ?? this.contentDisabledColor,
       contentTagColor: contentTagColor ?? this.contentTagColor,
+      contentDangerColor: contentDangerColor ?? this.contentDangerColor,
       surfacePrimaryColor: surfacePrimaryColor ?? this.surfacePrimaryColor,
       surfacePrimaryInvertedColor:
           surfacePrimaryInvertedColor ?? this.surfacePrimaryInvertedColor,
       surfaceSecondaryColor:
           surfaceSecondaryColor ?? this.surfaceSecondaryColor,
       surfaceTertiaryColor: surfaceTertiaryColor ?? this.surfaceTertiaryColor,
+      neutral700: neutral700 ?? this.neutral700,
       borderPrimary: borderPrimary ?? this.borderPrimary,
+      borderSecondary: borderSecondary ?? this.borderSecondary,
       shimmerBaseColor: shimmerBaseColor ?? this.shimmerBaseColor,
       shimmerHighlightColor:
           shimmerHighlightColor ?? this.shimmerHighlightColor,
@@ -148,6 +165,11 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
         other.contentTagColor,
         t,
       )!,
+      contentDangerColor: Color.lerp(
+        contentDangerColor,
+        other.contentDangerColor,
+        t,
+      )!,
       surfacePrimaryColor: Color.lerp(
         surfacePrimaryColor,
         other.surfacePrimaryColor,
@@ -163,11 +185,24 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
         other.surfaceSecondaryColor,
         t,
       )!,
-      surfaceTertiaryColor:
-          Color.lerp(surfaceTertiaryColor, other.surfaceTertiaryColor, t)!,
+      surfaceTertiaryColor: Color.lerp(
+        surfaceTertiaryColor,
+        other.surfaceTertiaryColor,
+        t,
+      )!,
+      neutral700: Color.lerp(
+        neutral700,
+        other.neutral700,
+        t,
+      )!,
       borderPrimary: Color.lerp(
         borderPrimary,
         other.borderPrimary,
+        t,
+      )!,
+      borderSecondary: Color.lerp(
+        borderSecondary,
+        other.borderSecondary,
         t,
       )!,
       shimmerBaseColor: Color.lerp(
