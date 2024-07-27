@@ -1,5 +1,12 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:yap/features/auth/model/inventory.dart';
 import 'package:yap/features/home/add/model/suggested_user.dart';
+import 'package:yap/features/home/profile/enums/profile_enum.dart';
 import 'package:yap/features/home/profile/model/drip.dart';
+import 'package:yap/features/home/profile/model/product.dart';
+import 'package:yap/features/home/profile/model/profile_suggestion.dart';
+import 'package:yap/features/home/profile/model/update_user.dart';
+import 'package:yap/features/sign_up/enum/gender.dart';
 import 'package:yap/utils/base_repository.dart';
 import 'package:yap/utils/paginated_model.dart';
 
@@ -23,20 +30,7 @@ class FakeProfileRepositoryImpl extends ProfileRepository with BaseRepository {
   Future<List<Drip>> fetchDrips({int? userId}) async {
     await Future.delayed(const Duration(seconds: 2));
 
-    return <Drip>[
-      Drip(
-        emoji: '\u1F921',
-        prompt: 'always wanted to be friends with them Cannot keep a secret',
-      ),
-      Drip(
-        emoji: '\u1F435',
-        prompt: 'Cannot keep a secret',
-      ),
-      Drip(
-        emoji: '\u1F600',
-        prompt: 'always wanted to be friends with them',
-      ),
-    ];
+    return <Drip>[];
   }
 
   @override
@@ -78,13 +72,50 @@ class ProfileRepositoryImpl extends ProfileRepository with BaseRepository {
   @override
   Future<List<Drip>> fetchDrips({int? userId}) async {
     final res = await dio.post(
-      '/user/drips',
-      queryParameters: {
+      '/user/yaps',
+      data: {
         if (userId != null) 'user_id': userId,
       },
     );
 
-    return res.data['drips'].map((e) => Drip.fromJson(e)).toList().cast<Drip>();
+    return res.data.map((e) => Drip.fromJson(e)).toList().cast<Drip>();
+  }
+
+  @override
+  Future<void> updateUser(UpdateUser updt) async {
+    Map<String, dynamic> userDetailsData = {};
+    if (updt.first_name != null) {
+      userDetailsData['first_name'] = updt.first_name;
+    }
+    if (updt.last_name != null) {
+      userDetailsData['last_name'] = updt.last_name;
+    }
+    if (updt.gender != null) {
+      userDetailsData['gender'] = updt.gender;
+    }
+    if (updt.profile_pic != null) {
+      userDetailsData['profile_pic'] = updt.profile_pic;
+    }
+
+    Map<String, dynamic> institutionData = {};
+    if (updt.grade_status != null || updt.insti_id != null) {
+      institutionData['institution_id'] = updt.insti_id;
+      institutionData['grade_status'] = updt.grade_status!.name;
+    }
+
+    List<Future> futures = [];
+
+    if (userDetailsData.isNotEmpty) {
+      futures.add(dio.post('/user/details/update', data: userDetailsData));
+    }
+
+    if (institutionData.isNotEmpty) {
+      futures.add(dio.post('/user/details/insti', data: institutionData));
+    }
+
+    if (futures.isNotEmpty) {
+      await Future.wait(futures);
+    }
   }
 
   @override
@@ -121,5 +152,90 @@ class ProfileRepositoryImpl extends ProfileRepository with BaseRepository {
         hasMoreOverride: hasMoreOverride,
       ),
     );
+  }
+}
+
+class ProductRepository with BaseRepository {
+  ProductRepository._internal();
+
+  static ProductRepository get instance => _instance;
+
+  static final _instance = ProductRepository._internal();
+
+  @override
+  Future<List<Product>> fetchProducts() async {
+    final res = await dio.get(
+      '/transaction_plans/product',
+    );
+
+    return res.data['results']
+        .map((e) => Product.fromJson(e))
+        .toList()
+        .cast<Product>();
+  }
+
+  @override
+  Future<Map<ProductMainFeaturesEnum, Inventory>> fetchInventory() async {
+    final res = await dio.get('/product/owned');
+
+    return (res.data['result'] as Map<String, dynamic>).map((key, value) {
+      final Inventory inventoryData = Inventory(
+          count: value['count'] != null ? int.parse(value['count']) : 0,
+          expiry: value['expiry']
+              ? DateTime.fromMillisecondsSinceEpoch(value['expiry'])
+              : null);
+      final ProductMainFeaturesEnum productMainFeaturesEnum =
+          ProductMainFeaturesEnum.fromName(key);
+      return MapEntry(productMainFeaturesEnum, inventoryData);
+    });
+  }
+}
+
+class ProfileSuggestionRepository with BaseRepository {
+  ProfileSuggestionRepository._internal();
+
+  static ProfileSuggestionRepository get instance => _instance;
+
+  static final _instance = ProfileSuggestionRepository._internal();
+
+  @override
+  Future<int> hideSuggestion() async {
+    final result = await dio.get('/suggestions/hide_suggestions');
+    return (int.parse(result.data['time']));
+  }
+
+  @override
+  Future<ProfileSuggestionResponse> getProfileSuggestion(
+      {required int userId, int? paginationKey}) async {
+    final data = {'other_user_id': userId};
+
+    if (paginationKey != null) {
+      data['pagination_key'] = paginationKey;
+    }
+
+    final res = await dio.post('/suggestions/profile', data: data);
+
+    final int maxResults = res.data['max_results'] as int;
+    final DateTime? notShowingUntil = res.data['not_showing_until'] != null
+        ? DateTime.fromMillisecondsSinceEpoch(res.data['not_showing_until'])
+        : null;
+    final int paginationResult = res.data['pagination_result'] as int;
+    final List<SuggestedUser> results = res.data['results'] == null
+        ? <SuggestedUser>[]
+        : (res.data['results'] as List)
+            .map((e) => SuggestedUser.fromJson(e))
+            .toList()
+            .cast<SuggestedUser>();
+
+    return ProfileSuggestionResponse(
+        maxResults: maxResults,
+        notShowingUntil: notShowingUntil,
+        results: PaginationModel(
+            data: results,
+            itemsPerPage: results.length,
+            paginationKeyGetter: (e) => e.id,
+            idGetter: (e) => e.id,
+            hasMoreOverride: results.length > paginationResult),
+        paginationResults: paginationResult);
   }
 }

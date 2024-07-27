@@ -18,7 +18,7 @@ class EmptyStateScreen extends StatefulWidget {
   final String title;
   final String? subtitle;
   final bool enablePullDownToRefresh;
-  final Future<void> Function()? onRefresh;
+  final Function()? onRefresh;
 
   @override
   State<EmptyStateScreen> createState() => _EmptyStateScreenState();

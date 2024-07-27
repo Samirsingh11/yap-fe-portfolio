@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/auth/enum/grade_status.dart';
 import 'package:yap/features/auth/enum/otp_verify.dart';
 import 'package:yap/features/auth/view/auth_screen.dart';
@@ -60,10 +61,12 @@ class _SplashScreenState extends State<SplashScreen> {
 
     if (authState is AuthAuthenticated) {
       final user = authState.user;
+      // make it in without await
       ContactsService.computeDifferenceAndUpdate(
           currentUserId: user.id,
           currentUserPhoneNumber: user.phoneNumber!.number,
           forceUpdateOverride: user.hasNotSeenOnboardingScreen);
+      BlocProvider.of<InventoryBloc>(context).add(InventoryEventInit());
       if (user.firstName == null ||
           user.gender == null ||
           (user.profilePic == null && user.hasNotSeenOnboardingScreen)) {

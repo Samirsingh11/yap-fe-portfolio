@@ -9,14 +9,21 @@ import 'package:yap/widgets/gradient_button.dart';
 class EnterGradeScreen extends StatefulWidget {
   static const id = 'EnterGradeScreen';
 
-  const EnterGradeScreen({
-    super.key,
-    required this.latitude,
-    required this.longitude,
-  });
+  const EnterGradeScreen(
+      {super.key,
+      this.latitude,
+      this.longitude,
+      this.onChange,
+      this.fromEditScreen,
+      this.isCollege,
+      this.showOther});
 
-  final double latitude;
-  final double longitude;
+  final Function(String fieldName, dynamic change)? onChange;
+  final bool? showOther;
+  final bool? isCollege;
+  final bool? fromEditScreen;
+  final double? latitude;
+  final double? longitude;
 
   @override
   State<EnterGradeScreen> createState() => _EnterGradeScreenState();
@@ -34,6 +41,12 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
 
   void _onSelectGrade(GradeStatus grade, {bool navigate = true}) {
     _selectedGrade = grade;
+
+    if (widget.fromEditScreen == true) {
+      widget.onChange!('grade', grade);
+      Navigator.pop(context);
+      return;
+    }
 
     BlocProvider.of<OnboardingBloc>(
       context,
@@ -60,6 +73,11 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (widget.isCollege == true) {
+        setState(() {
+          _showYears = true;
+        });
+      }
       _checkDataAndNavigate();
     });
   }
@@ -122,12 +140,14 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
                       textColor: context.tokens.contentPrimaryColor,
                       applyGradient: _selectedGrade == grade,
                       onTap: () {
-                        BlocProvider.of<OnboardingBloc>(
-                          context,
-                          listen: false,
-                        ).add(
-                          OnboardingUpdate(isInitialized: false),
-                        );
+                        if (widget.fromEditScreen != true) {
+                          BlocProvider.of<OnboardingBloc>(
+                            context,
+                            listen: false,
+                          ).add(
+                            OnboardingUpdate(isInitialized: false),
+                          );
+                        }
                         _onSelectGrade(grade);
                       },
                     ),
@@ -135,15 +155,16 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
                   ],
                 ),
               ),
-              GradientButton(
-                textColor: context.tokens.contentPrimaryColor,
-                text: 'in high school',
-                applyGradient: false,
-                onTap: () => setState(() {
-                  _selectedGrade = null;
-                  _showYears = false;
-                }),
-              )
+              if (widget.showOther != true)
+                GradientButton(
+                  textColor: context.tokens.contentPrimaryColor,
+                  text: 'in high school',
+                  applyGradient: false,
+                  onTap: () => setState(() {
+                    _selectedGrade = null;
+                    _showYears = false;
+                  }),
+                )
             } else ...{
               ...{
                 GradeStatus.grade9,
@@ -159,12 +180,14 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
                       text: grade.name,
                       applyGradient: _selectedGrade == grade,
                       onTap: () {
-                        BlocProvider.of<OnboardingBloc>(
-                          context,
-                          listen: false,
-                        ).add(
-                          OnboardingUpdate(isInitialized: false),
-                        );
+                        if (widget.fromEditScreen != true) {
+                          BlocProvider.of<OnboardingBloc>(
+                            context,
+                            listen: false,
+                          ).add(
+                            OnboardingUpdate(isInitialized: false),
+                          );
+                        }
                         _onSelectGrade(grade);
                       },
                     ),
@@ -172,15 +195,16 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
                   ],
                 ),
               ),
-              GradientButton(
-                textColor: context.tokens.contentPrimaryColor,
-                text: 'not in high school',
-                applyGradient: false,
-                onTap: () => setState(() {
-                  _selectedGrade = null;
-                  _showYears = true;
-                }),
-              ),
+              if (widget.showOther != true)
+                GradientButton(
+                  textColor: context.tokens.contentPrimaryColor,
+                  text: 'not in high school',
+                  applyGradient: false,
+                  onTap: () => setState(() {
+                    _selectedGrade = null;
+                    _showYears = true;
+                  }),
+                ),
             },
           ],
         ),

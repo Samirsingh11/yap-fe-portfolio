@@ -14,6 +14,7 @@ class GradientButton extends StatelessWidget {
       required String this.text,
       this.size,
       this.defRadius,
+      this.gradientColors,
       this.edgeInsets,
       this.prefixIcon,
       required this.onTap,
@@ -24,6 +25,7 @@ class GradientButton extends StatelessWidget {
   const GradientButton.compactAndRounded(
       {super.key,
       this.edgeInsets,
+      this.gradientColors,
       this.defRadius,
       this.size,
       required String this.text,
@@ -36,6 +38,7 @@ class GradientButton extends StatelessWidget {
   const GradientButton.icon(
       {super.key,
       this.size,
+      this.gradientColors,
       this.defRadius,
       this.edgeInsets,
       required Widget icon,
@@ -49,6 +52,7 @@ class GradientButton extends StatelessWidget {
   final String? text;
   final int? defRadius;
   final Widget? prefixIcon;
+  final List<Color>? gradientColors;
   final bool applyGradient;
   final GradientButtonType type;
   final VoidCallback? onTap;
@@ -115,13 +119,14 @@ class GradientButton extends StatelessWidget {
           strokeAlign: BorderSide.strokeAlignInside,
         ),
         gradient: applyGradient
-            ? const LinearGradient(
+            ? LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xFF427DFF),
-                  Color(0xFF2F1EF3),
-                ],
+                colors: gradientColors ??
+                    [
+                      Color(0xFF427DFF),
+                      Color(0xFF2F1EF3),
+                    ],
               )
             : null,
         color: applyGradient ? null : context.tokens.surfaceSecondaryColor,

@@ -20,6 +20,7 @@ class SuggestedUser with _$SuggestedUser {
     String? number,
     @Default(false) bool? isTick,
     @Default(RelationsStatusEnum.none) RelationsStatusEnum? status,
+    @Default(false) bool isCrossable,
   }) = _SuggestedUser;
 
   String get name => title ?? '${firstName ?? ''} ${lastName ?? ''}';

@@ -18,13 +18,17 @@ import 'package:yap/widgets/search_field.dart';
 class PickInstitutionScreen extends StatefulWidget {
   static const id = 'PickInstitutionScreen';
 
-  const PickInstitutionScreen({
-    super.key,
-    required this.latitude,
-    required this.longitude,
-    required this.gradeStatus,
-    required this.inCollege,
-  });
+  const PickInstitutionScreen(
+      {super.key,
+      required this.latitude,
+      required this.longitude,
+      required this.gradeStatus,
+      required this.inCollege,
+      this.onChange,
+      this.fromEditScreen});
+
+  final Function(String fieldName, dynamic change)? onChange;
+  final bool? fromEditScreen;
 
   final double latitude;
   final double longitude;
@@ -178,6 +182,12 @@ class _PickInstitutionScreenState extends State<PickInstitutionScreen> {
                                 institution: item,
                                 onTap: () {
                                   final institution = item;
+
+                                  if (widget.fromEditScreen == true) {
+                                    widget.onChange!('institution', item);
+                                    Navigator.pop(context);
+                                    return;
+                                  }
 
                                   BlocProvider.of<OnboardingBloc>(
                                     context,

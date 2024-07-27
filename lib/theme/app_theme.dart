@@ -70,7 +70,7 @@ class AppTheme {
         fontFamily: fontFamily,
         fontSize: 14.sp,
         fontWeight: FontWeight.w600,
-        height: 1.28.h,
+        height: 1.287.h,
         letterSpacing: 0,
       ),
       labelSmall: TextStyle(

@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:yap/features/auth/enum/grade_status.dart';
 
 part 'institution.freezed.dart';
 part 'institution.g.dart';
@@ -8,6 +9,7 @@ class Institution with _$Institution {
   const factory Institution({
     required int id,
     required String name,
+    InstitutionTypeEnum? type,
     String? address,
     int? members,
   }) = _Institution;

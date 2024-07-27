@@ -32,8 +32,6 @@ class _InboxScreenState extends State<InboxScreen>
     _tabController = TabController(length: 2, vsync: this);
     _tabController.addListener(_tabListener);
 
-    print('doing inbox init');
-
     BlocProvider.of<InboxActivityBloc>(
       context,
       listen: false,

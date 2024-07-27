@@ -17,8 +17,6 @@ class QuestionsRepository with BaseRepository {
         options: CustomDioOptions(showErrorSnackBar: true),
       );
 
-      print(response.data);
-
       if (response.data['next_poll'] != null) {
         return QuestionMain(nextPoll: response.data['next_poll']);
       }

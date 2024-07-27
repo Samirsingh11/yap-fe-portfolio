@@ -5,12 +5,28 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/auth/enum/grade_status.dart';
 import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/home/add/bloc/users_bloc.dart';
+import 'package:yap/features/home/profile/model/update_user.dart';
+import 'package:yap/features/home/profile/profile_repository.dart';
+import 'package:yap/features/home/profile/widgets/edit_screen_input_text.dart';
+import 'package:yap/features/onboarding/model/institution.dart';
+import 'package:yap/features/onboarding/model/phase_of_life.dart';
+import 'package:yap/features/onboarding/view/enter_grade_screen.dart';
+import 'package:yap/features/onboarding/view/pick_institution_screen.dart';
 import 'package:yap/features/onboarding/widgets/onboarding_text_field.dart';
+import 'package:yap/features/sign_up/enum/gender.dart';
+import 'package:yap/services/location_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/constants.dart';
+import 'package:yap/utils/custom_buttom_sheet.dart';
 import 'package:yap/utils/generics.dart';
+import 'package:yap/widgets/custom_loader.dart';
+import 'package:yap/widgets/custom_snack_bar.dart';
+import 'package:yap/widgets/edit_profile_avatar.dart';
 import 'package:yap/widgets/gradient_button.dart';
+import 'package:yap/widgets/loading_overlay.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({
@@ -26,7 +42,12 @@ class EditProfileScreen extends StatefulWidget {
 class _EditProfileScreen extends State<EditProfileScreen> {
   File? selectedImage;
   User? _user;
+  User updatedUser = User(id: 1);
 
+  bool showSave = false;
+  bool screenLoading = false;
+
+  Map<String, bool> showedWarning = {};
   // Future<void> _updateImage(File? file) async {
   //   setState(() => selectedImage = file);
   //   String? path;
@@ -41,6 +62,203 @@ class _EditProfileScreen extends State<EditProfileScreen> {
   //       .copyWith(profilePic: path);
   // }
 
+  bool? _saveButtonActive(User _updatedUser) {
+    bool setStateBool = false;
+    if (_updatedUser.firstName != null &&
+        _updatedUser.firstName != _user!.firstName) {
+      setStateBool = true;
+    }
+    if (_updatedUser.lastName != null &&
+        _updatedUser.lastName != _user!.lastName) {
+      setStateBool = true;
+    }
+
+    if (_updatedUser.gender != null && _updatedUser.gender != _user!.gender) {
+      setStateBool = true;
+    }
+
+    if (_updatedUser.phaseOfLife?.gradeStatus != null &&
+        _updatedUser.phaseOfLife!.gradeStatus !=
+            _user!.phaseOfLife!.gradeStatus) {
+      setStateBool = true;
+    }
+
+    if (_updatedUser.phaseOfLife?.institution?.id != null &&
+        _updatedUser.phaseOfLife!.institution!.id !=
+            _user!.phaseOfLife!.institution!.id) {
+      setStateBool = true;
+    }
+
+    if (showSave != setStateBool) {
+      return setStateBool;
+    }
+  }
+
+  void _checkCanChange(String fieldName) {
+    bool canChange = false;
+    switch (fieldName) {
+      case 'first name':
+        canChange =
+            (_user!.firstNameChangeCount ?? 0) >= Constants.firstNameChangeCount
+                ? false
+                : true;
+        break;
+      case 'last name':
+        canChange =
+            (_user!.lastNameChangeCount ?? 0) >= Constants.lastNameChangeCount
+                ? false
+                : true;
+        break;
+      case 'gender':
+        canChange =
+            (_user!.genderChangeCount ?? 0) >= Constants.genderChangeCount
+                ? false
+                : true;
+        break;
+
+      case 'grade':
+        canChange = (_user!.gradeChangeCount ?? 0) >= Constants.gradeChangeCount
+            ? false
+            : true;
+        break;
+      case 'institution':
+        canChange = (_user!.instiChangeCount ?? 0) >= Constants.instiChangeCount
+            ? false
+            : true;
+        break;
+    }
+
+    if (canChange) {
+      setState(() {
+        showedWarning[fieldName] = true;
+      });
+      if (showedWarning[fieldName] == null)
+        CustomBottomSheet.show(
+            context: context,
+            builder: (context) {
+              return Container(
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                          vertical: 12.h, horizontal: 20.w),
+                      child: Column(
+                        children: [
+                          Text(
+                            'you can only edit ${fieldName} 1 time',
+                            style: context.textTheme.labelLarge?.copyWith(
+                                color: context.tokens.contentPrimaryColor),
+                          ),
+                          SizedBox(
+                            height: 2.h,
+                          ),
+                          Text(
+                            'do you want to continue?',
+                            style: context.textTheme.paragraphMedium?.copyWith(
+                                color: context.tokens.contentTertiaryColor),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding:
+                          EdgeInsets.symmetric(vertical: 8.h, horizontal: 20.w),
+                      child: Column(
+                        children: [
+                          GradientButton.compactAndRounded(
+                              text: 'yes',
+                              applyGradient: true,
+                              defRadius: 8,
+                              onTap: () {
+                                Navigator.pop(context);
+                              }),
+                          SizedBox(
+                            height: 8.h,
+                          ),
+                          GradientButton.compactAndRounded(
+                              text: 'cancel',
+                              defRadius: 8,
+                              applyGradient: false,
+                              onTap: () {
+                                Navigator.pop(context);
+                              }),
+                        ],
+                      ),
+                    )
+                  ],
+                ),
+              );
+            });
+    } else {
+      showErrorSnackBar('you have exhausted your change count');
+    }
+  }
+
+  String? emptyToNull(String? value) {
+    return (value == null || value.trim().isEmpty) ? null : value;
+  }
+
+  void _onChange(String fieldName, dynamic value) {
+    switch (fieldName) {
+      case 'first name':
+        updatedUser = updatedUser.copyWith(firstName: emptyToNull(value));
+        break;
+      case 'last name':
+        updatedUser = updatedUser.copyWith(lastName: emptyToNull(value));
+        break;
+      case 'phone number':
+        updatedUser = updatedUser.copyWith(
+            phoneNumber: PhoneNumber(id: 1, number: value));
+        break;
+      case 'gender':
+        updatedUser = updatedUser.copyWith(gender: value);
+        break;
+
+      case 'grade':
+        final User fromUsr =
+            updatedUser.phaseOfLife != null ? updatedUser : _user!;
+        updatedUser = updatedUser.copyWith(
+            gradeStatus: value,
+            phaseOfLife: fromUsr.phaseOfLife!.copyWith(gradeStatus: value));
+        break;
+      case 'institution':
+        final User fromUsr =
+            updatedUser.phaseOfLife != null ? updatedUser : _user!;
+        updatedUser = updatedUser.copyWith(
+            phaseOfLife: fromUsr.phaseOfLife!.copyWith(
+                institution: Institution(id: value.id, name: value.name)));
+
+        break;
+    }
+
+    final bool? updateStatus = _saveButtonActive(updatedUser);
+
+    setState(() {
+      showSave = updateStatus != null ? updateStatus : showSave;
+      updatedUser = updatedUser;
+    });
+  }
+
+  Future<void> _onSave() async {
+    setState(() {
+      screenLoading = true;
+    });
+    final UpdateUser updtUser = UpdateUser(
+        first_name: updatedUser.firstName,
+        gender: updatedUser.gender,
+        grade_status: updatedUser.phaseOfLife?.gradeStatus,
+        insti_id: updatedUser.phaseOfLife?.institution?.id,
+        last_name: updatedUser.lastName,
+        profile_pic: updatedUser.profilePic);
+
+    await ProfileRepositoryImpl.instance.updateUser(updtUser);
+
+    if (mounted) {
+      BlocProvider.of<AuthBloc>(context).add(AuthRefetchUser());
+      Navigator.pop(context);
+    }
+  }
+
   void _init() {
     _user =
         (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated).user;
@@ -49,14 +267,13 @@ class _EditProfileScreen extends State<EditProfileScreen> {
   @override
   void initState() {
     _init();
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-
-    // });
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
+    final genders = [Gender.boy, Gender.girl, Gender.nonbinary];
+
     return BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthAuthenticated) {
@@ -66,68 +283,325 @@ class _EditProfileScreen extends State<EditProfileScreen> {
           }
         },
         child: Scaffold(
-          appBar: AppBar(
-            toolbarHeight: 52.h,
-            leading: Padding(
-              padding: EdgeInsets.only(left: 16.w),
-              child: IconButton(
-                icon: const Icon(Icons.arrow_back),
-                iconSize: 24.h,
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-              ),
-            ),
-            titleSpacing: 8.w,
-            title: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'edit profile',
-                  style: context.textTheme.labelXLarge
-                      ?.copyWith(color: context.tokens.contentPrimaryColor),
-                )),
-            actions: [
-              Padding(
-                  padding: EdgeInsets.only(right: 20.w),
-                  child: GradientButton.compactAndRounded(
-                    text: 'save',
-                    onTap: () {},
-                    size: Size(86.w, 36.h),
-                  )),
-            ],
-          ),
-          body: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
-                child: Center(
-                  child: CircleAvatar(
-                    radius: 76.r,
-                    backgroundColor: context.tokens.surfaceSecondaryColor,
-                    backgroundImage: selectedImage != null
-                        ? FileImage(selectedImage!)
-                        : null,
-                    child: selectedImage != null
-                        ? null
-                        : _user!.name == null
-                            ? Icon(
-                                Icons.add,
-                                size: 60,
-                                color: context.tokens.contentPrimaryColor,
-                              )
-                            : Text(
-                                getInitials(_user!.name),
-                                textAlign: TextAlign.center,
-                                style: context.textTheme.kalam?.copyWith(
-                                  color: context.tokens.contentPrimaryColor,
-                                ),
-                              ),
-                  ),
+            appBar: AppBar(
+              toolbarHeight: 52.h,
+              leading: Padding(
+                padding: EdgeInsets.only(left: 16.w),
+                child: IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  iconSize: 24.h,
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
                 ),
               ),
-              editBuilder(context, 'first name', [_user!.firstName])
-            ],
+              titleSpacing: 8.w,
+              title: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'edit profile',
+                    style: context.textTheme.labelXLarge
+                        ?.copyWith(color: context.tokens.contentPrimaryColor),
+                  )),
+              actions: [
+                Padding(
+                    padding: EdgeInsets.only(right: 20.w),
+                    child: Opacity(
+                        opacity: showSave ? 1 : 0.5,
+                        child: GradientButton.compactAndRounded(
+                          text: 'save',
+                          onTap: () async {
+                            if (showSave) {
+                              await _onSave();
+                            }
+                          },
+                          size: Size(86.w, 36.h),
+                        ))),
+              ],
+            ),
+            body: LoadingOverlay(
+              isLoading: screenLoading,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+                    child: Center(
+                        child: CustomEditProfileAvatar(
+                      iconSize: 16.r,
+                      circularAvatar: CircleAvatar(
+                        radius: 52.r,
+                        backgroundColor: context.tokens.surfaceSecondaryColor,
+                        backgroundImage: selectedImage != null
+                            ? FileImage(selectedImage!)
+                            : null,
+                        child: selectedImage != null
+                            ? null
+                            : _user!.name == null
+                                ? Icon(
+                                    Icons.add,
+                                    size: 60.r,
+                                    color: context.tokens.contentPrimaryColor,
+                                  )
+                                : Text(
+                                    getInitials(_user!.name),
+                                    textAlign: TextAlign.center,
+                                    style: context.textTheme.kalam?.copyWith(
+                                      color: context.tokens.contentPrimaryColor,
+                                    ),
+                                  ),
+                      ),
+                    )),
+                  ),
+                  editBuilder(
+                      context,
+                      'YOUR NAME',
+                      [_user!.firstName, _user!.lastName],
+                      ['first name', 'last name']),
+                  Padding(
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 20.w, vertical: 4.h),
+                      child: Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('PHONE NUMBER',
+                                style: context.textTheme.labelSmall?.copyWith(
+                                    color:
+                                        context.tokens.contentTertiaryColor)),
+                            SizedBox(
+                              height: 8.h,
+                            ),
+                            GestureDetector(
+                              onTap: () {},
+                              child: Container(
+                                  height: 48,
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: ShapeDecoration(
+                                    color: const Color(0xFFF7F7F7),
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(8)),
+                                  ),
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 12.w, vertical: 0.w),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
+                                      children: [
+                                        Expanded(
+                                            child: Text(
+                                          _user!.phoneNumber!.number,
+                                          style: context.textTheme.labelMedium
+                                              ?.copyWith(
+                                                  color: context.tokens
+                                                      .contentPrimaryColor),
+                                        )),
+                                        Image.asset(
+                                          'assets/images/edit.png',
+                                          height: 18.h,
+                                          width: 41.w,
+                                        ),
+                                      ],
+                                    ),
+                                  )),
+                            ),
+                          ])),
+                  Padding(
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 20.w, vertical: 4.h),
+                      child: Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('GENDER',
+                                style: context.textTheme.labelSmall?.copyWith(
+                                    color:
+                                        context.tokens.contentTertiaryColor)),
+                            SizedBox(
+                              height: 8.h,
+                            ),
+                            Row(
+                              children: [
+                                for (int i = 0; i < genders.length; i++) ...[
+                                  genderCard(
+                                      Gender.fromJson(updatedUser.gender ??
+                                                  _user!.gender!)
+                                              .name ==
+                                          genders[i].name,
+                                      genders[i].name,
+                                      genders[i].apiString),
+                                  SizedBox(
+                                    width: 8.w,
+                                  ),
+                                ]
+                              ],
+                            )
+                          ])),
+                  Padding(
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 20.w, vertical: 4.h),
+                      child: Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('GRADE',
+                                style: context.textTheme.labelSmall?.copyWith(
+                                    color:
+                                        context.tokens.contentTertiaryColor)),
+                            SizedBox(
+                              height: 8.h,
+                            ),
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.pushNamed(
+                                    context, EnterGradeScreen.id,
+                                    arguments: {
+                                      'onChange': _onChange,
+                                      'fromEditScreen': true,
+                                      'isCollege': _user!.isCollege,
+                                      'showOther': _user?.phaseOfLife
+                                                  ?.institution?.type! !=
+                                              null
+                                          ? _user!.phaseOfLife!.institution!
+                                                  .type! ==
+                                              InstitutionTypeEnum.both
+                                          : false
+                                    });
+                              },
+                              child: Container(
+                                  height: 48,
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: ShapeDecoration(
+                                    color: const Color(0xFFF7F7F7),
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(8)),
+                                  ),
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 12.w, vertical: 0.w),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
+                                      children: [
+                                        Expanded(
+                                            child: Text(
+                                          (updatedUser?.phaseOfLife?.gradeStatus
+                                                  ?.name ??
+                                              _user!.phaseOfLife!.gradeStatus!
+                                                  .name),
+                                          style: context.textTheme.labelMedium
+                                              ?.copyWith(
+                                                  color: context.tokens
+                                                      .contentPrimaryColor),
+                                        )),
+                                        Image.asset(
+                                          'assets/images/edit.png',
+                                          height: 18.h,
+                                          width: 41.w,
+                                        ),
+                                      ],
+                                    ),
+                                  )),
+                            ),
+                          ])),
+                  Padding(
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 20.w, vertical: 4.h),
+                      child: Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                                _user!.isCollege == true ? 'COLLEGE' : 'SCHOOL',
+                                style: context.textTheme.labelSmall?.copyWith(
+                                    color:
+                                        context.tokens.contentTertiaryColor)),
+                            SizedBox(
+                              height: 8.h,
+                            ),
+                            GestureDetector(
+                              onTap: () {
+                                LocationService.requestPermission();
+                                LocationService.updateCurrentLocation(
+                                    updateLocation: (location) => {
+                                          Navigator.pushNamed(
+                                              context, PickInstitutionScreen.id,
+                                              arguments: {
+                                                'latitude': location.latitude,
+                                                'longitude': location.longitude,
+                                                'gradeStatus': _user!
+                                                    .phaseOfLife!.gradeStatus!,
+                                                'inCollege':
+                                                    _user!.isCollege == true,
+                                                'fromEditScreen': true,
+                                                'onChange': _onChange,
+                                              })
+                                        });
+                              },
+                              child: Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: ShapeDecoration(
+                                    color: const Color(0xFFF7F7F7),
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(8)),
+                                  ),
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 12.w, vertical: 0.w),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
+                                      children: [
+                                        Expanded(
+                                            child: Text(
+                                          (updatedUser?.phaseOfLife?.institution
+                                                  ?.name ??
+                                              _user!.phaseOfLife!.institution!
+                                                  .name),
+                                          style: context.textTheme.labelMedium
+                                              ?.copyWith(
+                                                  color: context.tokens
+                                                      .contentPrimaryColor),
+                                        )),
+                                      ],
+                                    ),
+                                  )),
+                            ),
+                          ]))
+                ],
+              ),
+            )));
+  }
+
+  Widget genderCard(bool selected, String name, int id) {
+    return GestureDetector(
+        onTap: () {
+          _onChange('gender', id);
+        },
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h)
+              .copyWith(bottom: 10.h),
+          decoration: ShapeDecoration(
+            color: selected ? null : const Color(0xFFF7F7F7),
+            gradient: selected
+                ? const LinearGradient(
+                    begin: Alignment(0.00, -1.00),
+                    end: Alignment(0, 1),
+                    colors: [Color(0xFF427DFF), Color(0xFF2F1EF3)],
+                  )
+                : null,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8.r)),
+          ),
+          child: Text(
+            name,
+            style: context.textTheme.labelMedium?.copyWith(
+                color: selected
+                    ? context.tokens.staticWhite
+                    : context.tokens.contentPrimaryColor),
           ),
         ));
   }
@@ -135,20 +609,35 @@ class _EditProfileScreen extends State<EditProfileScreen> {
   Widget editBuilder(
     BuildContext context,
     String title,
-    List<dynamic> fields,
+    List<dynamic> initialValues,
+    List<String> fieldName,
   ) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 4.h),
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
               style: context.textTheme.labelSmall
                   ?.copyWith(color: context.tokens.contentTertiaryColor)),
+          SizedBox(
+            height: 8.h,
+          ),
           Row(children: [
-            ...fields.map((r) => (OnboardingTextField(
-                  hintText: r,
-                )))
-          ])
+            for (int i = 0; i < initialValues.length; i++) ...[
+              Expanded(
+                  child: EditScreenTextField(
+                fieldName: fieldName[i],
+                initialValue: initialValues[i],
+                onChange: _onChange,
+                onTap: _checkCanChange,
+              )),
+              SizedBox(
+                width: 8.w,
+              )
+            ]
+          ]),
         ],
       ),
     );

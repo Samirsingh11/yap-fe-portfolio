@@ -5,8 +5,13 @@ import 'package:yap/features/home/add/view/add_friend_screen.dart';
 import 'package:yap/features/home/add/view/detailed_add_friends_screen.dart';
 import 'package:yap/features/home/default_screens/view/empty_state_screen.dart';
 import 'package:yap/features/home/inbox/widgets/inbox_you_question.dart';
+import 'package:yap/features/home/profile/bloc/all_drips_bloc.dart';
 import 'package:yap/features/home/profile/bloc/other_user_bloc.dart';
+import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
+import 'package:yap/features/home/profile/bloc/profile_recommendations_bloc.dart';
+import 'package:yap/features/home/profile/profile_repository.dart';
 import 'package:yap/features/home/profile/view/edit_profile_screen.dart';
+import 'package:yap/features/home/profile/widgets/detailed_suggested_user.dart';
 import 'package:yap/features/home/questions/bloc/questions_bloc.dart';
 import 'package:yap/features/home/questions/models/question.dart';
 import 'package:yap/features/home/questions/view/questions_screen.dart';
@@ -126,6 +131,10 @@ class RouteGenerator {
           builder: (_) => EnterGradeScreen(
             latitude: args['latitude'],
             longitude: args['longitude'],
+            fromEditScreen: args['fromEditScreen'],
+            onChange: args['onChange'],
+            isCollege: args['isCollege'],
+            showOther: args['showOther'],
           ),
         );
       case PickInstitutionScreen.id:
@@ -135,6 +144,8 @@ class RouteGenerator {
             longitude: args['longitude'],
             gradeStatus: args['gradeStatus'],
             inCollege: args['inCollege'],
+            fromEditScreen: args['fromEditScreen'],
+            onChange: args['onChange'],
           ),
         );
       case GrantContactsPermissionScreen.id:
@@ -202,10 +213,33 @@ class RouteGenerator {
             child: const AddProfilePic(),
           ),
         );
+      case DetailedSuggestedUser.id:
+        return routeBuilder(
+            builder: (_) => DetailedSuggestedUser(
+                  bloc: args['bloc'],
+                  pageTitle: args['pageTitle'],
+                  userId: args['userId'],
+                ));
       case ProfileScreen.id:
         return routeBuilder(
-          builder: (_) => BlocProvider.value(
-            value: BlocCache.getBloc<OtherUserBloc>(),
+          builder: (context) => MultiBlocProvider(
+            providers: [
+              BlocProvider<OtherUserBloc>.value(
+                value: BlocCache.getBloc<OtherUserBloc>(),
+              ),
+              BlocProvider<AllDripsBloc>(
+                create: (context) =>
+                    AllDripsBloc(ProfileRepositoryImpl.instance),
+              ),
+              BlocProvider<ProfileRecommendationsBloc>(
+                create: (context) => ProfileRecommendationsBloc(
+                    ProfileSuggestionRepository.instance),
+              ),
+              BlocProvider<ProductDetailsBloc>(
+                create: (context) =>
+                    ProductDetailsBloc(ProductRepository.instance),
+              ),
+            ],
             child: ProfileScreen(
               userId: args['userId'],
             ),

@@ -15,12 +15,14 @@ class FriendsButton extends StatefulWidget {
       this.status,
       required this.id,
       this.coverFullSpace,
-      this.isInvite});
+      this.isInvite,
+      this.alignment});
 
   final int id;
   final bool? isInvite;
   final RelationsStatusEnum? status;
   final bool? coverFullSpace;
+  final MainAxisAlignment? alignment;
 
   @override
   _FriendsButtonState createState() => _FriendsButtonState();
@@ -77,7 +79,7 @@ class _FriendsButtonState extends State<FriendsButton> {
         }
       },
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
+        mainAxisAlignment: widget.alignment ?? MainAxisAlignment.end,
         children: [
           Flexible(
             flex: widget.coverFullSpace == true ? 1 : 0,

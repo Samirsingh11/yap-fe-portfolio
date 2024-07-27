@@ -54,4 +54,10 @@ class Constants {
   static late bool useCachedImage = true;
   static late Duration serverTimestampAndDeviceTimeDifference = Duration.zero;
   static late List<String> tlds = [];
+
+  static int firstNameChangeCount = 2;
+  static int lastNameChangeCount = 2;
+  static int genderChangeCount = 2;
+  static int gradeChangeCount = 5;
+  static int instiChangeCount = 2;
 }

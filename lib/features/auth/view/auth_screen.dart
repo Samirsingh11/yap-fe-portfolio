@@ -98,7 +98,7 @@ class AuthScreen extends StatelessWidget {
                   ?.copyWith(color: Color(0xff404040)),
             ),
             SizedBox(
-              height: 99.h,
+              height: 97.h,
             ),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),

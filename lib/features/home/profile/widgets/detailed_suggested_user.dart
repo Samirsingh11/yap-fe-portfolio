@@ -1,0 +1,107 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yap/features/home/add/model/add_friend_response.dart';
+import 'package:yap/features/home/add/widgets/suggested_user_tile.dart';
+import 'package:yap/features/home/profile/bloc/profile_recommendations_bloc.dart';
+import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/paginated_model.dart';
+import 'package:yap/widgets/custom_loader.dart';
+
+class DetailedSuggestedUser extends StatefulWidget {
+  const DetailedSuggestedUser({
+    Key? key,
+    required this.pageTitle,
+    required this.bloc,
+    required this.userId,
+  }) : super(key: key);
+
+  final String pageTitle;
+  final ProfileRecommendationsBloc bloc;
+  final int userId;
+
+  static const String id = 'DetailedSuggestedUser';
+
+  @override
+  State<DetailedSuggestedUser> createState() => _DetailedSuggestedUserState();
+}
+
+class _DetailedSuggestedUserState extends State<DetailedSuggestedUser> {
+  final ScrollController _scrollController = ScrollController();
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _loadMore() {
+    if (!_isLoading) {
+      widget.bloc.add(ProfileRecommendationsEventLoad(userId: widget.userId));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        titleSpacing: 0,
+        title: Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            widget.pageTitle,
+            style: context.textTheme.headlineSmall?.copyWith(
+              color: context.tokens.contentPrimaryColor,
+            ),
+          ),
+        ),
+      ),
+      body:
+          BlocConsumer<ProfileRecommendationsBloc, ProfileRecommendationsState>(
+        bloc: widget.bloc,
+        listener: (context, state) {
+          if (state is ProfileRecommendationsStateLoaded) {
+            setState(() => _isLoading = false);
+          }
+        },
+        builder: (context, state) {
+          if (state is ProfileRecommendationsStateLoaded) {
+            final paginationModel = state.data[widget.userId];
+            if (paginationModel == null || paginationModel.results.isEmpty) {
+              return const Center(child: Text('No data available'));
+            }
+
+            bool _isLoading = false;
+
+            return CustomScrollView(
+              controller: _scrollController,
+              slivers: [
+                SliverList(
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      if (index < paginationModel.results.length) {
+                        return SuggestedUserTile(
+                          user: paginationModel.results[index],
+                          isInvite: false,
+                        );
+                      } else if (paginationModel.results.hasMore &&
+                          !_isLoading) {
+                        _isLoading = true;
+                        _loadMore();
+                        return const CustomLoader();
+                      }
+                      return null;
+                    },
+                    childCount: paginationModel.results.length +
+                        (paginationModel.results.hasMore ? 1 : 0),
+                  ),
+                ),
+              ],
+            );
+          }
+          return const Center(child: CircularProgressIndicator());
+        },
+      ),
+    );
+  }
+}

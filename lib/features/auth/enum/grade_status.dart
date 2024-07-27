@@ -1,3 +1,5 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
 enum GradeStatus {
   year1,
   year2,
@@ -56,3 +58,5 @@ enum GradeStatus {
     }
   }
 }
+
+enum InstitutionTypeEnum { college, school, both }

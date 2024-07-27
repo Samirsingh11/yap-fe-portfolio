@@ -5,9 +5,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_fgbg/flutter_fgbg.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/home/add/bloc/users_bloc.dart';
 import 'package:yap/features/home/profile/bloc/other_user_bloc.dart';
 import 'package:yap/features/home/profile/bloc/other_user_map_bloc.dart';
+import 'package:yap/features/home/profile/profile_repository.dart';
 import 'package:yap/features/home/view/bloc/home_screen_bloc.dart';
 import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -94,16 +96,19 @@ class _MainAppState extends State<_MainApp> {
               ),
               BlocProvider(
                 create: (_) => HomeScreenBloc(),
+              ),
+              BlocProvider(
+                create: (_) => InventoryBloc(ProductRepository.instance),
               )
             ],
             child: ScreenUtilInit(
               designSize: const Size(360, 800),
               minTextAdapt: true,
               splitScreenMode: true,
-              fontSizeResolver: (fontSize, instance) {
-                final scaleWidth = instance.scaleWidth.clamp(1, 1.45);
-                return (fontSize * scaleWidth).toDouble();
-              },
+              // fontSizeResolver: (fontSize, instance) {
+              //   final scaleWidth = instance.scaleWidth.clamp(1, 1.3);
+              //   return (fontSize * scaleWidth).round().toDouble();
+              // },
               builder: (context, _) => MaterialApp(
                 debugShowCheckedModeBanner: false,
                 initialRoute: RouteGenerator.initialRoute,

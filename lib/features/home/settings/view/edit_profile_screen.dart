@@ -81,7 +81,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             text: 'save',
             onTap: null,
             applyGradient: true,
-            padding: const EdgeInsets.symmetric(
+            edgeInsets: const EdgeInsets.symmetric(
               horizontal: 27.5,
             ).copyWith(top: 8, bottom: 10),
           ),
@@ -347,10 +347,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       width: 20,
                       child: Image.asset(gender.inboxAssetPath),
                     ),
-                    disabledTextColor: context.tokens.contentPrimaryColor,
+                    textColor: context.tokens.contentPrimaryColor,
                     onTap: () => setState(() => _selectedGender = gender),
                     applyGradient: _selectedGender == gender,
-                    padding: const EdgeInsets.symmetric(
+                    edgeInsets: const EdgeInsets.symmetric(
                       horizontal: 16,
                     ).copyWith(top: 8, bottom: 10),
                   ),

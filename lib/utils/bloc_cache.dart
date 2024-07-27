@@ -3,7 +3,11 @@ import 'package:yap/features/home/add/bloc/users_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
 import 'package:yap/features/home/inbox/inbox_repository.dart';
+import 'package:yap/features/home/profile/bloc/all_drips_bloc.dart';
 import 'package:yap/features/home/profile/bloc/other_user_bloc.dart';
+import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
+import 'package:yap/features/home/profile/bloc/profile_recommendations_bloc.dart';
+import 'package:yap/features/home/profile/profile_repository.dart';
 import 'package:yap/features/home/questions/bloc/questions_bloc.dart';
 import 'package:yap/features/home/questions/questions_repository.dart';
 import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
@@ -11,6 +15,9 @@ import 'package:yap/features/onboarding_suggestion/bloc/onboarding_suggestions_b
 import 'package:yap/features/relations/bloc/relations_bloc.dart';
 import 'package:yap/features/relations/models/friends_repository.dart';
 import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
+
+import '../features/auth/bloc/inventory_bloc.dart';
+import '../features/home/profile/profile_repository.dart';
 
 class BlocCache {
   const BlocCache._internal();
@@ -22,12 +29,17 @@ class BlocCache {
 
   static final _blocReferences = <Type, Bloc Function()>{
     OnboardingBloc: () => OnboardingBloc(),
+    InventoryBloc: () => InventoryBloc(ProductRepository.instance),
     SignUpBloc: () => SignUpBloc(),
+    ProfileRecommendationsBloc: () =>
+        ProfileRecommendationsBloc(ProfileSuggestionRepository.instance),
     OnboardingSuggestionsBloc: () => OnboardingSuggestionsBloc(),
     UsersBloc: () => UsersBloc(),
+    ProductDetailsBloc: () => ProductDetailsBloc(ProductRepository.instance),
     RelationsBloc: () => RelationsBloc(),
     QuestionsBloc: () => QuestionsBloc(QuestionsRepository.instance),
     OtherUserBloc: () => OtherUserBloc(FriendsRepository.instance),
+    AllDripsBloc: () => AllDripsBloc(ProfileRepositoryImpl.instance),
     InboxActivityBloc: () =>
         InboxActivityBloc(FakeInboxRepositoryImpl.instance),
     InboxNotificationBloc: () =>

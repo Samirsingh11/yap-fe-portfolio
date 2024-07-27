@@ -19,6 +19,11 @@ class User with _$User {
     PhoneNumber? phoneNumber,
     String? firstName,
     String? lastName,
+    int? firstNameChangeCount,
+    int? gradeChangeCount,
+    int? instiChangeCount,
+    int? genderChangeCount,
+    int? lastNameChangeCount,
     String? profilePic,
     @JsonKey(name: 'curr_pol') PhaseOfLife? phaseOfLife,
     @Default(0) @JsonKey(name: 'num_of_friends') int friendCount,
@@ -33,6 +38,18 @@ class User with _$User {
   const User._();
 
   String get name => '${firstName ?? ''} ${lastName ?? ''}';
+
+  bool? get isCollege => phaseOfLife?.gradeStatus == null
+      ? null
+      : [
+          GradeStatus.year1,
+          GradeStatus.year2,
+          GradeStatus.year3,
+          GradeStatus.year4,
+          GradeStatus.others
+        ].contains(phaseOfLife!.gradeStatus)
+          ? true
+          : false;
 
   factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
 }

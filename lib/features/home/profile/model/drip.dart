@@ -8,6 +8,7 @@ class Drip with _$Drip {
   const Drip._();
 
   factory Drip({
+    required int id,
     String? emoji,
     String? imgUrl,
     required String prompt,

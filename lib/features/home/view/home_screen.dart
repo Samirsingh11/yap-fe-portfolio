@@ -6,6 +6,10 @@ import 'package:yap/features/home/add/view/add_friend_screen.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
 import 'package:yap/features/home/inbox/view/inbox_screen.dart';
+import 'package:yap/features/home/profile/bloc/all_drips_bloc.dart';
+import 'package:yap/features/home/profile/bloc/other_user_bloc.dart';
+import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
+import 'package:yap/features/home/profile/bloc/profile_recommendations_bloc.dart';
 import 'package:yap/features/home/profile/view/profile_screen.dart';
 import 'package:yap/features/home/questions/bloc/questions_bloc.dart';
 import 'package:yap/features/home/questions/view/questions_screen.dart';
@@ -126,13 +130,29 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               CenteredTabBarChild(
-                title: 'profile',
-                builder: (_) => ProfileScreen(
-                    userId: ((BlocProvider.of<AuthBloc>(context).state)
-                            as AuthAuthenticated)
-                        .user
-                        .id),
-              ),
+                  title: 'profile',
+                  builder: (_) => MultiBlocProvider(
+                        providers: [
+                          BlocProvider<OtherUserBloc>.value(
+                            value: BlocCache.getBloc<OtherUserBloc>(),
+                          ),
+                          BlocProvider<AllDripsBloc>.value(
+                            value: BlocCache.getBloc<AllDripsBloc>(),
+                          ),
+                          BlocProvider<ProfileRecommendationsBloc>.value(
+                            value:
+                                BlocCache.getBloc<ProfileRecommendationsBloc>(),
+                          ),
+                          BlocProvider<ProductDetailsBloc>.value(
+                            value: BlocCache.getBloc<ProductDetailsBloc>(),
+                          ),
+                        ],
+                        child: ProfileScreen(
+                            userId: ((BlocProvider.of<AuthBloc>(context).state)
+                                    as AuthAuthenticated)
+                                .user
+                                .id),
+                      )),
               CenteredTabBarChild(
                 title: 'settings',
                 builder: (_) => const SettingsScreen(),
