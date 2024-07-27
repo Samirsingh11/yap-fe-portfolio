@@ -78,7 +78,23 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
         unreadInboxColor: Color(0xFFDC2804),
       );
 
-  factory FigmaTokens._darkTheme() => FigmaTokens._lightTheme();
+  factory FigmaTokens._darkTheme() => const FigmaTokens._(
+        contentPrimaryColor: Color(0xFFFFFFFF), // updated
+        contentPrimaryInvertedColor: Color(0xFFFFFFFF),
+        contentTertiaryColor: Color(0xFF9B9B9B), // updated
+        contentAccentColor: Color(0xFF394BF9),
+        contentDisabledColor: Color(0xFFDDDDDD),
+        contentTagColor: Color(0xFF2495E0),
+        surfacePrimaryColor: Color(0xFFFFFFFF),
+        surfacePrimaryInvertedColor: Color(0xFF171717),
+        surfaceSecondaryColor: Color(0xFF222222), // updated
+        surfaceTertiaryColor: Color(0xFFDDDDDD),
+        borderPrimary: Color(0xFFF7F7F7),
+        shimmerBaseColor: Color(0xFFF4F4F4),
+        shimmerHighlightColor: Colors.white,
+        placeholderBgColor: Color(0xFFF7F7F7),
+        unreadInboxColor: Color(0xFFDC2804),
+      );
 
   @override
   ThemeExtension<FigmaTokens> copyWith({

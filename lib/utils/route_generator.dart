@@ -5,6 +5,7 @@ import 'package:yap/features/home/add/view/add_friend_screen.dart';
 import 'package:yap/features/home/add/view/detailed_add_friends_screen.dart';
 import 'package:yap/features/home/default_screens/view/empty_state_screen.dart';
 import 'package:yap/features/home/inbox/widgets/inbox_you_question.dart';
+import 'package:yap/features/home/invite/invite_screen.dart';
 import 'package:yap/features/home/profile/bloc/all_drips_bloc.dart';
 import 'package:yap/features/home/profile/bloc/other_user_bloc.dart';
 import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
@@ -264,6 +265,10 @@ class RouteGenerator {
       case EditProfileScreen.id:
         return routeBuilder(
           builder: (_) => const EditProfileScreen(),
+        );
+      case InviteScreen.id:
+        return routeBuilder(
+          builder: (_) => const InviteScreen(),
         );
       default:
         return routeBuilder(

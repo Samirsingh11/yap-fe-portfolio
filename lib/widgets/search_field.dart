@@ -69,7 +69,10 @@ class SearchField extends StatelessWidget {
         contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
         prefixIcon: Padding(
           padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
-          child: SvgPicture.asset('assets/icons/search.svg'),
+          child: SvgPicture.asset(
+            'assets/icons/search.svg',
+            color: context.tokens.contentTertiaryColor,
+          ),
         ),
         prefixIconConstraints: BoxConstraints(maxHeight: 20.h, minWidth: 20.w),
       ),
