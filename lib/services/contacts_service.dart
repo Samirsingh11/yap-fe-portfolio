@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_isolate/flutter_isolate.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/home/add/model/suggested_user.dart';
 import 'package:yap/features/onboarding_suggestion/model/onBoarding_user_model.dart';
 import 'package:yap/services/hive_storage.dart';
@@ -120,6 +121,12 @@ class ContactsService {
 
   ContactsService._();
 
+  static final ContactsService _singleton = ContactsService._();
+
+  static ContactsService getInstance() {
+    return ContactsService._singleton;
+  }
+
   static const _permission = Permission.contacts;
   static const hiveStorageKey = 'contacts';
 
@@ -151,7 +158,7 @@ class ContactsService {
       for (final phone in phones) {
         if (isNullOrBlank(phone)) continue;
 
-        final normalizePhoneRes = _normalizePhoneNumber(phone);
+        final normalizePhoneRes = normalizePhoneNumber(phone);
 
         final normalizedPhone = normalizePhoneRes.phoneNumber;
         if (updateContactsRaw) {
@@ -181,7 +188,7 @@ class ContactsService {
 
     if (currentUserPhoneNumber != null) {
       dataMap.remove(
-        _normalizePhoneNumber(currentUserPhoneNumber).phoneNumber,
+        normalizePhoneNumber(currentUserPhoneNumber).phoneNumber,
       );
     }
 
@@ -198,6 +205,63 @@ class ContactsService {
     });
 
     return dataList;
+  }
+
+  static Map<String, dynamic> parseContactsReturnMap(List<YapContact> contacts,
+      {String? currentUserPhoneNumber, bool updateContactsRaw = true}) {
+    final dataMap = <String, dynamic>{};
+
+    if (updateContactsRaw) _contactsRaw ??= {};
+    for (final contact in contacts) {
+      final phones = contact.phones;
+
+      if (phones.isEmpty) continue;
+
+      for (final phone in phones) {
+        if (isNullOrBlank(phone)) continue;
+
+        final normalizePhoneRes = normalizePhoneNumber(phone);
+
+        final normalizedPhone = normalizePhoneRes.phoneNumber;
+        if (updateContactsRaw) {
+          _contactsRaw?[normalizedPhone] = contact;
+        }
+
+        dataMap[normalizedPhone] ??= {};
+        dataMap[normalizedPhone]['isValid'] = normalizePhoneRes.isValid;
+
+        dataMap[normalizedPhone]['photo'] = contact.photo;
+
+        if (dataMap[normalizedPhone].containsKey('names')) {
+          dataMap[normalizedPhone]['names']!.add(contact.displayName);
+        } else {
+          dataMap[normalizedPhone]['names'] = [contact.displayName];
+        }
+
+        if (contact.emails.isNotEmpty) {
+          if (dataMap[normalizedPhone].containsKey('emails')) {
+            dataMap[normalizedPhone]['emails']!.addAll(contact.emails);
+          } else {
+            dataMap[normalizedPhone]['emails'] = contact.emails;
+          }
+        }
+      }
+    }
+
+    if (currentUserPhoneNumber != null) {
+      dataMap.remove(
+        normalizePhoneNumber(currentUserPhoneNumber).phoneNumber,
+      );
+    }
+
+    dataMap.forEach((phoneNumber, data) {
+      dataMap[phoneNumber]['names'] =
+          dataMap[phoneNumber]['names']?.toSet().toList();
+      dataMap[phoneNumber]['emails'] =
+          dataMap[phoneNumber]['emails']?.toSet().toList();
+    });
+
+    return dataMap;
   }
 
   static List<YapContact>? _getContactsFromLocalStorage({
@@ -336,7 +400,7 @@ class ContactsService {
 
         for (final phoneNumber in contact.phones) {
           final normalizedPhone =
-              _normalizePhoneNumber(phoneNumber.number).phoneNumber;
+              normalizePhoneNumber(phoneNumber.number).phoneNumber;
 
           if (_contactsRaw?[normalizedPhone] != null) {
             final oldPhoto = _contactsRaw![normalizedPhone]!.photo ?? [];
@@ -357,7 +421,7 @@ class ContactsService {
           if (e.phones.isEmpty) return e;
 
           final normalizedPhoneNumber =
-              _normalizePhoneNumber(e.phones.first).phoneNumber;
+              normalizePhoneNumber(e.phones.first).phoneNumber;
 
           return _contactsRaw?[normalizedPhoneNumber] ?? e;
         }).toList();
@@ -392,7 +456,7 @@ class ContactsService {
             contactJsonString: jsonEncode(_contactToJson(contact)),
             displayName: contact.displayName,
             phones: contact.phones
-                .map((e) => _normalizePhoneNumber(e.number).phoneNumber)
+                .map((e) => normalizePhoneNumber(e.number).phoneNumber)
                 .toList(),
             emails: contact.emails.map((e) => e.address).toList(),
           ).toJson(),
@@ -550,50 +614,79 @@ class ContactsService {
   static String? getContactName(String phone) =>
       _contactsRaw?[phone]?.displayName;
 
+  // static ({
+  //   String phoneNumber,
+  //   bool isValid,
+  // }) normalizePhoneNumber(String phoneNumber) {
+  //   bool validateNumberStart(String phone) {
+  //     return true;
+  //     return ['6', '7', '8', '9'].any(phone.startsWith);
+  //   }
+
+  //   phoneNumber = phoneNumber
+  //       .replaceAll(' ', '')
+  //       .replaceAll('(', '')
+  //       .replaceAll(')', '')
+  //       .replaceAll('-', '');
+
+  //   print('phoneNumber ${phoneNumber}');
+  //   if (phoneNumber.length == 10) {
+  //     if (validateNumberStart(phoneNumber)) {
+  //       return (phoneNumber: phoneNumber, isValid: true);
+  //     }
+  //   } else if (phoneNumber.startsWith('+')) {
+  //     if (phoneNumber.length == 13 && phoneNumber.startsWith('+91')) {
+  //       final substring = phoneNumber.substring(3);
+
+  //       if (validateNumberStart(substring)) {
+  //         return (phoneNumber: substring, isValid: true);
+  //       }
+  //     }
+  //   } else if (phoneNumber.startsWith('0')) {
+  //     final substring = phoneNumber.substring(1);
+  //     // substring[1] non zero
+  //     if (!substring.startsWith('0') && substring.length == 10) {
+  //       if (validateNumberStart(substring)) {
+  //         return (phoneNumber: substring, isValid: true);
+  //       }
+  //     }
+  //   } else if (phoneNumber.startsWith('91')) {
+  //     final substring = phoneNumber.substring(2);
+  //     if (substring.length == 10) {
+  //       if (validateNumberStart(substring)) {
+  //         return (phoneNumber: substring, isValid: true);
+  //       }
+  //     }
+  //   }
+
+  //   return (phoneNumber: phoneNumber, isValid: false);
+  // }
+
   static ({
     String phoneNumber,
     bool isValid,
-  }) _normalizePhoneNumber(String phoneNumber) {
-    bool validateNumberStart(String phone) {
-      return ['6', '7', '8', '9'].any(phone.startsWith);
-    }
+  }) normalizePhoneNumber(String input) {
+    RegExp regExp = RegExp(r'(\+?\d[\d\s\-\(\)]*)');
 
-    phoneNumber = phoneNumber
-        .replaceAll(' ', '')
-        .replaceAll('(', '')
-        .replaceAll(')', '')
-        .replaceAll('-', '');
+    Iterable<Match> matches = regExp.allMatches(input);
 
-    if (phoneNumber.length == 10) {
-      if (validateNumberStart(phoneNumber)) {
-        return (phoneNumber: phoneNumber, isValid: true);
-      }
-    } else if (phoneNumber.startsWith('+')) {
-      if (phoneNumber.length == 13 && phoneNumber.startsWith('+91')) {
-        final substring = phoneNumber.substring(3);
+    List<String> potentialNumbers = [];
 
-        if (validateNumberStart(substring)) {
-          return (phoneNumber: substring, isValid: true);
-        }
-      }
-    } else if (phoneNumber.startsWith('0')) {
-      final substring = phoneNumber.substring(1);
-      // substring[1] non zero
-      if (!substring.startsWith('0') && substring.length == 10) {
-        if (validateNumberStart(substring)) {
-          return (phoneNumber: substring, isValid: true);
-        }
-      }
-    } else if (phoneNumber.startsWith('91')) {
-      final substring = phoneNumber.substring(2);
-      if (substring.length == 10) {
-        if (validateNumberStart(substring)) {
-          return (phoneNumber: substring, isValid: true);
-        }
+    for (var match in matches) {
+      String matchText = match.group(0)!;
+      String cleanedText = matchText.replaceAll(RegExp(r'\D'), '');
+
+      if (cleanedText.length >= 10) {
+        String phoneNumber = cleanedText.substring(cleanedText.length - 10);
+        potentialNumbers.add(phoneNumber);
       }
     }
 
-    return (phoneNumber: phoneNumber, isValid: false);
+    if (potentialNumbers.isNotEmpty) {
+      return (phoneNumber: potentialNumbers.last, isValid: true);
+    }
+
+    return (phoneNumber: input, isValid: false);
   }
 
   static Future<List<YapContact>?> getValidContacts({
@@ -604,7 +697,7 @@ class ContactsService {
   }) async {
     currentUserPhoneNumber = currentUserPhoneNumber == null
         ? null
-        : _normalizePhoneNumber(currentUserPhoneNumber).phoneNumber;
+        : normalizePhoneNumber(currentUserPhoneNumber).phoneNumber;
 
     List<YapContact>? contacts;
 
@@ -630,7 +723,7 @@ class ContactsService {
       for (final phone in phones) {
         if (isNullOrBlank(phone) || phone == currentUserPhoneNumber) continue;
 
-        final normalizePhoneRes = _normalizePhoneNumber(phone);
+        final normalizePhoneRes = normalizePhoneNumber(phone);
 
         if (normalizePhoneRes.isValid) {
           normalizedPhones.add(normalizePhoneRes.phoneNumber);
@@ -692,6 +785,31 @@ class ContactsService {
     return contactsList;
   }
 
+  Future<Map<String, dynamic>> getContactsDetails(
+      {required List<String> numbers, required int userId}) async {
+    Map<String, dynamic> response = {};
+    List<YapContact>? contacts =
+        _getContactsFromLocalStorage(currentUserId: userId);
+
+    if (contacts == null) {
+      contacts = await _getDeviceContacts(onLoadPhotos: null);
+      if (contacts == null) {
+        return response;
+      }
+    }
+
+    final Map<String, dynamic> formatterContacts =
+        parseContactsReturnMap(contacts);
+
+    numbers.forEach((r) {
+      if (formatterContacts.containsKey(normalizePhoneNumber(r).phoneNumber)) {
+        response[normalizePhoneNumber(r).phoneNumber] = formatterContacts[r];
+      }
+    });
+
+    return response;
+  }
+
   static Future<List?> readContacts({
     String? currentUserPhoneNumber,
     required void Function(List<YapContact>)? onLoadPhotos,
@@ -737,14 +855,11 @@ class _ContactsRepository with BaseRepository {
         (res.data as Map<String, dynamic>).isNotEmpty) {
       return (res.data as Map<String, dynamic>).map(
         (key, value) {
-          final data = (value as List).length < 1
+          final data = (value as List).isEmpty
               ? <SuggestedUser>[]
-              : (value as List)
-                  .map((e) {
-                    SuggestedUser.fromJson(e);
-                  })
-                  .toList()
-                  .cast<SuggestedUser>();
+              : value.map((e) {
+                  return SuggestedUser.fromJson(e);
+                }).toList();
 
           return MapEntry(
             key,

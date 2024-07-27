@@ -20,14 +20,19 @@ class User with _$User {
     String? firstName,
     String? lastName,
     String? profilePic,
-    @JsonKey(name: 'current_pol') PhaseOfLife? phaseOfLife,
+    @JsonKey(name: 'curr_pol') PhaseOfLife? phaseOfLife,
     @Default(0) @JsonKey(name: 'num_of_friends') int friendCount,
     @Default(0) @JsonKey(name: 'num_of_yaps') int yapCount,
     String? instaId,
+    String? snapId,
     @JsonKey(name: 'has_not_seen_onboarding_screen')
     @Default(true)
     bool hasNotSeenOnboardingScreen,
   }) = _User;
+
+  const User._();
+
+  String get name => '${firstName ?? ''} ${lastName ?? ''}';
 
   factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
 }

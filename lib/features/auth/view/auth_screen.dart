@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:yap/features/auth/enum/otp_verify.dart';
 import 'package:yap/features/onboarding/view/enter_age_screen.dart';
@@ -18,7 +19,7 @@ class AuthScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 60,
+        toolbarHeight: 60.h,
         actions: [
           Padding(
             padding: const EdgeInsets.all(16),
@@ -35,46 +36,83 @@ class AuthScreen extends StatelessWidget {
           ),
         ],
       ),
+      // body: Center(
+      //     child: Column(
+      //   mainAxisAlignment: MainAxisAlignment.start,
+      //   crossAxisAlignment: CrossAxisAlignment.center,
+      //   mainAxisSize: MainAxisSize.max,
+      //   children: [
+      //     const SizedBox(
+      //       height: 57,
+      //     ),
+      //     Expanded(
+      //         child: Column(
+      //       mainAxisAlignment: MainAxisAlignment.start,
+      //       crossAxisAlignment: CrossAxisAlignment.center,
+      //       mainAxisSize: MainAxisSize.max,
+      //       children: [
+      //         const Text(
+      //           'yap',
+      //           style: TextStyle(
+      //             color: Colors.black,
+      //             fontSize: 89.85,
+      //             fontFamily: 'Visby Round CF',
+      //             fontWeight: FontWeight.w900,
+      //             height: 0.01,
+      //             letterSpacing: -6.29,
+      //           ),
+      //         ),
+      //         const SizedBox(height: 295),
+      //         Padding(
+      //           padding: const EdgeInsets.all(20),
+      //           child: GradientButton(
+      //             text: 'continue',
+      //             onTap: () {
+      //               Navigator.pushNamed(context, EnterAgeScreen.id);
+      //             },
+      //           ),
+      //         ),
+      //       ],
+      //     ))
+      //   ],
+      // )),
+
       body: Center(
-          child: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisSize: MainAxisSize.max,
-        children: [
-          const SizedBox(
-            height: 57,
-          ),
-          Expanded(
-              child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisSize: MainAxisSize.max,
-            children: [
-              const Text(
-                'yap',
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 89.85,
-                  fontFamily: 'Visby Round CF',
-                  fontWeight: FontWeight.w900,
-                  height: 0.01,
-                  letterSpacing: -6.29,
-                ),
-              ),
-              const SizedBox(height: 295),
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: GradientButton(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            SizedBox(
+              height: 140.h,
+            ),
+            Image.asset(
+              'assets/images/dick_mobile.png',
+              height: 220.h,
+              width: 176.41.w,
+            ),
+            SizedBox(
+              height: 16.h,
+            ),
+            Text(
+              'see who’s yapping around',
+              style: context.textTheme.headingMedium
+                  ?.copyWith(color: Color(0xff404040)),
+            ),
+            SizedBox(
+              height: 99.h,
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
+              child: GradientButton.compactAndRounded(
+                  size: Size(320.w, 48.h),
+                  defRadius: 8,
                   text: 'continue',
                   onTap: () {
                     Navigator.pushNamed(context, EnterAgeScreen.id);
-                  },
-                ),
-              ),
-            ],
-          ))
-        ],
-      )),
+                  }),
+            )
+          ],
+        ),
+      ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.all(20).copyWith(
           bottom: MediaQuery.viewPaddingOf(context).bottom,

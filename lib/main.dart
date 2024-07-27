@@ -5,9 +5,14 @@ import 'package:flutter_fgbg/flutter_fgbg.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/home/add/bloc/users_bloc.dart';
+import 'package:yap/features/home/profile/bloc/other_user_bloc.dart';
+import 'package:yap/features/home/profile/bloc/other_user_map_bloc.dart';
+import 'package:yap/features/home/view/bloc/home_screen_bloc.dart';
 import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/onboarding/onboarding_repository.dart';
 import 'package:yap/features/relations/bloc/relations_bloc.dart';
+import 'package:yap/features/relations/models/friends_repository.dart';
 import 'package:yap/services/hive_storage.dart';
 import 'package:yap/services/local_storage.dart';
 import 'package:yap/theme/app_theme.dart';
@@ -57,31 +62,48 @@ class _MainAppState extends State<_MainApp> {
           log<_MainApp>(msg: 'App is now in ${event.name}!');
         },
         child: MultiBlocProvider(
-          providers: [
-            BlocProvider(
-              create: (_) => AuthBloc(AuthRepository.instance),
-            ),
-            BlocProvider(
-              create: (_) => OnboardingBloc(),
-            ),
-            BlocProvider(
-              create: (_) => RelationsBloc(),
-            ),
-            BlocProvider(
-              create: (_) => UsersBloc(),
-            ),
-          ],
-          child: MaterialApp(
-            debugShowCheckedModeBanner: false,
-            initialRoute: RouteGenerator.initialRoute,
-            onGenerateRoute: RouteGenerator.onGenerateRoute,
-            themeMode: ThemeMode.light,
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
-            navigatorKey: Globals.navigatorKey,
-            scaffoldMessengerKey: Globals.scaffoldMessengerKey,
-          ),
-        ),
+            providers: [
+              BlocProvider(
+                create: (_) => AuthBloc(AuthRepository.instance),
+              ),
+              BlocProvider(
+                create: (_) => OnboardingBloc(),
+              ),
+              BlocProvider(
+                create: (_) => RelationsBloc(),
+              ),
+              BlocProvider(
+                create: (_) => UsersBloc(),
+              ),
+              BlocProvider(
+                create: (_) => OtherUserMapBloc(),
+              ),
+              BlocProvider(
+                create: (_) => OtherUserBloc(FriendsRepository.instance),
+              ),
+              BlocProvider(
+                create: (_) => HomeScreenBloc(),
+              )
+            ],
+            child: ScreenUtilInit(
+              designSize: const Size(360, 800),
+              minTextAdapt: true,
+              splitScreenMode: true,
+              fontSizeResolver: (fontSize, instance) {
+                final scaleWidth = instance.scaleWidth.clamp(1, 1.45);
+                return (fontSize * scaleWidth).toDouble();
+              },
+              builder: (context, _) => MaterialApp(
+                debugShowCheckedModeBanner: false,
+                initialRoute: RouteGenerator.initialRoute,
+                onGenerateRoute: RouteGenerator.onGenerateRoute,
+                themeMode: ThemeMode.light,
+                theme: AppTheme.lightTheme,
+                darkTheme: AppTheme.darkTheme,
+                navigatorKey: Globals.navigatorKey,
+                scaffoldMessengerKey: Globals.scaffoldMessengerKey,
+              ),
+            )),
       ),
     );
   }

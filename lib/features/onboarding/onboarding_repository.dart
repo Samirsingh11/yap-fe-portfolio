@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:yap/features/auth/enum/grade_status.dart';
 import 'package:yap/features/onboarding/model/institution.dart';
 import 'package:yap/utils/base_repository.dart';
+import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/paginated_model.dart';
 
 class OnboardingRepository with BaseRepository {
@@ -32,49 +33,21 @@ class OnboardingRepository with BaseRepository {
         },
       );
 
-      final data = res.data
-          .map((e) => Institution.fromJson(e))
+      final data = res.data['result']
+          .map((e) => Institution.fromJson(e as Map<String, dynamic>))
           .toList()
           .cast<Institution>();
 
-      // await Future.delayed(Duration(seconds: 2));
-
-      // final data = List.generate(
-      //   20,
-      //   (index) => Institution(
-      //     id: 1,
-      //     name: 'King Martin Luther High School',
-      //     address: 'Queens Village, New York',
-      //     members: 8888,
-      //   ),
-      // );
-
       return PaginationModel<Institution>(
         data: data as dynamic,
-        itemsPerPage: 10,
-        hasMoreOverride: (data as List).length == 10,
+        itemsPerPage: res.data['total_result'],
+        hasMoreOverride: (data as List).length >= res.data['total_result'],
         paginationKeyGetter: (e) => e.id,
         idGetter: (e) => e.id,
       );
     } catch (e, s) {
-      await Future.delayed(Duration(seconds: 2));
-
-      final data = List.generate(
-        20,
-        (index) => Institution(
-          id: 1,
-          name: 'King Martin Luther High School',
-          address: 'Queens Village, New York',
-          members: 8888,
-        ),
-      );
-
-      return PaginationModel<Institution>(
-        data: data,
-        itemsPerPage: data.length,
-        paginationKeyGetter: (e) => e.id,
-        idGetter: (e) => e.id,
-      );
+      handleError(e, stackTrace: s, showSnackBar: false);
+      rethrow;
     }
   }
 }

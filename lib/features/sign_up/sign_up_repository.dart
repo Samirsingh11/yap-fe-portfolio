@@ -53,9 +53,12 @@ class SignUpRepository with BaseRepository {
 
     baseUrl = '/auth/verification';
 
-    final res = await dio.post(baseUrl, data: data, options: options);
-
-    return User.fromJson(res.data['user']);
+    try {
+      final res = await dio.post(baseUrl, data: data, options: options);
+      return User.fromJson(res.data['user']);
+    } catch (e) {
+      rethrow;
+    }
   }
 
   Future<void> updateOtherDetails({
@@ -67,7 +70,7 @@ class SignUpRepository with BaseRepository {
     String? imageUrl;
 
     if (profilePic != null) {
-      imageUrl = await S3UploadHandler.instance.uploadFile(profilePic);
+      // imageUrl = await S3UploadHandler.instance.uploadFile(profilePic);
     }
 
     await dio.post(

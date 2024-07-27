@@ -14,3 +14,7 @@ class AuthSetUser extends AuthEvent {
 
   const AuthSetUser(this.user);
 }
+
+class AuthRefetchUser extends AuthEvent {}
+
+class AuthLogout extends AuthEvent {}

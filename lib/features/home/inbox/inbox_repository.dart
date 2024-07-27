@@ -1,21 +1,24 @@
 import 'package:yap/features/home/inbox/model/inbox_activity.dart';
 import 'package:yap/features/home/inbox/model/inbox_notification.dart';
+import 'package:yap/features/home/inbox/model/inbox_question.dart';
 import 'package:yap/features/sign_up/enum/gender.dart';
 import 'package:yap/utils/base_repository.dart';
 import 'package:yap/utils/paginated_model.dart';
 
 abstract class InboxRepository {
   Future<PaginationModel<InboxActivity>> getInboxActivity({
-    String? paginationKey,
+    int? paginationKey,
   });
 
   Future<void> markReadActivity(int id);
 
   Future<PaginationModel<InboxNotification>> getInboxNotification({
-    String? paginationKey,
+    int? paginationKey,
   });
 
   Future<void> markReadNotification(int id);
+
+  Future<InboxQuestion> getInboxData({required int activityId});
 }
 
 class FakeInboxRepositoryImpl extends InboxRepository with BaseRepository {
@@ -27,26 +30,45 @@ class FakeInboxRepositoryImpl extends InboxRepository with BaseRepository {
 
   @override
   Future<PaginationModel<InboxActivity>> getInboxActivity(
-      {String? paginationKey}) async {
-    await Future.delayed(const Duration(seconds: 2));
+      {int? paginationKey}) async {
+    // await Future.delayed(const Duration(seconds: 2));
 
-    final data = List<InboxActivity>.generate(
-      20,
-      (index) => InboxActivity(
-        id: index,
-        gender: index.isOdd ? Gender.girl : Gender.boy,
-        creationDatetime: DateTime.now().toIso8601String(),
-        title: 'From a ${index.isOdd ? 'girl' : 'boy'} in 10th grade',
-      ),
+    // final data = List<InboxActivity>.generate(
+    //   20,
+    //   (index) => InboxActivity(
+    //     id: index,
+    //     gender: index.isOdd ? Gender.girl : Gender.boy,
+    //     creationDatetime: DateTime.now().toIso8601String(),
+    //     title: 'From a ${index.isOdd ? 'girl' : 'boy'} in 10th grade',
+    //   ),
+    // );
+
+    final response = await dio.post(
+      '/inbox/you',
+      data: {'pagination_key': paginationKey},
+      options: CustomDioOptions(showErrorSnackBar: true),
     );
 
+    final resultData = response.data['results']
+        .map((e) => InboxActivity.fromJson(e))
+        .toList()
+        .cast<InboxActivity>();
+
     return PaginationModel<InboxActivity>(
-      data: data,
+      data: resultData,
       idGetter: (e) => e.id,
-      itemsPerPage: data.length,
+      itemsPerPage: response.data['total_results'] as int,
       paginationKeyGetter: (e) => e.id,
       hasMoreOverride: false,
     );
+  }
+
+  @override
+  Future<InboxQuestion> getInboxData({required int activityId}) async {
+    final response =
+        await dio.post('/inbox/p_data', data: {'activity_id': activityId});
+
+    return InboxQuestion.fromJson(response.data);
   }
 
   @override
@@ -54,46 +76,57 @@ class FakeInboxRepositoryImpl extends InboxRepository with BaseRepository {
 
   @override
   Future<PaginationModel<InboxNotification>> getInboxNotification(
-      {String? paginationKey}) async {
-    await Future.delayed(const Duration(seconds: 2));
+      {int? paginationKey}) async {
+    // await Future.delayed(const Duration(seconds: 2));
 
-    final activityData = List<InboxNotification>.generate(
-      10,
-      (index) => InboxNotification.activity(
-        id: 2 * index,
-        hintTextGender: index.isOdd ? Gender.girl : Gender.boy,
-        creationDatetime: DateTime.now().toIso8601String(),
-        title: '{0} received',
-        subTitle: 'always wanted to be friends with them',
-        hintText: 'From a girl in 10th grade',
-        userIds: ['1'],
-        names: ['Michael John'],
-        initials: ['MJ'],
-      ),
+    // final activityData = List<InboxNotification>.generate(
+    //   10,
+    //   (index) => InboxNotification.activity(
+    //     id: 2 * index,
+    //     hintTextGender: index.isOdd ? Gender.girl : Gender.boy,
+    //     creationDatetime: DateTime.now().toIso8601String(),
+    //     title: '{0} received',
+    //     subTitle: 'always wanted to be friends with them',
+    //     hintText: 'From a girl in 10th grade',
+    //     userIds: ['1'],
+    //     names: ['Michael John'],
+    //     initials: ['MJ'],
+    //   ),
+    // );
+
+    // final notifData = List<InboxNotification>.generate(
+    //   10,
+    //   (index) => InboxNotification.notif(
+    //     id: 2 * index + 1,
+    //     creationDatetime: DateTime.now().toIso8601String(),
+    //     title: '{0}, {1} and 13 others joined your school',
+    //     subTitle: 'got a ',
+    //     userIds: ['1', '2'],
+    //     names: ['Emily John', 'Peter'],
+    //   ),
+    // );
+
+    // final List<InboxNotification> data = [];
+    // for (int i = 0; i < 10; i++) {
+    //   data.add(activityData[i]);
+    //   data.add(notifData[i]);
+    // }
+
+    final response = await dio.post(
+      '/inbox/friends',
+      data: {'pagination_key': paginationKey},
+      options: CustomDioOptions(showErrorSnackBar: true),
     );
 
-    final notifData = List<InboxNotification>.generate(
-      10,
-      (index) => InboxNotification.notif(
-        id: 2 * index + 1,
-        creationDatetime: DateTime.now().toIso8601String(),
-        title: '{0}, {1} and 13 others joined your school',
-        subTitle: '',
-        userIds: ['1', '2'],
-        names: ['Emily John', 'Peter'],
-      ),
-    );
-
-    final List<InboxNotification> data = [];
-    for (int i = 0; i < 10; i++) {
-      data.add(activityData[i]);
-      data.add(notifData[i]);
-    }
+    final resultData = response.data['results']
+        .map((e) => InboxNotification.fromJson(e))
+        .toList()
+        .cast<InboxNotification>();
 
     return PaginationModel<InboxNotification>(
-      data: data,
+      data: resultData,
       idGetter: (e) => e.id,
-      itemsPerPage: data.length,
+      itemsPerPage: response.data['total_results'] as int,
       paginationKeyGetter: (e) => e.id,
       hasMoreOverride: false,
     );
@@ -103,70 +136,70 @@ class FakeInboxRepositoryImpl extends InboxRepository with BaseRepository {
   Future<void> markReadNotification(int id) async {}
 }
 
-class InboxRepositoryImpl extends InboxRepository with BaseRepository {
-  InboxRepositoryImpl._internal();
+// class InboxRepositoryImpl extends InboxRepository with BaseRepository {
+//   InboxRepositoryImpl._internal();
 
-  static InboxRepositoryImpl get instance => _instance;
+//   static InboxRepositoryImpl get instance => _instance;
 
-  static final _instance = InboxRepositoryImpl._internal();
+//   static final _instance = InboxRepositoryImpl._internal();
 
-  @override
-  Future<PaginationModel<InboxActivity>> getInboxActivity({
-    String? paginationKey,
-  }) async {
-    final res = await dio.get(
-      '/activities/inbox',
-      queryParameters: {'pagination_key': paginationKey},
-    );
+//   @override
+//   Future<PaginationModel<InboxActivity>> getInboxActivity({
+//     int? paginationKey,
+//   }) async {
+//     final res = await dio.get(
+//       '/activities/inbox',
+//       queryParameters: {'pagination_key': paginationKey},
+//     );
 
-    final data = res.data['activity']
-        .map((e) => InboxActivity.fromJson(e))
-        .toList()
-        .cast<InboxActivity>();
+//     final data = res.data['activity']
+//         .map((e) => InboxActivity.fromJson(e))
+//         .toList()
+//         .cast<InboxActivity>();
 
-    return PaginationModel<InboxActivity>(
-      data: data,
-      idGetter: (e) => e.id,
-      itemsPerPage: data.length,
-      paginationKeyGetter: (e) => e.id,
-    );
-  }
+//     return PaginationModel<InboxActivity>(
+//       data: data,
+//       idGetter: (e) => e.id,
+//       itemsPerPage: data.length,
+//       paginationKeyGetter: (e) => e.id,
+//     );
+//   }
 
-  @override
-  Future<void> markReadActivity(int id) async {
-    await dio.patch(
-      '/activities/seen',
-      queryParameters: {'id': id},
-    );
-  }
+//   @override
+//   Future<void> markReadActivity(int id) async {
+//     await dio.patch(
+//       '/activities/seen',
+//       queryParameters: {'id': id},
+//     );
+//   }
 
-  @override
-  Future<PaginationModel<InboxNotification>> getInboxNotification({
-    String? paginationKey,
-  }) async {
-    final res = await dio.get(
-      '/notifications/inbox',
-      queryParameters: {'pagination_key': paginationKey},
-    );
+//   @override
+//   Future<PaginationModel<InboxNotification>> getInboxNotification({
+//     int? paginationKey,
+//   }) async {
+//     final res = await dio.get(
+//       '/notifications/inbox',
+//       queryParameters: {'pagination_key': paginationKey},
+//     );
 
-    final data = res.data['notification']
-        .map((e) => InboxNotification.fromJson(e))
-        .toList()
-        .cast<InboxNotification>();
+//     final data = res.data['notification']
+//         .map((e) => InboxNotification.fromJson(e))
+//         .toList()
+//         .cast<InboxNotification>();
 
-    return PaginationModel<InboxNotification>(
-      data: data,
-      idGetter: (e) => e.id,
-      itemsPerPage: data.length,
-      paginationKeyGetter: (e) => e.id,
-    );
-  }
+//     return PaginationModel<InboxNotification>(
+//       data: data,
+//       idGetter: (e) => e.id,
+//       itemsPerPage: data.length,
+//       paginationKeyGetter: (e) => e.id,
+//     );
+//   }
 
-  @override
-  Future<void> markReadNotification(int id) async {
-    await dio.patch(
-      '/notifications/seen',
-      queryParameters: {'id': id},
-    );
-  }
-}
+//   @override
+//   Future<void> markReadNotification(int id) async {
+//     await dio.patch(
+//       '/notifications/seen',
+//       queryParameters: {'id': id},
+//     );
+//   }
+// }

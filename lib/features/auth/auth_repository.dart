@@ -30,10 +30,22 @@ class AuthRepository with BaseRepository {
     }
   }
 
+  Future deleteAccount() async {
+    await dio.get('/user/delete_acc');
+  }
+
+  Future deactivateAccount() async {
+    await dio.get('/user/deactivate_acc');
+  }
+
   Future<void> updateCoordinates({
     required double latitude,
     required double longitude,
   }) async {
+    await Future.delayed(const Duration(seconds: 2));
+  }
+
+  Future<void> reportUser(int reportId, String reason) async {
     await Future.delayed(const Duration(seconds: 2));
   }
 }

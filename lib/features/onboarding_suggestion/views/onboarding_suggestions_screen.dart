@@ -2,10 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/home/view/home_screen.dart';
 import 'package:yap/features/onboarding_suggestion/bloc/onboarding_suggestions_bloc.dart';
 import 'package:yap/features/onboarding_suggestion/model/onBoarding_user_model.dart';
 import 'package:yap/features/relations/models/friends_repository.dart';
+import 'package:yap/services/contacts_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_loader.dart';
@@ -48,41 +51,66 @@ class _OnboardingFriendsSuggestionState
     });
   }
 
-  void _onSuccessInitState(
-      Map<String, OnBoardingUserResponse> new_suggestions) {
-    if (new_suggestions.length == 0) {
+  void _onSuccessInitState(Map<String, OnBoardingUserResponse> newSuggestions) {
+    if (newSuggestions.isEmpty) {
       onSubmit(context);
     }
-    setState(() => suggestions = new_suggestions);
+    setState(() => suggestions = newSuggestions);
     suggestions!.entries
         .expand((entry) =>
             entry.value.results.map((nested) => addFriendsMap[nested.id] = 1))
         .toList();
   }
 
-  void onSubmit(context) {
+  void onSubmit(context) async {
     FriendsRepository.instance.sendBunchRequest(
       ids: addFriendsMap.keys.map((r) => r).cast<int>().toList(),
     );
 
+    BlocProvider.of<AuthBloc>(context).add(AuthRefetchUser());
+
+    await BlocProvider.of<AuthBloc>(context)
+        .stream
+        .firstWhere((e) => e is! AuthLoading);
+
     Navigator.pushReplacementNamed(context, HomeScreen.id);
+  }
+
+  Future<void> refetchContactsAndUpdateOnBoardingBloc(User user) async {
+    final Map<String, OnBoardingUserResponse>? suggestions =
+        await ContactsService.computeDifferenceAndUpdate(
+            currentUserId: user.id,
+            currentUserPhoneNumber: user.phoneNumber!.number,
+            forceUpdateOverride: true);
+
+    if (suggestions != null && mounted) {
+      BlocProvider.of<OnboardingSuggestionsBloc>(context)
+          .add(OnboardingSuggestionLoaded(data: suggestions));
+
+      setState(() {
+        isOverlayLoading = false;
+        _onSuccessInitState(suggestions);
+      });
+    }
   }
 
   void _init() async {
     final onBoardingScreenState =
         BlocProvider.of<OnboardingSuggestionsBloc>(context).state;
+    final User user =
+        (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated).user;
+
     if (onBoardingScreenState is! OnboardingSuggestionsLoaded) {
-      Timer(Duration(milliseconds: 500), () {
-        final updatedState =
-            BlocProvider.of<OnboardingSuggestionsBloc>(context).state;
-        if (updatedState is! OnboardingSuggestionsLoaded) {
-          onSubmit(context);
-        } else {
-          setState(() {
-            isOverlayLoading = false;
-            _onSuccessInitState(updatedState.data);
-          });
-        }
+      try {
+        await refetchContactsAndUpdateOnBoardingBloc(user)
+            .timeout(const Duration(seconds: 3));
+      } catch (e) {
+        onSubmit(context);
+      }
+    } else {
+      setState(() {
+        isOverlayLoading = false;
+        _onSuccessInitState(onBoardingScreenState.data);
       });
     }
   }
@@ -155,16 +183,14 @@ class _OnboardingFriendsSuggestionState
                                                           .contentPrimaryColor)),
                                         ),
                                         for (var user in entry.value.results)
-                                          GestureDetector(
+                                          UserCard(
+                                            suggestedUser: user,
+                                            isSelected:
+                                                addFriendsMap[user.id] != null
+                                                    ? true
+                                                    : false,
                                             onTap: () =>
-                                                {updateAddFriendsList(user.id)},
-                                            child: UserCard(
-                                              suggestedUser: user,
-                                              isSelected:
-                                                  addFriendsMap[user.id] != null
-                                                      ? true
-                                                      : false,
-                                            ),
+                                                updateAddFriendsList(user.id),
                                           )
                                       ],
                                     );
@@ -191,7 +217,9 @@ class _OnboardingFriendsSuggestionState
                       ),
                       child: GradientButton(
                         text: 'continue',
-                        onTap: () {},
+                        onTap: () {
+                          onSubmit(context);
+                        },
                       ),
                     ),
                   ),
@@ -202,55 +230,70 @@ class _OnboardingFriendsSuggestionState
 
 class UserCard extends StatelessWidget {
   const UserCard(
-      {super.key, required this.suggestedUser, required this.isSelected});
+      {super.key,
+      required this.suggestedUser,
+      required this.isSelected,
+      required this.onTap});
 
   final SuggestedUser suggestedUser;
   final bool isSelected;
 
+  final VoidCallback onTap;
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      child: Row(
-        children: [
-          profilePicBuilder(suggestedUser),
-          const SizedBox(
-            width: 12,
-          ),
-          Expanded(
-              child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                suggestedUser.title == null
-                    ? '${suggestedUser.firstName} ${suggestedUser.lastName}'
-                    : suggestedUser.title!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.textTheme.labelLarge!
-                    .copyWith(color: context.tokens.contentPrimaryColor),
-              ),
-              const SizedBox(
-                height: 2,
-              ),
-              if (suggestedUser.subtitle != null)
+    return GestureDetector(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        child: Row(
+          children: [
+            profilePicBuilder(suggestedUser),
+            const SizedBox(
+              width: 12,
+            ),
+            Expanded(
+                child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  suggestedUser.subtitle!,
+                  suggestedUser.title == null
+                      ? '${suggestedUser.firstName} ${suggestedUser.lastName}'
+                      : suggestedUser.title!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: context.textTheme.paragraphMedium!
-                      .copyWith(color: context.tokens.contentTertiaryColor),
-                )
-            ],
-          )),
-          const SizedBox(width: 12),
-          Checkbox(
-              value: isSelected,
-              activeColor: context.tokens.contentPrimaryColor,
-              onChanged: (val) {})
-        ],
+                  style: context.textTheme.labelLarge!
+                      .copyWith(color: context.tokens.contentPrimaryColor),
+                ),
+                const SizedBox(
+                  height: 2,
+                ),
+                if (suggestedUser.subtitle != null)
+                  Text(
+                    suggestedUser.subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textTheme.paragraphMedium!
+                        .copyWith(color: context.tokens.contentTertiaryColor),
+                  )
+              ],
+            )),
+            const SizedBox(width: 12),
+            GestureDetector(
+              onTap: () {
+                onTap();
+              },
+              child: Checkbox(
+                  value: isSelected,
+                  activeColor: context.tokens.contentPrimaryColor,
+                  onChanged: (val) {
+                    onTap();
+                  }),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:yap/features/home/default_screens/view/empty_state_screen.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
 import 'package:yap/features/home/inbox/view/inbox_activity_list.dart';
@@ -30,6 +32,8 @@ class _InboxScreenState extends State<InboxScreen>
     _tabController = TabController(length: 2, vsync: this);
     _tabController.addListener(_tabListener);
 
+    print('doing inbox init');
+
     BlocProvider.of<InboxActivityBloc>(
       context,
       listen: false,
@@ -57,7 +61,7 @@ class _InboxScreenState extends State<InboxScreen>
     super.build(context);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 20),
+      padding: EdgeInsets.symmetric(vertical: 20.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -69,8 +73,8 @@ class _InboxScreenState extends State<InboxScreen>
             indicator: const BoxDecoration(),
             splashFactory: NoSplash.splashFactory,
             overlayColor: WidgetStateProperty.all(Colors.transparent),
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            labelPadding: const EdgeInsets.only(left: 0, right: 8),
+            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            labelPadding: EdgeInsets.only(left: 0.w, right: 8.w),
             tabs: [
               buildTab(
                 context,
@@ -86,7 +90,7 @@ class _InboxScreenState extends State<InboxScreen>
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: 20.h),
           Expanded(
             child: TabBarView(
               controller: _tabController,
@@ -94,11 +98,19 @@ class _InboxScreenState extends State<InboxScreen>
                 BlocBuilder<InboxActivityBloc, InboxActivityState>(
                   builder: (context, state) {
                     if (state is InboxActivityFailure) {
-                      return const Center(child: Text('Failure'));
+                      return const EmptyStateScreen(
+                          title: 'uh oh! looks like something broke',
+                          subtitle: 'try again shortly');
                     }
 
                     if (state is! InboxActivityLoaded) {
                       return const CustomLoader();
+                    }
+
+                    if (state.activities.data.isEmpty) {
+                      return const EmptyStateScreen(
+                          title: 'no activity',
+                          subtitle: 'start polling to get it flowing');
                     }
 
                     return const InboxActivityList();
@@ -107,11 +119,19 @@ class _InboxScreenState extends State<InboxScreen>
                 BlocBuilder<InboxNotificationBloc, InboxNotificationState>(
                   builder: (context, state) {
                     if (state is InboxNotificationFailure) {
-                      return const Center(child: Text('Failure'));
+                      return const EmptyStateScreen(
+                          title: 'uh oh! looks like something broke',
+                          subtitle: 'try again shortly');
                     }
 
                     if (state is! InboxNotificationLoaded) {
                       return const CustomLoader();
+                    }
+
+                    if (state.notifications.data.isEmpty) {
+                      return const EmptyStateScreen(
+                          title: 'no activity',
+                          subtitle: 'add friends to get it flowing');
                     }
 
                     return const InboxNotificationList();
@@ -134,10 +154,10 @@ class _InboxScreenState extends State<InboxScreen>
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16)
-            .copyWith(top: 6, bottom: 8),
+        padding: EdgeInsets.symmetric(horizontal: 16.w)
+            .copyWith(top: 6.h, bottom: 8.h),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(500),
+          borderRadius: BorderRadius.circular(500.r),
           color: selected
               ? context.tokens.surfacePrimaryInvertedColor
               : context.tokens.surfaceSecondaryColor,

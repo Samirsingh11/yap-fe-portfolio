@@ -1,18 +1,25 @@
 part of 'questions_bloc.dart';
 
-@immutable
-abstract class QuestionsState {
+class QuestionsState {
   const QuestionsState();
 }
 
-class QuestionsInitial extends QuestionsState {
-  const QuestionsInitial();
+class QuestionsInitialState extends QuestionsState {
+  const QuestionsInitialState();
+}
+
+class QuestionLoading extends QuestionsState {
+  const QuestionLoading();
 }
 
 class QuestionsLoaded extends QuestionsState {
-  final List<Question> questions;
+  final List<Question>? questions;
+  final int? totalQ;
+  final int? nextPollIn;
 
-  const QuestionsLoaded({
-    required this.questions,
-  });
+  const QuestionsLoaded({this.questions, this.totalQ, this.nextPollIn});
+}
+
+class QuestionFailed extends QuestionsState {
+  const QuestionFailed();
 }

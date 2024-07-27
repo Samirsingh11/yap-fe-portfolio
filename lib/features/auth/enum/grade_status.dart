@@ -21,6 +21,18 @@ enum GradeStatus {
         others => 'others',
       };
 
+  String get displayName => switch (this) {
+        year1 => '1st year',
+        year2 => '2nd year',
+        year3 => '3rd year',
+        year4 => '4th year',
+        grade9 => '9th grade',
+        grade10 => '10th grade',
+        grade11 => '11th grade',
+        grade12 => '12th grade',
+        others => 'others',
+      };
+
   factory GradeStatus.fromName(String name) {
     switch (name) {
       case 'year1':

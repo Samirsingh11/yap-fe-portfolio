@@ -1,4 +1,5 @@
 part of 'questions_bloc.dart';
 
-@immutable
-sealed class QuestionsEvent {}
+class QuestionsEvent {}
+
+class QuestionsInitial extends QuestionsEvent {}

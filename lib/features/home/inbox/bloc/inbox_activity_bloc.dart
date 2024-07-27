@@ -27,8 +27,6 @@ class InboxActivityBloc extends Bloc<InboxActivityEvent, InboxActivityState> {
     InboxActivityInitialize event,
     Emitter<InboxActivityState> emit,
   ) async {
-    if (event.onlyIfInitialState && state is! InboxActivityInitial) return;
-
     if (state is InboxActivityLoading) return;
 
     final oldState = state;

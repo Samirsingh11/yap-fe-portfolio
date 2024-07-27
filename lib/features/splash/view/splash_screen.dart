@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/enum/grade_status.dart';
 import 'package:yap/features/auth/enum/otp_verify.dart';
@@ -106,14 +107,21 @@ class _SplashScreenState extends State<SplashScreen> {
         ),
         extendBodyBehindAppBar: true,
         body: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color(0xFF427DFF),
-                Color(0xFF2F1EF3),
-              ],
+          // decoration: const BoxDecoration(
+          //   gradient: LinearGradient(
+          //     begin: Alignment.topCenter,
+          //     end: Alignment.bottomCenter,
+          //     colors: [
+          //       Color(0xFF427DFF),
+          //       Color(0xFF2F1EF3),
+          //     ],
+          //   ),
+          // ),
+          child: Center(
+            child: Image.asset(
+              'assets/images/dick_mobile.png',
+              height: 160.h,
+              width: 127.83.w,
             ),
           ),
         ),

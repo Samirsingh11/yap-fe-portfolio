@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/theme/theme_extensions.dart';
 
 enum GradientButtonType {
@@ -11,6 +12,9 @@ class GradientButton extends StatelessWidget {
   const GradientButton(
       {super.key,
       required String this.text,
+      this.size,
+      this.defRadius,
+      this.edgeInsets,
       this.prefixIcon,
       required this.onTap,
       this.applyGradient = true,
@@ -19,6 +23,9 @@ class GradientButton extends StatelessWidget {
 
   const GradientButton.compactAndRounded(
       {super.key,
+      this.edgeInsets,
+      this.defRadius,
+      this.size,
       required String this.text,
       this.prefixIcon,
       required this.onTap,
@@ -28,6 +35,9 @@ class GradientButton extends StatelessWidget {
 
   const GradientButton.icon(
       {super.key,
+      this.size,
+      this.defRadius,
+      this.edgeInsets,
       required Widget icon,
       required this.onTap,
       this.applyGradient = true,
@@ -37,19 +47,23 @@ class GradientButton extends StatelessWidget {
         type = GradientButtonType.icon;
 
   final String? text;
+  final int? defRadius;
   final Widget? prefixIcon;
   final bool applyGradient;
   final GradientButtonType type;
   final VoidCallback? onTap;
   final Color? textColor;
+  final Size? size;
+  final EdgeInsets? edgeInsets;
 
   @override
   Widget build(BuildContext context) {
-    final double radius = switch (type) {
-      GradientButtonType.gradient => 4,
-      GradientButtonType.compactAndRounded => 120,
-      GradientButtonType.icon => 69,
-    };
+    final double radius = defRadius?.r ??
+        switch (type) {
+          GradientButtonType.gradient => 4.r,
+          GradientButtonType.compactAndRounded => 120.r,
+          GradientButtonType.icon => 69.r,
+        };
 
     final double iconGap = switch (type) {
       GradientButtonType.gradient => 8,
@@ -58,14 +72,17 @@ class GradientButton extends StatelessWidget {
     };
 
     final EdgeInsets padding = switch (type) {
-      GradientButtonType.gradient => const EdgeInsets.symmetric(
-          horizontal: 16,
-        ).copyWith(top: 16.5, bottom: 18.5),
+      GradientButtonType.gradient => edgeInsets ??
+          EdgeInsets.symmetric(
+            horizontal: 16.w,
+          ).copyWith(top: 16.5.h, bottom: 18.5.h),
       GradientButtonType.compactAndRounded => applyGradient
-          ? const EdgeInsets.symmetric(
-              horizontal: 12,
-            ).copyWith(top: 8, bottom: 10)
-          : const EdgeInsets.symmetric(vertical: 10, horizontal: 24),
+          ? edgeInsets ??
+              EdgeInsets.symmetric(
+                horizontal: 12.w,
+              ).copyWith(top: 8.h, bottom: 10.h)
+          : edgeInsets ??
+              EdgeInsets.symmetric(vertical: 10.h, horizontal: 24.w),
       GradientButtonType.icon => EdgeInsets.zero,
     };
 
@@ -85,11 +102,13 @@ class GradientButton extends StatelessWidget {
     };
 
     return Container(
+      width: size?.width.w,
+      height: size?.height.h,
       clipBehavior: Clip.hardEdge,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(
-          width: 1,
+          width: 1.w,
           color: applyGradient
               ? const Color(0xFF2A5FDF)
               : context.tokens.surfaceSecondaryColor,
@@ -117,7 +136,7 @@ class GradientButton extends StatelessWidget {
             children: [
               if (prefixIcon != null) ...{
                 prefixIcon!,
-                SizedBox(width: iconGap),
+                SizedBox(width: iconGap.w),
               },
               if (text != null) Text(text!, style: style),
             ],
