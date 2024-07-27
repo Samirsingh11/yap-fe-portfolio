@@ -132,7 +132,10 @@ class _InviteScreenState extends State<InviteScreen> {
                     child: SearchField(hintText: 'search friends'),
                   ),
                   for (final user in suggestedUsers)
-                    SuggestedUserTile(user: user, dense: true)
+                    SuggestedUserTile(
+                      user: user,
+                      isInvite: true,
+                    )
                 ],
               ),
             ),
