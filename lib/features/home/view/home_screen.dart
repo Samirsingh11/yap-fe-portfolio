@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/home/add/view/add_friend_screen.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
 import 'package:yap/features/home/inbox/view/inbox_screen.dart';
 import 'package:yap/features/home/profile/bloc/all_drips_bloc.dart';
-import 'package:yap/features/home/profile/bloc/other_user_bloc.dart';
 import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
 import 'package:yap/features/home/profile/bloc/profile_recommendations_bloc.dart';
 import 'package:yap/features/home/profile/view/profile_screen.dart';
@@ -56,6 +56,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void initState() {
+    BlocProvider.of<ProductDetailsBloc>(context).add(ProductDetailsEventInit());
+    BlocProvider.of<InventoryBloc>(context).add(InventoryEventInit());
     _selectedIndex = (BlocProvider.of<HomeScreenBloc>(context).state
                 as HomeScreenLoadedState)
             .pageIdx ??
@@ -133,18 +135,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   title: 'profile',
                   builder: (_) => MultiBlocProvider(
                         providers: [
-                          BlocProvider<OtherUserBloc>.value(
-                            value: BlocCache.getBloc<OtherUserBloc>(),
-                          ),
-                          BlocProvider<AllDripsBloc>.value(
-                            value: BlocCache.getBloc<AllDripsBloc>(),
-                          ),
                           BlocProvider<ProfileRecommendationsBloc>.value(
                             value:
                                 BlocCache.getBloc<ProfileRecommendationsBloc>(),
-                          ),
-                          BlocProvider<ProductDetailsBloc>.value(
-                            value: BlocCache.getBloc<ProductDetailsBloc>(),
                           ),
                         ],
                         child: ProfileScreen(

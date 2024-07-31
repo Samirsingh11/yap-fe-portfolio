@@ -9,8 +9,8 @@ import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/home/add/view/add_friend_screen.dart';
 import 'package:yap/features/home/add/widgets/friends_button.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:yap/features/home/invite/invite_screen.dart';
 import 'package:yap/features/home/profile/bloc/all_drips_bloc.dart';
-import 'package:yap/features/home/profile/bloc/other_user_bloc.dart';
 import 'package:yap/features/home/profile/bloc/other_user_map_bloc.dart';
 import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
 import 'package:yap/features/home/profile/bloc/profile_recommendations_bloc.dart';
@@ -31,8 +31,10 @@ import 'package:yap/features/home/shop/view/shop_screen.dart';
 import 'package:yap/features/home/view/bloc/home_screen_bloc.dart';
 import 'package:yap/features/relations/bloc/relations_bloc.dart';
 import 'package:yap/features/relations/enum/relations_enum.dart';
+import 'package:yap/features/relations/models/user_relations.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/custom_buttom_sheet.dart';
+import 'package:yap/utils/share_service.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
@@ -65,7 +67,8 @@ class _ProfileScreenState extends State<ProfileScreen>
   final ScrollController _scrollController = ScrollController();
 
   String padCoins(int num, int desiredLength) {
-    return num.toString().padRight(desiredLength, '0');
+    final toPad = num.toString();
+    return toPad.toString().padLeft(desiredLength, '0');
   }
 
   void _registerListener() {
@@ -80,7 +83,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     });
   }
 
-  void _init() {
+  void _init({bool? forceRefresh}) {
     _isSelfUser = (widget.userId ==
         (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated)
             .user
@@ -89,6 +92,11 @@ class _ProfileScreenState extends State<ProfileScreen>
     if (_isSelfUser) {
       user =
           (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated).user;
+      if (forceRefresh == true) {
+        BlocProvider.of<AuthBloc>(context).add(AuthRefetchUser());
+        BlocProvider.of<AllDripsBloc>(context)
+            .add(GetDripsOfUserAllDripsEvent(userId: widget.userId));
+      }
 
       setState(() {
         user = user;
@@ -97,18 +105,20 @@ class _ProfileScreenState extends State<ProfileScreen>
         _isFailed = false;
       });
     } else {
-      final Map<int, User> usersMap =
+      final Map<int, UserRelations> usersMap =
           (BlocProvider.of<OtherUserMapBloc>(context).state
                   as OtherUserMapLoadedState)
               .userMap;
-      if (usersMap[widget.userId] == null) {
-        BlocProvider.of<OtherUserBloc>(context)
-            .add(OtherUserInitializeEvent(userId: widget.userId));
+
+      if (usersMap[widget.userId] == null ||
+          usersMap[widget.userId]!.refreshUser == true) {
+        BlocProvider.of<OtherUserMapBloc>(context)
+            .add(OtherUserMapAddUserEvent(userId: widget.userId));
       } else {
         setState(() {
           _isLoading = false;
           _isFailed = false;
-          user = usersMap[widget.userId];
+          user = usersMap[widget.userId]!.user;
           _isSelfUser = false;
         });
       }
@@ -126,7 +136,6 @@ class _ProfileScreenState extends State<ProfileScreen>
         .add(GetDripsOfUserAllDripsEvent(userId: widget.userId));
     BlocProvider.of<ProfileRecommendationsBloc>(context)
         .add(ProfileRecommendationsEventLoad(userId: widget.userId));
-    BlocProvider.of<ProductDetailsBloc>(context).add(ProductDetailsEventInit());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _init();
     });
@@ -142,31 +151,42 @@ class _ProfileScreenState extends State<ProfileScreen>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final authUser =
+        (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated).user;
 
-    return BlocListener<OtherUserBloc, OtherUserState>(
+    return BlocListener<OtherUserMapBloc, OtherUserMapState>(
+        // listenWhen: (previous, current) {
+        //   if (current is OtherUserMapLoadedState) {
+        //     print(
+        //         'afeneafjlnfeajefajnjnlea: ${current.userMap[widget.userId]}');
+        //     if ((current.userMap[widget.userId] != null &&
+        //         current.userMap[widget.userId]?.fetchedAt != null &&
+        //         DateTime.now().millisecondsSinceEpoch -
+        //                 current.userMap[widget.userId]!.fetchedAt!
+        //                     .millisecondsSinceEpoch <
+        //             60 * 1000)) {
+        //       return true;
+        //     }
+
+        //     return false;
+        //   }
+        //   return true;
+        // },
         listener: (context, state) {
-          if (state is OtherUserStateLoaded) {
+          if (state is OtherUserMapLoadedState &&
+              widget.userId != authUser.id) {
             final oldRelation =
                 BlocProvider.of<RelationsBloc>(context).state as RelationLoaded;
             setState(() {
-              user = state.user.user;
-              _isLoading = false;
-              _isFailed = false;
+              user = state.userMap[widget.userId]?.user;
+              _isLoading = state.userMap[widget.userId]?.isLoading == true;
+              _isFailed = state.userMap[widget.userId]?.isFailed == true;
             });
             BlocProvider.of<RelationsBloc>(context).add(
                 RelationUpdateOnlyStatus(
-                    id: state.user.user.id,
-                    status: oldRelation.data[state.user.user.id] ??
+                    id: widget.userId,
+                    status: oldRelation.data[widget.userId] ??
                         RelationsStatusEnum.none));
-          } else if (state is OtherUserStateLoading) {
-            _isLoading = true;
-            _isFailed = false;
-          } else if (state is OtherUserStateFailed) {
-            _isLoading = false;
-            _isFailed = true;
-          } else if (state is OtherUserStateInitial) {
-            _isLoading = true;
-            _isFailed = false;
           }
         },
         child: _isFailed
@@ -355,9 +375,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                                   delegate: SliverChildListDelegate([
                                     buildProfile(context, user!),
                                     buildSuggestedUsers(),
-                                    _isSelfUser
-                                        ? buildProductDetails(context)
-                                        : Container(),
+                                    // _isSelfUser
+                                    //     ? buildProductDetails(context)
+                                    //     : SizedBox.shrink(),
                                     buildDrips(context),
                                   ]),
                                 ),
@@ -373,16 +393,70 @@ class _ProfileScreenState extends State<ProfileScreen>
             .copyWith(top: 12.h, bottom: 8.h),
         child: Row(
           children: [
-            SizedBox(
-              width: 64.w,
-              height: 64.h,
-              child: CustomCachedNetworkImage(
-                url: null,
-                name: NameGenerator.formatEditUpdate(
-                    user.firstName!, user.lastName),
-                isCircle: true,
-              ),
-            ),
+            BlocBuilder<InventoryBloc, InventoryState>(
+                builder: (context, state) {
+              if (state is InventoryStateLoaded) {
+                print((state as InventoryStateLoaded)
+                    .data[ProductMainFeaturesEnum.premium]
+                    ?.expiry);
+              }
+              if ((state is! InventoryStateLoaded ||
+                  state.data[ProductMainFeaturesEnum.premium]?.isValid !=
+                      true)) {
+                return SizedBox(
+                  width: 64.w,
+                  height: 64.h,
+                  child: CustomCachedNetworkImage(
+                    url: user.profilePic,
+                    name: NameGenerator.formatEditUpdate(
+                        user.firstName!, user.lastName),
+                    isCircle: true,
+                    zoomToFit: false,
+                  ),
+                );
+              }
+
+              return Stack(
+                children: [
+                  Container(
+                    width: 64.w,
+                    height: 64.h,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                    ),
+                    child: CustomCachedNetworkImage(
+                      url: user.profilePic,
+                      name: NameGenerator.formatEditUpdate(
+                          user.firstName!, user.lastName),
+                      isCircle: true,
+                    ),
+                  ),
+                  Positioned(
+                    bottom: 0,
+                    right: 5,
+                    child: Container(
+                        width: 54.w,
+                        height: 18.h,
+                        // padding:
+                        // EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF394BF9),
+                          borderRadius: BorderRadius.circular(68.79),
+                        ),
+                        child: Center(
+                          child: Text(
+                            'PREMIUM',
+                            style: TextStyle(
+                                fontFamily: 'Visby Round CF',
+                                fontSize: 8.sp,
+                                color: context.tokens.staticWhite,
+                                fontWeight: FontWeight.w700),
+                          ),
+                        )),
+                  ),
+                ],
+              );
+            }),
             SizedBox(width: 16.w),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -399,8 +473,11 @@ class _ProfileScreenState extends State<ProfileScreen>
                 Row(
                   children: [
                     Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                      width: 105.w,
+                      height: 33.h,
+                      alignment: Alignment.center,
+                      // padding:
+                      // EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
                       decoration: BoxDecoration(
                         color: context.tokens.surfaceSecondaryColor,
                         borderRadius: BorderRadius.circular(120.r),
@@ -414,8 +491,11 @@ class _ProfileScreenState extends State<ProfileScreen>
                     ),
                     SizedBox(width: 8.w),
                     Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                      width: 105.w,
+                      height: 33.h,
+                      alignment: Alignment.center,
+                      // padding:
+                      //     EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
                       decoration: BoxDecoration(
                         color: context.tokens.surfaceSecondaryColor,
                         borderRadius: BorderRadius.circular(120.r),
@@ -489,12 +569,12 @@ class _ProfileScreenState extends State<ProfileScreen>
                 )
               ],
             ),
-            SizedBox(height: 8.h),
             Row(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (user.instaId != null) ...[
+                  SizedBox(height: 8.h),
                   Padding(
                     padding: EdgeInsets.only(top: 2.h),
                     child: CustomSvgIcon(
@@ -513,6 +593,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                   SizedBox(width: 12.w),
                 ],
                 if (user.snapId != null) ...[
+                  SizedBox(height: 8.h),
                   Padding(
                     padding: EdgeInsets.only(top: 2.h),
                     child: CustomSvgIcon(
@@ -537,144 +618,213 @@ class _ProfileScreenState extends State<ProfileScreen>
     }
 
     Widget buildFooter(BuildContext context) {
-      return Padding(
-        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Expanded(
-                    // child: GradientButton.compactAndRounded(
-                    //   text: 'edit profile',
-                    //   edgeInsets:
-                    //       EdgeInsets.symmetric(vertical: 10.h, horizontal: 6.w),
-                    //   prefixIcon: CustomSvgIcon(
-                    //     'assets/icons/edit-user.svg',
-                    //     height: 16.h,
-                    //     width: 16.w,
-                    //   ),
-                    //   onTap: () {
-                    //     Navigator.pushNamed(context, EditProfileScreen.id,
-                    //         arguments: {'user': user});
-                    //   },
-                    //   applyGradient: false,
-                    // ),
+      return BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
+          builder: (context, state) {
+        if (state is! ProductDetailsStateLoaded) {
+          return SizedBox.shrink();
+        }
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 0.h)
+              .copyWith(bottom: 0.h),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                      // child: GradientButton.compactAndRounded(
+                      //   text: 'edit profile',
+                      //   edgeInsets:
+                      //       EdgeInsets.symmetric(vertical: 10.h, horizontal: 6.w),
+                      //   prefixIcon: CustomSvgIcon(
+                      //     'assets/icons/edit-user.svg',
+                      //     height: 16.h,
+                      //     width: 16.w,
+                      //   ),
+                      //   onTap: () {
+                      //     Navigator.pushNamed(context, EditProfileScreen.id,
+                      //         arguments: {'user': user});
+                      //   },
+                      //   applyGradient: false,
+                      // ),
 
-                    child: GestureDetector(
-                  onTap: () {
-                    Navigator.pushNamed(context, ShopScreen.id);
-                  },
-                  child: Container(
-                    width: 134.w,
-                    height: 38.h,
-                    decoration: ShapeDecoration(
-                        color: Color(0xFFF7F7F7),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(120),
-                        )),
-                    padding: EdgeInsets.symmetric(horizontal: 12.w)
-                        .copyWith(top: 8.h, bottom: 10.h),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.asset(
-                          'assets/images/profile_coins.png',
-                          height: 20.h,
-                          width: 20.w,
-                        ),
-                        SizedBox(
-                          width: 4.w,
-                        ),
-                        BlocBuilder<InventoryBloc, InventoryState>(
-                          builder: (context, state) {
-                            if (state is! InventoryStateLoaded) {
-                              return Container();
-                            }
-                            return Text(
-                              padCoins(
-                                  state.data[ProductMainFeaturesEnum.coins]
-                                          ?.count ??
-                                      0,
-                                  5),
-                              style: context.textTheme.labelMedium?.copyWith(
-                                color: context.tokens.contentTertiaryColor
-                                    .withOpacity(0.7),
-                              ),
-                            );
-                          },
-                        ),
-                        SizedBox(
-                          width: 4.w,
-                        ),
-                        Text(
-                          'shop',
-                          style: context.textTheme.labelMedium?.copyWith(
-                              color: context.tokens.contentTertiaryColor),
-                        ),
-                      ],
+                      child: GestureDetector(
+                    onTap: () {
+                      Navigator.pushNamed(context, ShopScreen.id,
+                          arguments: {'products': state.products});
+                    },
+                    child: Container(
+                      width: 134.w,
+                      height: 38.h,
+                      decoration: ShapeDecoration(
+                          color: Color(0xFFF7F7F7),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(120),
+                          )),
+                      padding: EdgeInsets.symmetric(horizontal: 12.w)
+                          .copyWith(top: 8.h, bottom: 10.h),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            'assets/images/profile_coins.png',
+                            height: 20.h,
+                            width: 20.w,
+                          ),
+                          SizedBox(
+                            width: 4.w,
+                          ),
+                          BlocBuilder<InventoryBloc, InventoryState>(
+                            builder: (context, state) {
+                              if (state is! InventoryStateLoaded) {
+                                return Text(
+                                  padCoins(0, 5),
+                                  style:
+                                      context.textTheme.labelMedium?.copyWith(
+                                    color: context.tokens.contentTertiaryColor
+                                        .withOpacity(0.7),
+                                  ),
+                                );
+                                ;
+                              }
+                              return Text(
+                                padCoins(
+                                    state.data[ProductMainFeaturesEnum.coins]
+                                            ?.count ??
+                                        0,
+                                    5),
+                                style: context.textTheme.labelMedium?.copyWith(
+                                  color: context.tokens.contentTertiaryColor
+                                      .withOpacity(0.7),
+                                ),
+                              );
+                            },
+                          ),
+                          SizedBox(
+                            width: 4.w,
+                          ),
+                          Text(
+                            'shop',
+                            style: context.textTheme.labelMedium?.copyWith(
+                                color: context.tokens.contentTertiaryColor),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                )),
-                SizedBox(width: 8.w),
-                Expanded(
-                  child: GradientButton.compactAndRounded(
-                    text: 'edit profile',
-                    edgeInsets:
-                        EdgeInsets.symmetric(vertical: 10.h, horizontal: 6.w),
-                    prefixIcon: CustomSvgIcon(
-                      'assets/icons/edit-user.svg',
-                      height: 16.h,
-                      width: 16.w,
-                    ),
+                  )),
+                  SizedBox(width: 8.w),
+                  GestureDetector(
                     onTap: () {
                       Navigator.pushNamed(context, EditProfileScreen.id,
                           arguments: {'user': user});
                     },
-                    applyGradient: false,
+                    child: Container(
+                      width: 134.w,
+                      height: 38.h,
+                      decoration: ShapeDecoration(
+                          color: Color(0xFFF7F7F7),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(120),
+                          )),
+                      padding: EdgeInsets.symmetric(horizontal: 12.w)
+                          .copyWith(top: 8.h, bottom: 10.h),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          CustomSvgIcon(
+                            'assets/icons/edit-user.svg',
+                            height: 16.h,
+                            width: 16.w,
+                          ),
+                          SizedBox(
+                            width: 2.w,
+                          ),
+                          Text(
+                            'edit profile',
+                            style: context.textTheme.labelMedium?.copyWith(
+                                color: context.tokens.contentTertiaryColor),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-                SizedBox(width: 8.w),
-                IconButton(
-                  onPressed: () async {
-                    await Share.share(
-                      'Hey, check out my yap profile!',
-                      sharePositionOrigin: Rect.fromLTWH(0, 0, 1.sw, 0.4.sh),
-                    );
-                  },
-                  style: IconButton.styleFrom(
-                    backgroundColor: context.tokens.surfaceSecondaryColor,
+                  // Expanded(
+                  //   child: GradientButton.compactAndRounded(
+                  //     text: 'edit profile',
+                  //     gradientColors: [Colors.red, Colors.red],
+                  //     edgeInsets:
+                  //         EdgeInsets.symmetric(vertical: 10.h, horizontal: 6.w),
+                  //     prefixIcon: CustomSvgIcon(
+                  //       'assets/icons/edit-user.svg',
+                  //       height: 16.h,
+                  //       width: 16.w,
+                  //     ),
+                  //     size: Size(134.w, 38.h),
+                  //     onTap: () {
+                  //       Navigator.pushNamed(context, EditProfileScreen.id,
+                  //           arguments: {'user': user});
+                  //     },
+                  //     // applyGradient: false,
+                  //   ),
+                  // ),
+                  SizedBox(width: 8.w),
+                  IconButton(
+                    onPressed: () async {
+                      ShareService().share(
+                        pageId: ProfileScreen.id,
+                        resourceId: widget.userId,
+                        text: 'hey',
+                      );
+                    },
+                    style: IconButton.styleFrom(
+                      backgroundColor: context.tokens.surfaceSecondaryColor,
+                    ),
+                    icon: CustomSvgIcon(
+                      'assets/icons/share-2.svg',
+                      height: 16.h,
+                      width: 16.h,
+                    ),
                   ),
-                  icon: const CustomSvgIcon('assets/icons/share-2.svg'),
-                ),
-              ],
-            ),
-            SizedBox(
-              height: 8.h,
-            ),
-            GradientButton.compactAndRounded(
-              text: 'invite friends',
-              prefixIcon: CustomSvgIcon(
-                'assets/icons/invite.svg',
-                height: 14.h,
-                width: 14.w,
+                ],
               ),
-              onTap: () {
-                BlocProvider.of<HomeScreenBloc>(context)
-                    .add(HomeScreenNewPageEvent(pageId: 2));
-              },
-            )
-          ],
-        ),
-      );
+              SizedBox(
+                height: 8.h,
+              ),
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () {},
+                  child: GradientButton.compactAndRounded(
+                    text: 'invite friends',
+                    prefixIcon: CustomSvgIcon(
+                      'assets/icons/invite.svg',
+                      height: 14.h,
+                      width: 14.w,
+                    ),
+                    edgeInsets:
+                        EdgeInsets.symmetric(vertical: 0.h, horizontal: 12.w),
+                    size: Size(320.w, 34.h),
+                    defRadius: 120,
+                    onTap: () {
+                      Navigator.pushNamed(context, InviteScreen.id);
+                    },
+                  ),
+                ),
+              )
+            ],
+          ),
+        );
+      });
     }
 
     Widget buildOtherUserFooter(BuildContext context) {
       return Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h)
+            .copyWith(bottom: 0.h),
         child: Row(
           children: [
             Expanded(
               child: FriendsButton(
+                pageId: ProfileScreen.id,
                 coverFullSpace: true,
                 id: user.id,
               ),
@@ -692,9 +842,10 @@ class _ProfileScreenState extends State<ProfileScreen>
                     EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
                 size: Size(double.infinity, 36.h),
                 onTap: () async {
-                  await Share.share(
-                    'Hey, check out this yap profile!',
-                    sharePositionOrigin: Rect.fromLTWH(0, 0, 1.sw, 0.4.sh),
+                  ShareService().share(
+                    pageId: ProfileScreen.id,
+                    resourceId: widget.userId,
+                    text: 'Hey, check out this yap profile!',
                   );
                 },
                 applyGradient: false,
@@ -719,14 +870,14 @@ class _ProfileScreenState extends State<ProfileScreen>
         builder: (context, state) {
       late ProfileSuggestionResponse? data;
       if (state is ProfileRecommendationsStateInitial) {
-        return Container();
+        return SizedBox.shrink();
       }
 
       if (state is ProfileRecommendationsStateLoaded) {
         data = state.data[widget.userId];
 
         if (data == null || (data.notShowingUntil != null)) {
-          return Container();
+          return SizedBox.shrink();
         }
 
         for (var r in data.results.data) {
@@ -736,56 +887,95 @@ class _ProfileScreenState extends State<ProfileScreen>
       }
 
       return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: EdgeInsets.symmetric(vertical: 8.h),
           child: Column(children: [
-            DefaultTabController(
-                length: 1,
-                child: Column(children: [
-                  Stack(
-                    alignment: Alignment.centerRight,
-                    children: [
-                      TabBar(
-                        labelPadding: EdgeInsets.only(left: 20.w),
-                        tabAlignment: TabAlignment.start,
-                        isScrollable: true,
-                        dividerColor: context.tokens.surfaceSecondaryColor,
-                        labelStyle: context.textTheme.labelLarge?.copyWith(
-                          color: context.tokens.contentPrimaryColor,
-                        ),
-                        indicatorColor: context.tokens.contentPrimaryColor,
-                        splashFactory: NoSplash.splashFactory,
-                        tabs: const [Tab(text: 'suggestions')],
-                      ),
-                      if (_isSelfUser && data!.notShowingUntil == null) ...[
-                        GestureDetector(
-                          onTap: () {},
-                          child: Padding(
-                            padding: EdgeInsets.only(right: 20.w),
-                            child: IconButton(
-                              icon: Icon(Icons.close,
-                                  color: context.tokens.contentPrimaryColor),
-                              onPressed: () {
-                                BlocProvider.of<ProfileRecommendationsBloc>(
-                                        context)
-                                    .add(ProfileRecommendationsEventCross(
-                                        userId: widget.userId));
-                              },
-                            ),
+            if (_isSelfUser)
+              DefaultTabController(
+                  length: 1,
+                  child: Column(children: [
+                    Stack(
+                      alignment: Alignment.centerRight,
+                      children: [
+                        TabBar(
+                          labelPadding: EdgeInsets.only(left: 20.w),
+                          tabAlignment: TabAlignment.start,
+                          isScrollable: true,
+                          dividerColor: context.tokens.surfaceSecondaryColor,
+                          labelStyle: context.textTheme.labelLarge?.copyWith(
+                            color: context.tokens.contentPrimaryColor,
                           ),
-                        )
-                      ]
-                    ],
-                  ),
-                  SizedBox(
-                    height: 20.h,
-                  ),
-                  SingleChildScrollView(
+                          indicatorColor: context.tokens.contentPrimaryColor,
+                          splashFactory: NoSplash.splashFactory,
+                          tabs: const [Tab(text: 'suggestions')],
+                        ),
+                        if (_isSelfUser && data!.notShowingUntil == null) ...[
+                          GestureDetector(
+                            onTap: () {},
+                            child: Padding(
+                              padding: EdgeInsets.only(right: 20.w),
+                              child: IconButton(
+                                icon: Icon(Icons.close,
+                                    color: context.tokens.contentPrimaryColor),
+                                onPressed: () {
+                                  BlocProvider.of<ProfileRecommendationsBloc>(
+                                          context)
+                                      .add(ProfileRecommendationsEventCross(
+                                          userId: widget.userId));
+                                },
+                              ),
+                            ),
+                          )
+                        ]
+                      ],
+                    ),
+                    SizedBox(
+                      height: 20.h,
+                    ),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          SizedBox(width: 20.w),
+                          for (int i = 0; i < data!.resultsLength; i++) ...{
+                            SuggestedUserTile(
+                              user: data.results.data[i],
+                              fromPageId: ProfileScreen.id,
+                            ),
+                            SizedBox(width: 12.w),
+                          },
+                          if (data.results.data.length > data.maxResults) ...[
+                            InkWell(
+                              onTap: () {
+                                Navigator.pushNamed(
+                                    context, DetailedSuggestedUser.id,
+                                    arguments: {
+                                      'pageTitle': 'suggestions',
+                                      'bloc': BlocProvider.of<
+                                          ProfileRecommendationsBloc>(context),
+                                      'userId': widget.userId,
+                                    });
+                              },
+                              child: const SuggestedUserTileSeeAll(),
+                            )
+                          ],
+                          SizedBox(width: 8.w),
+                        ],
+                      ),
+                    )
+                  ]))
+            else
+              Padding(
+                  padding: EdgeInsets.only(top: 12.h),
+                  child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
                         SizedBox(width: 20.w),
                         for (int i = 0; i < data!.resultsLength; i++) ...{
-                          SuggestedUserTile(user: data.results.data[i]),
+                          SuggestedUserTile(
+                            user: data.results.data[i],
+                            fromPageId: ProfileScreen.id,
+                          ),
                           SizedBox(width: 12.w),
                         },
                         if (data.results.hasMore) ...[
@@ -806,8 +996,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                         SizedBox(width: 8.w),
                       ],
                     ),
-                  )
-                ]))
+                  ))
           ]));
     });
   }
@@ -818,7 +1007,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       late List<Product> products;
 
       if (state is! ProductDetailsStateLoaded) {
-        return Container();
+        return SizedBox.shrink();
       }
       products = state.products;
 
@@ -855,9 +1044,30 @@ class _ProfileScreenState extends State<ProfileScreen>
                   ]),
                 )),
             for (int i = 0; i < products.length; i++) ...{
-              if (products[i].isMainScreen) ...[
-                ProductCardBuilder(product: products[i]),
-                SizedBox(height: 8.h),
+              if (products[i].isMainScreen == true) ...[
+                BlocBuilder<InventoryBloc, InventoryState>(
+                    builder: (context, state) {
+                  if (state is! InventoryStateLoaded) {
+                    return Column(
+                      children: [
+                        ProductCardBuilder(product: products[i]),
+                        SizedBox(height: 8.h),
+                      ],
+                    );
+                  }
+
+                  if (state.data[ProductMainFeaturesEnum.premium]?.isValid !=
+                      true) {
+                    return Column(
+                      children: [
+                        ProductCardBuilder(product: products[i]),
+                        SizedBox(height: 8.h),
+                      ],
+                    );
+                  }
+
+                  return SizedBox.shrink();
+                })
               ]
             }
           ]));
@@ -873,10 +1083,10 @@ class _ProfileScreenState extends State<ProfileScreen>
         drips = state.dripsMap[widget.userId]?.drips ?? [];
       }
       if (state is AllDripsStateLoading) {
-        return Container();
+        return SizedBox.shrink();
       }
       return _isLoading == true || _isFailed == true
-          ? Container()
+          ? SizedBox.shrink()
           : Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Column(

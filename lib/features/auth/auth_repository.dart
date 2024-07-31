@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:yap/utils/base_repository.dart';
 import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/services/token_storage.dart';
+import 'package:yap/utils/custom_bloc_observer.dart';
 
 class AuthRepository with BaseRepository {
   const AuthRepository._();
@@ -36,6 +37,16 @@ class AuthRepository with BaseRepository {
 
   Future deactivateAccount() async {
     await dio.get('/user/deactivate_acc');
+  }
+
+  Future<void> updateFcmToken({
+    String? fcmToken,
+  }) async {
+    try {
+      await dio.post('fcm_handler', data: {'token': fcmToken});
+    } catch (e, s) {
+      handleError(e, stackTrace: s, showSnackBar: true);
+    }
   }
 
   Future<void> updateCoordinates({

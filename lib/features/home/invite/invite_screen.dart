@@ -1,14 +1,34 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/home/add/model/suggested_user.dart';
-import 'package:yap/features/home/add/widgets/suggested_user_tile.dart';
-import 'package:yap/features/relations/enum/relations_enum.dart';
+import 'package:yap/features/home/invite/invite_repository.dart';
+import 'package:yap/features/home/invite/models/individual_invite.dart';
+import 'package:yap/features/home/invite/models/invite_screen.dart';
+import 'package:yap/features/home/invite/models/to_invite.dart';
+import 'package:yap/features/home/invite/widgets/invite_screen_final.dart';
+import 'package:yap/services/contacts_service.dart';
 import 'package:yap/theme/app_theme.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/debouncer.dart';
+import 'package:yap/utils/generics.dart';
 import 'package:yap/utils/globals.dart';
+import 'package:yap/utils/paginated_model.dart';
+import 'package:yap/utils/share_service.dart';
+import 'package:yap/widgets/custom_cached_network_image.dart';
+import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
 import 'package:yap/widgets/gradient_button.dart';
 import 'package:yap/widgets/gradient_text.dart';
+import 'package:yap/widgets/loading_overlay.dart';
 import 'package:yap/widgets/search_field.dart';
 
 class InviteScreen extends StatefulWidget {
@@ -21,13 +41,44 @@ class InviteScreen extends StatefulWidget {
 }
 
 class _InviteScreenState extends State<InviteScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+  final debouncer = Debouncer(duration: const Duration(milliseconds: 250));
+  bool _loadMoreError = false;
+
+  List<YapContact> alreadyInvited = [];
+  Map<int, int> alreadyInvitedMap = {};
+  late User _user;
+
+  Map<String, YapContact> allContactsMap = {};
+  final PaginationModel<IndividualInviteData> paginationData =
+      PaginationModel.empty(idGetter: (e) => e.id);
+
+  InviteScreenData? inviteScreenDataPage;
+
+  bool _inviteLoading = false;
+
   @override
   void setState(VoidCallback fn) {
     if (mounted) super.setState(fn);
   }
 
+  void _registerListener() {
+    _scrollController.addListener(() {
+      final pos = _scrollController.position;
+
+      if (pos.userScrollDirection == ScrollDirection.reverse &&
+          pos.pixels > pos.maxScrollExtent &&
+          _loadMoreError) {
+        setState(() => _loadMoreError = false);
+      }
+    });
+  }
+
   @override
   void dispose() {
+    debouncer.dispose();
+    _scrollController.dispose();
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
         statusBarColor: Theme.of(Globals.context).tokens.staticWhite,
@@ -40,108 +91,516 @@ class _InviteScreenState extends State<InviteScreen> {
     super.dispose();
   }
 
-  List<SuggestedUser> suggestedUsers = List.generate(
-    10,
-    (index) => SuggestedUser(
-      id: index,
-      firstName: 'Michael',
-      lastName: 'John',
-      subtitle: '6 friends on Yap',
-    ),
-  );
+  void _onInvite(int number_id, String number) async {
+    setState(() {
+      _inviteLoading = true;
+    });
+    try {
+      final ShareResult data = await ShareService().share(
+        pageId: InviteScreen.id,
+        resourceId: number_id,
+        text: inviteScreenDataPage!.shareText,
+      );
+
+      if (data.status == ShareResultStatus.success) {
+        _user = _user.copyWith(inviteCount: (_user.inviteCount ?? 0) + 1);
+        await InviteRepository.instance.inviteUser(number_id);
+        setState(() {
+          alreadyInvited.add(allContactsMap[number]!);
+          alreadyInvitedMap[number_id] = 1;
+          _inviteLoading = false;
+          _user = _user;
+        });
+        if (mounted) BlocProvider.of<AuthBloc>(context).add(AuthSetUser(_user));
+        if (alreadyInvited.length == inviteScreenDataPage!.totalInvites &&
+            _user.inviteCount! <= inviteScreenDataPage!.totalInvites) {
+          Navigator.pushReplacementNamed(context, InviteScreenFinal.id,
+              arguments: {
+                'alreadyInvited': alreadyInvited,
+                'inviteScreenDataPage': inviteScreenDataPage,
+              });
+        }
+      } else {
+        setState(() {
+          _inviteLoading = false;
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _inviteLoading = false;
+      });
+    }
+  }
+
+  void _onLoadMore() async {
+    final ToInviteData response = await InviteRepository.instance
+        .getToInvite(paginationData.paginationKey);
+
+    final PaginationModel<IndividualInviteData> newPaginationData =
+        PaginationModel(
+            data: response.data!,
+            itemsPerPage: response.totalResult,
+            paginationKeyGetter: (e) => e.id,
+            idGetter: (e) => e.id);
+
+    paginationData.update(newPaginationData);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _onSuccess(int? number) async {}
+
+  void _init() async {
+    final User user =
+        (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated).user;
+    final promises = Future.wait([
+      ContactsService.getValidContacts(
+          currentUserPhoneNumber: user.phoneNumber!.number),
+      InviteRepository.instance.getInviteScreenData(),
+      InviteRepository.instance.getToInvite(null),
+    ], eagerError: true);
+
+    final result = await promises;
+
+    final List<YapContact>? _contacts = result[0] as List<YapContact>?;
+    final InviteScreenData inviteScreenData = result[1] as InviteScreenData;
+    final ToInviteData toInviteData = result[2] as ToInviteData;
+
+    final PaginationModel<IndividualInviteData> newPaginationData =
+        PaginationModel(
+            data: toInviteData.data!,
+            itemsPerPage: toInviteData.totalResult,
+            paginationKeyGetter: (e) => e.id,
+            idGetter: (e) => e.id);
+
+    paginationData.update(newPaginationData);
+
+    final Map<String, int> alreadyInvitedHash = {};
+
+    for (var r in inviteScreenData.results) {
+      alreadyInvitedHash[r] = 1;
+    }
+
+    if (_contacts == null ||
+        (_contacts.length < inviteScreenData.totalInvites)) {
+      await _onSuccess(null);
+    }
+
+    final List<YapContact> alreadyInvitedLocal = [];
+    final Map<String, YapContact> allContacts = {};
+
+    for (int i = 0; i < _contacts!.length; i++) {
+      final YapContact contact = _contacts[i];
+
+      for (int j = 0; j < contact.phones.length; j++) {
+        final newContact = contact.copyWith(phones: [contact.phones[j]]);
+        if (alreadyInvitedHash[contact.phones[j]] == null) {
+          allContacts[contact.phones[j]] = newContact;
+        } else {
+          alreadyInvitedLocal.add(newContact);
+        }
+      }
+    }
+
+    setState(() {
+      inviteScreenDataPage = inviteScreenData;
+      allContactsMap = allContacts;
+      alreadyInvited = alreadyInvitedLocal;
+      _user = user;
+    });
+  }
+
+  @override
+  void initState() {
+    _init();
+    _registerListener();
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.tokens.staticBlack,
-      appBar: AppBar(
-        systemOverlayStyle: SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarBrightness: Brightness.dark,
-          statusBarIconBrightness: Brightness.light,
-          systemNavigationBarColor: context.tokens.staticBlack,
-          systemNavigationBarIconBrightness: Brightness.light,
-        ),
-        centerTitle: false,
-        title: Text(
-          'invite friends',
-          style: context.textTheme.labelXLarge?.copyWith(
-            color: context.tokens.staticWhite,
-          ),
-        ),
-        leading: BackButton(color: context.tokens.staticWhite),
-        shape: const UnderlineInputBorder(
-          borderSide: BorderSide(width: 1, color: Color(0xFF333333)),
-        ),
-        titleSpacing: 0,
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const SizedBox(height: 28),
-            // TODO: update font to Instrument Serif
-            GradientText(
-              'yap works\nbetter with friends',
-              style: context.textTheme.displayMedium,
-              gradient: const LinearGradient(
-                colors: [Color(0xFFF4D35E), Color(0xFFD68814)],
+    List<YapContact>? toRenderContacts = [];
+
+    for (int i = 0; i < paginationData.data.length; i++) {
+      if (allContactsMap[paginationData.data[i].number] != null) {
+        toRenderContacts.add(allContactsMap[paginationData.data[i].number]!
+            .copyWith(contactId: paginationData.data[i].id.toString()));
+      }
+    }
+
+    // toRenderContacts = toRenderContacts.firstWhere((element) => element.)
+    toRenderContacts = toRenderContacts.where((contact) {
+      if (isNullOrBlank(_searchController.text)) return true;
+
+      return contact.displayName
+          .toLowerCase()
+          .contains(_searchController.text.toLowerCase());
+    }).toList();
+
+    return inviteScreenDataPage == null
+        ? CustomLoader()
+        : Scaffold(
+            backgroundColor: context.tokens.staticBlack,
+            appBar: AppBar(
+              systemOverlayStyle: SystemUiOverlayStyle(
+                statusBarColor: Colors.transparent,
+                statusBarBrightness: Brightness.dark,
+                statusBarIconBrightness: Brightness.light,
+                systemNavigationBarColor: context.tokens.staticBlack,
+                systemNavigationBarIconBrightness: Brightness.light,
               ),
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: 128,
-              child: GradientButton.compactAndRounded(
-                text: 'invite 3 friends',
-                onTap: () {},
-              ),
-            ),
-            const SizedBox(height: 28),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 42)
-                  .copyWith(top: 12, bottom: 16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: List.generate(
-                  3,
-                  (index) => Column(
-                    children: [
-                      const CustomSvgIcon(
-                        'assets/icons/invite_friends.svg',
-                        height: 76,
-                        width: 76,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'no friends\ninvited yet',
-                        style: context.textTheme.paragraphSmall?.copyWith(
-                          color: const Color(0xFFD4D4D4),
-                        ),
-                      )
-                    ],
-                  ),
+              centerTitle: false,
+              title: Text(
+                inviteScreenDataPage!.pageTitle,
+                style: context.textTheme.labelXLarge?.copyWith(
+                  color: context.tokens.staticWhite,
                 ),
               ),
-            ),
-            Theme(
-              data: AppTheme.darkTheme,
-              child: Column(
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    child: SearchField(hintText: 'search friends'),
-                  ),
-                  for (final user in suggestedUsers)
-                    SuggestedUserTile(
-                      user: user,
-                      isInvite: true,
-                    )
-                ],
+              leading: BackButton(color: context.tokens.staticWhite),
+              shape: const UnderlineInputBorder(
+                borderSide: BorderSide(width: 1, color: Color(0xFF333333)),
               ),
+              titleSpacing: 0,
             ),
+            body: LoadingOverlay(
+                isLoading: _inviteLoading,
+                child: CustomScrollView(
+                  controller: _scrollController,
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            SizedBox(height: 28.h),
+                            GradientText(
+                              inviteScreenDataPage!.title1,
+                              style: GoogleFonts.instrumentSerif().copyWith(
+                                  fontSize: 36.sp,
+                                  fontWeight: FontWeight.w400,
+                                  letterSpacing: -0.50,
+                                  height: 1.h),
+                              alignCenter: true,
+                              gradient: const LinearGradient(
+                                colors: [
+                                  Color(0xFFF4D35E),
+                                  Color(0xFFFF7B07),
+                                ],
+                              ),
+                            ),
+                            if (inviteScreenDataPage!.title2 != null)
+                              GradientText(
+                                inviteScreenDataPage!.title2!,
+                                style: GoogleFonts.instrumentSerif().copyWith(
+                                  fontSize: 36.sp,
+                                  fontStyle: FontStyle.italic,
+                                  fontWeight: FontWeight.w400,
+                                  letterSpacing: -0.50,
+                                ),
+                                alignCenter: true,
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    Color(0xFFFF7B07),
+                                    Color(0xFFF4D35E)
+                                  ],
+                                ),
+                              ),
+                            const SizedBox(height: 20),
+                            if (_user.inviteCount! <
+                                inviteScreenDataPage!.totalInvites) ...[
+                              if (inviteScreenDataPage!.subtitle != null)
+                                SizedBox(
+                                  child: GradientButton.compactAndRounded(
+                                    text: inviteScreenDataPage!.subtitle!,
+                                    onTap: () {},
+                                    size: Size(106.w, 28.h),
+                                    edgeInsets: const EdgeInsets.all(0),
+                                  ),
+                                ),
+                              const SizedBox(height: 28),
+                              Container(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 42)
+                                        .copyWith(top: 12, bottom: 16),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: List.generate(
+                                    inviteScreenDataPage!.totalInvites,
+                                    (index) => Column(
+                                      children: [
+                                        if (index < alreadyInvited.length) ...[
+                                          if (alreadyInvited[index].photo !=
+                                              null)
+                                            Image(
+                                              image: MemoryImage(
+                                                  alreadyInvited[index].photo!),
+                                              height: 76,
+                                              width: 76,
+                                            )
+                                          else
+                                            CustomCachedNetworkImage(
+                                              url: null,
+                                              name: alreadyInvited[index]
+                                                  .displayName,
+                                              isCircle: true,
+                                              padding: 2,
+                                            )
+                                        ] else ...[
+                                          // Handle the case when index is out of bounds
+                                          const CustomSvgIcon(
+                                            'assets/icons/invite_friends.svg',
+                                            height: 76,
+                                            width: 76,
+                                          )
+                                        ],
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          index < alreadyInvited.length
+                                              ? alreadyInvited[index]
+                                                  .displayName
+                                              : 'no friends\ninvited yet',
+                                          style: context
+                                              .textTheme.paragraphSmall
+                                              ?.copyWith(
+                                            color: const Color(0xFFD4D4D4),
+                                          ),
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ]),
+                    ),
+                    SliverPersistentHeader(
+                      pinned: true,
+                      delegate: _SliverAppBarDelegate(
+                        minHeight: 80,
+                        maxHeight: 80,
+                        child: Container(
+                          color: context.tokens.staticBlack,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                                vertical: 12.h, horizontal: 20.w),
+                            child: SearchField(
+                              hintText: inviteScreenDataPage!.searchText,
+                              onTap: () {
+                                // if (_scrollController.offset < 380) {
+                                //   _scrollController.animateTo(
+                                //     380,
+                                //     duration: Duration(milliseconds: 300),
+                                //     curve: Curves.easeOut,
+                                //   );
+                                // }
+                              },
+                              controller: _searchController,
+                              fillColor: const Color(0xFF222222),
+                              fontColor: context.tokens.staticWhite,
+                              onChanged: (v) async {
+                                debouncer.run(() => setState(() {}));
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (allContactsMap.isNotEmpty)
+                      SliverPadding(
+                        padding: EdgeInsets.only(top: 12.h),
+                        sliver: SliverList(
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) {
+                              if (index + 1 == toRenderContacts!.length &&
+                                  paginationData.hasMore &&
+                                  !_loadMoreError) {
+                                _onLoadMore();
+                                return CustomLoader();
+                              }
+                              if (toRenderContacts[index] != null) {
+                                return Theme(
+                                  data: AppTheme.darkTheme,
+                                  child: inviteUserTile(
+                                      SuggestedUser(
+                                        id: int.parse(
+                                            toRenderContacts[index].contactId!),
+                                        title:
+                                            toRenderContacts[index].displayName,
+                                        photoBuff:
+                                            toRenderContacts[index].photo,
+                                        number: toRenderContacts[index]
+                                            .phones
+                                            .first,
+                                      ),
+                                      alreadyInvitedMap[int.parse(
+                                              toRenderContacts[index]
+                                                  .contactId!)] !=
+                                          null),
+                                );
+                              } else {
+                                return SizedBox.shrink();
+                                ;
+                              }
+                            },
+                            childCount: toRenderContacts.length,
+                          ),
+                        ),
+                      ),
+                    if (allContactsMap.isEmpty)
+                      const SliverToBoxAdapter(
+                        child: CustomLoader(),
+                      )
+                  ],
+                )));
+  }
+
+  Widget inviteUserTile(SuggestedUser user, bool selected) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h)
+          .copyWith(bottom: 14.h),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          if (user.photoBuff != null) ...[
+            Image(
+              image: MemoryImage(user.photoBuff!),
+              width: 40.w,
+              height: 40.h,
+            )
           ],
-        ),
+          if (user.photoBuff == null) ...[
+            CustomCachedNetworkImage(
+              url: user.profilePic,
+              isCircle: true,
+              initials: user.initials,
+              name: user.name,
+              height: 40.h,
+              width: 40.w,
+            )
+          ],
+          SizedBox(
+            width: 12.w,
+          ),
+          Expanded(
+              child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                user.title!,
+                style:
+                    context.textTheme.labelLarge?.copyWith(color: Colors.white),
+              ),
+              if (user.subtitle != null)
+                Text(
+                  user.subtitle!,
+                  style: context.textTheme.paragraphMedium
+                      ?.copyWith(color: context.tokens.neutral400),
+                )
+            ],
+          )),
+          SizedBox(
+            width: 12.w,
+          ),
+          Container(
+              width: 86.w,
+              height: 36.h,
+              decoration: selected
+                  ? ShapeDecoration(
+                      color: Color(0xFF222222),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(120),
+                      ),
+                    )
+                  : ShapeDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment(0.00, -1.00),
+                        end: Alignment(0, 1),
+                        colors: [Color(0xFF427DFF), Color(0xFF2F1EF3)],
+                      ),
+                      shape: RoundedRectangleBorder(
+                        side: BorderSide(width: 1, color: Color(0xFF394BF9)),
+                        borderRadius: BorderRadius.circular(120),
+                      )),
+              child: selected
+                  ? Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          'assets/images/tick.png',
+                          height: 14.h,
+                          width: 14.w,
+                        ),
+                        SizedBox(
+                          width: 4.h,
+                        ),
+                        Text(
+                          'invited',
+                          style: context.textTheme.labelMedium
+                              ?.copyWith(color: context.tokens.staticWhite),
+                        )
+                      ],
+                    )
+                  : GestureDetector(
+                      onTap: () {
+                        _onInvite(user.id, user.number!);
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          CustomSvgIcon(
+                            'assets/icons/invite.svg',
+                            height: 14.h,
+                            width: 14.w,
+                          ),
+                          SizedBox(
+                            width: 4.h,
+                          ),
+                          Text(
+                            'invite',
+                            style: context.textTheme.labelMedium
+                                ?.copyWith(color: context.tokens.staticWhite),
+                          )
+                        ],
+                      ),
+                    ))
+        ],
       ),
     );
+  }
+}
+
+class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
+  _SliverAppBarDelegate({
+    required this.minHeight,
+    required this.maxHeight,
+    required this.child,
+  });
+
+  final double minHeight;
+  final double maxHeight;
+  final Widget child;
+
+  @override
+  double get minExtent => minHeight;
+
+  @override
+  double get maxExtent => max(maxHeight, minHeight);
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return SizedBox.expand(child: child);
+  }
+
+  @override
+  bool shouldRebuild(_SliverAppBarDelegate oldDelegate) {
+    return maxHeight != oldDelegate.maxHeight ||
+        minHeight != oldDelegate.minHeight ||
+        child != oldDelegate.child;
   }
 }

@@ -1,56 +1,121 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/home/add/model/suggested_user.dart';
+import 'package:yap/features/home/shop/models/product_suggested_users.dart';
+import 'package:yap/features/home/shop/models/shop_screen_product_data_page.dart';
+import 'package:yap/features/home/shop/shop_repository.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/debouncer.dart';
+import 'package:yap/utils/paginated_model.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
+import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/gradient_button.dart';
 import 'package:yap/widgets/search_field.dart';
 
 class SendYapUserScreen extends StatefulWidget {
   static const id = 'SendYapUserScreen';
+  final int questionId;
+  final String productType;
+  final ShopScreenProductDataPage? furtherScreensData;
 
-  const SendYapUserScreen({super.key});
+  const SendYapUserScreen(
+      {super.key,
+      required this.questionId,
+      required this.productType,
+      required this.furtherScreensData});
 
   @override
   State<SendYapUserScreen> createState() => _SendYapUserScreenState();
 }
 
 class _SendYapUserScreenState extends State<SendYapUserScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+  final debouncer = Debouncer(duration: const Duration(milliseconds: 250));
+
   @override
   void setState(VoidCallback fn) {
     if (mounted) super.setState(fn);
   }
 
-  Map<int, SuggestedUser> suggestedUsers = Map.fromEntries(
-    Iterable.generate(
-      10,
-      (index) => MapEntry<int, SuggestedUser>(
-        index,
-        SuggestedUser(
-          id: index,
-          firstName: 'Michael',
-          lastName: 'John',
-          subtitle: 'King Martin Luther High School',
-        ),
-      ),
-    ),
-  );
+  bool _loadMoreError = false;
+  int? _selectedUserId = null;
+  bool _isLoading = true;
 
-  Map<int, bool> selectedUsers = Map.fromEntries(
-    Iterable.generate(
-      10,
-      (index) => MapEntry<int, bool>(
-        index,
-        false,
-      ),
-    ),
-  );
+  void _registerListener() {
+    _scrollController.addListener(() {
+      final pos = _scrollController.position;
+
+      if (pos.userScrollDirection == ScrollDirection.reverse &&
+          pos.pixels > pos.maxScrollExtent &&
+          _loadMoreError) {
+        setState(() => _loadMoreError = false);
+      }
+    });
+  }
+
+  PaginationModel<SuggestedUser> users =
+      PaginationModel.empty(idGetter: (e) => e.id);
+
+  void _init(String? query) async {
+    late ProductSuggestedUsers response;
+    response = await ShopRepository.instance
+        .getProductSuggestedUser(widget.productType, query: query);
+
+    users.update(response.suggestedUsers);
+
+    setState(() {
+      _isLoading = false;
+    });
+  }
+
+  // Map<int, SuggestedUser> suggestedUsers = Map.fromEntries(
+  //   Iterable.generate(
+  //     10,
+  //     (index) => MapEntry<int, SuggestedUser>(
+  //       index,
+  //       SuggestedUser(
+  //         id: index,
+  //         firstName: 'Michael',
+  //         lastName: 'John',
+  //         subtitle: 'King Martin Luther High School',
+  //       ),
+  //     ),
+  //   ),
+  // );
+
+  // Map<int, bool> selectedUsers = Map.fromEntries(
+  //   Iterable.generate(
+  //     10,
+  //     (index) => MapEntry<int, bool>(
+  //       index,
+  //       false,
+  //     ),
+  //   ),
+  // );
+  @override
+  void initState() {
+    _registerListener();
+    _init(null);
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    debouncer.dispose();
+    _scrollController.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         centerTitle: false,
-        title: const Text('edit profile'),
         shape: UnderlineInputBorder(
           borderSide: BorderSide(
             width: 1,
@@ -58,100 +123,191 @@ class _SendYapUserScreenState extends State<SendYapUserScreen> {
           ),
         ),
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const SizedBox(height: 24),
-            SizedBox(
-              width: 269,
-              child: Text(
-                'send a DRIP to your crush directly',
-                style: context.textTheme.headlineLarge?.copyWith(
-                  color: context.tokens.contentPrimaryColor,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'select someone to send a YAP',
-              style: context.textTheme.labelLarge?.copyWith(
-                color: context.tokens.contentPrimaryColor,
-              ),
-            ),
-            const SizedBox(height: 24),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              child: Column(
-                children: [
-                  const SearchField(
-                    hintText: 'search friends',
-                  ),
-                  const SizedBox(height: 12),
-                  for (final user in suggestedUsers.entries)
-                    CheckboxListTile(
-                      value: selectedUsers[user.key],
-                      selected: selectedUsers[user.key]!,
-                      checkboxShape: const CircleBorder(),
-                      fillColor: WidgetStateProperty.resolveWith(
-                        (states) {
-                          if (states.contains(WidgetState.selected)) {
-                            return context.tokens.contentPrimaryColor;
-                          }
-                          return null;
-                        },
-                      ),
-                      secondary: SizedBox(
-                        width: 36,
-                        height: 36,
-                        child: CustomCachedNetworkImage(
-                          url: user.value.profilePic,
-                          initials: user.value.initials,
-                          name: user.value.name,
-                          isCircle: true,
-                          padding: 2,
+      body: _isLoading
+          ? CustomLoader()
+          : CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                    child: Padding(
+                  padding:
+                      EdgeInsets.symmetric(vertical: 24.h, horizontal: 20.w),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: 269.w,
+                        child: Text(
+                          widget.furtherScreensData!.friendsPage!.title!,
+                          style: context.textTheme.headlineLarge?.copyWith(
+                            color: context.tokens.contentPrimaryColor,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
                       ),
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        user.value.name,
+                      const SizedBox(height: 8),
+                      Text(
+                        widget.furtherScreensData!.friendsPage!.subtitle!,
                         style: context.textTheme.labelLarge?.copyWith(
                           color: context.tokens.contentPrimaryColor,
                         ),
                       ),
-                      subtitle: user.value.subtitle != null
-                          ? Text(
-                              user.value.subtitle!,
-                              style:
-                                  context.textTheme.paragraphMedium?.copyWith(
-                                color: context.tokens.contentTertiaryColor,
-                              ),
-                            )
-                          : null,
-                      onChanged: (_) {
-                        setState(
-                          () {
-                            selectedUsers[user.key] = !selectedUsers[user.key]!;
+                    ],
+                  ),
+                )),
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: _SliverAppBarDelegate(
+                    minHeight: 60,
+                    maxHeight: 60,
+                    child: Container(
+                      color: Theme.of(context).scaffoldBackgroundColor,
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                            vertical: 0.h, horizontal: 20.w),
+                        child: SearchField(
+                          hintText: widget
+                              .furtherScreensData!.friendsPage!.searchFieldPage,
+                          controller: _searchController,
+                          onChanged: (v) async {
+                            // debouncer.run(
+                            //     () => _init(query: _searchController.text));
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        if ((users.hasMore &&
+                            index == users.data.length &&
+                            !_loadMoreError)) {
+                          _init(_searchController.text);
+                          return const CustomLoader();
+                        }
+                        final user = users.data[index];
+                        return CheckboxListTile(
+                          value: _selectedUserId == user.id,
+                          selected: _selectedUserId == user.id,
+                          checkboxShape: const CircleBorder(),
+                          fillColor: WidgetStateProperty.resolveWith(
+                            (states) {
+                              if (states.contains(WidgetState.selected)) {
+                                return context.tokens.contentPrimaryColor;
+                              }
+                              return null;
+                            },
+                          ),
+                          secondary: SizedBox(
+                            width: 40.w,
+                            height: 40.h,
+                            child: CustomCachedNetworkImage(
+                              url: user.profilePic,
+                              initials: user.initials,
+                              name: user.name,
+                              isCircle: true,
+                              padding: 2,
+                            ),
+                          ),
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            user.name,
+                            style: context.textTheme.labelLarge?.copyWith(
+                              color: context.tokens.contentPrimaryColor,
+                            ),
+                          ),
+                          subtitle: user.subtitle != null
+                              ? Text(
+                                  user.subtitle!,
+                                  style: context.textTheme.paragraphMedium
+                                      ?.copyWith(
+                                    color: context.tokens.contentTertiaryColor,
+                                  ),
+                                )
+                              : null,
+                          onChanged: (_) {
+                            setState(
+                              () {
+                                _selectedUserId = user.id;
+                              },
+                            );
                           },
                         );
                       },
+                      childCount: users.length,
                     ),
-                ],
-              ),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(20).copyWith(
-          bottom: MediaQuery.viewInsetsOf(context).bottom + 20,
-        ),
-        child: GradientButton(
-          text: 'send yap',
-          onTap: selectedUsers.values.contains(true) ? () {} : null,
-        ),
-      ),
+          padding: const EdgeInsets.all(20).copyWith(
+            bottom: MediaQuery.viewInsetsOf(context).bottom + 20,
+          ),
+          child: Opacity(
+            opacity: _selectedUserId != null ? 1 : 0.5,
+            child: GradientButton(
+              text: widget.furtherScreensData!.friendsPage!.btnText!,
+              onTap: _selectedUserId != null ? () {} : null,
+            ),
+          )),
     );
+  }
+}
+
+class MyHeader extends SliverPersistentHeaderDelegate {
+  @override
+  Widget build(
+      BuildContext context, double shrinkOffset, bool overlapsContent) {
+    // TODO: implement build
+    throw UnimplementedError();
+  }
+
+  @override
+  double get maxExtent => 264;
+
+  @override
+  double get minExtent => 84;
+
+  @override
+  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) =>
+      true;
+}
+
+class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
+  _SliverAppBarDelegate({
+    required this.minHeight,
+    required this.maxHeight,
+    required this.child,
+  });
+
+  final double minHeight;
+  final double maxHeight;
+  final Widget child;
+
+  @override
+  double get minExtent => minHeight;
+
+  @override
+  double get maxExtent => max(maxHeight, minHeight);
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return SizedBox.expand(child: child);
+  }
+
+  @override
+  bool shouldRebuild(_SliverAppBarDelegate oldDelegate) {
+    return maxHeight != oldDelegate.maxHeight ||
+        minHeight != oldDelegate.minHeight ||
+        child != oldDelegate.child;
   }
 }

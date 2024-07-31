@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pinput/pinput.dart';
+import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/enum/otp_verify.dart';
 import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
@@ -119,17 +120,28 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
         phoneNumber: widget.phoneNumber,
         meta: meta,
       );
-      final Map<String, OnBoardingUserResponse>? suggestions =
-          await ContactsService.computeDifferenceAndUpdate(
-              currentUserId: user.id,
-              currentUserPhoneNumber: user.phoneNumber!.number,
-              forceUpdateOverride: true);
+      Map<String, OnBoardingUserResponse>? suggestions;
+
+      if (widget.type == OtpType.SIGNUP) {
+        suggestions = await ContactsService.computeDifferenceAndUpdate(
+            currentUserId: user.id,
+            currentUserPhoneNumber: user.phoneNumber!.number,
+            forceUpdateOverride: true);
+      } else {
+        ContactsService.computeDifferenceAndUpdate(
+            currentUserId: user.id,
+            currentUserPhoneNumber: user.phoneNumber!.number,
+            forceUpdateOverride: true);
+      }
 
       if (mounted) {
         if (suggestions != null) {
           BlocProvider.of<OnboardingSuggestionsBloc>(context)
               .add(OnboardingSuggestionLoaded(data: suggestions));
         }
+
+        final token = await initializeFcmToken();
+        await AuthRepository.instance.updateFcmToken(fcmToken: token);
         BlocProvider.of<AuthBloc>(context).add(AuthSetUser(user));
         setState(() => isOverlayLoading = false);
       }

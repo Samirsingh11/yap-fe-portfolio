@@ -11,9 +11,18 @@ class UserRelations with _$UserRelations {
   const UserRelations._();
 
   factory UserRelations({
-    required User user,
+    User? user,
+    bool? isFailed,
+    bool? isLoading,
     required RelationsStatusEnum status,
+    DateTime? fetchedAt,
   }) = _UserRelations;
+
+  bool get refreshUser => fetchedAt != null
+      ? (DateTime.now().millisecondsSinceEpoch -
+              fetchedAt!.millisecondsSinceEpoch) >
+          15 * 60 * 1000
+      : false;
 
   factory UserRelations.fromJson(Map<String, dynamic> json) =>
       _$UserRelationsFromJson(json);

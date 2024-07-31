@@ -6,6 +6,7 @@ import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
 import 'package:yap/features/home/inbox/widgets/inbox_activity_tile.dart';
 import 'package:yap/features/home/yap_scroll_controllers.dart';
 import 'package:yap/widgets/custom_loader.dart';
+import 'package:yap/widgets/loading_overlay.dart';
 
 class InboxActivityList extends StatefulWidget {
   const InboxActivityList({super.key});
@@ -18,6 +19,14 @@ class _InboxActivityListState extends State<InboxActivityList> {
   @override
   void setState(VoidCallback fn) {
     if (mounted) super.setState(fn);
+  }
+
+  bool _isDetailPageLoading = false;
+
+  void _toggleLoadingState(bool value) {
+    setState(() {
+      _isDetailPageLoading = value;
+    });
   }
 
   bool _loadMoreError = false;
@@ -60,48 +69,55 @@ class _InboxActivityListState extends State<InboxActivityList> {
         builder: (context, state) {
           final response = (state as InboxActivityLoaded).activities;
 
-          return Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.h),
-            child: CustomScrollView(
-              controller: YapScrollControllers.inboxActivities.controller,
-              slivers: [
-                CupertinoSliverRefreshControl(
-                  onRefresh: () async {
-                    final bloc = BlocProvider.of<InboxActivityBloc>(context);
-                    bloc.add(const InboxActivityInitialize());
-                  },
-                  builder: (_, __, ___, ____, _____) => const CustomLoader(),
+          return LoadingOverlay(
+              isLoading: _isDetailPageLoading,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.h),
+                child: CustomScrollView(
+                  controller: YapScrollControllers.inboxActivities.controller,
+                  slivers: [
+                    CupertinoSliverRefreshControl(
+                      onRefresh: () async {
+                        final bloc =
+                            BlocProvider.of<InboxActivityBloc>(context);
+                        bloc.add(const InboxActivityInitialize());
+                      },
+                      builder: (_, __, ___, ____, _____) =>
+                          const CustomLoader(),
+                    ),
+                    SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) {
+                          if (index.isOdd) {
+                            return SizedBox(height: 12.h);
+                          }
+
+                          index ~/= 2;
+
+                          if (response.hasMore && index == response.length) {
+                            BlocProvider.of<InboxActivityBloc>(
+                              context,
+                              listen: false,
+                            ).add(InboxActivityLoadMore(response));
+
+                            return const CustomLoader();
+                          }
+
+                          return InboxActivityTile(
+                            activity: response[index],
+                            onClick: _toggleLoadingState,
+                          );
+                        },
+                        childCount: response.length * 2 -
+                            1 +
+                            (response.hasMore && !state.isFromLoadMoreError
+                                ? 2
+                                : 0),
+                      ),
+                    ),
+                  ],
                 ),
-                SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      if (index.isOdd) {
-                        return SizedBox(height: 12.h);
-                      }
-
-                      index ~/= 2;
-
-                      if (response.hasMore && index == response.length) {
-                        BlocProvider.of<InboxActivityBloc>(
-                          context,
-                          listen: false,
-                        ).add(InboxActivityLoadMore(response));
-
-                        return const CustomLoader();
-                      }
-
-                      return InboxActivityTile(activity: response[index]);
-                    },
-                    childCount: response.length * 2 -
-                        1 +
-                        (response.hasMore && !state.isFromLoadMoreError
-                            ? 2
-                            : 0),
-                  ),
-                ),
-              ],
-            ),
-          );
+              ));
         },
       ),
     );

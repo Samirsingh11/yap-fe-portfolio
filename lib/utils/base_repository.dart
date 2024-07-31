@@ -101,13 +101,11 @@ void _handleCancelledCall(DioException err, ErrorInterceptorHandler handler) {
 }
 
 final _interceptors = <Interceptor>[
-  // this interceptor holds the cancel tokens for all API calls,
-  // so that they can be cancelled when the user logs out.
   InterceptorsWrapper(
     onRequest: (options, handler) {
-      options.headers['deviceId'] = Globals.deviceId;
-      options.headers['appVersion'] = Globals.appVersion?.toString();
-      options.headers['operatingSystem'] = Platform.operatingSystem;
+      options.headers['platformUnqid'] = Globals.deviceId;
+      options.headers['appV'] = Globals.appVersion?.toString();
+      options.headers['os'] = Platform.operatingSystem;
 
       if (!CustomDioOptions.getUpdateCancelTokensValue(options.extra)) {
         return handler.next(options);
@@ -156,7 +154,6 @@ final _interceptors = <Interceptor>[
       handler.next(err);
     },
   ),
-
   InterceptorsWrapper(
     onError: (err, handler) {
       if (err.type == DioExceptionType.cancel) {
@@ -166,10 +163,8 @@ final _interceptors = <Interceptor>[
       }
     },
   ),
-
   _AuthInterceptor(),
   _RetryInterceptor(),
-
   InterceptorsWrapper(
     onResponse: (options, handler) {
       final responseHeaders = options.headers;
@@ -258,7 +253,6 @@ final _interceptors = <Interceptor>[
       handler.next(error);
     },
   ),
-
   if (_apiLogger != null) _apiLogger!,
 ];
 

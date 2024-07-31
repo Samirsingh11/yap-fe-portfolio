@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 class CustomEditProfileAvatar extends StatelessWidget {
   final double iconSize;
-  final CircleAvatar circularAvatar;
+  final Widget circularAvatar;
 
   CustomEditProfileAvatar({
     required this.circularAvatar,

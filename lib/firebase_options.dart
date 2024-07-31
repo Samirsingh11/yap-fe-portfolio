@@ -65,4 +65,5 @@ class DefaultFirebaseOptions {
     storageBucket: 'portfolio.example.invalid',
     iosBundleId: 'portfolio.example.invalid',
   );
+
 }

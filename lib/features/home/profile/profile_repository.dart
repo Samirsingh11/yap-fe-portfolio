@@ -180,8 +180,8 @@ class ProductRepository with BaseRepository {
 
     return (res.data['result'] as Map<String, dynamic>).map((key, value) {
       final Inventory inventoryData = Inventory(
-          count: value['count'] != null ? int.parse(value['count']) : 0,
-          expiry: value['expiry']
+          count: value['count'],
+          expiry: value['expiry'] != null
               ? DateTime.fromMillisecondsSinceEpoch(value['expiry'])
               : null);
       final ProductMainFeaturesEnum productMainFeaturesEnum =

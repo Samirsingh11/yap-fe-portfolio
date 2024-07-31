@@ -6,6 +6,7 @@ import 'package:yap/features/relations/bloc/relations_bloc.dart';
 import 'package:yap/features/relations/enum/relations_enum.dart';
 import 'package:yap/features/relations/models/friends_repository.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/share_service.dart';
 import 'package:yap/widgets/gradient_button.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
 
@@ -16,9 +17,11 @@ class FriendsButton extends StatefulWidget {
       required this.id,
       this.coverFullSpace,
       this.isInvite,
+      required this.pageId,
       this.alignment});
 
   final int id;
+  final String pageId;
   final bool? isInvite;
   final RelationsStatusEnum? status;
   final bool? coverFullSpace;
@@ -117,9 +120,10 @@ class _FriendsButtonState extends State<FriendsButton> {
                 ),
                 onTap: () async {
                   if (widget.isInvite == true) {
-                    await Share.share(
-                      'Hey, check out my yap app!',
-                      sharePositionOrigin: Rect.fromLTWH(0, 0, 1.sw, 0.4.sh),
+                    ShareService().share(
+                      pageId: widget.pageId,
+                      resourceId: widget.id,
+                      text: 'Hey, check out this yap profile!',
                     );
                   } else {
                     _onAction(

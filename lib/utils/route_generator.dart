@@ -6,8 +6,8 @@ import 'package:yap/features/home/add/view/detailed_add_friends_screen.dart';
 import 'package:yap/features/home/default_screens/view/empty_state_screen.dart';
 import 'package:yap/features/home/inbox/widgets/inbox_you_question.dart';
 import 'package:yap/features/home/invite/invite_screen.dart';
+import 'package:yap/features/home/invite/widgets/invite_screen_final.dart';
 import 'package:yap/features/home/profile/bloc/all_drips_bloc.dart';
-import 'package:yap/features/home/profile/bloc/other_user_bloc.dart';
 import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
 import 'package:yap/features/home/profile/bloc/profile_recommendations_bloc.dart';
 import 'package:yap/features/home/profile/profile_repository.dart';
@@ -16,6 +16,7 @@ import 'package:yap/features/home/profile/widgets/detailed_suggested_user.dart';
 import 'package:yap/features/home/questions/bloc/questions_bloc.dart';
 import 'package:yap/features/home/questions/models/question.dart';
 import 'package:yap/features/home/questions/view/questions_screen.dart';
+import 'package:yap/features/home/questions/widget/coins_earned_page.dart';
 import 'package:yap/features/home/settings/view/manage_account_screen.dart';
 import 'package:yap/features/home/shop/view/send_yap_screen.dart';
 import 'package:yap/features/home/shop/view/send_yap_user_screen.dart';
@@ -225,21 +226,10 @@ class RouteGenerator {
         return routeBuilder(
           builder: (context) => MultiBlocProvider(
             providers: [
-              BlocProvider<OtherUserBloc>.value(
-                value: BlocCache.getBloc<OtherUserBloc>(),
-              ),
-              BlocProvider<AllDripsBloc>(
-                create: (context) =>
-                    AllDripsBloc(ProfileRepositoryImpl.instance),
-              ),
               BlocProvider<ProfileRecommendationsBloc>(
                 create: (context) => ProfileRecommendationsBloc(
                     ProfileSuggestionRepository.instance),
-              ),
-              BlocProvider<ProductDetailsBloc>(
-                create: (context) =>
-                    ProductDetailsBloc(ProductRepository.instance),
-              ),
+              )
             ],
             child: ProfileScreen(
               userId: args['userId'],
@@ -252,16 +242,37 @@ class RouteGenerator {
         );
       case ShopScreen.id:
         return routeBuilder(
-          builder: (_) => const ShopScreen(),
+          builder: (_) => BlocProvider.value(
+            value: BlocCache.getBloc<QuestionsBloc>(),
+            child: ShopScreen(
+              products: args['products'],
+            ),
+          ),
         );
       case SendYapScreen.id:
         return routeBuilder(
-          builder: (_) => const SendYapScreen(),
+          builder: (_) => SendYapScreen(
+            furtherScreensData: args['furtherScreensData'],
+            type: args['type'],
+          ),
         );
       case SendYapUserScreen.id:
         return routeBuilder(
-          builder: (_) => const SendYapUserScreen(),
+          builder: (_) => SendYapUserScreen(
+            productType: args['productType'],
+            questionId: args['questionId'],
+            furtherScreensData: args['furtherScreensData'],
+          ),
         );
+
+      case CoinsEarnedPage.id:
+        return routeBuilder(
+            builder: (_) => CoinsEarnedPage(coins: args['coins']));
+      case InviteScreenFinal.id:
+        return routeBuilder(
+            builder: (_) => InviteScreenFinal(
+                alreadyInvited: args['alreadyInvited'],
+                inviteScreenDataPage: args['inviteScreenDataPage']));
       case EditProfileScreen.id:
         return routeBuilder(
           builder: (_) => const EditProfileScreen(),

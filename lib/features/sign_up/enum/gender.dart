@@ -4,14 +4,27 @@ enum Gender {
   girl,
   nonbinary;
 
-  static Gender fromJson(int str) {
-    switch (str) {
+  // static Gender fromJson(int str) {
+  //   switch (str) {
+  //     case 0:
+  //       return Gender.boy;
+  //     case 1:
+  //       return Gender.girl;
+  //     case 2:
+  //       return Gender.nonbinary;
+  //     default:
+  //       return Gender.nonbinary;
+  //   }
+  // }
+
+  static Gender fromJson(dynamic json) {
+    if (json == null) return Gender.boy;
+    final intValue = json as int;
+    switch (intValue) {
       case 0:
         return Gender.boy;
       case 1:
         return Gender.girl;
-      case 2:
-        return Gender.nonbinary;
       default:
         return Gender.nonbinary;
     }

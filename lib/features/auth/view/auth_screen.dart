@@ -85,7 +85,7 @@ class AuthScreen extends StatelessWidget {
               height: 140.h,
             ),
             Image.asset(
-              'assets/images/dick_mobile.png',
+              'assets/images/duck_mobile.png',
               height: 220.h,
               width: 176.41.w,
             ),

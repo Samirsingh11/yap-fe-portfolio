@@ -1,15 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:yap/features/auth/bloc/inventory_bloc.dart';
+import 'package:yap/features/auth/model/inventory.dart';
+import 'package:yap/features/home/default_screens/view/empty_state_screen.dart';
+import 'package:yap/features/home/profile/enums/profile_enum.dart';
+import 'package:yap/features/home/profile/model/product.dart';
+import 'package:yap/features/home/questions/bloc/questions_bloc.dart';
 import 'package:yap/features/home/shop/models/shop_item.dart';
+import 'package:yap/features/home/shop/models/shop_screen_data.dart';
+
+import 'package:yap/features/home/shop/models/shop_screen_product_data_detail.dart';
+import 'package:yap/features/home/shop/models/shop_screen_product_data_page.dart';
+import 'package:yap/features/home/shop/shop_repository.dart';
 import 'package:yap/features/home/shop/widgets/shop_item_widget.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/globals.dart';
+import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/gradient_text.dart';
+import 'package:yap/widgets/price_builder.dart';
 
 class ShopScreen extends StatefulWidget {
   static const id = 'ShopScreen';
+  List<Product> products;
 
-  const ShopScreen({super.key});
+  ShopScreen({super.key, required this.products});
 
   @override
   State<ShopScreen> createState() => _ShopScreenState();
@@ -19,6 +36,34 @@ class _ShopScreenState extends State<ShopScreen> {
   @override
   void setState(VoidCallback fn) {
     if (mounted) super.setState(fn);
+  }
+
+  late ShopScreenData shopScreenData =
+      ShopScreenData(productsData: <String, ShopScreenProductDataPage>{
+    ProductMainFeaturesEnum.sendAD.name: ShopScreenProductDataPage(
+        quePage: ShopScreenProductDataDetails(title: "he", subtitle: 'hey'),
+        friendsPage: ShopScreenProductDataDetails(title: "he", subtitle: 'hey'))
+  });
+
+  void _init() async {
+    try {
+      final newShopScreenData =
+          await ShopRepository.instance.getShopScreenData();
+
+      if (mounted) {
+        setState(() {
+          shopScreenData = newShopScreenData;
+        });
+      }
+    } catch (e) {
+      handleError(e, showSnackBar: false);
+    }
+  }
+
+  @override
+  void initState() {
+    _init();
+    super.initState();
   }
 
   @override
@@ -37,143 +82,184 @@ class _ShopScreenState extends State<ShopScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // TODO: update items from backend
-    const List<ShopItem> items = [
-      ShopItem(
-        id: 1,
-        title: 'send a YAP to anyone directly',
-        subTitle: 'your name is secret',
-        price: 750,
-      ),
-      ShopItem(
-        id: 2,
-        title: 'send a question to someone',
-        subTitle: 'be one of the option',
-        price: 250,
-      ),
-      ShopItem(id: 3, title: 'to unlock polls', price: 250),
-    ];
+    final Product? coinProduct = widget.products.cast<Product?>().firstWhere(
+          (ele) => ele?.productMainCategory == ProductMainFeaturesEnum.coins,
+          orElse: () => null,
+        );
 
-    return Scaffold(
-      backgroundColor: context.tokens.staticBlack,
-      appBar: AppBar(
-        systemOverlayStyle: SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarBrightness: Brightness.dark,
-          statusBarIconBrightness: Brightness.light,
-          systemNavigationBarColor: context.tokens.staticBlack,
-          systemNavigationBarIconBrightness: Brightness.light,
-        ),
-        centerTitle: false,
-        title: Text(
-          'shop',
-          style: context.textTheme.labelXLarge?.copyWith(
-            color: context.tokens.staticWhite,
+    final Product? premiumProduct = widget.products.cast<Product?>().firstWhere(
+          (ele) => ele?.productMainCategory == ProductMainFeaturesEnum.premium,
+          orElse: () => null,
+        );
+
+    return BlocBuilder<InventoryBloc, InventoryState>(
+        builder: (context, state) {
+      return Scaffold(
+        backgroundColor: context.tokens.staticBlack,
+        appBar: AppBar(
+          systemOverlayStyle: SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarBrightness: Brightness.dark,
+            statusBarIconBrightness: Brightness.light,
+            systemNavigationBarColor: context.tokens.staticBlack,
+            systemNavigationBarIconBrightness: Brightness.light,
           ),
+          centerTitle: false,
+          title: Text(
+            'shop',
+            style: context.textTheme.labelXLarge?.copyWith(
+              color: context.tokens.staticWhite,
+            ),
+          ),
+          leading: BackButton(color: context.tokens.staticWhite),
+          shape: const UnderlineInputBorder(
+            borderSide: BorderSide(width: 1, color: Color(0xFF333333)),
+          ),
+          titleSpacing: 0,
         ),
-        leading: BackButton(color: context.tokens.staticWhite),
-        shape: const UnderlineInputBorder(
-          borderSide: BorderSide(width: 1, color: Color(0xFF333333)),
-        ),
-        titleSpacing: 0,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const SizedBox(height: 32),
-            Text(
-              'YOUR BALANCE',
-              style: context.textTheme.labelMedium?.copyWith(
-                color: context.tokens.staticWhite.withOpacity(0.5),
-              ),
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              height: 48,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Image.asset('assets/images/coin.png'),
-                  const SizedBox(width: 8),
-                  // TODO: replace coin
-                  GradientText(
-                    '100',
-                    style: context.textTheme.displayMedium,
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFF4D35E), Color(0xFFD68814)],
-                    ),
-                  )
-                ],
-              ),
-            ),
-            const SizedBox(height: 40),
-            for (final item in items) ...{
-              ShopItemWidget(item: item),
-              const SizedBox(height: 12),
-            },
-            const SizedBox(height: 28),
-            Text(
-              'how do i get more coins?',
-              style: context.textTheme.labelLarge?.copyWith(
-                color: context.tokens.staticWhite,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'answer polls about your friends to win coins.',
-              style: context.textTheme.labelMedium?.copyWith(
-                color: context.tokens.staticWhite.withOpacity(0.5),
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'or',
-              style: context.textTheme.labelSmall?.copyWith(
-                color: context.tokens.staticWhite,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'buy coins',
-              style: context.textTheme.labelMedium?.copyWith(
-                color: context.tokens.staticWhite.withOpacity(0.5),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              width: MediaQuery.sizeOf(context).width,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(50),
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFF4D35E), Color(0xFFD68814)],
-                ),
-              ),
-              child: Text.rich(
-                TextSpan(
-                  text: 'get 1000 coins at ',
-                  children: [
-                    TextSpan(
-                      text: '\$5.99 ',
-                      style: context.textTheme.labelLarge?.copyWith(
-                        color: context.tokens.staticBlack.withOpacity(0.7),
-                        decoration: TextDecoration.lineThrough,
+        body: state is! InventoryStateLoaded
+            ? const CustomLoader()
+            : SingleChildScrollView(
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      SizedBox(height: 32.h),
+                      Text(
+                        'YOUR BALANCE',
+                        style: context.textTheme.labelMedium?.copyWith(
+                          color: context.tokens.staticWhite.withOpacity(0.5),
+                        ),
                       ),
-                    ),
-                    const TextSpan(text: '\$3.99'),
-                  ],
-                ),
-                style: context.textTheme.labelLarge?.copyWith(
-                  color: context.tokens.staticBlack,
-                ),
+                      SizedBox(height: 8.h),
+                      SizedBox(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Image.asset(
+                              'assets/images/coin.png',
+                              height: 44.91.h,
+                              width: 45.8.w,
+                            ),
+                            SizedBox(width: 8.w),
+                            GradientText(
+                              (state.data[ProductMainFeaturesEnum.coins]
+                                          ?.count ??
+                                      0)
+                                  .toString(),
+                              style: context.textTheme.displayMedium,
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFFF4D35E), Color(0xFFD68814)],
+                              ),
+                            )
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 40),
+                      for (final item in widget.products) ...{
+                        if (item.type == ProductTypeEnum.coinTransaction) ...[
+                          BlocBuilder<QuestionsBloc, QuestionsState>(
+                            builder: (context, state) {
+                              if (item.productMainCategory ==
+                                  ProductMainFeaturesEnum.unlockPolls) {
+                                if (state is! QuestionsLoaded) {
+                                  return SizedBox.shrink();
+                                  ;
+                                } else if (state.nextPollIn == null) {
+                                  return SizedBox.shrink();
+                                  ;
+                                } else {
+                                  return Column(
+                                    children: [
+                                      ShopItemWidget(
+                                        item: item,
+                                        furtherScreensData: shopScreenData
+                                                .productsData[
+                                            item.productMainCategory.toJson()],
+                                        premiumProduct: premiumProduct!,
+                                      ),
+                                      const SizedBox(height: 12),
+                                    ],
+                                  );
+                                }
+                              } else {
+                                return Column(
+                                  children: [
+                                    ShopItemWidget(
+                                        item: item,
+                                        furtherScreensData: shopScreenData
+                                                .productsData[
+                                            item.productMainCategory.toJson()],
+                                        premiumProduct: premiumProduct!),
+                                    const SizedBox(height: 12),
+                                  ],
+                                );
+                              }
+                            },
+                          ),
+                        ]
+                      },
+                      const SizedBox(height: 28),
+                      Text(
+                        'how do i get more coins?',
+                        style: context.textTheme.labelLarge?.copyWith(
+                          color: context.tokens.staticWhite,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'answer polls about your friends to win coins.',
+                        style: context.textTheme.labelMedium?.copyWith(
+                          color: context.tokens.staticWhite.withOpacity(0.5),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      // Text(
+                      //   'or',
+                      //   style: context.textTheme.labelSmall?.copyWith(
+                      //     color: context.tokens.staticWhite,
+                      //   ),
+                      // ),
+                      if (coinProduct != null && false) ...[
+                        Image.asset(
+                          'assets/images/decorative_bar_light.png',
+                          height: 16.h,
+                        ),
+                        const SizedBox(height: 20),
+                        Text(
+                          'buy coins',
+                          style: context.textTheme.labelMedium?.copyWith(
+                            color: context.tokens.staticWhite.withOpacity(0.5),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
+                            height: 48.h,
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 33.w, vertical: 6.h),
+                            clipBehavior: Clip.antiAlias,
+                            decoration: ShapeDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment(0.00, 1.00),
+                                end: Alignment(0, -1),
+                                colors: [Color(0xFFF4D35E), Color(0xFFD58814)],
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(50),
+                              ),
+                            ),
+                            child: Center(
+                                child: priceBuilder(
+                                    context,
+                                    coinProduct.prefixPriceText,
+                                    coinProduct.price,
+                                    coinProduct.discountedPrice,
+                                    coinProduct.sufficPriceText)))
+                      ],
+                    ]),
               ),
-            ),
-          ],
-        ),
-      ),
-    );
+      );
+    });
   }
 }

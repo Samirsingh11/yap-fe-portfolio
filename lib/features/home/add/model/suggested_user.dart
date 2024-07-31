@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:yap/features/relations/enum/relations_enum.dart';
 
@@ -17,6 +19,7 @@ class SuggestedUser with _$SuggestedUser {
     @Default(null) String? subtitle,
     String? title,
     String? initials,
+    @Uint8ListConverter() Uint8List? photoBuff,
     String? number,
     @Default(false) bool? isTick,
     @Default(RelationsStatusEnum.none) RelationsStatusEnum? status,
@@ -29,4 +32,20 @@ class SuggestedUser with _$SuggestedUser {
       _$SuggestedUserFromJson(json);
 
   SuggestedUser setTick(bool value) => copyWith(isTick: value);
+}
+
+class Uint8ListConverter implements JsonConverter<Uint8List?, String?> {
+  const Uint8ListConverter();
+
+  @override
+  Uint8List? fromJson(String? json) {
+    if (json == null) return null;
+    return Uint8List.fromList(json.codeUnits);
+  }
+
+  @override
+  String? toJson(Uint8List? object) {
+    if (object == null) return null;
+    return String.fromCharCodes(object);
+  }
 }

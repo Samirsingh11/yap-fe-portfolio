@@ -1,12 +1,16 @@
+import 'package:custom_refresh_indicator/custom_refresh_indicator.dart';
+import 'package:firebase_notifications_handler/firebase_notifications_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/auth/enum/grade_status.dart';
 import 'package:yap/features/auth/enum/otp_verify.dart';
 import 'package:yap/features/auth/view/auth_screen.dart';
+import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
 import 'package:yap/features/home/view/home_screen.dart';
 import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
 import 'package:yap/features/onboarding/view/enter_age_screen.dart';
@@ -17,8 +21,12 @@ import 'package:yap/features/sign_up/view/add_gender_screen.dart';
 import 'package:yap/features/sign_up/view/add_name_screen.dart';
 import 'package:yap/features/sign_up/view/add_profile_pic.dart';
 import 'package:yap/features/sign_up/view/sign_up_phone_number_screen.dart';
+import 'package:yap/main.dart';
 import 'package:yap/services/contacts_service.dart';
 import 'package:yap/services/token_storage.dart';
+import 'package:yap/utils/custom_bloc_observer.dart';
+import 'package:yap/utils/generics.dart';
+import 'package:yap/widgets/custom_loader.dart';
 
 class SplashScreen extends StatefulWidget {
   static const id = 'SplashScreen';
@@ -35,6 +43,14 @@ class _SplashScreenState extends State<SplashScreen> {
     if (mounted) super.setState(fn);
   }
 
+  Future<void> _refresh() async {
+    try {
+      await _initState();
+    } catch (e) {
+      handleError(e);
+    }
+  }
+
   Future<void> _initState() async {
     final authBloc = BlocProvider.of<AuthBloc>(context);
     final onBoardingBloc = BlocProvider.of<OnboardingBloc>(context);
@@ -43,6 +59,16 @@ class _SplashScreenState extends State<SplashScreen> {
     onBoardingBloc.add(OnboardingInitialize());
     await onBoardingBloc.stream.firstWhere((e) => e is! OnBoardingDataLoading);
     final onBoardingBlocState = onBoardingBloc.state;
+
+    FirebaseMessaging.onMessage.listen(showFlutterNotification);
+
+    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+      print('A new onMessageOpenedApp event was published! : ${message}');
+    });
+
+    final token = await initializeFcmToken();
+    print(token);
+    await AuthRepository.instance.updateFcmToken(fcmToken: token);
 
     if (!mounted) return;
 
@@ -61,7 +87,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
     if (authState is AuthAuthenticated) {
       final user = authState.user;
-      // make it in without await
+
       ContactsService.computeDifferenceAndUpdate(
           currentUserId: user.id,
           currentUserPhoneNumber: user.phoneNumber!.number,
@@ -109,24 +135,44 @@ class _SplashScreenState extends State<SplashScreen> {
           ),
         ),
         extendBodyBehindAppBar: true,
-        body: Container(
-          // decoration: const BoxDecoration(
-          //   gradient: LinearGradient(
-          //     begin: Alignment.topCenter,
-          //     end: Alignment.bottomCenter,
-          //     colors: [
-          //       Color(0xFF427DFF),
-          //       Color(0xFF2F1EF3),
-          //     ],
-          //   ),
-          // ),
-          child: Center(
-            child: Image.asset(
-              'assets/images/dick_mobile.png',
-              height: 160.h,
-              width: 127.83.w,
+        body: CustomRefreshIndicator(
+          onRefresh: _refresh,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: Container(
+              height: MediaQuery.of(context)
+                  .size
+                  .height, // Ensure the container takes full height for refresh to work
+              child: Center(
+                child: Image.asset(
+                  'assets/images/duck_mobile.png',
+                  height: 160.h,
+                  width: 127.83.w,
+                ),
+              ),
             ),
           ),
+          builder: (
+            BuildContext context,
+            Widget child,
+            IndicatorController controller,
+          ) {
+            return Stack(
+              alignment: Alignment.topCenter,
+              children: <Widget>[
+                if (!controller.isIdle)
+                  Positioned(
+                    top: 100.0 * controller.value,
+                    child: SizedBox(
+                        height: 30.h, width: 30.w, child: CustomLoader()),
+                  ),
+                Transform.translate(
+                  offset: Offset(0, 100.0 * controller.value),
+                  child: child,
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

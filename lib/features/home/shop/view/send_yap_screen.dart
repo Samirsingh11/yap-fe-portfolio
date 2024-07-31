@@ -1,12 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:yap/features/home/questions/models/question.dart';
+import 'package:yap/features/home/shop/models/product_questions.dart';
+import 'package:yap/features/home/shop/models/shop_questions.dart';
+import 'package:yap/features/home/shop/models/shop_screen_product_data_page.dart';
+import 'package:yap/features/home/shop/shop_repository.dart';
 import 'package:yap/features/home/shop/view/send_yap_user_screen.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/gradient_button.dart';
 
 class SendYapScreen extends StatefulWidget {
   static const id = 'SendYapScreen';
 
-  const SendYapScreen({super.key});
+  final ShopScreenProductDataPage? furtherScreensData;
+  final String type;
+
+  const SendYapScreen(
+      {super.key, required this.furtherScreensData, required this.type});
 
   @override
   State<SendYapScreen> createState() => _SendYapScreenState();
@@ -18,29 +29,31 @@ class _SendYapScreenState extends State<SendYapScreen> {
     if (mounted) super.setState(fn);
   }
 
-  Map<String, bool> questions = {
-    'always wanted to be friends with them al wanted to be friends with them al ':
-        false,
-    'always wanted to be friends with them al wanted to be friends with them':
-        false,
-    'always wanted to be friends with them al wanted to be friends with them al wanted to be friends with them':
-        false,
-    'always wanted to be friends with them al wanted to be friends with them al':
-        false,
-    'always wanted to be friends with them': false,
-    'always wanted to be friends with them al wanted to be friends with them ':
-        false,
-    'always wanted to be friends with them ': false,
-  };
+  List<ShopQuestions> questions = [];
 
-  String? _selectedQuestion;
+  int? selectedId = null;
+
+  void _init() async {
+    final ProductQuestions responseQuestions =
+        await ShopRepository.instance.getQuestions(widget.type);
+
+    setState(() {
+      questions = responseQuestions.questions;
+    });
+  }
+
+  @override
+  void initState() {
+    _init();
+    WidgetsBinding.instance.addPostFrameCallback((_) {});
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         centerTitle: false,
-        title: const Text('edit profile'),
         shape: UnderlineInputBorder(
           borderSide: BorderSide(
             width: 1,
@@ -48,91 +61,98 @@ class _SendYapScreenState extends State<SendYapScreen> {
           ),
         ),
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const SizedBox(height: 24),
-            SizedBox(
-              width: 269,
-              child: Text(
-                'send a YAP to someone directly',
-                style: context.textTheme.headlineLarge?.copyWith(
-                  color: context.tokens.contentPrimaryColor,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'select a YAP you want to send',
-              style: context.textTheme.labelLarge?.copyWith(
-                color: context.tokens.contentPrimaryColor,
-              ),
-            ),
-            const SizedBox(height: 24),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      body: questions.length == 0
+          ? CustomLoader()
+          : SingleChildScrollView(
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  for (final question in questions.entries) ...{
-                    CheckboxListTile(
-                      value: question.value,
-                      selected: question.value,
-                      checkboxShape: const CircleBorder(),
-                      fillColor: WidgetStateProperty.resolveWith(
-                        (states) {
-                          if (states.contains(WidgetState.selected)) {
-                            return context.tokens.contentPrimaryColor;
-                          }
-                          return null;
-                        },
+                  SizedBox(height: 24.h),
+                  SizedBox(
+                    width: 269.w,
+                    child: Text(
+                      widget.furtherScreensData!.quePage!.title!,
+                      style: context.textTheme.headlineLarge?.copyWith(
+                        color: context.tokens.contentPrimaryColor,
                       ),
-                      selectedTileColor: context.tokens.surfaceSecondaryColor,
-                      shape: RoundedRectangleBorder(
-                        side: BorderSide(
-                          color: Colors.black.withOpacity(0.05),
-                        ),
-                        borderRadius: BorderRadius.circular(8.0),
-                      ),
-                      title: Text(
-                        question.key,
-                        style: context.textTheme.labelMedium?.copyWith(
-                          color: context.tokens.contentPrimaryColor,
-                        ),
-                      ),
-                      onChanged: (_) {
-                        setState(
-                          () {
-                            questions[question.key] = !question.value;
-                            if (!question.value) {
-                              _selectedQuestion = question.key;
-                            } else {
-                              _selectedQuestion = null;
-                            }
-                          },
-                        );
-                      },
+                      textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 8),
-                  },
+                  ),
+                  SizedBox(height: 8.h),
+                  Text(
+                    widget.furtherScreensData!.quePage!.subtitle!,
+                    style: context.textTheme.labelLarge?.copyWith(
+                      color: context.tokens.contentPrimaryColor,
+                    ),
+                  ),
+                  SizedBox(height: 24.h),
+                  Padding(
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+                    child: Column(
+                      children: [
+                        for (final question in questions) ...{
+                          CheckboxListTile(
+                            value: question.id == selectedId,
+                            selected: question.id == selectedId,
+                            checkboxShape: const CircleBorder(),
+                            fillColor: WidgetStateProperty.resolveWith(
+                              (states) {
+                                if (states.contains(WidgetState.selected)) {
+                                  return context.tokens.contentPrimaryColor;
+                                }
+                                return null;
+                              },
+                            ),
+                            selectedTileColor:
+                                context.tokens.surfaceSecondaryColor,
+                            shape: RoundedRectangleBorder(
+                              side: BorderSide(
+                                color: Colors.black.withOpacity(0.05),
+                              ),
+                              borderRadius: BorderRadius.circular(8.0.r),
+                            ),
+                            title: Text(
+                              question.text,
+                              style: context.textTheme.labelMedium?.copyWith(
+                                color: context.tokens.contentPrimaryColor,
+                              ),
+                            ),
+                            onChanged: (_) {
+                              setState(
+                                () {
+                                  selectedId = question.id;
+                                },
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 8),
+                        },
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
-          ],
-        ),
-      ),
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(20),
-        child: GradientButton(
-          text: 'continue',
-          onTap: _selectedQuestion == null
-              ? null
-              : () {
-                  Navigator.pushNamed(context, SendYapUserScreen.id);
-                },
-        ),
-      ),
+          padding: const EdgeInsets.all(20),
+          child: Opacity(
+            opacity: selectedId == null ? 0.50 : 1,
+            child: GradientButton(
+              text: widget.furtherScreensData!.quePage!.btnText!,
+              size: Size(320.w, 48.h),
+              onTap: selectedId == null
+                  ? null
+                  : () {
+                      Navigator.pushNamed(context, SendYapUserScreen.id,
+                          arguments: {
+                            'productType': widget.type,
+                            'questionId': selectedId,
+                            'furtherScreensData': widget.furtherScreensData
+                          });
+                    },
+            ),
+          )),
     );
   }
 }

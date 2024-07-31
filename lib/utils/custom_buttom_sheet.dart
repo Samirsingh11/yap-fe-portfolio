@@ -12,6 +12,7 @@ class CustomBottomSheet {
     Color backgroundColor = Colors.white,
     bool showCrossButton = false,
     bool showSheetGlobalLoader = false,
+    VoidCallback? whenComplete,
     bool wrapWithBottomSheet = false,
     bool isScrollControlled = false,
     bool enableDrag = true,
@@ -105,6 +106,8 @@ class CustomBottomSheet {
           ],
         );
       },
-    );
+    ).whenComplete(() {
+      whenComplete?.call();
+    });
   }
 }

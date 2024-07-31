@@ -62,9 +62,9 @@ class AppTheme {
       ),
       labelLarge: TextStyle(
         fontFamily: fontFamily,
-        fontSize: 16.sp,
+        fontSize: 16 * 1.sp,
         fontWeight: FontWeight.w600,
-        height: 1.25.h,
+        height: 1.25 * 1.h,
       ),
       labelMedium: TextStyle(
         fontFamily: fontFamily,

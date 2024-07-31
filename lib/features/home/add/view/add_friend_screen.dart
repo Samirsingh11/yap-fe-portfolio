@@ -69,6 +69,7 @@ class _AddFriendScreenState extends State<AddFriendScreen>
     if (response != null && mounted) {
       final List<SuggestedUser> suggestedUsers =
           response!.values.expand((r) => r.results.data).toList();
+
       BlocProvider.of<UsersBloc>(context)
           .add(UserAddEvent(data: suggestedUsers));
     }
@@ -313,13 +314,16 @@ class _AddFriendScreenState extends State<AddFriendScreen>
             for (int i = 0; i < response.resultsLength; i++) ...[
               InkWell(
                 onTap: () {
-                  if (response.pageType != 3) {
+                  if (response.type != AddFriendResponseButtonType.invite) {
                     Navigator.pushNamed(context, ProfileScreen.id,
                         arguments: {'userId': response.results.data[i].id});
                   }
                 },
                 child: SuggestedUserTile(
-                    user: response.results.data[i], isInvite: pageType == 3),
+                    user: response.results.data[i],
+                    fromPageId: AddFriendScreen.id,
+                    isInvite:
+                        response.type == AddFriendResponseButtonType.invite),
               ),
               if (response.resultsLength - 1 != i) SizedBox(height: 12.h),
             ]

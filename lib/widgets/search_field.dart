@@ -15,6 +15,9 @@ class SearchField extends StatelessWidget {
     this.textInputAction,
     this.onFieldSubmitted,
     this.autofocus = false,
+    this.onTap,
+    this.fillColor,
+    this.fontColor,
     this.inputFormatters = const [],
     this.textCapitalization = TextCapitalization.none,
   });
@@ -24,6 +27,9 @@ class SearchField extends StatelessWidget {
   final TextEditingController? controller;
   final TextCapitalization textCapitalization;
   final FocusNode? focusNode;
+  final Color? fillColor;
+  final void Function()? onTap;
+  final Color? fontColor;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final void Function(String)? onChanged;
@@ -39,6 +45,7 @@ class SearchField extends StatelessWidget {
 
     return TextFormField(
       autofocus: autofocus,
+      onTap: onTap,
       inputFormatters: inputFormatters,
       controller: controller,
       textCapitalization: textCapitalization,
@@ -49,9 +56,11 @@ class SearchField extends StatelessWidget {
       cursorHeight: 20,
       textInputAction: textInputAction,
       onFieldSubmitted: onFieldSubmitted,
+      cursorColor:
+          fontColor != null ? context.tokens.contentTertiaryColor : null,
       textAlignVertical: TextAlignVertical.center,
       style: context.textTheme.labelLarge?.copyWith(
-        color: context.tokens.contentPrimaryColor,
+        color: fontColor ?? context.tokens.contentPrimaryColor,
       ),
       decoration: InputDecoration(
         border: border,
@@ -65,7 +74,7 @@ class SearchField extends StatelessWidget {
           color: context.tokens.contentTertiaryColor,
         ),
         filled: true,
-        fillColor: context.tokens.surfaceSecondaryColor,
+        fillColor: fillColor ?? context.tokens.surfaceSecondaryColor,
         contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
         prefixIcon: Padding(
           padding: const EdgeInsetsDirectional.only(start: 16, end: 8),

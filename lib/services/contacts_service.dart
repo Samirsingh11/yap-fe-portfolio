@@ -148,6 +148,7 @@ class ContactsService {
     bool updateContactsRaw = true,
   }) {
     final dataMap = <String, dynamic>{};
+    final phonesToRemove = <String>[];
 
     if (updateContactsRaw) _contactsRaw ??= {};
     for (final contact in contacts) {
@@ -178,32 +179,39 @@ class ContactsService {
 
         if (contact.emails.isNotEmpty) {
           if (dataMap[normalizedPhone].containsKey('emails')) {
-            dataMap[normalizedPhone]['emails']!.addAll(contact.emails);
+            dataMap[normalizedPhone]['emails'] = [
+              ...dataMap[normalizedPhone]['emails']!,
+              ...contact.emails,
+            ];
           } else {
-            dataMap[normalizedPhone]['emails'] = contact.emails;
+            dataMap[normalizedPhone]['emails'] =
+                List<String>.from(contact.emails);
           }
         }
       }
     }
 
     if (currentUserPhoneNumber != null) {
-      dataMap.remove(
-        normalizePhoneNumber(currentUserPhoneNumber).phoneNumber,
-      );
+      final normalizedCurrentUserPhone =
+          normalizePhoneNumber(currentUserPhoneNumber).phoneNumber;
+      phonesToRemove.add(normalizedCurrentUserPhone);
+    }
+
+    for (final phoneToRemove in phonesToRemove) {
+      dataMap.remove(phoneToRemove);
     }
 
     final dataList = <Map<String, dynamic>>[];
 
     dataMap.forEach((phoneNumber, data) {
       dataList.add({
-        'names': data['names'].toSet().toList(),
+        'names': (data['names'] as List<dynamic>).toSet().toList(),
         'phone': phoneNumber,
         'photo': data['photo'],
         'is_valid': data['isValid'],
-        'emails': data['emails']?.toSet().toList() ?? [],
+        'emails': (data['emails'] as List<dynamic>?)?.toSet().toList() ?? [],
       });
     });
-
     return dataList;
   }
 

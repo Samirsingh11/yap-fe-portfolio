@@ -1,3 +1,5 @@
+import 'dart:ffi';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:share_plus/share_plus.dart';
@@ -14,16 +16,24 @@ import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
 
 class InboxActivityTile extends StatelessWidget {
-  const InboxActivityTile({super.key, required this.activity});
+  const InboxActivityTile(
+      {super.key, required this.activity, required this.onClick});
 
   final InboxActivity activity;
+  final void Function(bool data) onClick;
 
   _questionDetailScreen(BuildContext context, int activityId) async {
-    final InboxQuestion data = await FakeInboxRepositoryImpl.instance
-        .getInboxData(activityId: activityId);
+    onClick(true);
+    try {
+      final InboxQuestion data = await FakeInboxRepositoryImpl.instance
+          .getInboxData(activityId: activityId);
 
-    Navigator.pushNamed(context, InboxQuestionView.id,
-        arguments: {'data': data});
+      onClick(false);
+      Navigator.pushNamed(context, InboxQuestionView.id,
+          arguments: {'data': data});
+    } catch (e) {
+      onClick(false);
+    }
   }
 
   @override

@@ -1,14 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:social_share/social_share.dart';
+import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/auth/bloc/inventory_bloc.dart';
+import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/home/inbox/model/inbox_question.dart';
 import 'package:yap/features/home/inbox/model/inbox_question_options.dart';
+import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
+import 'package:yap/features/home/profile/enums/profile_enum.dart';
+import 'package:yap/features/home/profile/model/product.dart';
 import 'package:yap/features/home/questions/models/question.dart';
 import 'package:yap/features/home/questions/models/question_option.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/constants.dart';
+import 'package:yap/utils/custom_buttom_sheet.dart';
+import 'package:yap/utils/share_service.dart';
 import 'package:yap/widgets/centered_tab_bar.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
+import 'package:yap/widgets/custom_loader.dart';
+import 'package:yap/widgets/gradient_button.dart';
+import 'package:yap/widgets/gradient_text.dart';
+import 'package:yap/widgets/price_builder.dart';
 
 class InboxQuestionView extends StatelessWidget {
   static const String id = 'InboxQuestionView';
@@ -20,7 +34,7 @@ class InboxQuestionView extends StatelessWidget {
   final InboxQuestion data;
 
   Widget _buildOption(BuildContext context,
-      {required InboxQuestionOption option, required int? selectedOpt}) {
+      {required InboxQuestionOption option, required bool? selectedOpt}) {
     final isNotVisible = option.type == 'contact' ? true : false;
     return isNotVisible
         ? Image.asset(
@@ -29,7 +43,7 @@ class InboxQuestionView extends StatelessWidget {
             height: 60.h,
           )
         : Opacity(
-            opacity: 1,
+            opacity: selectedOpt != true ? 0.3 : 1,
             child: Container(
               height: 60.h,
               decoration: BoxDecoration(
@@ -98,21 +112,27 @@ class InboxQuestionView extends StatelessWidget {
               child: InkWell(
                 borderRadius: BorderRadius.circular(38),
                 onTap: () async {
-                  await Share.share(
-                    'Hey, check out my yap app!',
-                    sharePositionOrigin: Rect.fromLTWH(0, 0, 1.sw, 0.4.sh),
+                  // await Share.share(
+                  //   'Hey, check out my yap app!',
+                  //   sharePositionOrigin: Rect.fromLTWH(0, 0, 1.sw, 0.4.sh),
+                  // );
+                  ShareService().share(
+                    pageId: InboxQuestionView.id,
+                    resourceId: data.id,
+                    text: 'checkout this yap!',
                   );
                 },
                 child: Ink(
                   width: 97.w,
-                  height: 37.h,
-                  padding: EdgeInsets.symmetric(horizontal: 16.w)
-                      .copyWith(top: 8.h, bottom: 10.h),
+                  height: 38.h,
+                  // padding: EdgeInsets.symmetric(horizontal: 16.w)
+                  //     .copyWith(top: 8.h, bottom: 10.h),
                   decoration: BoxDecoration(
                     color: Color(0xFF161616),
                     borderRadius: BorderRadius.circular(38),
                   ),
                   child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Image.asset(
                         'assets/images/share.png',
@@ -124,7 +144,7 @@ class InboxQuestionView extends StatelessWidget {
                       ),
                       Text(
                         'share',
-                        style: context.textTheme.paragraphMedium
+                        style: context.textTheme.labelLarge
                             ?.copyWith(color: const Color(0xFFFFFFFF)),
                       )
                     ],
@@ -145,13 +165,26 @@ class InboxQuestionView extends StatelessWidget {
           ),
           child: Column(
             children: [
-              SizedBox(height: 37.h),
-              Text(
-                data.title!,
-                style: context.textTheme.headlineMedium
-                    ?.copyWith(color: Color(0xFFFFFFFF)),
+              SizedBox(height: 36.h),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    height: 28.h,
+                    width: 28.w,
+                    child: Image.asset(data.attempterGender.inboxAssetPath),
+                  ),
+                  SizedBox(
+                    width: 8.w,
+                  ),
+                  Text(
+                    data.title!,
+                    style: context.textTheme.paragraphLarge
+                        ?.copyWith(color: Colors.white),
+                  ),
+                ],
               ),
-              SizedBox(height: 17.h),
+              SizedBox(height: 16.h),
               // Container(
               //   height: 120,
               //   width: 120,
@@ -164,7 +197,6 @@ class InboxQuestionView extends StatelessWidget {
               // CustomCachedNetworkImage(url: url)
               CustomCachedNetworkImage(
                 url: data.imageUrl,
-                isCircle: false,
                 width: 120.w,
                 height: 120.h,
               ),
@@ -191,12 +223,14 @@ class InboxQuestionView extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _buildOption(context,
-                        option: data.options[0], selectedOpt: data.selectedIdx),
+                        option: data.options[0],
+                        selectedOpt: data.selectedIdx == 0),
                   ),
                   SizedBox(width: 12.w),
                   Expanded(
                     child: _buildOption(context,
-                        option: data.options[1], selectedOpt: data.selectedIdx),
+                        option: data.options[1],
+                        selectedOpt: data.selectedIdx == 1),
                   ),
                 ],
               ),
@@ -205,12 +239,14 @@ class InboxQuestionView extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _buildOption(context,
-                        option: data.options[2], selectedOpt: data.selectedIdx),
+                        option: data.options[2],
+                        selectedOpt: data.selectedIdx == 2),
                   ),
                   SizedBox(width: 12.w),
                   Expanded(
                     child: _buildOption(context,
-                        option: data.options[3], selectedOpt: data.selectedIdx),
+                        option: data.options[3],
+                        selectedOpt: data.selectedIdx == 3),
                   ),
                 ],
               ),
@@ -302,7 +338,7 @@ class InboxQuestionView extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
             child: InkWell(
               onTap: () {
-                // print('dd');
+                // questionButtomSheet(context);
               },
               borderRadius: BorderRadius.circular(200.r),
               child: Ink(
@@ -332,12 +368,21 @@ class InboxQuestionView extends StatelessWidget {
                           style: context.textTheme.labelLarge
                               ?.copyWith(color: context.tokens.staticWhite),
                         ),
-                        // Text(
-                        //   '5 hints remaining',
-                        //   style: context.textTheme.paragraphSmall?.copyWith(
-                        //       color:
-                        //           context.tokens.staticWhite.withOpacity(0.60)),
-                        // ),
+                        BlocBuilder<InventoryBloc, InventoryState>(
+                            builder: (context, state) {
+                          if (state is! InventoryStateLoaded ||
+                              state.data[ProductMainFeaturesEnum.hint]
+                                      ?.isValid !=
+                                  true)
+                            return SizedBox.shrink();
+                          else
+                            return Text(
+                              '${state.data[ProductMainFeaturesEnum.hint]} hints remaining',
+                              style: context.textTheme.paragraphSmall?.copyWith(
+                                  color: context.tokens.staticWhite
+                                      .withOpacity(0.60)),
+                            );
+                        })
                       ],
                     )
                   ],
@@ -347,4 +392,347 @@ class InboxQuestionView extends StatelessWidget {
           ),
         ));
   }
+}
+
+void questionButtomSheet(BuildContext context, InboxQuestion question) {
+  final ProductDetailsState productState =
+      (BlocProvider.of<ProductDetailsBloc>(context).state);
+
+  if (productState is! ProductDetailsStateLoaded) {
+    BlocProvider.of<ProductDetailsBloc>(context).add(ProductDetailsEventInit());
+  }
+
+  // final Product? reveal = widget.products.cast<Product?>().firstWhere(
+  // (ele) => ele?.productMainCategory == ProductMainFeaturesEnum.coins,
+  // orElse: () => null,
+  // );
+
+  final User user =
+      (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated).user;
+  final bool shouldInvite =
+      (user.inviteCount ?? 0) < Constants.totalContactsInvite &&
+          question.toInvite == true;
+  CustomBottomSheet.show(
+      context: context,
+      builder: (context) {
+        return BlocBuilder<InventoryBloc, InventoryState>(
+            builder: (context, state) {
+          if (state is! InventoryStateLoaded) {
+            return const CustomLoader();
+          }
+          return Column(
+            children: [
+              if (question.hintRevealed == null) ...[
+                Padding(
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'get hints',
+                        style: context.textTheme.labelLarge?.copyWith(
+                            color: context.tokens.contentPrimaryColor),
+                      ),
+                      SizedBox(
+                        height: 2.h,
+                      ),
+                      Text(
+                        'you\'ve used all your hints for this week',
+                        style: context.textTheme.paragraphMedium?.copyWith(
+                            color: context.tokens.contentTertiaryColor),
+                      )
+                    ],
+                  ),
+                )
+              ],
+              if (question.hintRevealed != null) ...[
+                SizedBox(height: 20.h),
+                Container(
+                    width: 84.w,
+                    height: 84.h,
+                    padding: const EdgeInsets.all(14),
+                    decoration: ShapeDecoration(
+                      color: const Color(0xFFF5F5F5),
+                      shape: RoundedRectangleBorder(
+                        side: const BorderSide(
+                            width: 1, color: Color(0xFFE3E3E3)),
+                        borderRadius: BorderRadius.circular(200),
+                      ),
+                    ),
+                    child: Image.asset('assets/images/reveal_emoji.png')),
+                SizedBox(height: 20.h),
+                Text(
+                  'the first letter in their name is...',
+                  style: TextStyle(
+                      fontFamily: 'Visby Round CF',
+                      fontSize: 20.sp,
+                      fontWeight: FontWeight.w500,
+                      height: 0.66.h),
+                ),
+                SizedBox(
+                  height: 12.h,
+                ),
+                Text(
+                  question.hintRevealed!,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Color(0xFF007BFF),
+                    fontSize: 70.sp,
+                    fontFamily: 'Visby Round CF',
+                    fontWeight: FontWeight.w700,
+                    height: 1.h,
+                  ),
+                ),
+                SizedBox(
+                  height: 20.h,
+                ),
+                if (state.data[ProductMainFeaturesEnum.reveal]?.isValid !=
+                    true) ...[
+                  SizedBox(
+                    height: 2.h,
+                  ),
+                  BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
+                      builder: (productContext, productState) {
+                    if (productState is! ProductDetailsStateLoaded)
+                      return CustomLoader();
+
+                    final revealProduct =
+                        productState.products.cast<Product?>().firstWhere(
+                              (ele) =>
+                                  ele?.productMainCategory ==
+                                  ProductMainFeaturesEnum.reveal,
+                              orElse: () => null,
+                            );
+                    if (revealProduct == null) {
+                      return SizedBox.shrink();
+                    }
+                    return Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20.w),
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 320.w,
+                              height: 48.h,
+                              padding: const EdgeInsets.only(
+                                  top: 6, left: 43, right: 43, bottom: 8),
+                              decoration: ShapeDecoration(
+                                gradient: const LinearGradient(
+                                  begin: Alignment(0.00, -1.00),
+                                  end: Alignment(0, 1),
+                                  colors: [
+                                    Color(0xFF427DFF),
+                                    Color(0xFF2F1EF3)
+                                  ],
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  side: const BorderSide(
+                                      width: 1, color: Color(0xFF2A5FDF)),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                              child: priceBuilder(
+                                  context,
+                                  revealProduct.prefixPriceText,
+                                  revealProduct.price,
+                                  revealProduct.discountedPrice,
+                                  revealProduct.sufficPriceText),
+                            ),
+                            if (state.data[ProductMainFeaturesEnum.premium]
+                                    ?.isValid ==
+                                true) ...[
+                              SizedBox(
+                                height: 8.h,
+                              ),
+                              Text(
+                                'you\'ve used all your free reveals for this week',
+                                style: TextStyle(
+                                    fontFamily: 'Visby Round CF',
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w400,
+                                    height: 0.86.h),
+                              )
+                            ]
+                          ],
+                        ));
+                  })
+                ],
+                if (state.data[ProductMainFeaturesEnum.reveal]?.isValid ==
+                        true &&
+                    !shouldInvite) ...[
+                  Padding(
+                    padding:
+                        EdgeInsets.symmetric(vertical: 8.h, horizontal: 20.w),
+                    child: Container(
+                        child: Column(
+                      children: [
+                        Container(
+                            width: 320.w,
+                            height: 48.h,
+                            padding: const EdgeInsets.only(
+                                top: 6, left: 43, right: 43, bottom: 8),
+                            decoration: ShapeDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment(0.00, -1.00),
+                                end: Alignment(0, 1),
+                                colors: [Color(0xFF427DFF), Color(0xFF2F1EF3)],
+                              ),
+                              shape: RoundedRectangleBorder(
+                                side: const BorderSide(
+                                    width: 1, color: Color(0xFF2A5FDF)),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            child: Text(
+                              'reveal full name',
+                              style: context.textTheme.labelLarge
+                                  ?.copyWith(color: context.tokens.staticWhite),
+                            ))
+                      ],
+                    )),
+                  )
+                ]
+              ],
+              if (state.data[ProductMainFeaturesEnum.reveal]?.isValid == true &&
+                  !shouldInvite) ...[
+                Padding(
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'you have ${(state.data[ProductMainFeaturesEnum.reveal]?.count ?? 0)} ${(state.data[ProductMainFeaturesEnum.reveal]?.count ?? 0) > 1 ? 'reveals' : 'reveal'} left',
+                        style: TextStyle(
+                            fontFamily: 'Visby Round CF',
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w400,
+                            height: 0.84.h),
+                      ),
+                      SizedBox(
+                        width: 12.w,
+                      ),
+                      if (state
+                              .data[ProductMainFeaturesEnum.premium]?.isValid !=
+                          true)
+                        Container(
+                          width: 93,
+                          height: 30,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 8),
+                          decoration: ShapeDecoration(
+                            color: Colors.black,
+                            shape: RoundedRectangleBorder(
+                              side: BorderSide(width: 0.40),
+                              borderRadius: BorderRadius.circular(52),
+                            ),
+                          ),
+                          child: GradientText(
+                            'get premium',
+                            gradient: const LinearGradient(
+                                colors: [Color(0xFFF4D35E), Color(0xFFD68814)]),
+                          ),
+                        )
+                    ],
+                  ),
+                )
+              ],
+              if (state.data[ProductMainFeaturesEnum.reveal]?.isValid != true &&
+                  state.data[ProductMainFeaturesEnum.premium]?.isValid !=
+                      true &&
+                  !shouldInvite) ...[
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(
+                        height: 16.h,
+                      ),
+                      Image.asset(
+                        'assets/images/decorative_bar.png',
+                        height: 16.h,
+                      ),
+                      SizedBox(
+                        height: 16.h,
+                      ),
+                      Container(
+                        width: 320.w,
+                        height: 48.h,
+                        padding: const EdgeInsets.only(
+                            top: 6, left: 43, right: 43, bottom: 8),
+                        decoration: ShapeDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment(0.00, -1.00),
+                            end: Alignment(0, 1),
+                            colors: [Color(0xFF222222), Colors.black],
+                          ),
+                          shape: RoundedRectangleBorder(
+                            side: const BorderSide(
+                                width: 1, color: Color(0xFF484848)),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        child: GradientText(
+                          'get premium',
+                          gradient: const LinearGradient(
+                              colors: [Color(0xFFF4D35E), Color(0xFFD68814)]),
+                        ),
+                      ),
+                      SizedBox(
+                        height: 24.h,
+                      )
+                    ],
+                  ),
+                )
+              ],
+              if (shouldInvite) ...[
+                Padding(
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
+                  child: Container(
+                    width: 320.w,
+                    height: 48.h,
+                    padding: const EdgeInsets.only(
+                        top: 6, left: 20, right: 20, bottom: 8),
+                    decoration: ShapeDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment(0.00, -1.00),
+                        end: Alignment(0, 1),
+                        colors: [Color(0xFF427DFF), Color(0xFF2F1EF3)],
+                      ),
+                      shape: RoundedRectangleBorder(
+                        side: const BorderSide(
+                            width: 1, color: Color(0xFF394BF9)),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          'assets/images/iMessage.png',
+                          height: 20.h,
+                          width: 20.w,
+                        ),
+                        SizedBox(
+                          width: 8.w,
+                        ),
+                        Text(
+                          'invite friends to reveal name',
+                          style: context.textTheme.labelLarge
+                              ?.copyWith(color: context.tokens.staticWhite),
+                        )
+                      ],
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  height: 16.h,
+                )
+              ]
+            ],
+          );
+        });
+      });
 }

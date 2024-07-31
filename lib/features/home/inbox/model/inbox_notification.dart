@@ -15,10 +15,12 @@ class InboxNotification with _$InboxNotification {
 
   const factory InboxNotification.activity({
     required int id,
-    required String title,
-    required String subTitle,
-    required String hintText,
-    required Gender hintTextGender,
+    final Map<String, dynamic>? mainTextSettings,
+    final List<Map<String, dynamic>>? notifTitle,
+    required String? title,
+    required String? subTitle,
+    required String? hintText,
+    @JsonKey(fromJson: Gender.fromJson) Gender? hintTextGender,
     required List<int> userIds,
     required List<String> names,
     @Default(false) bool seen,
@@ -30,8 +32,12 @@ class InboxNotification with _$InboxNotification {
 
   const factory InboxNotification.notif({
     required int id,
-    required String title,
-    required String subTitle,
+    final Map<String, dynamic>? mainTextSettings,
+    final List<Map<String, dynamic>>? notifTitle,
+    required String? title,
+    required String? subTitle,
+    required String? hintText,
+    @JsonKey(fromJson: Gender.fromJson) Gender? hintTextGender,
     required List<int> userIds,
     required List<String> names,
     @Default(false) bool seen,

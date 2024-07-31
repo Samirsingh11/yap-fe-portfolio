@@ -16,9 +16,11 @@ class SuggestedUserTile extends StatefulWidget {
     Key? key,
     required this.user,
     required this.isInvite,
+    required this.fromPageId,
   }) : super(key: key);
 
   final SuggestedUser user;
+  final String fromPageId;
   final bool isInvite;
 
   @override
@@ -60,14 +62,20 @@ class _SuggestedUserTileState extends State<SuggestedUserTile> {
             children: [
               _user == null
                   ? const CircularProgressIndicator()
-                  : CustomCachedNetworkImage(
-                      url: null,
-                      name: _user!.name,
-                      initials: _user!.initials,
-                      isCircle: true,
-                      width: 40.w,
-                      height: 40.h,
-                    ),
+                  : _user!.photoBuff != null
+                      ? Image(
+                          image: MemoryImage(_user!.photoBuff!),
+                          width: 40.w,
+                          height: 40.h,
+                        )
+                      : CustomCachedNetworkImage(
+                          url: _user!.profilePic,
+                          name: _user!.name,
+                          initials: _user!.initials,
+                          isCircle: true,
+                          width: 40.w,
+                          height: 40.h,
+                        ),
               SizedBox(width: 12.w),
               Expanded(
                   child: _user == null
@@ -108,6 +116,7 @@ class _SuggestedUserTileState extends State<SuggestedUserTile> {
                 width: 110.w,
                 child: FriendsButton(
                     status: _user!.status,
+                    pageId: widget.fromPageId,
                     id: _user!.id,
                     isInvite: widget.isInvite),
               ),

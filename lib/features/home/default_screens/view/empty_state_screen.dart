@@ -47,7 +47,7 @@ class _EmptyStateScreenState extends State<EmptyStateScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Image.asset(
-            'assets/images/dick_mobile.png',
+            'assets/images/duck_mobile.png',
             width: 127.83.w,
             height: 160.h,
           ),

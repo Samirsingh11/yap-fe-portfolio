@@ -82,6 +82,7 @@ class _DetailedSuggestedUserState extends State<DetailedSuggestedUser> {
                       if (index < paginationModel.results.length) {
                         return SuggestedUserTile(
                           user: paginationModel.results[index],
+                          fromPageId: DetailedSuggestedUser.id,
                           isInvite: false,
                         );
                       } else if (paginationModel.results.hasMore &&

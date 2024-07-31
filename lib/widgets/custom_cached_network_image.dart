@@ -14,6 +14,7 @@ class CustomCachedNetworkImage extends StatefulWidget {
   final String? cacheKey;
   final double? borderRadius;
   final double? width;
+  final bool? notApplyGradientToInitials;
   final double? height;
   final double? padding;
   final double? loaderHeight;
@@ -44,6 +45,7 @@ class CustomCachedNetworkImage extends StatefulWidget {
     this.onError,
     this.cacheKey,
     this.loaderHeight,
+    this.notApplyGradientToInitials,
     this.isCircle = false,
     this.errorIconPadding = 10,
     this.errorSvgPath,
@@ -269,14 +271,19 @@ class _CustomCachedNetworkImageState extends State<CustomCachedNetworkImage> {
         : Container(
             decoration: BoxDecoration(
               shape: widget.isCircle ? BoxShape.circle : BoxShape.rectangle,
-              gradient: const LinearGradient(
-                begin: Alignment(0.00, -1.00),
-                end: Alignment(0, 1),
-                colors: [
-                  Color(0xFFAB59EC),
-                  Color(0xFFDA5F6E),
-                ],
-              ),
+              gradient: widget.notApplyGradientToInitials != true
+                  ? const LinearGradient(
+                      begin: Alignment(0.00, -1.00),
+                      end: Alignment(0, 1),
+                      colors: [
+                        Color(0xFFAB59EC),
+                        Color(0xFFDA5F6E),
+                      ],
+                    )
+                  : null,
+              color: widget.notApplyGradientToInitials == true
+                  ? context.tokens.surfaceSecondaryColor
+                  : null,
             ),
             height: widget.height,
             width: width,
@@ -295,9 +302,14 @@ class _CustomCachedNetworkImageState extends State<CustomCachedNetworkImage> {
                             style: style ??
                                 context.textTheme.kalam?.copyWith(
                                   letterSpacing: 0,
-                                  fontSize: 32,
-                                  color:
-                                      Theme.of(context).colorScheme.onPrimary,
+                                  fontSize:
+                                      widget.notApplyGradientToInitials == true
+                                          ? 48
+                                          : 32,
+                                  color: widget.notApplyGradientToInitials ==
+                                          true
+                                      ? context.tokens.contentPrimaryColor
+                                      : Theme.of(context).colorScheme.onPrimary,
                                 ),
                           ),
               ),

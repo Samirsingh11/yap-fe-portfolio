@@ -7,19 +7,20 @@ import 'package:flutter/services.dart';
 import 'package:yap/utils/constants.dart';
 
 class CustomTextFormatter {
-  const CustomTextFormatter({
-    required this.regex,
-    this.textStyle,
-    this.recognizer,
-    this.shouldOverride = true,
-    this.replacements,
-  });
+  const CustomTextFormatter(
+      {required this.regex,
+      this.textStyle,
+      this.recognizer,
+      this.shouldOverride = true,
+      this.replacements,
+      this.replacementIds});
 
   final RegExp regex;
   final TextStyle? textStyle;
-  final GestureRecognizer Function(String)? recognizer;
+  final GestureRecognizer Function(int)? recognizer;
   final bool shouldOverride;
   final List<String>? replacements;
+  final List<int>? replacementIds;
 }
 
 class EmojiTextFormatter extends CustomTextFormatter {
@@ -104,7 +105,8 @@ class CustomTextWidget extends Text {
                       ? formatter.textStyle
                       : (span.style ?? const TextStyle())
                           .merge(formatter.textStyle),
-                  recognizer: formatter.recognizer?.call(m.group(0)!),
+                  recognizer:
+                      formatter.recognizer?.call(int.parse(m.group(1)!)),
                 ),
               );
               match++;

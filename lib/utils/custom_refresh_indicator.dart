@@ -1,87 +1,112 @@
-import 'package:flutter/material.dart';
+// import 'package:flutter/material.dart';
 
-class CustomRefreshIndicator extends StatefulWidget {
-  final Widget child;
-  final Future<void> Function() onRefresh;
-  final Widget customLoader;
+// class CustomRefreshIndicator extends StatefulWidget {
+//   final Widget child;
+//   final Future<void> Function() onRefresh;
+//   final Widget customLoader;
+//   final double refreshTriggerPullDistance;
+//   final double loaderHeight;
 
-  const CustomRefreshIndicator({
-    required this.child,
-    required this.onRefresh,
-    required this.customLoader,
-    Key? key,
-  }) : super(key: key);
+//   const CustomRefreshIndicator({
+//     required this.child,
+//     required this.onRefresh,
+//     required this.customLoader,
+//     this.refreshTriggerPullDistance = 100.0,
+//     this.loaderHeight = 60.0,
+//     Key? key,
+//   }) : super(key: key);
 
-  @override
-  _CustomRefreshIndicatorState createState() => _CustomRefreshIndicatorState();
-}
+//   @override
+//   _CustomRefreshIndicatorState createState() => _CustomRefreshIndicatorState();
+// }
 
-class _CustomRefreshIndicatorState extends State<CustomRefreshIndicator> {
-  final ScrollController _scrollController = ScrollController();
-  bool _isRefreshing = false;
-  double _pullDistance = 0.0;
+// class _CustomRefreshIndicatorState extends State<CustomRefreshIndicator> {
+//   final ScrollController _scrollController = ScrollController();
+//   bool _isRefreshing = false;
+//   double _pullDistance = 0.0;
 
-  Future<void> _refresh() async {
-    setState(() {
-      _isRefreshing = true;
-    });
+//   @override
+//   void initState() {
+//     super.initState();
+//     _scrollController.addListener(_scrollListener);
+//   }
 
-    await widget.onRefresh();
+//   @override
+//   void dispose() {
+//     _scrollController.removeListener(_scrollListener);
+//     _scrollController.dispose();
+//     super.dispose();
+//   }
 
-    setState(() {
-      _isRefreshing = false;
-      _pullDistance = 0.0; // Reset pull distance after refresh
-    });
-  }
+//   void _scrollListener() {
+//     if (_scrollController.position.pixels == 0 && !_isRefreshing) {
+//       setState(() {});
+//     }
+//   }
 
-  @override
-  Widget build(BuildContext context) {
-    return NotificationListener<ScrollNotification>(
-      onNotification: (scrollNotification) {
-        if (scrollNotification is ScrollStartNotification) {
-          _pullDistance = 0.0;
-        }
+//   Future<void> _refresh() async {
+//     setState(() {
+//       _isRefreshing = true;
+//     });
 
-        if (scrollNotification is ScrollUpdateNotification) {
-          // Only consider pulling down when at the top
-          if (_scrollController.position.pixels <= 0) {
-            _pullDistance -= scrollNotification.scrollDelta ?? 0;
-            if (_pullDistance < -100 && !_isRefreshing) {
-              _refresh();
-            }
-          }
-        }
+//     await widget.onRefresh();
 
-        // Allow overscroll behavior
-        if (scrollNotification is OverscrollNotification) {
-          if (_scrollController.position.pixels <= 0) {
-            _pullDistance -= scrollNotification.overscroll;
-            if (_pullDistance < -100 && !_isRefreshing) {
-              _refresh();
-            }
-          }
-        }
+//     setState(() {
+//       _isRefreshing = false;
+//       _pullDistance = 0.0;
+//     });
+//   }
 
-        return false; // Don't stop the notification from propagating
-      },
-      child: Stack(
-        children: [
-          SingleChildScrollView(
-            controller: _scrollController,
-            physics: AlwaysScrollableScrollPhysics(),
-            child: widget.child,
-          ),
-          if (_isRefreshing)
-            Positioned(
-              top: 16.0,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: widget.customLoader,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
+//   @override
+//   Widget build(BuildContext context) {
+//     return NotificationListener<ScrollNotification>(
+//       onNotification: (scrollNotification) {
+//         if (_scrollController.position.pixels == 0 && !_isRefreshing) {
+//           if (scrollNotification is ScrollUpdateNotification) {
+//             print(scrollNotification.scrollDelta);
+//             setState(() {
+//               _pullDistance -= scrollNotification.scrollDelta ?? 0;
+//             });
+//             if (_pullDistance >= widget.refreshTriggerPullDistance) {
+//               _refresh();
+//             }
+//           }
+
+//           if (scrollNotification is ScrollEndNotification && !_isRefreshing) {
+//             setState(() {
+//               _pullDistance = 0.0;
+//             });
+//           }
+//         }
+//         return false;
+//       },
+//       child: Stack(
+//         children: [
+//           SingleChildScrollView(
+//             controller: _scrollController,
+//             physics: const AlwaysScrollableScrollPhysics(),
+//             child: Column(
+//               children: [
+//                 SizedBox(
+//                     height:
+//                         _isRefreshing ? widget.loaderHeight : _pullDistance),
+//                 widget.child,
+//               ],
+//             ),
+//           ),
+//           if (_pullDistance > 0 || _isRefreshing)
+//             Positioned(
+//               top: 0,
+//               left: 0,
+//               right: 0,
+//               height: _isRefreshing ? widget.loaderHeight : _pullDistance,
+//               child: Container(
+//                 alignment: Alignment.center,
+//                 child: _isRefreshing ? widget.customLoader : const SizedBox(),
+//               ),
+//             ),
+//         ],
+//       ),
+//     );
+//   }
+// }

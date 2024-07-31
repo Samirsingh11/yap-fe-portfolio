@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:yap/features/home/inbox/model/inbox_question_options.dart';
 import 'package:yap/features/home/questions/models/question_option.dart';
+import 'package:yap/features/sign_up/enum/gender.dart';
 import 'package:yap/utils/generics.dart';
 
 part 'inbox_question.freezed.dart';
@@ -13,11 +14,13 @@ class InboxQuestion with _$InboxQuestion {
     required int id,
     required String prompt,
     String? imageUrl,
+    @JsonKey(fromJson: Gender.fromJson) required Gender attempterGender,
     String? emoji,
     String? title,
     required List<InboxQuestionOption> options,
     required int selectedIdx,
     String? hintRevealed,
+    bool? toInvite,
     int? nameRevealed,
     bool? attempterNotActive,
     bool? fromAnon,

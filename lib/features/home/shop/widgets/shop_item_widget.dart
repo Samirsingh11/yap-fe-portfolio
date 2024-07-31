@@ -1,21 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yap/features/auth/bloc/inventory_bloc.dart';
+import 'package:yap/features/home/profile/enums/profile_enum.dart';
+import 'package:yap/features/home/profile/model/product.dart';
 import 'package:yap/features/home/shop/models/shop_item.dart';
+import 'package:yap/features/home/shop/models/shop_screen_product_data_detail.dart';
+import 'package:yap/features/home/shop/models/shop_screen_product_data_page.dart';
 import 'package:yap/features/home/shop/view/send_yap_screen.dart';
+import 'package:yap/features/home/shop/widgets/not_enough_coins.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/widgets/gradient_button.dart';
 
 class ShopItemWidget extends StatelessWidget {
-  const ShopItemWidget({
-    super.key,
-    required this.item,
-  });
+  const ShopItemWidget(
+      {super.key,
+      required this.item,
+      required this.furtherScreensData,
+      required this.premiumProduct});
 
-  final ShopItem item;
+  final Product premiumProduct;
+  final Product item;
+  final ShopScreenProductDataPage? furtherScreensData;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => Navigator.pushNamed(context, SendYapScreen.id),
+      onTap: () => {},
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
@@ -40,16 +50,16 @@ class ShopItemWidget extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Text(
-                      item.title,
+                      item.title!,
                       style: context.textTheme.labelLarge?.copyWith(
                         color: context.tokens.staticWhite,
                       ),
                     ),
                   ),
-                  if (item.subTitle != null) ...{
+                  if (item.desc != null) ...{
                     const SizedBox(height: 4),
                     Text(
-                      item.subTitle!,
+                      item.desc!,
                       style: context.textTheme.labelSmall?.copyWith(
                         color: context.tokens.staticWhite.withOpacity(0.5),
                       ),
@@ -59,15 +69,31 @@ class ShopItemWidget extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            GradientButton.compactAndRounded(
-              text: item.price.toString(),
-              prefixIcon: SizedBox(
-                height: 24,
-                width: 24,
-                child: Image.asset('assets/images/coin.png'),
-              ),
-              onTap: () {},
-            )
+            BlocBuilder<InventoryBloc, InventoryState>(
+                builder: (context, state) {
+              final int coins = ((state as InventoryStateLoaded)
+                      .data[ProductMainFeaturesEnum.coins]
+                      ?.count ??
+                  0);
+              return GradientButton.compactAndRounded(
+                text: item.price.toString(),
+                prefixIcon: SizedBox(
+                  height: 24,
+                  width: 24,
+                  child: Image.asset('assets/images/coin.png'),
+                ),
+                onTap: () {
+                  if (furtherScreensData != null) if (coins >= item.price) {
+                    Navigator.pushNamed(context, SendYapScreen.id, arguments: {
+                      'furtherScreensData': furtherScreensData,
+                      'type': item.productMainCategory.toJson()
+                    });
+                  } else {
+                    // NotEnoughCoinsButtomSheet(context, premiumProduct, () {});
+                  }
+                },
+              );
+            })
           ],
         ),
       ),

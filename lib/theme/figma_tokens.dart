@@ -14,6 +14,7 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
     required this.surfaceSecondaryColor,
     required this.surfaceTertiaryColor,
     required this.neutral700,
+    required this.neutral400,
     required this.borderPrimary,
     required this.borderSecondary,
     required this.shimmerBaseColor,
@@ -44,6 +45,7 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
 
   // neutral
   final Color neutral700;
+  final Color neutral400;
 
   // border
   final Color borderPrimary;
@@ -70,6 +72,7 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
         surfaceSecondaryColor: Color(0xFFF7F7F7),
         surfaceTertiaryColor: Color(0xFFDDDDDD),
         neutral700: Color(0xFF404040),
+        neutral400: Color(0xFFACACAC),
         borderPrimary: Color(0xFFF7F7F7),
         borderSecondary: Color(0xFFEDEDED),
         shimmerBaseColor: Color(0xFFF4F4F4),
@@ -81,6 +84,10 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
   factory FigmaTokens._darkTheme() => const FigmaTokens._(
         contentPrimaryColor: Color(0xFFFFFFFF), // updated
         contentPrimaryInvertedColor: Color(0xFFFFFFFF),
+        contentDangerColor: Color(0xFFDC2626),
+        borderSecondary: Color(0xFFEDEDED),
+        neutral700: Color(0xFF404040),
+        neutral400: Color(0xFFACACAC),
         contentTertiaryColor: Color(0xFF9B9B9B), // updated
         contentAccentColor: Color(0xFF394BF9),
         contentDisabledColor: Color(0xFFDDDDDD),
@@ -110,6 +117,7 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
     Color? surfaceSecondaryColor,
     Color? surfaceTertiaryColor,
     Color? neutral700,
+    Color? neutral400,
     Color? borderPrimary,
     Color? borderSecondary,
     Color? shimmerBaseColor,
@@ -133,6 +141,7 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
           surfaceSecondaryColor ?? this.surfaceSecondaryColor,
       surfaceTertiaryColor: surfaceTertiaryColor ?? this.surfaceTertiaryColor,
       neutral700: neutral700 ?? this.neutral700,
+      neutral400: neutral400 ?? this.neutral400,
       borderPrimary: borderPrimary ?? this.borderPrimary,
       borderSecondary: borderSecondary ?? this.borderSecondary,
       shimmerBaseColor: shimmerBaseColor ?? this.shimmerBaseColor,
@@ -209,6 +218,11 @@ class FigmaTokens extends ThemeExtension<FigmaTokens> {
       neutral700: Color.lerp(
         neutral700,
         other.neutral700,
+        t,
+      )!,
+      neutral400: Color.lerp(
+        neutral400,
+        other.neutral400,
         t,
       )!,
       borderPrimary: Color.lerp(

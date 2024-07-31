@@ -7,6 +7,7 @@ import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/sign_up/enum/gender.dart';
 import 'package:yap/services/s3_upload_handler.dart';
 import 'package:yap/utils/base_repository.dart';
+import 'package:yap/utils/custom_bloc_observer.dart';
 
 class SignUpRepository with BaseRepository {
   SignUpRepository._internal();
@@ -57,6 +58,7 @@ class SignUpRepository with BaseRepository {
       final res = await dio.post(baseUrl, data: data, options: options);
       return User.fromJson(res.data['user']);
     } catch (e) {
+      handleError(e, showSnackBar: true);
       rethrow;
     }
   }

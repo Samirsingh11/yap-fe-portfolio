@@ -4,7 +4,6 @@ import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
 import 'package:yap/features/home/inbox/inbox_repository.dart';
 import 'package:yap/features/home/profile/bloc/all_drips_bloc.dart';
-import 'package:yap/features/home/profile/bloc/other_user_bloc.dart';
 import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
 import 'package:yap/features/home/profile/bloc/profile_recommendations_bloc.dart';
 import 'package:yap/features/home/profile/profile_repository.dart';
@@ -38,7 +37,6 @@ class BlocCache {
     ProductDetailsBloc: () => ProductDetailsBloc(ProductRepository.instance),
     RelationsBloc: () => RelationsBloc(),
     QuestionsBloc: () => QuestionsBloc(QuestionsRepository.instance),
-    OtherUserBloc: () => OtherUserBloc(FriendsRepository.instance),
     AllDripsBloc: () => AllDripsBloc(ProfileRepositoryImpl.instance),
     InboxActivityBloc: () =>
         InboxActivityBloc(FakeInboxRepositoryImpl.instance),

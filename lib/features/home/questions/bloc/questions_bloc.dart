@@ -12,6 +12,7 @@ class QuestionsBloc extends Bloc<QuestionsEvent, QuestionsState> {
 
   QuestionsBloc(this._repo) : super(const QuestionsInitialState()) {
     on<QuestionsInitial>(_questionInitialize);
+    on<QuestionsCompleted>(_questionCompleted);
   }
 
   void _questionInitialize(
@@ -32,5 +33,10 @@ class QuestionsBloc extends Bloc<QuestionsEvent, QuestionsState> {
 
       emit(const QuestionFailed());
     }
+  }
+
+  void _questionCompleted(
+      QuestionsCompleted event, Emitter<QuestionsState> emit) {
+    emit(QuestionsLoaded(nextPollIn: event.nextPollTime, questions: []));
   }
 }

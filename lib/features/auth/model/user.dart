@@ -22,6 +22,7 @@ class User with _$User {
     int? firstNameChangeCount,
     int? gradeChangeCount,
     int? instiChangeCount,
+    int? inviteCount,
     int? genderChangeCount,
     int? lastNameChangeCount,
     String? profilePic,

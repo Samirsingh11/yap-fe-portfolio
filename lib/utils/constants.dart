@@ -23,7 +23,7 @@ class Constants {
   static const aboutUsLink = 'https://portfolio.example.invalid';
 
   // ignore: unused_field
-  static const _devApiBaseUrl = 'http://localhost:3000';
+  static const _devApiBaseUrl = 'https://12jq6gg7-3000.inc1.devtunnels.ms/';
 
   // ignore: unused_field
   static const _productionApiBaseUrl = 'https://portfolio.example.invalid/';
@@ -31,9 +31,9 @@ class Constants {
 
   static const isDevApp = apiBaseUrl == _devApiBaseUrl;
 
-  static const defaultDioConnectTimeout = Duration(seconds: 5);
-  static const defaultDioSendTimeout = Duration(seconds: 10);
-  static const defaultDioReceiveTimeout = Duration(seconds: 30);
+  static const defaultDioConnectTimeout = Duration(seconds: 500);
+  static const defaultDioSendTimeout = Duration(seconds: 100);
+  static const defaultDioReceiveTimeout = Duration(seconds: 300);
 
   static const apiHealthCheckPath = '/app/health';
   static const appInstallPath = '/constants/update_count';
@@ -55,9 +55,11 @@ class Constants {
   static late Duration serverTimestampAndDeviceTimeDifference = Duration.zero;
   static late List<String> tlds = [];
 
-  static int firstNameChangeCount = 2;
-  static int lastNameChangeCount = 2;
-  static int genderChangeCount = 2;
-  static int gradeChangeCount = 5;
-  static int instiChangeCount = 2;
+  static late int firstNameChangeCount = 2;
+  static late int lastNameChangeCount = 2;
+  static late int genderChangeCount = 2;
+  static late int gradeChangeCount = 5;
+  static late int instiChangeCount = 2;
+
+  static late int totalContactsInvite = 3;
 }

@@ -1,0 +1,179 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:yap/features/home/invite/models/invite_screen.dart';
+import 'package:yap/services/contacts_service.dart';
+import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/globals.dart';
+import 'package:yap/widgets/custom_cached_network_image.dart';
+import 'package:yap/widgets/custom_svg_icon.dart';
+import 'package:yap/widgets/gradient_button.dart';
+import 'package:yap/widgets/gradient_text.dart';
+
+class InviteScreenFinal extends StatefulWidget {
+  InviteScreenFinal(
+      {super.key,
+      required this.alreadyInvited,
+      required this.inviteScreenDataPage});
+
+  static const id = 'InviteScreenFinal';
+
+  final List<YapContact> alreadyInvited;
+  final InviteScreenData inviteScreenDataPage;
+
+  @override
+  State<InviteScreenFinal> createState() => _InviteScreenFinalState();
+}
+
+class _InviteScreenFinalState extends State<InviteScreenFinal> {
+  @override
+  void dispose() {
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle(
+        statusBarColor: Theme.of(Globals.context).tokens.staticWhite,
+        statusBarIconBrightness: Brightness.dark,
+        systemNavigationBarColor: Theme.of(Globals.context).tokens.staticWhite,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      ),
+    );
+
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+        backgroundColor: context.tokens.staticBlack,
+        appBar: AppBar(
+          systemOverlayStyle: SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarBrightness: Brightness.dark,
+            statusBarIconBrightness: Brightness.light,
+            systemNavigationBarColor: context.tokens.staticBlack,
+            systemNavigationBarIconBrightness: Brightness.light,
+          ),
+          centerTitle: false,
+          title: Text(
+            widget.inviteScreenDataPage.pageTitle,
+            style: context.textTheme.labelXLarge?.copyWith(
+              color: context.tokens.staticWhite,
+            ),
+          ),
+          leading: BackButton(color: context.tokens.staticWhite),
+          shape: const UnderlineInputBorder(
+            borderSide: BorderSide(width: 1, color: Color(0xFF333333)),
+          ),
+          titleSpacing: 0,
+        ),
+        body: Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Padding(
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 20.w, vertical: 28.h),
+                  child: Column(
+                    children: [
+                      GradientText(
+                        widget.inviteScreenDataPage.title1FinalPage,
+                        style: GoogleFonts.instrumentSerif().copyWith(
+                            fontSize: 36.sp,
+                            fontWeight: FontWeight.w400,
+                            letterSpacing: -0.50,
+                            height: 1.h),
+                        alignCenter: true,
+                        gradient: const LinearGradient(
+                          colors: [
+                            Color(0xFFF4D35E),
+                            Color(0xFFFF7B07),
+                          ],
+                        ),
+                      ),
+                      if (widget.inviteScreenDataPage.title2FinalPage != null)
+                        GradientText(
+                          widget.inviteScreenDataPage.title2FinalPage!,
+                          style: GoogleFonts.instrumentSerif().copyWith(
+                            fontSize: 36.sp,
+                            fontStyle: FontStyle.italic,
+                            fontWeight: FontWeight.w400,
+                            letterSpacing: -0.50,
+                          ),
+                          alignCenter: true,
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFFFF7B07), Color(0xFFF4D35E)],
+                          ),
+                        ),
+                    ],
+                  )),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.w),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: List.generate(
+                      widget.inviteScreenDataPage.totalInvites,
+                      (index) => Row(
+                            children: [
+                              Column(
+                                children: [
+                                  if (index < widget.alreadyInvited.length) ...[
+                                    if (widget.alreadyInvited[index].photo !=
+                                        null)
+                                      Image(
+                                        image: MemoryImage(widget
+                                            .alreadyInvited[index].photo!),
+                                        height: 76,
+                                        width: 76,
+                                      )
+                                    else
+                                      CustomCachedNetworkImage(
+                                        url: null,
+                                        name: widget
+                                            .alreadyInvited[index].displayName,
+                                        isCircle: true,
+                                        padding: 2,
+                                      )
+                                  ] else ...[
+                                    const CustomSvgIcon(
+                                      'assets/icons/invite_friends.svg',
+                                      height: 76,
+                                      width: 76,
+                                    )
+                                  ],
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    index < widget.alreadyInvited.length
+                                        ? widget
+                                            .alreadyInvited[index].displayName
+                                        : 'no friends\ninvited yet',
+                                    style: context.textTheme.paragraphSmall
+                                        ?.copyWith(
+                                      color: const Color(0xFFD4D4D4),
+                                    ),
+                                  )
+                                ],
+                              ),
+                              SizedBox(
+                                width: 24.w,
+                              )
+                            ],
+                          )),
+                ),
+              )
+            ],
+          ),
+        ),
+        bottomNavigationBar: Padding(
+          padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 20.w),
+          child: GradientButton.compactAndRounded(
+            text: widget.inviteScreenDataPage.finalPageBtnTxt,
+            onTap: () {
+              Navigator.pop(context);
+            },
+            size: Size(320.w, 48.h),
+            defRadius: 8,
+            applyGradient: true,
+          ),
+        ));
+  }
+}

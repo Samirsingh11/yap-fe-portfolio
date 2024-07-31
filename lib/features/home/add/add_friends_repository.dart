@@ -32,7 +32,7 @@ class AddFriendsRepository with BaseRepository {
     List<String> inviteNumbers = [];
 
     (res.data as Map<String, dynamic>).forEach((key, value) {
-      if (value['page_type'] == 3) {
+      if (value['type'] == 'invite') {
         final results = value['results'];
         if (results != null && results is List) {
           results.map((e) {
@@ -50,7 +50,7 @@ class AddFriendsRepository with BaseRepository {
     }
 
     (res.data as Map<String, dynamic>).forEach((key, value) {
-      if (value['page_type'] == 3) {
+      if (value['type'] == 'invite') {
         if (value['results'] != null) {
           value['results'].removeWhere((e) {
             String phoneNumber =

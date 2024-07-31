@@ -24,7 +24,7 @@ class ProductDetailsBloc
       products = await _repo.fetchProducts();
       emit(ProductDetailsStateLoaded(products: products));
     } catch (e, s) {
-      handleError(e, stackTrace: s, showSnackBar: false);
+      handleError(e, stackTrace: s, showSnackBar: true);
       emit(ProductDetailsStateFailed());
     }
   }

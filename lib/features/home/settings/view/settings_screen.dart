@@ -145,7 +145,7 @@ class SettingsScreen extends StatelessWidget {
               onTap: () {
             launchUrl(
               Uri.parse(Constants.faqLink),
-              mode: LaunchMode.externalApplication,
+              mode: LaunchMode.inAppBrowserView,
             );
           }),
           _buildTile(
@@ -156,7 +156,7 @@ class SettingsScreen extends StatelessWidget {
               try {
                 launchUrl(
                   Uri.parse(Constants.helpAndSupportLink),
-                  mode: LaunchMode.externalApplication,
+                  mode: LaunchMode.inAppBrowserView,
                 );
                 await Clipboard.setData(ClipboardData(text: 'team@portfolio.example.invalid'));
               } catch (e) {}
@@ -169,7 +169,7 @@ class SettingsScreen extends StatelessWidget {
             onTap: () {
               launchUrl(
                 Uri.parse(Constants.tncLink),
-                mode: LaunchMode.externalApplication,
+                mode: LaunchMode.inAppBrowserView,
               );
             },
           ),
@@ -180,7 +180,7 @@ class SettingsScreen extends StatelessWidget {
             onTap: () {
               launchUrl(
                 Uri.parse(Constants.privacyPolicyLink),
-                mode: LaunchMode.externalApplication,
+                mode: LaunchMode.inAppBrowserView,
               );
             },
           ),
@@ -191,7 +191,7 @@ class SettingsScreen extends StatelessWidget {
             onTap: () {
               launchUrl(
                 Uri.parse(Constants.aboutUsLink),
-                mode: LaunchMode.externalApplication,
+                mode: LaunchMode.inAppBrowserView,
               );
             },
           ),
@@ -200,9 +200,6 @@ class SettingsScreen extends StatelessWidget {
             thickness: 4,
             height: 0,
             color: context.theme.dividerTheme.color,
-          ),
-          Expanded(
-            child: const SizedBox(),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),

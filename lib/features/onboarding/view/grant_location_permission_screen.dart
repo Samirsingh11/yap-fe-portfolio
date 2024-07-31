@@ -5,6 +5,7 @@ import 'package:flutter_fgbg/flutter_fgbg.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart'
     as PermissionHandler;
+import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/services/location_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/generics.dart';
@@ -92,7 +93,8 @@ class _GrantLocationPermissionScreenState
           openAppSettingsIfRequired: true);
 
       if (handledPermission) {
-        await initializeFcmToken();
+        final token = await initializeFcmToken();
+        await AuthRepository.instance.updateFcmToken(fcmToken: token);
       }
 
       await LocationService.updateCurrentLocation(

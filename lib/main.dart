@@ -1,4 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_notifications_handler/firebase_notifications_handler.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,8 +9,9 @@ import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/home/add/bloc/users_bloc.dart';
-import 'package:yap/features/home/profile/bloc/other_user_bloc.dart';
+import 'package:yap/features/home/profile/bloc/all_drips_bloc.dart';
 import 'package:yap/features/home/profile/bloc/other_user_map_bloc.dart';
+import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
 import 'package:yap/features/home/profile/profile_repository.dart';
 import 'package:yap/features/home/view/bloc/home_screen_bloc.dart';
 import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
@@ -27,6 +30,71 @@ import 'package:yap/utils/route_generator.dart';
 import 'package:yap/widgets/bottom_sheet/bloc/bottom_sheet_bloc.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await setupFlutterNotifications();
+  showFlutterNotification(message);
+}
+
+late AndroidNotificationChannel channel;
+bool isFlutterLocalNotificationsInitialized = false;
+
+Future<void> setupFlutterNotifications() async {
+  if (isFlutterLocalNotificationsInitialized) {
+    return;
+  }
+  channel = const AndroidNotificationChannel(
+    'high_importance_channel', // id
+    'High Importance Notifications', // title
+    description:
+        'This channel is used for important notifications.', // description
+    importance: Importance.high,
+  );
+
+  final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+
+  /// Create an Android Notification Channel.
+  ///
+  /// We use this channel in the `AndroidManifest.xml` file to override the
+  /// default FCM channel to enable heads up notifications.
+  await flutterLocalNotificationsPlugin
+      .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>()
+      ?.createNotificationChannel(channel);
+
+  /// Update the iOS foreground notification presentation options to allow
+  /// heads up notifications.
+  await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
+    alert: true,
+    badge: true,
+    sound: true,
+  );
+  isFlutterLocalNotificationsInitialized = true;
+}
+
+void showFlutterNotification(RemoteMessage message) {
+  RemoteNotification? notification = message.notification;
+  AndroidNotification? android = message.notification?.android;
+  if (notification != null && android != null && !kIsWeb) {
+    FlutterLocalNotificationsPlugin().show(
+      notification.hashCode,
+      notification.title,
+      notification.body,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          channel.id,
+          channel.name,
+          channelDescription: channel.description,
+          // TODO add a proper drawable resource to android, for now using
+          //      one that already exists in example app.
+          icon: 'launch_background',
+        ),
+      ),
+    );
+  }
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -43,6 +111,11 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
+  if (!kIsWeb) {
+    await setupFlutterNotifications();
+  }
 
   runApp(const _MainApp());
 }
@@ -89,22 +162,25 @@ class _MainAppState extends State<_MainApp> {
                 create: (_) => UsersBloc(),
               ),
               BlocProvider(
-                create: (_) => OtherUserMapBloc(),
-              ),
-              BlocProvider(
-                create: (_) => OtherUserBloc(FriendsRepository.instance),
+                create: (_) => OtherUserMapBloc(FriendsRepository.instance),
               ),
               BlocProvider(
                 create: (_) => HomeScreenBloc(),
               ),
               BlocProvider(
                 create: (_) => InventoryBloc(ProductRepository.instance),
-              )
+              ),
+              BlocProvider(
+                  create: (_) =>
+                      ProductDetailsBloc(ProductRepository.instance)),
+              BlocProvider(
+                  create: (_) => AllDripsBloc(ProfileRepositoryImpl.instance))
             ],
             child: ScreenUtilInit(
               designSize: const Size(360, 800),
               minTextAdapt: true,
               splitScreenMode: true,
+              ensureScreenSize: true,
               // fontSizeResolver: (fontSize, instance) {
               //   final scaleWidth = instance.scaleWidth.clamp(1, 1.3);
               //   return (fontSize * scaleWidth).round().toDouble();

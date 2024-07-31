@@ -98,6 +98,7 @@ class _DetailedAddFriendsScreen extends State<DetailedAddFriendsScreen> {
               }
               return SuggestedUserTile(
                 user: widget.response.results[index],
+                fromPageId: DetailedAddFriendsScreen.id,
                 isInvite: false,
               );
             },

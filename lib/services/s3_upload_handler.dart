@@ -31,10 +31,10 @@ class S3UploadHandler with BaseRepository {
   String _getSignedUrlCallPath(S3UploaderType type) {
     switch (type) {
       case S3UploaderType.general:
-        return '/img_handler/profile_pic';
+        return '/img_handler/up';
       default:
         final suffix = convertCamelCaseToSnakeCase(type.name);
-        return '/img_handler/profile_pic_$suffix';
+        return '/img_handler/up_$suffix';
     }
   }
 
@@ -45,10 +45,10 @@ class S3UploadHandler with BaseRepository {
   }) async {
     final path = _getSignedUrlCallPath(type);
 
-    final res = await dio.get(
+    final res = await dio.post(
       path,
       options: CustomDioOptions(showErrorSnackBar: showErrorSnackBar),
-      queryParameters: {'type': fileType},
+      data: {'type': fileType},
     );
 
     return res.data;

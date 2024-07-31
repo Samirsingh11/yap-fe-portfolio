@@ -1,22 +1,32 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/auth/bloc/inventory_bloc.dart';
+import 'package:yap/features/auth/model/inventory.dart';
+import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/home/default_screens/view/empty_state_screen.dart';
+import 'package:yap/features/home/invite/invite_screen.dart';
+import 'package:yap/features/home/profile/enums/profile_enum.dart';
 import 'package:yap/features/home/questions/bloc/questions_bloc.dart';
 import 'package:yap/features/home/questions/models/question.dart';
 import 'package:yap/features/home/questions/models/question_more_options.dart';
 import 'package:yap/features/home/questions/models/question_option.dart';
 import 'package:yap/features/home/questions/questions_repository.dart';
+import 'package:yap/features/home/questions/widget/coins_earned_page.dart';
 import 'package:yap/features/home/view/bloc/home_screen_bloc.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/constants.dart';
 import 'package:yap/widgets/centered_tab_bar.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
 import 'package:yap/widgets/gradient_button.dart';
+import 'package:yap/widgets/loading_overlay.dart';
 
 class QuestionsScreen extends StatefulWidget {
   const QuestionsScreen({super.key});
@@ -33,9 +43,47 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
     if (mounted) super.setState(fn);
   }
 
+  Timer? _timer;
+
+  final ValueNotifier<Duration> _timeLeftNotifier =
+      ValueNotifier<Duration>(Duration.zero);
+
+  void _onAllQuestionAttempted(DateTime timeUntilUnlock) {
+    Duration timeLeft = timeUntilUnlock.difference(DateTime.now());
+    _timeLeftNotifier.value =
+        timeLeft > Duration.zero ? timeLeft : Duration.zero;
+
+    _timer = Timer.periodic(
+      const Duration(seconds: 1),
+      (timer) {
+        if (_timeLeftNotifier.value.inSeconds > 0) {
+          _timeLeftNotifier.value =
+              _timeLeftNotifier.value - const Duration(seconds: 1);
+        } else {
+          BlocProvider.of<QuestionsBloc>(context).add(QuestionsInitial());
+          timer.cancel();
+          _timer = null;
+        }
+      },
+    );
+  }
+
+  String _formatDuration(Duration duration) {
+    String twoDigits(int n) => n.toString().padLeft(2, '0');
+    final hours = twoDigits(duration.inHours.remainder(60));
+    final minutes = twoDigits(duration.inMinutes.remainder(60));
+    final seconds = twoDigits(duration.inSeconds.remainder(60));
+    if (duration.inHours.remainder(60) > 0) {
+      return "$hours:$minutes:${seconds}s";
+    }
+    return "$minutes:${seconds}s";
+  }
+
+  int _coinsEarned = 24;
   bool _isLoading = false;
+  bool _questionLoading = false;
+  int? _nextPollTime = null;
   bool _isFailed = false;
-  bool _showNextPollInCounter = false;
   int? selectedOpt;
   bool attempted = false;
   bool _showCoinsEarnedScreen = false;
@@ -53,24 +101,40 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
       {int? optionId,
       required int activityId,
       bool callNextQuestion = false}) async {
-    await QuestionsRepository.instance
-        .attemptOption(activityId: activityId, optionId: optionId);
+    if (attempted) {
+      return;
+    }
 
-    if (mounted) {
-      setState(() {
-        selectedOpt = optionId;
-        attempted = true;
-      });
-      if (callNextQuestion) {
-        _nextQuestion();
+    setState(() {
+      _questionLoading = true;
+    });
+
+    try {
+      final Map<String, int?> data = await QuestionsRepository.instance
+          .attemptOption(activityId: activityId, optionId: optionId);
+
+      if (mounted) {
+        setState(() {
+          selectedOpt = optionId;
+          attempted = true;
+          _questionLoading = false;
+          _nextPollTime = data['next_poll_in'];
+          _coinsEarned = data['coins'] ?? 24;
+        });
+        if (callNextQuestion) {
+          _nextQuestion();
+        }
       }
+    } catch (e) {
+      setState(() {
+        _questionLoading = false;
+      });
     }
   }
 
   void _closeCoinsEarned(bool open) {
     setState(() {
       _showCoinsEarnedScreen = open;
-      _showNextPollInCounter = true;
       question = [];
       _isLoading = false;
       _isFailed = false;
@@ -80,34 +144,60 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
   void _shuffleOptions({
     required int activityId,
   }) async {
-    final QuestionMoreOptions newOptions =
-        await QuestionsRepository.instance.moreOptions(activityId: activityId);
+    try {
+      setState(() {
+        _questionLoading = true;
+      });
+      final QuestionMoreOptions newOptions = await QuestionsRepository.instance
+          .moreOptions(activityId: activityId);
 
-    final index = question.indexWhere((r) => r.id == activityId);
-    if (index != -1) {
-      question = [...question];
-      final updatedQuestion = question[index].copyWith(
-        options: newOptions.options,
-        setNumber: newOptions.setNo,
-      );
-      question[index] = updatedQuestion;
+      final index = question.indexWhere((r) => r.id == activityId);
+      if (index != -1) {
+        question = [...question];
+        final updatedQuestion = question[index].copyWith(
+          options: newOptions.options,
+          setNumber: newOptions.setNo,
+        );
+        question[index] = updatedQuestion;
+      }
+
+      setState(() {
+        _questionLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _questionLoading = false;
+      });
     }
-
-    setState(() {});
   }
 
   void _nextQuestion() async {
     if (attempted) {
       final nextPage = _contentPageController.page!.round() + 1;
 
-      if (nextPage == totalQuestions) {
+      if (((totalQuestions - question.length) + nextPage) == totalQuestions) {
         BlocProvider.of<HomeScreenBloc>(context)
-            .add(HomeScreenQuestionAttemptedEvent(attempted: false));
+            .add(HomeScreenQuestionAttemptedEvent(attempted: true));
         setState(() {
-          _showCoinsEarnedScreen = true;
           _isLoading = false;
           _isFailed = false;
         });
+
+        BlocProvider.of<InventoryBloc>(context).add(InventoryEventUpdate(
+            data: <ProductMainFeaturesEnum, Inventory>{
+              ProductMainFeaturesEnum.coins:
+                  Inventory(count: _coinsEarned, expiry: null)
+            }));
+
+        if (_nextPollTime != null) {
+          BlocProvider.of<QuestionsBloc>(context)
+              .add(QuestionsCompleted(nextPollTime: _nextPollTime!));
+        } else {
+          BlocProvider.of<QuestionsBloc>(context).add(QuestionsInitial());
+        }
+
+        Navigator.pushNamed(context, CoinsEarnedPage.id,
+            arguments: {'coins': _coinsEarned});
 
         return;
       }
@@ -136,6 +226,7 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
 
   @override
   void dispose() {
+    _timeLeftNotifier.dispose();
     _contentPageController.dispose();
     super.dispose();
   }
@@ -149,10 +240,13 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
               BlocProvider.of<HomeScreenBloc>(context)
                   .add(HomeScreenQuestionAttemptedEvent(attempted: true));
               setState(() {
-                _showNextPollInCounter = true;
+                question = [];
                 _isLoading = false;
                 _isFailed = false;
               });
+              _onAllQuestionAttempted(
+                  DateTime.fromMillisecondsSinceEpoch(state.nextPollIn!)
+                      .add(Duration(minutes: 2)));
             } else if (state.questions != null && state.questions!.isNotEmpty) {
               BlocProvider.of<HomeScreenBloc>(context)
                   .add(HomeScreenQuestionAttemptedEvent(attempted: false));
@@ -160,7 +254,6 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
                 question = state.questions!;
                 _isLoading = false;
                 _isFailed = false;
-                _showNextPollInCounter = false;
               });
             }
           } else if (state is QuestionFailed) {
@@ -169,7 +262,6 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
             setState(() {
               _isFailed = true;
               _isLoading = false;
-              _showNextPollInCounter = false;
             });
           } else if (state is QuestionLoading) {
             BlocProvider.of<HomeScreenBloc>(context)
@@ -177,7 +269,6 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
             setState(() {
               _isFailed = false;
               _isLoading = true;
-              _showNextPollInCounter = false;
             });
           }
         },
@@ -191,90 +282,111 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
                     ? _CoinsEarned(
                         closeCoinsEarned: _closeCoinsEarned, coins: 24)
                     : question.isEmpty
-                        ? _QuestionAllAttempted()
-                        : Scaffold(
-                            backgroundColor: Colors.transparent,
-                            body: PageView.builder(
-                              controller: _contentPageController,
-                              physics: const NeverScrollableScrollPhysics(),
-                              scrollDirection: Axis.vertical,
-                              itemBuilder: (context, index) => _QuestionView(
-                                  question: question[index],
-                                  switchDuration: _switchDuration,
-                                  curve: _curve,
-                                  currQuestionNumber: index +
-                                      1 +
-                                      (totalQuestions - question.length),
-                                  totalQuestionsCount: totalQuestions,
-                                  nextQuestion: _nextQuestion,
-                                  questionAttempted: questionAttempt,
-                                  shuffleOptions: _shuffleOptions,
-                                  selectedOpt: selectedOpt,
-                                  isLastQuestion: (index +
-                                          1 +
-                                          (totalQuestions - question.length)) ==
-                                      totalQuestions),
-                              itemCount: totalQuestions,
-                            ),
-                          ));
+                        ? _questionAllAttempted(context)
+                        : LoadingOverlay(
+                            isLoading: _questionLoading,
+                            child: Scaffold(
+                              backgroundColor: Colors.transparent,
+                              body: PageView.builder(
+                                controller: _contentPageController,
+                                physics: const NeverScrollableScrollPhysics(),
+                                scrollDirection: Axis.vertical,
+                                itemBuilder: (context, index) => _QuestionView(
+                                    question: question[index],
+                                    switchDuration: _switchDuration,
+                                    curve: _curve,
+                                    currQuestionNumber: index +
+                                        1 +
+                                        (totalQuestions - question.length),
+                                    totalQuestionsCount: totalQuestions,
+                                    nextQuestion: _nextQuestion,
+                                    questionAttempted: questionAttempt,
+                                    shuffleOptions: _shuffleOptions,
+                                    selectedOpt: selectedOpt,
+                                    isLastQuestion: (index +
+                                            1 +
+                                            (totalQuestions -
+                                                question.length)) ==
+                                        totalQuestions),
+                                itemCount: totalQuestions,
+                              ),
+                            )));
   }
-}
 
-class _QuestionAllAttempted extends StatelessWidget {
-  const _QuestionAllAttempted();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-        body: Center(
-      child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Image.asset(
-                'assets/images/questions_lock.png',
-                height: 120.h,
-                width: 120.w,
-              ),
-              SizedBox(
-                height: 16.h,
-              ),
-              Text(
-                'play again!',
-                style: context.textTheme.headlineLarge
-                    ?.copyWith(color: context.tokens.contentPrimaryColor),
-              ),
-              SizedBox(height: 16.h),
-              Text('new poll starts in 59:43s',
-                  style: context.textTheme.labelLarge
-                      ?.copyWith(color: context.tokens.contentTertiaryColor)),
-              SizedBox(
-                height: 32.h,
-              ),
-              Image.asset(
-                'assets/images/decorative_bar.png',
-                width: 264.w,
-                height: 16.h,
-              ),
-              SizedBox(
-                height: 32.h,
-              ),
-              GradientButton.compactAndRounded(
-                  text: 'invite friends',
-                  prefixIcon: Image.asset(
-                    'assets/images/iMessage.png',
-                    height: 20.h,
-                    width: 20.w,
-                  ),
-                  size: Size(320.w, 48.h),
-                  defRadius: 8,
-                  edgeInsets: EdgeInsets.symmetric(horizontal: 20.w)
-                      .copyWith(top: 2.h, bottom: 8.h),
-                  onTap: () {})
-            ],
-          )),
-    ));
+  Widget _questionAllAttempted(BuildContext context) {
+    return ValueListenableBuilder(
+        valueListenable: _timeLeftNotifier,
+        builder: (context, value, child) => value == null
+            ? const SizedBox.shrink()
+            : Scaffold(
+                body: Center(
+                child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20.w),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          'assets/images/questions_lock.png',
+                          height: 120.h,
+                          width: 120.w,
+                        ),
+                        SizedBox(
+                          height: 16.h,
+                        ),
+                        Text(
+                          'play again!',
+                          style: context.textTheme.headlineLarge?.copyWith(
+                              color: context.tokens.contentPrimaryColor),
+                        ),
+                        SizedBox(height: 16.h),
+                        Text('new poll starts in ${_formatDuration(value)}',
+                            style: context.textTheme.labelLarge?.copyWith(
+                                color: context.tokens.contentTertiaryColor)),
+                        SizedBox(
+                          height: 32.h,
+                        ),
+                        BlocBuilder<AuthBloc, AuthState>(
+                            builder: (context, state) {
+                          if (state is! AuthAuthenticated) {
+                            return SizedBox.shrink();
+                          }
+                          final User user = state.user;
+                          if ((user.inviteCount ?? 0) >=
+                              Constants.totalContactsInvite) {
+                            return SizedBox.shrink();
+                          }
+                          return Column(
+                            children: [
+                              Image.asset(
+                                'assets/images/decorative_bar.png',
+                                width: 264.w,
+                                height: 16.h,
+                              ),
+                              SizedBox(
+                                height: 32.h,
+                              ),
+                              GradientButton.compactAndRounded(
+                                  text: 'invite friends',
+                                  prefixIcon: Image.asset(
+                                    'assets/images/iMessage.png',
+                                    height: 20.h,
+                                    width: 20.w,
+                                  ),
+                                  size: Size(320.w, 48.h),
+                                  defRadius: 8,
+                                  edgeInsets:
+                                      EdgeInsets.symmetric(horizontal: 20.w)
+                                          .copyWith(top: 2.h, bottom: 8.h),
+                                  onTap: () {
+                                    Navigator.pushNamed(
+                                        context, InviteScreen.id);
+                                  })
+                            ],
+                          );
+                        }),
+                      ],
+                    )),
+              )));
   }
 }
 
@@ -432,8 +544,8 @@ class _QuestionView extends StatelessWidget {
                 CustomCachedNetworkImage(
                   url: question.imgUrl,
                   isCircle: false,
-                  width: 120.w,
-                  height: 120.h,
+                  width: 120,
+                  height: 120,
                 ),
                 SizedBox(height: 32.h),
                 SizedBox(

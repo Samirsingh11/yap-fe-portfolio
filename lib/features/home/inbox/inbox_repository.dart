@@ -118,18 +118,22 @@ class FakeInboxRepositoryImpl extends InboxRepository with BaseRepository {
       options: CustomDioOptions(showErrorSnackBar: true),
     );
 
-    final resultData = response.data['results']
-        .map((e) => InboxNotification.fromJson(e))
-        .toList()
-        .cast<InboxNotification>();
+    try {
+      final resultData = response.data['results']
+          .map((e) => InboxNotification.fromJson(e))
+          .toList()
+          .cast<InboxNotification>();
 
-    return PaginationModel<InboxNotification>(
-      data: resultData,
-      idGetter: (e) => e.id,
-      itemsPerPage: response.data['total_results'] as int,
-      paginationKeyGetter: (e) => e.id,
-      hasMoreOverride: false,
-    );
+      return PaginationModel<InboxNotification>(
+        data: resultData,
+        idGetter: (e) => e.id,
+        itemsPerPage: response.data['total_results'] as int,
+        paginationKeyGetter: (e) => e.id,
+        hasMoreOverride: false,
+      );
+    } catch (e) {
+      rethrow;
+    }
   }
 
   @override

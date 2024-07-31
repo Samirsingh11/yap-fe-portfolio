@@ -143,7 +143,13 @@ class GradientButton extends StatelessWidget {
                 prefixIcon!,
                 SizedBox(width: iconGap.w),
               },
-              if (text != null) Text(text!, style: style),
+              if (text != null)
+                Text(
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  text!,
+                  style: style,
+                ),
             ],
           ),
         ),

@@ -33,15 +33,20 @@ class QuestionsRepository with BaseRepository {
     }
   }
 
-  Future<void> attemptOption(
+  Future<Map<String, int?>> attemptOption(
       {required int activityId, required int? optionId}) async {
     final finalData = {'activity_id': activityId, 'option_id': optionId};
     try {
-      await dio.post(
+      final response = await dio.post(
         '/polls/attempt',
         data: finalData,
-        options: CustomDioOptions(showErrorSnackBar: true),
+        options: CustomDioOptions(showErrorSnackBar: false),
       );
+
+      return <String, int?>{
+        'coins': response.data['coins'],
+        'next_poll_in': response.data['next_poll_in']
+      };
     } catch (e, s) {
       handleError(e, stackTrace: s, showSnackBar: true);
       rethrow;
