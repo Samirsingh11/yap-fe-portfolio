@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/home/profile/model/product.dart';
+import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
@@ -92,8 +93,9 @@ class _ProductCardBuilderState extends State<ProductCardBuilder> {
             height: 12.h,
           ),
           InkWell(
-              onTap: () {
-                print('data');
+              onTap: () async {
+                await PurchaseService.instance.buyProduct(PurchaseService
+                    .instance.productMap[widget.product.refProductId!]!);
               },
               child: Container(
                   width: 280.w,

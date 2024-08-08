@@ -2,24 +2,63 @@ import 'package:share_plus/share_plus.dart';
 import 'package:dio/dio.dart';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
+import 'package:social_share/social_share.dart';
+import 'package:yap/features/auth/model/inventory.dart';
+import 'package:yap/features/home/profile/enums/profile_enum.dart';
+import 'package:yap/features/home/profile/model/product.dart';
 import 'package:yap/utils/base_repository.dart';
 import 'package:path/path.dart' as path;
 import 'package:http/http.dart' as http;
+import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
+import 'package:yap/utils/generics.dart';
+
+class ShareServiceResponse {
+  final ShareResult shareServiceResponse;
+  final Map<ProductMainFeaturesEnum, Inventory>? inventoryUpdate;
+
+  const ShareServiceResponse({
+    required this.shareServiceResponse,
+    this.inventoryUpdate,
+  });
+}
 
 class ShareService with BaseRepository {
-  Future<ShareResult> share({
+  Future<ShareServiceResponse> share({
     required String pageId,
     required int resourceId,
     String? text,
     String? subject,
     List<String>? imageLinks,
+    List<XFile>? files,
+    String? filePath,
+    bool? shareOnInstagram,
     String? link,
     List<String>? allowedTargets,
   }) async {
+    if (shareOnInstagram == true && filePath != null) {
+      SocialShare.shareInstagramStory(
+        appId: Constants.lateInitInstaAppId ?? 'abc',
+        imagePath: filePath,
+        attributionURL: Constants.lateInitInstagramAttributionURL,
+        backgroundBottomColor: '#000000',
+        backgroundTopColor: '#000000',
+      );
+      return const ShareServiceResponse(
+          shareServiceResponse: ShareResult(
+        '',
+        ShareResultStatus.unavailable,
+      ));
+    } else if (shareOnInstagram == true) {
+      return const ShareServiceResponse(
+          shareServiceResponse: ShareResult(
+        '',
+        ShareResultStatus.unavailable,
+      ));
+    }
     try {
       String? shareText = text;
-      List<XFile> files = [];
+      files ??= [];
 
       if (link != null && link.isNotEmpty) {
         shareText = (shareText ?? '') + '\n\n' + link;
@@ -47,8 +86,14 @@ class ShareService with BaseRepository {
         throw Exception('Nothing to share');
       }
 
-      await _logShareToApi(pageId, resourceId, result.status.toString());
-      return result;
+      final logShareData = await _logShareToApi(
+        pageId,
+        resourceId,
+        result.status.toString(),
+        result.raw,
+      );
+      return ShareServiceResponse(
+          shareServiceResponse: result, inventoryUpdate: logShareData);
     } catch (e, s) {
       handleError(e, stackTrace: s);
       rethrow;
@@ -82,20 +127,35 @@ class ShareService with BaseRepository {
     return xFiles;
   }
 
-  Future<void> _logShareToApi(
-      String pageId, int resourceId, String status) async {
+  Future<Map<ProductMainFeaturesEnum, Inventory>> _logShareToApi(
+      String pageId, int resourceId, String status, String raw) async {
     try {
-      await dio.post(
+      final response = await dio.post(
         '/share',
         data: {
           'timestamp': DateTime.now().toIso8601String(),
           'status': status,
+          'raw': raw,
           'page_id': pageId,
           'resource_id': resourceId,
         },
       );
+
+      final Map<ProductMainFeaturesEnum, Inventory> funcReponse = {};
+
+      if (!isNullOrBlank(response.data)) {
+        const productMainFeaturesEnumConverter =
+            ProductMainFeaturesEnumConverter();
+        (response.data as Map<String, dynamic>).forEach((key, value) {
+          funcReponse[productMainFeaturesEnumConverter.fromJson(key)] =
+              Inventory.fromJson(value);
+        });
+      }
+
+      return funcReponse;
     } catch (e, s) {
       handleError(e, stackTrace: s);
+      rethrow;
     }
   }
 }

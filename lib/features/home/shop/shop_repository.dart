@@ -41,6 +41,25 @@ class ShopRepository with BaseRepository {
   }
 
   @override
+  Future<void> buyCoinTransaction(
+      {required int productId,
+      required int questionId,
+      required int userId,
+      required int amt}) async {
+    try {
+      await dio.post('/transactions/pay', data: {
+        'transaction_plan_id': productId,
+        'amount': amt,
+        'target_user_id': userId,
+        'question_id': questionId
+      });
+    } catch (e, s) {
+      handleError(e, stackTrace: s);
+      rethrow;
+    }
+  }
+
+  @override
   Future<ProductSuggestedUsers> getProductSuggestedUser(String type,
       {String? query, int? paginationKey}) async {
     final response = await dio.post('/suggestions/product_suggestion',

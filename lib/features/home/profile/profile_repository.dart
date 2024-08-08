@@ -8,6 +8,8 @@ import 'package:yap/features/home/profile/model/profile_suggestion.dart';
 import 'package:yap/features/home/profile/model/update_user.dart';
 import 'package:yap/features/sign_up/enum/gender.dart';
 import 'package:yap/utils/base_repository.dart';
+import 'package:yap/utils/custom_bloc_observer.dart';
+import 'package:yap/utils/generics.dart';
 import 'package:yap/utils/paginated_model.dart';
 
 abstract class ProfileRepository {
@@ -93,6 +95,14 @@ class ProfileRepositoryImpl extends ProfileRepository with BaseRepository {
     if (updt.gender != null) {
       userDetailsData['gender'] = updt.gender;
     }
+    if (updt.topYaps != null) {
+      userDetailsData['top_yaps'] = updt.topYaps;
+    }
+
+    if (updt.snapchat != null) {
+      userDetailsData['snapchat'] = updt.snapchat;
+    }
+
     if (updt.profile_pic != null) {
       userDetailsData['profile_pic'] = updt.profile_pic;
     }
@@ -181,9 +191,8 @@ class ProductRepository with BaseRepository {
     return (res.data['result'] as Map<String, dynamic>).map((key, value) {
       final Inventory inventoryData = Inventory(
           count: value['count'],
-          expiry: value['expiry'] != null
-              ? DateTime.fromMillisecondsSinceEpoch(value['expiry'])
-              : null);
+          expiry:
+              value['expiry'] != null ? getDatetime(value['expiry']) : null);
       final ProductMainFeaturesEnum productMainFeaturesEnum =
           ProductMainFeaturesEnum.fromName(key);
       return MapEntry(productMainFeaturesEnum, inventoryData);
@@ -237,5 +246,31 @@ class ProfileSuggestionRepository with BaseRepository {
             idGetter: (e) => e.id,
             hasMoreOverride: results.length > paginationResult),
         paginationResults: paginationResult);
+  }
+
+  @override
+  Future<PaginationModel<SuggestedUser>> blockedUsers(
+      {int? paginationKey}) async {
+    try {
+      final res = await dio
+          .post('/relations/blocked', data: {'pagination_key': paginationKey});
+
+      final int paginationResult = res.data['total_length'];
+      final List<SuggestedUser> results = res.data['results'] == null
+          ? <SuggestedUser>[]
+          : (res.data['results'] as List)
+              .map((e) => SuggestedUser.fromJson(e))
+              .toList()
+              .cast<SuggestedUser>();
+
+      return PaginationModel<SuggestedUser>(
+          data: results,
+          itemsPerPage: paginationResult,
+          paginationKeyGetter: (e) => e.id,
+          idGetter: (e) => e.id);
+    } catch (e, s) {
+      handleError(e, stackTrace: s);
+      rethrow;
+    }
   }
 }

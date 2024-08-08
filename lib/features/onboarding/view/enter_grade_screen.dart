@@ -9,18 +9,16 @@ import 'package:yap/widgets/gradient_button.dart';
 class EnterGradeScreen extends StatefulWidget {
   static const id = 'EnterGradeScreen';
 
-  const EnterGradeScreen(
-      {super.key,
-      this.latitude,
-      this.longitude,
-      this.onChange,
-      this.fromEditScreen,
-      this.isCollege,
-      this.showOther});
+  const EnterGradeScreen({
+    super.key,
+    this.latitude,
+    this.longitude,
+    this.onChange,
+    this.fromEditScreen,
+  });
 
   final Function(String fieldName, dynamic change)? onChange;
-  final bool? showOther;
-  final bool? isCollege;
+
   final bool? fromEditScreen;
   final double? latitude;
   final double? longitude;
@@ -42,16 +40,11 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
   void _onSelectGrade(GradeStatus grade, {bool navigate = true}) {
     _selectedGrade = grade;
 
-    if (widget.fromEditScreen == true) {
-      widget.onChange!('grade', grade);
-      Navigator.pop(context);
-      return;
-    }
-
-    BlocProvider.of<OnboardingBloc>(
-      context,
-      listen: false,
-    ).add(OnboardingUpdate(gradeStatus: _selectedGrade));
+    if (widget.fromEditScreen != true)
+      BlocProvider.of<OnboardingBloc>(
+        context,
+        listen: false,
+      ).add(OnboardingUpdate(gradeStatus: _selectedGrade));
 
     setState(() {});
 
@@ -63,7 +56,9 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
           'latitude': widget.latitude,
           'longitude': widget.longitude,
           'gradeStatus': _selectedGrade,
-          'inCollege': _showYears
+          'inCollege': _showYears,
+          'fromEditScreen': widget.fromEditScreen,
+          'onChange': widget.onChange
         },
       );
     }
@@ -73,11 +68,6 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (widget.isCollege == true) {
-        setState(() {
-          _showYears = true;
-        });
-      }
       _checkDataAndNavigate();
     });
   }
@@ -155,16 +145,15 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
                   ],
                 ),
               ),
-              if (widget.showOther != true)
-                GradientButton(
-                  textColor: context.tokens.contentPrimaryColor,
-                  text: 'in high school',
-                  applyGradient: false,
-                  onTap: () => setState(() {
-                    _selectedGrade = null;
-                    _showYears = false;
-                  }),
-                )
+              GradientButton(
+                textColor: context.tokens.contentPrimaryColor,
+                text: 'in high school',
+                applyGradient: false,
+                onTap: () => setState(() {
+                  _selectedGrade = null;
+                  _showYears = false;
+                }),
+              )
             } else ...{
               ...{
                 GradeStatus.grade9,
@@ -195,16 +184,15 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
                   ],
                 ),
               ),
-              if (widget.showOther != true)
-                GradientButton(
-                  textColor: context.tokens.contentPrimaryColor,
-                  text: 'not in high school',
-                  applyGradient: false,
-                  onTap: () => setState(() {
-                    _selectedGrade = null;
-                    _showYears = true;
-                  }),
-                ),
+              GradientButton(
+                textColor: context.tokens.contentPrimaryColor,
+                text: 'not in high school',
+                applyGradient: false,
+                onTap: () => setState(() {
+                  _selectedGrade = null;
+                  _showYears = true;
+                }),
+              ),
             },
           ],
         ),

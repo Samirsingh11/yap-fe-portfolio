@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/home/add/add_friends_repository.dart';
 import 'package:yap/features/home/add/bloc/users_bloc.dart';
 import 'package:yap/features/home/add/model/add_friend_response.dart';
@@ -39,9 +41,17 @@ class _DetailedAddFriendsScreen extends State<DetailedAddFriendsScreen> {
     });
   }
 
-  void _loadMore(int type) async {
+  void _loadMore(int type, bool isInvite) async {
+    final state = BlocProvider.of<AuthBloc>(context).state;
+    if (state is! AuthAuthenticated) {
+      return;
+    }
+    final User user = state.user;
     final result = await AddFriendsRepository.instance.fetchFriendsPagination(
-        type: type, pagination_key: widget.response.results.paginationKey);
+        type: type,
+        pagination_key: widget.response.results.paginationKey,
+        userId: user.id,
+        isInvite: isInvite);
 
     final paginationModelData = PaginationModel(
         data: result,
@@ -93,7 +103,8 @@ class _DetailedAddFriendsScreen extends State<DetailedAddFriendsScreen> {
               if (widget.response.results.hasMore &&
                   index == widget.response.results.length &&
                   !_loadMoreError) {
-                _loadMore(widget.response.pageType);
+                _loadMore(widget.response.pageType,
+                    widget.response.type == AddFriendResponseButtonType.invite);
                 return const CustomLoader();
               }
               return SuggestedUserTile(

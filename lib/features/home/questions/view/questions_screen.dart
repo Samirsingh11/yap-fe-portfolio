@@ -22,6 +22,7 @@ import 'package:yap/features/home/view/bloc/home_screen_bloc.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/widgets/centered_tab_bar.dart';
+import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
@@ -37,7 +38,8 @@ class QuestionsScreen extends StatefulWidget {
   State<QuestionsScreen> createState() => _QuestionsScreenState();
 }
 
-class _QuestionsScreenState extends State<QuestionsScreen> {
+class _QuestionsScreenState extends State<QuestionsScreen>
+    with AutomaticKeepAliveClientMixin<QuestionsScreen> {
   @override
   void setState(VoidCallback fn) {
     if (mounted) super.setState(fn);
@@ -187,7 +189,8 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
             data: <ProductMainFeaturesEnum, Inventory>{
               ProductMainFeaturesEnum.coins:
                   Inventory(count: _coinsEarned, expiry: null)
-            }));
+            },
+            toAdd: true));
 
         if (_nextPollTime != null) {
           BlocProvider.of<QuestionsBloc>(context)
@@ -219,8 +222,6 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
   void initState() {
     super.initState();
     _contentPageController = PageController();
-    final QuestionsState initState =
-        BlocProvider.of<QuestionsBloc>(context).state;
     BlocProvider.of<QuestionsBloc>(context).add(QuestionsInitial());
   }
 
@@ -273,9 +274,14 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
           }
         },
         child: _isFailed
-            ? const EmptyStateScreen(
+            ? EmptyStateScreen(
                 title: 'uh oh! looks like something broke',
-                subtitle: 'try again shortly')
+                subtitle: 'try again shortly',
+                onRefresh: () {
+                  BlocProvider.of<QuestionsBloc>(context)
+                      .add(QuestionsInitial());
+                },
+              )
             : _isLoading
                 ? const CustomLoader()
                 : _showCoinsEarnedScreen
@@ -352,7 +358,7 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
                           }
                           final User user = state.user;
                           if ((user.inviteCount ?? 0) >=
-                              Constants.totalContactsInvite) {
+                              Constants.lateInitTotalContactsInvite) {
                             return SizedBox.shrink();
                           }
                           return Column(
@@ -365,22 +371,68 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
                               SizedBox(
                                 height: 32.h,
                               ),
-                              GradientButton.compactAndRounded(
-                                  text: 'invite friends',
-                                  prefixIcon: Image.asset(
-                                    'assets/images/iMessage.png',
-                                    height: 20.h,
-                                    width: 20.w,
-                                  ),
-                                  size: Size(320.w, 48.h),
-                                  defRadius: 8,
-                                  edgeInsets:
-                                      EdgeInsets.symmetric(horizontal: 20.w)
-                                          .copyWith(top: 2.h, bottom: 8.h),
-                                  onTap: () {
+                              // GradientButton.compactAndRounded(
+                              //     text: 'invite friends',
+                              //     prefixIcon: Image.asset(
+                              //       'assets/images/iMessage.png',
+                              //       height: 20.h,
+                              //       width: 20.w,
+                              //     ),
+                              //     size: Size(320.w, 48.h),
+                              //     defRadius: 8,
+                              //     edgeInsets:
+                              //         EdgeInsets.symmetric(horizontal: 20.w)
+                              //             .copyWith(top: 2.h, bottom: 8.h),
+                              //     onTap: () {
+                              //       Navigator.pushNamed(
+                              //           context, InviteScreen.id);
+                              //     })
+                              CustomButton(
+                                  ontap: () {
                                     Navigator.pushNamed(
-                                        context, InviteScreen.id);
-                                  })
+                                        context, InviteScreen.id,
+                                        arguments: {
+                                          'fromScreenId': QuestionsScreen.id,
+                                          'functionOnSumbit': () {
+                                            BlocProvider.of<QuestionsBloc>(
+                                                    context)
+                                                .add(QuestionsInitial());
+                                          }
+                                        });
+                                  },
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Image.asset(
+                                        'assets/images/iMessage.png',
+                                        height: 20.h,
+                                        width: 20.w,
+                                      ),
+                                      SizedBox(
+                                        width: 8.w,
+                                      ),
+                                      Text(
+                                        'invite friends',
+                                        style: context.textTheme.labelLarge
+                                            ?.copyWith(
+                                                color:
+                                                    context.tokens.staticWhite),
+                                      )
+                                    ],
+                                  )),
+                              SizedBox(
+                                height: 26.h,
+                              ),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Image.asset(
+                                    'assets/images/toSkipWait.png',
+                                    height: 32.h,
+                                  )
+                                ],
+                              )
                             ],
                           );
                         }),
@@ -388,6 +440,9 @@ class _QuestionsScreenState extends State<QuestionsScreen> {
                     )),
               )));
   }
+
+  @override
+  bool get wantKeepAlive => true;
 }
 
 class _QuestionView extends StatelessWidget {

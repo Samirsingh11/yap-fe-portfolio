@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -11,18 +12,45 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'dart:ui' as ui;
+
+import 'package:intl/intl.dart';
 import 'package:timeago/timeago.dart' as timeago;
+import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/home/view/home_screen.dart';
 import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
 import 'package:yap/features/sign_up/view/add_gender_screen.dart';
 import 'package:yap/features/sign_up/view/add_name_screen.dart';
 import 'package:yap/features/sign_up/view/add_profile_pic.dart';
+import 'package:yap/services/contacts_service.dart';
+import 'package:yap/services/location_service.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/globals.dart';
+import 'package:timezone/timezone.dart' as tz;
+import 'package:timezone/data/latest.dart' as tz;
 import 'package:yap/widgets/custom_snack_bar.dart';
+import 'package:yap/utils/base_repository.dart';
 
 import 'constants.dart';
+
+class LocalEvents with BaseRepository {
+  const LocalEvents._();
+
+  static const instance = LocalEvents._();
+  void callRouteEveryMinute() {
+    try {
+      Timer.periodic(Duration(minutes: 1), (Timer timer) {
+        String currentRoute =
+            ModalRoute.of(Globals.navigatorKey.currentContext!)
+                    ?.settings
+                    .name ??
+                'unknown';
+        dio.post('/os/events',
+            data: {'datetime': DateTime.now().toUtc().toIso8601String()});
+      });
+    } catch (e) {}
+  }
+}
 
 bool isNullOrBlank(String? data) => data?.trim().isEmpty ?? true;
 
@@ -290,6 +318,53 @@ Future<File?> pickImage(
   }
 }
 
+Future<void> allPermissionHandler(context, int userId, String pnNumber) async {
+  // location
+  String? fcmToken;
+  final _isLocationPermissionGranted =
+      await LocationService.hasLocationAccess();
+  if (!_isLocationPermissionGranted) {
+    final _isGpsEnabled = await LocationService.isGpsEnabled();
+    if (!_isGpsEnabled) {
+      await LocationService.openLocationSettings();
+    } else {
+      final hasLocationPermission = await LocationService.requestPermission();
+
+      if (!hasLocationPermission) {
+        showErrorSnackBar(
+          Constants.locationRejectMessage,
+        );
+      }
+    }
+  }
+  // notification
+  final handledPermission = await handlePermission(Permission.notification,
+      openAppSettingsIfRequired: true);
+
+  if (handledPermission) {
+    fcmToken = await initializeFcmToken();
+  }
+
+  // contact
+  final _isContactPermissionGranted =
+      await ContactsService.isContactsPermissionGranted();
+
+  if (!_isContactPermissionGranted) {
+    final hasContactPermission = await ContactsService.requestPermission();
+
+    if (!hasContactPermission) {
+      showErrorSnackBar(
+        Constants.contactsRejectMessage,
+      );
+    }
+  }
+
+  AuthRepository.instance.updateFcmToken(fcmToken: fcmToken);
+  LocationService.updateCurrentLocation();
+  ContactsService.computeDifferenceAndUpdate(
+      currentUserId: userId, currentUserPhoneNumber: pnNumber);
+}
+
 String validateUserAccess(BuildContext context) {
   // final user = AuthBloc.getCurrentUser(context);
   final user = BlocProvider.of<AuthBloc>(context).getCurrentUser(context)!;
@@ -378,18 +453,36 @@ Duration getScrollDuration(ScrollController controller) {
   }
 }
 
-DateTime getServerTimestamp() {
-  final now = DateTime.now();
-  return now.add(Constants.serverTimestampAndDeviceTimeDifference);
+// DateTime getServerTimestamp() {
+//   final now = DateTime.now();
+//   return now.add(Constants.serverTimestampAndDeviceTimeDifference);
+// }
+DateTime convertToLocalTime(int timestamp) {
+  tz.initializeTimeZones();
+  final String localTimeZoneName = DateTime.now().timeZoneName;
+  final tz.Location localLocation = tz.local;
+  final DateTime utcDateTime =
+      DateTime.fromMillisecondsSinceEpoch(timestamp, isUtc: true);
+  final tz.TZDateTime localDateTime =
+      tz.TZDateTime.from(utcDateTime, localLocation);
+  return localDateTime.toLocal();
 }
 
 String getTimeStamp(String timeStamp) {
-  final time = DateTime.parse(timeStamp).toUtc();
+  final inputDateTime = DateTime.parse(timeStamp);
+  final localTime = convertToLocalTime(inputDateTime.millisecondsSinceEpoch);
+
   final result = timeago.format(
-    time,
+    localTime,
     locale: 'en_short',
-    clock: getServerTimestamp().toUtc(),
+    clock: DateTime.now(),
   );
 
   return result.replaceFirst('~', '');
+}
+
+DateTime getDatetime(
+  int timestamp,
+) {
+  return convertToLocalTime(timestamp);
 }

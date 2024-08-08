@@ -3,10 +3,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/auth/view/auth_screen.dart';
+import 'package:yap/features/splash/view/splash_screen.dart';
 import 'package:yap/services/token_storage.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
@@ -104,6 +107,7 @@ final _interceptors = <Interceptor>[
   InterceptorsWrapper(
     onRequest: (options, handler) {
       options.headers['platformUnqid'] = Globals.deviceId;
+      options.headers['ngrok-skip-browser-warning'] = '1';
       options.headers['appV'] = Globals.appVersion?.toString();
       options.headers['os'] = Platform.operatingSystem;
 
@@ -496,13 +500,13 @@ class _AuthInterceptor extends Interceptor with BaseRepository {
     bool isConstantsInitialized = false;
 
     try {
-      Constants.checkMsgConditionForUnauthorizedStatusCode;
+      Constants.lateInitCheckMsgConditionForUnauthorizedStatusCode;
       isConstantsInitialized = true;
     } catch (_) {}
 
     if (_unauthorizedStatusCodes.contains(err.response?.statusCode) &&
         (isConstantsInitialized &&
-                Constants.checkMsgConditionForUnauthorizedStatusCode
+                Constants.lateInitCheckMsgConditionForUnauthorizedStatusCode
             ? _accessTokenMessages[err.response?.statusCode]!.contains(errorMsg)
             : true)) {
       // should have refresh token locally
@@ -557,7 +561,8 @@ class _AuthInterceptor extends Interceptor with BaseRepository {
 
             if (!(_unauthorizedStatusCodes.contains(e.response?.statusCode) &&
                 (isConstantsInitialized &&
-                        Constants.checkMsgConditionForUnauthorizedStatusCode
+                        Constants
+                            .lateInitCheckMsgConditionForUnauthorizedStatusCode
                     ? _refreshTokenMessages[e.response?.statusCode]!
                         .contains(refreshErrorMessage)
                     : true))) {
@@ -598,26 +603,10 @@ class _AuthInterceptor extends Interceptor with BaseRepository {
       showErrorSnackBar(loggedOutErrMsg);
 
       // TODO: update common splash screen
-      // if (CommonSplashScreen.isVisible
-      //     ? !CommonSplashScreen.isLogoutFlowScreen
-      //     : true) {
-      //   CommonSplashScreen.isVisible = true;
-      //   CommonSplashScreen.isLogoutFlowScreen = true;
-      //   Globals.navigatorKey.currentState!.pushNamedAndRemoveUntil(
-      //     CommonSplashScreen.id,
-      //     (route) => false,
-      //     arguments: {
-      //       'justUpdateConstants': true,
-      //       'isLogoutFlow': true,
-      //       'afterJustUpdateConstantsSuccess': (context) {
-      //         Navigator.pushReplacementNamed(
-      //           context,
-      //           AuthScreen.id,
-      //         );
-      //       }
-      //     },
-      //   );
-      // }
+      // Globals.navigatorKey.currentState!.pushNamedAndRemoveUntil(
+      //   AuthScreen.id,
+      //   (route) => false,
+      // );
 
       final cancelTokenKey = _getCancelTokenKey(err.requestOptions);
       _cancelTokens.remove(cancelTokenKey);

@@ -14,6 +14,7 @@ class Product with _$Product {
     String? desc,
     String? titleImg,
     String? iconImg,
+    String? refProductId,
     required int price,
     int? discountedPrice,
     required String prefixPriceText,

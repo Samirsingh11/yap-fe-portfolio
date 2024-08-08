@@ -22,7 +22,9 @@ class SuggestedUser with _$SuggestedUser {
     @Uint8ListConverter() Uint8List? photoBuff,
     String? number,
     @Default(false) bool? isTick,
-    @Default(RelationsStatusEnum.none) RelationsStatusEnum? status,
+    @JsonKey(fromJson: RelationsStatusEnum.fromString)
+    @Default(RelationsStatusEnum.none)
+    RelationsStatusEnum? status,
     @Default(false) bool isCrossable,
   }) = _SuggestedUser;
 

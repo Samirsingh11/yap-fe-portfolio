@@ -8,7 +8,9 @@ import 'package:yap/features/home/shop/models/shop_screen_product_data_detail.da
 import 'package:yap/features/home/shop/models/shop_screen_product_data_page.dart';
 import 'package:yap/features/home/shop/view/send_yap_screen.dart';
 import 'package:yap/features/home/shop/widgets/not_enough_coins.dart';
+import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/widgets/custom_snack_bar.dart';
 import 'package:yap/widgets/gradient_button.dart';
 
 class ShopItemWidget extends StatelessWidget {
@@ -16,10 +18,14 @@ class ShopItemWidget extends StatelessWidget {
       {super.key,
       required this.item,
       required this.furtherScreensData,
-      required this.premiumProduct});
+      required this.premiumProduct,
+      required this.coinProduct,
+      required this.toShowPriceButtomSheet});
 
   final Product premiumProduct;
+  final Product coinProduct;
   final Product item;
+  final bool toShowPriceButtomSheet;
   final ShopScreenProductDataPage? furtherScreensData;
 
   @override
@@ -83,13 +89,23 @@ class ShopItemWidget extends StatelessWidget {
                   child: Image.asset('assets/images/coin.png'),
                 ),
                 onTap: () {
+                  // ignore: curly_braces_in_flow_control_structures
                   if (furtherScreensData != null) if (coins >= item.price) {
                     Navigator.pushNamed(context, SendYapScreen.id, arguments: {
                       'furtherScreensData': furtherScreensData,
-                      'type': item.productMainCategory.toJson()
+                      'type': item.productMainCategory.toJson(),
+                      'item': item,
                     });
                   } else {
-                    // NotEnoughCoinsButtomSheet(context, premiumProduct, () {});
+                    if (toShowPriceButtomSheet) {
+                      NotEnoughCoinsButtomSheet(
+                          context, premiumProduct, coinProduct, () async {
+                        PurchaseService.instance.buyProduct(PurchaseService
+                            .instance.productMap[premiumProduct.refProductId]!);
+                      });
+                    } else {
+                      showErrorSnackBar('you do not have enough coins!');
+                    }
                   }
                 },
               );

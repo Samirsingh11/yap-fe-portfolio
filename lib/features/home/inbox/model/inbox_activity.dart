@@ -13,7 +13,7 @@ class InboxActivity with _$InboxActivity {
     @JsonKey(fromJson: Gender.fromJson) required Gender gender,
     required String creationDatetime,
     required String title,
-    @Default(false) bool seen,
+    @Default(true) bool seen,
   }) = _InboxActivity;
 
   factory InboxActivity.fromJson(Map<String, dynamic> json) =>

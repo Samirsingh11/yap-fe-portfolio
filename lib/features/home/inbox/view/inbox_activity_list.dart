@@ -3,13 +3,17 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
+import 'package:yap/features/home/inbox/model/inbox_question.dart';
 import 'package:yap/features/home/inbox/widgets/inbox_activity_tile.dart';
 import 'package:yap/features/home/yap_scroll_controllers.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/loading_overlay.dart';
 
+// ignore: must_be_immutable
 class InboxActivityList extends StatefulWidget {
-  const InboxActivityList({super.key});
+  final Map<int, InboxQuestion> inboxDataCache;
+
+  const InboxActivityList({super.key, required this.inboxDataCache});
 
   @override
   State<InboxActivityList> createState() => _InboxActivityListState();
@@ -106,6 +110,7 @@ class _InboxActivityListState extends State<InboxActivityList> {
                           return InboxActivityTile(
                             activity: response[index],
                             onClick: _toggleLoadingState,
+                            inboxDataCache: widget.inboxDataCache,
                           );
                         },
                         childCount: response.length * 2 -

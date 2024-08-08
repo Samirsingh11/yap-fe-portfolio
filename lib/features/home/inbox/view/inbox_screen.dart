@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/home/default_screens/view/empty_state_screen.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
+import 'package:yap/features/home/inbox/model/inbox_question.dart';
 import 'package:yap/features/home/inbox/view/inbox_activity_list.dart';
 import 'package:yap/features/home/inbox/view/inbox_notification_list.dart';
 import 'package:yap/theme/theme_extensions.dart';
@@ -18,6 +19,8 @@ class InboxScreen extends StatefulWidget {
 
 class _InboxScreenState extends State<InboxScreen>
     with AutomaticKeepAliveClientMixin<InboxScreen>, TickerProviderStateMixin {
+  Map<int, InboxQuestion> inboxDataCache = {};
+
   @override
   void setState(VoidCallback fn) {
     if (mounted) super.setState(fn);
@@ -106,20 +109,34 @@ class _InboxScreenState extends State<InboxScreen>
                     }
 
                     if (state.activities.data.isEmpty) {
-                      return const EmptyStateScreen(
-                          title: 'no activity',
-                          subtitle: 'start polling to get it flowing');
+                      return EmptyStateScreen(
+                        title: 'no activity',
+                        subtitle: 'start polling to get it flowing',
+                        onRefresh: () {
+                          BlocProvider.of<InboxActivityBloc>(
+                            context,
+                          ).add(InboxActivityInitialize());
+                        },
+                      );
                     }
 
-                    return const InboxActivityList();
+                    return InboxActivityList(
+                      inboxDataCache: inboxDataCache,
+                    );
                   },
                 ),
                 BlocBuilder<InboxNotificationBloc, InboxNotificationState>(
                   builder: (context, state) {
                     if (state is InboxNotificationFailure) {
-                      return const EmptyStateScreen(
-                          title: 'uh oh! looks like something broke',
-                          subtitle: 'try again shortly');
+                      return EmptyStateScreen(
+                        title: 'uh oh! looks like something broke',
+                        subtitle: 'try again shortly',
+                        onRefresh: () {
+                          BlocProvider.of<InboxNotificationBloc>(
+                            context,
+                          ).add(InboxNotificationInitialize());
+                        },
+                      );
                     }
 
                     if (state is! InboxNotificationLoaded) {
@@ -127,9 +144,15 @@ class _InboxScreenState extends State<InboxScreen>
                     }
 
                     if (state.notifications.data.isEmpty) {
-                      return const EmptyStateScreen(
-                          title: 'no activity',
-                          subtitle: 'add friends to get it flowing');
+                      return EmptyStateScreen(
+                        title: 'no activity',
+                        subtitle: 'add friends to get it flowing',
+                        onRefresh: () {
+                          BlocProvider.of<InboxNotificationBloc>(
+                            context,
+                          ).add(InboxNotificationInitialize());
+                        },
+                      );
                     }
 
                     return const InboxNotificationList();

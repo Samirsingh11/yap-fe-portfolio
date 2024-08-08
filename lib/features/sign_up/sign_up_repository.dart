@@ -42,6 +42,7 @@ class SignUpRepository with BaseRepository {
         'type': type.name,
         'phone_number': int.parse(phoneNumber),
         'otp': otp,
+        'meta': meta
       },
     };
 
@@ -57,8 +58,8 @@ class SignUpRepository with BaseRepository {
     try {
       final res = await dio.post(baseUrl, data: data, options: options);
       return User.fromJson(res.data['user']);
-    } catch (e) {
-      handleError(e, showSnackBar: true);
+    } catch (e, s) {
+      handleError(e, stackTrace: s, showSnackBar: true);
       rethrow;
     }
   }

@@ -81,8 +81,8 @@ class S3UploadHandler with BaseRepository {
       cancelToken: cancelToken,
       options: Options(
         extra: CustomDioOptions(showErrorSnackBar: showErrorSnackBar).extra,
-        sendTimeout: Constants.dioSendTimeoutS3Upload,
-        receiveTimeout: Constants.dioReceiveTimeoutS3Upload,
+        sendTimeout: Constants.lateInitdioSendTimeoutS3Upload,
+        receiveTimeout: Constants.lateInitdioReceiveTimeoutS3Upload,
         headers: {
           'Authorization': null,
           'Content-Type': mimeType,
@@ -94,7 +94,7 @@ class S3UploadHandler with BaseRepository {
       ),
     );
 
-    if (Constants.useS3UploadSuccessChecks &&
+    if (Constants.lateInituseS3UploadSuccessChecks &&
         (res.statusCode != 200 || isNullOrBlank(res.headers.value('etag')))) {
       throw const S3ErrorMessage('Failed to upload image!');
     }

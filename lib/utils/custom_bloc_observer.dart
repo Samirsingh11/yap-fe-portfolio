@@ -111,6 +111,8 @@ void handleError(
 }) async {
   stackTrace ??= StackTrace.current;
 
+  print('${error}\n${stackTrace}');
+
   final (
     errorMessage: errorMessage,
     logErrorToCrashReportTool: logErrorToCrashReportTool,

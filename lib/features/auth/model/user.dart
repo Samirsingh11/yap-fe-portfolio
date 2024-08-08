@@ -19,6 +19,10 @@ class User with _$User {
     PhoneNumber? phoneNumber,
     String? firstName,
     String? lastName,
+    bool? isDemoAcc,
+    bool? hideTopyaps,
+    bool? forAppReview,
+    bool? fromWaitlist,
     int? firstNameChangeCount,
     int? gradeChangeCount,
     int? instiChangeCount,
@@ -56,8 +60,12 @@ class User with _$User {
 }
 
 Object? _phoneNumberReadValue(Map json, _) => json;
-PhoneNumber? _phoneNumberFromJson(Map<String, dynamic> json) =>
-    PhoneNumber.fromJson(json);
+PhoneNumber? _phoneNumberFromJson(Map<String, dynamic> json) {
+  if (json['phone_number'] == null) {
+    return null;
+  }
+  return PhoneNumber.fromJson(json['phone_number']);
+}
 
 class PhoneNumber {
   PhoneNumber({
@@ -70,7 +78,7 @@ class PhoneNumber {
 
   factory PhoneNumber.fromJson(Map<String, dynamic> json) => PhoneNumber(
         id: json['id'],
-        number: json['number'].toString(),
+        number: json['number']?.toString() ?? '',
       );
 
   Map<String, dynamic> toJson() => {'id': id, 'number': number};

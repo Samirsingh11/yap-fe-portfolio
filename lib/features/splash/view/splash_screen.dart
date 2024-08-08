@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:social_share/social_share.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
@@ -12,6 +13,7 @@ import 'package:yap/features/auth/enum/otp_verify.dart';
 import 'package:yap/features/auth/view/auth_screen.dart';
 import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
 import 'package:yap/features/home/view/home_screen.dart';
+import 'package:yap/features/home/waitlist/view/waitlist_view.dart';
 import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
 import 'package:yap/features/onboarding/view/enter_age_screen.dart';
 import 'package:yap/features/onboarding/view/enter_grade_screen.dart';
@@ -22,8 +24,11 @@ import 'package:yap/features/sign_up/view/add_name_screen.dart';
 import 'package:yap/features/sign_up/view/add_profile_pic.dart';
 import 'package:yap/features/sign_up/view/sign_up_phone_number_screen.dart';
 import 'package:yap/main.dart';
+import 'package:yap/services/constants_service.dart';
 import 'package:yap/services/contacts_service.dart';
+import 'package:yap/services/purchase_service.dart';
 import 'package:yap/services/token_storage.dart';
+import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/widgets/custom_loader.dart';
@@ -52,23 +57,28 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _initState() async {
+    FirebaseMessaging.onMessage.listen(showFlutterNotification);
+
+    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+      // print('A new onMessageOpenedApp event was published! : ${message}');
+    });
+
+    // basic init
+    LocalEvents.instance.callRouteEveryMinute();
+    final socialData = await SocialShare.checkInstalledAppsForShare();
+    if (socialData?['instagram'] == true) {
+      Constants.instagramInstalled = true;
+    }
     final authBloc = BlocProvider.of<AuthBloc>(context);
     final onBoardingBloc = BlocProvider.of<OnboardingBloc>(context);
+    PurchaseService.instance.restorePurchases;
+
+    ConstantsService.initialize();
 
     TokensStorage.initializeTokens();
     onBoardingBloc.add(OnboardingInitialize());
     await onBoardingBloc.stream.firstWhere((e) => e is! OnBoardingDataLoading);
     final onBoardingBlocState = onBoardingBloc.state;
-
-    FirebaseMessaging.onMessage.listen(showFlutterNotification);
-
-    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      print('A new onMessageOpenedApp event was published! : ${message}');
-    });
-
-    final token = await initializeFcmToken();
-    print(token);
-    await AuthRepository.instance.updateFcmToken(fcmToken: token);
 
     if (!mounted) return;
 
@@ -86,18 +96,21 @@ class _SplashScreenState extends State<SplashScreen> {
     if (!mounted) return;
 
     if (authState is AuthAuthenticated) {
+      Constants.AuthUserId = authState.user.id;
+      await allPermissionHandler(context, authState.user.id,
+          authState.user.phoneNumber?.number ?? '123');
       final user = authState.user;
+      if (user.fromWaitlist == true) {
+        Navigator.pushReplacementNamed(context, WaitlistScreen.id);
+      }
 
-      ContactsService.computeDifferenceAndUpdate(
-          currentUserId: user.id,
-          currentUserPhoneNumber: user.phoneNumber!.number,
-          forceUpdateOverride: user.hasNotSeenOnboardingScreen);
       BlocProvider.of<InventoryBloc>(context).add(InventoryEventInit());
       if (user.firstName == null ||
           user.gender == null ||
           (user.profilePic == null && user.hasNotSeenOnboardingScreen)) {
         Navigator.pushReplacementNamed(context, AddNameScreen.id);
         return;
+      } else if (user.fromWaitlist == true) {
       } else {
         Navigator.pushReplacementNamed(context, HomeScreen.id);
         return;
@@ -106,7 +119,7 @@ class _SplashScreenState extends State<SplashScreen> {
       Navigator.pushReplacementNamed(context, AuthScreen.id);
       return;
     } else if (authState is AuthFailure) {
-      // handle failure
+      BlocProvider.of<AuthBloc>(context).add(AuthLogout());
     }
   }
 

@@ -14,11 +14,15 @@ import 'package:yap/widgets/gradient_text.dart';
 class InviteScreenFinal extends StatefulWidget {
   InviteScreenFinal(
       {super.key,
+      required this.functionOnSumbit,
       required this.alreadyInvited,
+      this.finalBtnStr,
       required this.inviteScreenDataPage});
 
   static const id = 'InviteScreenFinal';
 
+  final VoidCallback functionOnSumbit;
+  final String? finalBtnStr;
   final List<YapContact> alreadyInvited;
   final InviteScreenData inviteScreenDataPage;
 
@@ -122,8 +126,8 @@ class _InviteScreenFinalState extends State<InviteScreenFinal> {
                                       Image(
                                         image: MemoryImage(widget
                                             .alreadyInvited[index].photo!),
-                                        height: 76,
-                                        width: 76,
+                                        height: 76.h,
+                                        width: 76.w,
                                       )
                                     else
                                       CustomCachedNetworkImage(
@@ -132,12 +136,14 @@ class _InviteScreenFinalState extends State<InviteScreenFinal> {
                                             .alreadyInvited[index].displayName,
                                         isCircle: true,
                                         padding: 2,
+                                        height: 76.h,
+                                        width: 76.w,
                                       )
                                   ] else ...[
-                                    const CustomSvgIcon(
+                                    CustomSvgIcon(
                                       'assets/icons/invite_friends.svg',
-                                      height: 76,
-                                      width: 76,
+                                      height: 76.h,
+                                      width: 76.w,
                                     )
                                   ],
                                   const SizedBox(height: 6),
@@ -166,9 +172,14 @@ class _InviteScreenFinalState extends State<InviteScreenFinal> {
         bottomNavigationBar: Padding(
           padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 20.w),
           child: GradientButton.compactAndRounded(
-            text: widget.inviteScreenDataPage.finalPageBtnTxt,
-            onTap: () {
+            text: widget.finalBtnStr ??
+                widget.inviteScreenDataPage.finalPageBtnTxt,
+            onTap: () async {
+              widget.functionOnSumbit.call();
               Navigator.pop(context);
+              if (Navigator.canPop(context)) {
+                Navigator.pop(context);
+              }
             },
             size: Size(320.w, 48.h),
             defRadius: 8,

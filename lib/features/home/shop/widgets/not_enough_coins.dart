@@ -3,12 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/home/profile/model/product.dart';
 import 'package:yap/features/home/profile/widgets/product_card_builder.dart';
+import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/custom_buttom_sheet.dart';
 import 'package:yap/widgets/gradient_text.dart';
 
-void NotEnoughCoinsButtomSheet(
-    BuildContext context, Product premiumProduct, VoidCallback onTap,
+void NotEnoughCoinsButtomSheet(BuildContext context, Product premiumProduct,
+    Product coinProduct, VoidCallback onTap,
     {int? width, int? height}) {
   CustomBottomSheet.show(
       context: context,
@@ -34,7 +35,7 @@ void NotEnoughCoinsButtomSheet(
                       height: 2.h,
                     ),
                     Text(
-                      'this is a premium feature get YAP premium to enjoy other benefits too',
+                      'this is a premium feature, but you can buy more coins to access the exclusive features',
                       textAlign: TextAlign.center,
                       style: context.textTheme.paragraphMedium?.copyWith(
                           color: context.tokens.contentTertiaryColor),
@@ -47,7 +48,12 @@ void NotEnoughCoinsButtomSheet(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    ProductCardBuilder(product: premiumProduct),
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.pop(context);
+                      },
+                      child: ProductCardBuilder(product: coinProduct),
+                    ),
                     SizedBox(
                       height: 16.h,
                     ),
@@ -55,7 +61,13 @@ void NotEnoughCoinsButtomSheet(
                     SizedBox(
                       height: 16.h,
                     ),
-                    premiumButton(context, onTap)
+                    GestureDetector(
+                        onTap: () {
+                          PurchaseService.instance.buyProduct(PurchaseService
+                              .instance.productMap[premiumProduct]!);
+                          Navigator.pop(context);
+                        },
+                        child: premiumButton(context, onTap))
                   ],
                 ),
               )

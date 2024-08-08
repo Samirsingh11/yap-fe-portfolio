@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:yap/features/home/profile/model/product.dart';
 import 'package:yap/features/home/questions/models/question.dart';
 import 'package:yap/features/home/shop/models/product_questions.dart';
 import 'package:yap/features/home/shop/models/shop_questions.dart';
@@ -15,9 +16,13 @@ class SendYapScreen extends StatefulWidget {
 
   final ShopScreenProductDataPage? furtherScreensData;
   final String type;
+  final Product item;
 
   const SendYapScreen(
-      {super.key, required this.furtherScreensData, required this.type});
+      {super.key,
+      required this.furtherScreensData,
+      required this.type,
+      required this.item});
 
   @override
   State<SendYapScreen> createState() => _SendYapScreenState();
@@ -148,7 +153,8 @@ class _SendYapScreenState extends State<SendYapScreen> {
                           arguments: {
                             'productType': widget.type,
                             'questionId': selectedId,
-                            'furtherScreensData': widget.furtherScreensData
+                            'furtherScreensData': widget.furtherScreensData,
+                            'product': widget.item,
                           });
                     },
             ),

@@ -63,10 +63,23 @@ class _SuggestedUserTileState extends State<SuggestedUserTile> {
               _user == null
                   ? const CircularProgressIndicator()
                   : _user!.photoBuff != null
-                      ? Image(
-                          image: MemoryImage(_user!.photoBuff!),
-                          width: 40.w,
-                          height: 40.h,
+                      ? Container(
+                          decoration: BoxDecoration(shape: BoxShape.circle),
+                          child: Image(
+                            image: MemoryImage(_user!.photoBuff!),
+                            width: 40.w,
+                            height: 40.h,
+                            errorBuilder: (context, error, stackTrace) {
+                              return CustomCachedNetworkImage(
+                                url: _user!.profilePic,
+                                name: _user!.name,
+                                initials: _user!.initials,
+                                isCircle: true,
+                                width: 40.w,
+                                height: 40.h,
+                              );
+                            },
+                          ),
                         )
                       : CustomCachedNetworkImage(
                           url: _user!.profilePic,
@@ -115,6 +128,7 @@ class _SuggestedUserTileState extends State<SuggestedUserTile> {
               SizedBox(
                 width: 110.w,
                 child: FriendsButton(
+                    number: _user?.number,
                     status: _user!.status,
                     pageId: widget.fromPageId,
                     id: _user!.id,

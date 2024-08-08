@@ -8,6 +8,7 @@ import 'package:permission_handler/permission_handler.dart'
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/services/location_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
@@ -182,7 +183,7 @@ class _GrantLocationPermissionScreenState
                               await _onGrantAccess();
                             } else {
                               showErrorSnackBar(
-                                'this app only works with access to location!',
+                                Constants.locationRejectMessage,
                               );
                             }
 
@@ -208,7 +209,7 @@ class _GrantLocationPermissionScreenState
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'we care intensely about your privacy. location is only used to find nearby schools.',
+                            'your privacy is our top priority. location is only used to find nearby schools.',
                             style: context.textTheme.paragraphMedium?.copyWith(
                               color: context.tokens.contentPrimaryColor,
                             ),

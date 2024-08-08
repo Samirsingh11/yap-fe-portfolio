@@ -23,7 +23,7 @@ class LoadingOverlay extends StatelessWidget {
     BuildContext context, {
     double opacity = _defaultLoaderOpacity,
   }) =>
-      Theme.of(context).colorScheme.primary.withOpacity(opacity);
+      Colors.transparent;
 
   @override
   Widget build(BuildContext context) {

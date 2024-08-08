@@ -4,8 +4,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/view/auth_screen.dart';
+import 'package:yap/features/home/settings/view/settings_screen.dart';
+import 'package:yap/features/home/settings/widgets/blocked_users.dart';
 import 'package:yap/features/splash/view/splash_screen.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/gradient_button.dart';
 
 class ManageAccountScreen extends StatelessWidget {
@@ -44,51 +47,59 @@ class ManageAccountScreen extends StatelessWidget {
           titleSpacing: 4.w,
         ),
         body: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
+          padding: EdgeInsets.symmetric(horizontal: 0.w, vertical: 8.h),
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              GradientButton.compactAndRounded(
-                text: 'deactivate account',
-                onTap: () async {
-                  await accountAction(1);
-                  BlocProvider.of<AuthBloc>(context).add(AuthLogout());
-                  Navigator.pushReplacementNamed(context, AuthScreen.id);
-                },
-                applyGradient: false,
-                textColor: context.tokens.contentPrimaryColor,
-                size: Size(320.h, 48.w),
-                defRadius: 8,
-              ),
+              dividerWithTitle(context, 'people', topTile: false),
+              buildSettingTile(context, text: 'blocked users', onTap: () {
+                Navigator.pushNamed(context, BlockedUsersListView.id);
+              }, iconPath: 'assets/icons/how_it_works.svg'),
+              // GradientButton.compactAndRounded(
+              //   text: 'deactivate account',
+              //   onTap: () async {
+              //     await accountAction(1);
+              //     BlocProvider.of<AuthBloc>(context).add(AuthLogout());
+              //     Navigator.pushReplacementNamed(context, AuthScreen.id);
+              //   },
+              //   applyGradient: false,
+              //   textColor: context.tokens.contentPrimaryColor,
+              //   size: Size(320.h, 48.w),
+              //   defRadius: 8,
+              // ),
+              dividerWithTitle(context, null, topTile: true),
+              CustomButton(
+                  ontap: () async {
+                    await accountAction(1);
+                    BlocProvider.of<AuthBloc>(context).add(AuthLogout());
+                    Navigator.pushReplacementNamed(context, AuthScreen.id);
+                  },
+                  useGradient: false,
+                  solidColor: context.tokens.surfaceSecondaryColor,
+                  borderColor: context.tokens.surfaceSecondaryColor,
+                  child: Text(
+                    'deactivate account',
+                    style: context.textTheme.labelLarge
+                        ?.copyWith(color: context.tokens.contentPrimaryColor),
+                  )),
               SizedBox(
                 height: 8.h,
               ),
-              ElevatedButton(
-                onPressed: () async {
-                  await accountAction(2);
-                  BlocProvider.of<AuthBloc>(context).add(AuthLogout());
-                  Navigator.pushReplacementNamed(context, AuthScreen.id);
-                },
-                style: ElevatedButton.styleFrom(
-                  padding: EdgeInsets.zero, // Remove internal padding
-                  backgroundColor: const Color(0xFFDC2626),
-                  shape: RoundedRectangleBorder(
-                    side: const BorderSide(
-                      width: 1,
-                      color: Color(0xFFC21212),
-                    ),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  fixedSize: Size(320.w, 48.h), // Set the width and height here
-                ),
-                child: Center(
+              CustomButton(
+                  ontap: () async {
+                    await accountAction(2);
+                    BlocProvider.of<AuthBloc>(context).add(AuthLogout());
+                    Navigator.pushReplacementNamed(context, AuthScreen.id);
+                  },
+                  useGradient: false,
+                  solidColor: Color(0xffDC2626),
+                  borderColor: Color(0xffDC2626),
                   child: Text(
                     'delete account',
-                    style: context.textTheme.labelLarge?.copyWith(
-                      color: context.tokens.staticWhite,
-                    ),
-                  ),
-                ),
-              )
+                    style: context.textTheme.labelLarge
+                        ?.copyWith(color: context.tokens.staticWhite),
+                  )),
             ],
           ),
         ));

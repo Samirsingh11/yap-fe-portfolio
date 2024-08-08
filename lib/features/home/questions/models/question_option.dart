@@ -9,7 +9,7 @@ class QuestionOption with _$QuestionOption {
     required int id,
     required String type,
     required String name,
-    required String? initials,
+    String? initials,
     @JsonKey(name: 'img_url') String? imageUrl,
   }) = _QuestionOption;
 

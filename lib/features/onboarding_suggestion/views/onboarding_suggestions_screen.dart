@@ -91,6 +91,8 @@ class _OnboardingFriendsSuggestionState
         isOverlayLoading = false;
         _onSuccessInitState(suggestions);
       });
+    } else if (suggestions == null) {
+      onSubmit(context);
     }
   }
 

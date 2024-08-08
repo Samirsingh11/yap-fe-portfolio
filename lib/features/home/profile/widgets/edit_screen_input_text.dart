@@ -5,6 +5,8 @@ import 'package:yap/theme/theme_extensions.dart';
 class EditScreenTextField extends StatefulWidget {
   final String? initialValue;
   final String fieldName;
+  final String? hintTexts;
+  final int limit;
   final Function(String fieldName, String change) onChange;
   final Function(
     String fieldName,
@@ -14,7 +16,10 @@ class EditScreenTextField extends StatefulWidget {
       {this.initialValue,
       required this.fieldName,
       required this.onChange,
-      required this.onTap});
+      this.hintTexts,
+      int? limit,
+      required this.onTap})
+      : limit = limit ?? 30;
 
   @override
   _EditScreenTextFieldState createState() => _EditScreenTextFieldState();
@@ -28,13 +33,13 @@ class _EditScreenTextFieldState extends State<EditScreenTextField> {
   void initState() {
     super.initState();
     _controller = TextEditingController(text: widget.initialValue ?? '');
-    _suffixText = (30 - _controller.text.length).toString();
+    _suffixText = (widget.limit - _controller.text.length).toString();
     _controller.addListener(_updateSuffixText);
   }
 
   void _updateSuffixText() {
     setState(() {
-      _suffixText = (30 - _controller.text.length).toString();
+      _suffixText = (widget.limit - _controller.text.length).toString();
     });
   }
 
@@ -58,7 +63,7 @@ class _EditScreenTextFieldState extends State<EditScreenTextField> {
       decoration: InputDecoration(
         filled: true,
         fillColor: const Color(0xFFF7F7F7),
-        hintText: widget.fieldName,
+        hintText: widget.hintTexts ?? widget.fieldName,
         hintStyle: context.textTheme.labelMedium
             ?.copyWith(color: context.tokens.contentTertiaryColor),
         suffixText: _suffixText,
@@ -72,7 +77,7 @@ class _EditScreenTextFieldState extends State<EditScreenTextField> {
       ),
       style: context.textTheme.labelMedium
           ?.copyWith(color: context.tokens.contentPrimaryColor),
-      maxLength: 30,
+      maxLength: widget.limit,
       buildCounter: (context,
               {required currentLength, required isFocused, maxLength}) =>
           null,

@@ -41,7 +41,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
     } catch (e, s) {
       addError(e, s);
-      emit(const AuthFailure());
+      emit(const AuthNotAuthenticated(forceLoggedOut: true));
     }
   }
 

@@ -1,4 +1,5 @@
 import 'dart:ffi';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -10,29 +11,53 @@ import 'package:yap/features/home/inbox/widgets/inbox_you_question.dart';
 import 'package:yap/features/home/questions/models/question.dart';
 import 'package:yap/features/home/questions/models/question_option.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/widgets/centered_tab_bar.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
 
-class InboxActivityTile extends StatelessWidget {
-  const InboxActivityTile(
-      {super.key, required this.activity, required this.onClick});
-
-  final InboxActivity activity;
+class InboxActivityTile extends StatefulWidget {
+  InboxActivity activity;
   final void Function(bool data) onClick;
+  Map<int, InboxQuestion> inboxDataCache;
 
+  InboxActivityTile(
+      {Key? key,
+      required this.activity,
+      required this.onClick,
+      required this.inboxDataCache})
+      : super(key: key);
+
+  @override
+  _InboxActivityTileState createState() => _InboxActivityTileState();
+}
+
+class _InboxActivityTileState extends State<InboxActivityTile> {
   _questionDetailScreen(BuildContext context, int activityId) async {
-    onClick(true);
+    widget.onClick(true);
     try {
-      final InboxQuestion data = await FakeInboxRepositoryImpl.instance
-          .getInboxData(activityId: activityId);
+      InboxQuestion data;
+      if (widget.inboxDataCache[activityId] == null) {
+        data = await InboxRepositoryImpl.instance
+            .getInboxData(activityId: activityId);
 
-      onClick(false);
-      Navigator.pushNamed(context, InboxQuestionView.id,
-          arguments: {'data': data});
+        widget.activity = widget.activity.copyWith(seen: true);
+        setState(() {});
+        widget.inboxDataCache[activityId] = data;
+      } else {
+        data = widget.inboxDataCache[activityId]!;
+      }
+
+      widget.onClick(false);
+      Navigator.pushNamed(context, InboxQuestionView.id, arguments: {
+        'data': data,
+        'bgColor': Constants.lateInitColorPalette[
+            Random().nextInt(Constants.lateInitColorPalette.length)],
+        'inboxDataCache': widget.inboxDataCache,
+      });
     } catch (e) {
-      onClick(false);
+      widget.onClick(false);
     }
   }
 
@@ -40,7 +65,7 @@ class InboxActivityTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
         onTap: () {
-          _questionDetailScreen(context, activity.id);
+          _questionDetailScreen(context, widget.activity.id);
         },
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 16.h),
@@ -53,17 +78,17 @@ class InboxActivityTile extends StatelessWidget {
               SizedBox(
                 height: 28.h,
                 width: 28.w,
-                child: Image.asset(activity.gender.inboxAssetPath),
+                child: Image.asset(widget.activity.gender.inboxAssetPath),
               ),
               SizedBox(width: 8.w),
               Text(
-                activity.title,
+                widget.activity.title,
                 style: context.textTheme.labelLarge?.copyWith(
                   color: context.tokens.contentPrimaryColor,
                 ),
               ),
               const Spacer(),
-              if (!activity.seen) ...{
+              if (widget.activity.seen == true) ...{
                 CircleAvatar(
                   radius: 3.r,
                   backgroundColor: context.tokens.unreadInboxColor,
@@ -71,7 +96,7 @@ class InboxActivityTile extends StatelessWidget {
                 SizedBox(width: 4.w),
               },
               Text(
-                getTimeStamp(activity.creationDatetime),
+                getTimeStamp(widget.activity.creationDatetime),
                 style: context.textTheme.labelSmall?.copyWith(
                   color: context.tokens.contentTertiaryColor,
                 ),

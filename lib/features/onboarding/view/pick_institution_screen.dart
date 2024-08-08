@@ -184,8 +184,16 @@ class _PickInstitutionScreenState extends State<PickInstitutionScreen> {
                                   final institution = item;
 
                                   if (widget.fromEditScreen == true) {
+                                    widget.onChange!(
+                                        'grade', widget.gradeStatus);
                                     widget.onChange!('institution', item);
-                                    Navigator.pop(context);
+
+                                    if (Navigator.canPop(context)) {
+                                      Navigator.pop(context);
+                                    }
+                                    if (Navigator.canPop(context)) {
+                                      Navigator.pop(context);
+                                    }
                                     return;
                                   }
 
@@ -202,11 +210,12 @@ class _PickInstitutionScreenState extends State<PickInstitutionScreen> {
                                     context,
                                     GrantContactsPermissionScreen.id,
                                     arguments: {
-                                      'onPermissionGrant': (context) {
+                                      'onPermissionGrant': (context, concent) {
                                         Navigator.pushReplacementNamed(
                                             context, SignUpPhoneNumberScreen.id,
                                             arguments: {
-                                              'type': OtpType.SIGNUP
+                                              'type': OtpType.SIGNUP,
+                                              'concent': concent
                                             });
                                       },
                                       'instiName': institution.name

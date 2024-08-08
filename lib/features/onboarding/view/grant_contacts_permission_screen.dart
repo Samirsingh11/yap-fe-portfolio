@@ -19,7 +19,7 @@ import 'package:yap/widgets/loading_overlay.dart';
 class GrantContactsPermissionScreen extends StatefulWidget {
   static const id = 'GrantContactsPermissionScreen';
 
-  final void Function(BuildContext)? onPermissionGrant;
+  final void Function(BuildContext, bool isSelected)? onPermissionGrant;
 
   final String instiName;
 
@@ -40,6 +40,8 @@ class _GrantContactsPermissionScreenState
   void setState(VoidCallback fn) {
     if (mounted) super.setState(fn);
   }
+
+  bool _isSelected = true;
 
   bool _isLoading = true;
   bool _isHandled = false;
@@ -71,7 +73,7 @@ class _GrantContactsPermissionScreenState
 
     try {
       if (!mounted) return;
-      widget.onPermissionGrant?.call(context);
+      widget.onPermissionGrant?.call(context, _isSelected);
 
       await Future.delayed(Constants.screenTransitionDuration * 1.05);
       final authState = BlocProvider.of<AuthBloc>(context).state;
@@ -159,9 +161,8 @@ class _GrantContactsPermissionScreenState
                             if (hasPermission) {
                               _onContactPermissionGranted();
                             } else {
-                              // TODO: update contacts permission message
                               showErrorSnackBar(
-                                'The app only works with access to contacts!',
+                                Constants.contactsRejectMessage,
                               );
                             }
 
@@ -179,15 +180,23 @@ class _GrantContactsPermissionScreenState
                     ),
                     child: Row(
                       children: [
-                        Image.asset(
-                          'assets/images/lock.png',
-                          height: 28,
-                          width: 28,
-                        ),
+                        // Image.asset(
+                        //   'assets/images/lock.png',
+                        //   height: 28,
+                        //   width: 28,
+                        // ),
+                        Checkbox(
+                            value: _isSelected,
+                            activeColor: context.tokens.contentPrimaryColor,
+                            onChanged: (val) {
+                              setState(() {
+                                _isSelected = val ?? false;
+                              });
+                            }),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'we care intensely about your privacy.\nlocation is only used to find nearby schools.',
+                            Constants.contactAccessInviteFromBehalfStr,
                             style: context.textTheme.paragraphMedium?.copyWith(
                               color: context.tokens.contentPrimaryColor,
                             ),

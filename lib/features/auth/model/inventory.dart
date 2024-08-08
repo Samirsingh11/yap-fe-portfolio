@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:intl/intl.dart';
+import 'package:yap/utils/generics.dart';
 
 part 'inventory.freezed.dart';
 part 'inventory.g.dart';
@@ -10,7 +11,7 @@ class Inventory with _$Inventory {
 
   factory Inventory({
     int? count,
-    DateTime? expiry,
+    @JsonKey(fromJson: _dateTimeFromJson) DateTime? expiry,
   }) = _Inventory;
 
   bool get isValid {
@@ -31,7 +32,7 @@ class Inventory with _$Inventory {
 
   String? get getExpiryString {
     return count != null
-        ? count.toString()
+        ? count.toString() + ' left'
         : expiry != null
             ? DateFormat('d MMM').format(expiry!)
             : null;
@@ -39,4 +40,10 @@ class Inventory with _$Inventory {
 
   factory Inventory.fromJson(Map<String, dynamic> json) =>
       _$InventoryFromJson(json);
+}
+
+DateTime? _dateTimeFromJson(int? millisecondsSinceEpoch) {
+  return millisecondsSinceEpoch != null
+      ? getDatetime(millisecondsSinceEpoch)
+      : null;
 }

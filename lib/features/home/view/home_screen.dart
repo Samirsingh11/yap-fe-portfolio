@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
+import 'package:yap/features/auth/view/auth_screen.dart';
 import 'package:yap/features/home/add/view/add_friend_screen.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
@@ -17,14 +18,16 @@ import 'package:yap/features/home/settings/view/settings_screen.dart';
 import 'package:yap/features/home/view/bloc/home_screen_bloc.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/bloc_cache.dart';
+import 'package:yap/utils/constants.dart';
 import 'package:yap/widgets/centered_tab_bar.dart';
 
 typedef HomeScreenKeyGetter = GlobalKey<_HomeScreenState>;
 
 class HomeScreen extends StatefulWidget {
   static const id = 'HomeScreen';
+  final int? selectedIndex;
 
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.selectedIndex});
 
   static HomeScreenKeyGetter? _screenKey;
 
@@ -41,117 +44,148 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  int _selectedIndex = 2;
+  bool _questionAttempted = true;
+
   @override
   void setState(VoidCallback fn) {
     if (mounted) super.setState(fn);
   }
 
-  int? _selectedIndex;
-  bool? _questionAttempted = true;
-
   void onSwitch(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
     BlocProvider.of<HomeScreenBloc>(context)
         .add(HomeScreenNewPageEvent(pageId: index));
   }
 
+  SystemUiOverlayStyle _getStatusBarStyle() {
+    return SystemUiOverlayStyle(
+      statusBarBrightness:
+          _selectedIndex == 2 ? Brightness.dark : Brightness.light,
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness:
+          _selectedIndex == 2 ? Brightness.light : Brightness.dark,
+      systemNavigationBarIconBrightness:
+          _selectedIndex == 2 ? Brightness.dark : Brightness.light,
+      systemNavigationBarDividerColor: Colors.transparent,
+    );
+  }
+
   @override
   void initState() {
+    super.initState();
+    if (widget.selectedIndex != null) {
+      setState(() {
+        _selectedIndex = widget.selectedIndex!;
+      });
+    }
     BlocProvider.of<ProductDetailsBloc>(context).add(ProductDetailsEventInit());
     BlocProvider.of<InventoryBloc>(context).add(InventoryEventInit());
     _selectedIndex = (BlocProvider.of<HomeScreenBloc>(context).state
                 as HomeScreenLoadedState)
             .pageIdx ??
         2;
-    super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<HomeScreenBloc, HomeScreenState>(
-        listener: (context, state) {
-          if (state is HomeScreenLoadedState) {
-            setState(() {
-              _selectedIndex = state.pageIdx;
-              _questionAttempted = state.questionsAttempted;
-            });
-          }
-        },
-        child: Scaffold(
-          appBar: AppBar(
-            toolbarHeight: 0,
-            backgroundColor: Colors.transparent,
-            automaticallyImplyLeading: false,
-            systemOverlayStyle: SystemUiOverlayStyle(
-              statusBarBrightness:
-                  _selectedIndex == 2 ? Brightness.dark : Brightness.light,
-              statusBarColor: Colors.transparent,
-              statusBarIconBrightness:
-                  _selectedIndex == 2 ? Brightness.light : Brightness.dark,
-              systemNavigationBarIconBrightness:
-                  _selectedIndex == 2 ? Brightness.dark : Brightness.light,
-              systemNavigationBarDividerColor: Colors.transparent,
-            ),
-          ),
-          extendBodyBehindAppBar: true,
-          body: CenteredTabBar(
-            defaultSelectedIndex: _selectedIndex,
-            onSwitch: onSwitch,
-            children: [
-              CenteredTabBarChild(
-                title: 'add+',
-                builder: (_) => const AddFriendScreen(),
-              ),
-              CenteredTabBarChild(
-                title: 'inbox',
-                builder: (_) => MultiBlocProvider(
-                  providers: [
-                    BlocProvider.value(
-                      value: BlocCache.getBloc<InboxActivityBloc>(),
-                    ),
-                    BlocProvider.value(
-                      value: BlocCache.getBloc<InboxNotificationBloc>(),
-                    ),
-                  ],
-                  child: const InboxScreen(),
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<HomeScreenBloc, HomeScreenState>(
+          listener: (context, state) {
+            if (state is HomeScreenLoadedState) {
+              setState(() {
+                _selectedIndex = state.pageIdx ?? _selectedIndex;
+                _questionAttempted = state.questionsAttempted ?? false;
+              });
+            }
+          },
+        ),
+        BlocListener<AuthBloc, AuthState>(
+          listener: (context, state) {
+            if (state is AuthNotAuthenticated) {
+              Navigator.pushReplacementNamed(context, AuthScreen.id);
+            } else if (state is AuthAuthenticated) {
+              Constants.AuthUserId = state.user.id;
+            }
+          },
+        )
+      ],
+      child: Scaffold(
+        appBar: AppBar(
+          toolbarHeight: 0,
+          backgroundColor: Colors.transparent,
+          automaticallyImplyLeading: false,
+          systemOverlayStyle: _getStatusBarStyle(),
+        ),
+        extendBodyBehindAppBar: true,
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            return CenteredTabBar(
+              defaultSelectedIndex: _selectedIndex,
+              onSwitch: onSwitch,
+              children: [
+                CenteredTabBarChild(
+                  title: 'add+',
+                  builder: (_) => const AddFriendScreen(),
                 ),
-              ),
-              CenteredTabBarChild(
-                title: 'yap',
-                backgroundColor:
-                    _questionAttempted == true ? null : Colors.blue,
-                titleSelectedColor: _questionAttempted == true
-                    ? context.tokens.contentPrimaryColor
-                    : context.tokens.staticWhite,
-                titleUnselectedColor: _questionAttempted == true
-                    ? context.tokens.contentPrimaryColor.withOpacity(0.5)
-                    : context.tokens.staticWhite.withOpacity(0.5),
-                builderCoversFullScreen: true,
-                builder: (_) => BlocProvider.value(
-                  value: BlocCache.getBloc<QuestionsBloc>(),
-                  child: const QuestionsScreen(),
+                CenteredTabBarChild(
+                  title: 'inbox',
+                  builder: (_) => MultiBlocProvider(
+                    providers: [
+                      BlocProvider.value(
+                        value: BlocCache.getBloc<InboxActivityBloc>(),
+                      ),
+                      BlocProvider.value(
+                        value: BlocCache.getBloc<InboxNotificationBloc>(),
+                      ),
+                    ],
+                    child: const InboxScreen(),
+                  ),
                 ),
-              ),
-              CenteredTabBarChild(
+                CenteredTabBarChild(
+                  title: 'yap',
+                  backgroundColor:
+                      _questionAttempted == true ? null : Colors.blue,
+                  titleSelectedColor: _questionAttempted == true
+                      ? context.tokens.contentPrimaryColor
+                      : context.tokens.staticWhite,
+                  titleUnselectedColor: _questionAttempted == true
+                      ? context.tokens.contentPrimaryColor.withOpacity(0.5)
+                      : context.tokens.staticWhite.withOpacity(0.5),
+                  builderCoversFullScreen: true,
+                  builder: (_) => BlocProvider.value(
+                    value: BlocCache.getBloc<QuestionsBloc>(),
+                    child: const QuestionsScreen(),
+                  ),
+                ),
+                CenteredTabBarChild(
                   title: 'profile',
                   builder: (_) => MultiBlocProvider(
-                        providers: [
-                          BlocProvider<ProfileRecommendationsBloc>.value(
-                            value:
-                                BlocCache.getBloc<ProfileRecommendationsBloc>(),
-                          ),
-                        ],
-                        child: ProfileScreen(
-                            userId: ((BlocProvider.of<AuthBloc>(context).state)
-                                    as AuthAuthenticated)
-                                .user
-                                .id),
-                      )),
-              CenteredTabBarChild(
-                title: 'settings',
-                builder: (_) => const SettingsScreen(),
-              ),
-            ],
-          ),
-        ));
+                    providers: [
+                      BlocProvider<ProfileRecommendationsBloc>.value(
+                        value: BlocCache.getBloc<ProfileRecommendationsBloc>(),
+                      ),
+                    ],
+                    child: ProfileScreen(
+                      userId: ((BlocProvider.of<AuthBloc>(context).state)
+                              as AuthAuthenticated)
+                          .user
+                          .id,
+                    ),
+                  ),
+                ),
+                CenteredTabBarChild(
+                  title: 'settings',
+                  builder: (_) => const SettingsScreen(),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
   }
 }

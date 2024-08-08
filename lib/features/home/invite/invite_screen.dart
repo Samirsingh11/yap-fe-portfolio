@@ -8,8 +8,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/home/add/model/suggested_user.dart';
+import 'package:yap/features/home/invite/bloc/invite_bloc.dart';
 import 'package:yap/features/home/invite/invite_repository.dart';
 import 'package:yap/features/home/invite/models/individual_invite.dart';
 import 'package:yap/features/home/invite/models/invite_screen.dart';
@@ -18,6 +20,8 @@ import 'package:yap/features/home/invite/widgets/invite_screen_final.dart';
 import 'package:yap/services/contacts_service.dart';
 import 'package:yap/theme/app_theme.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/constants.dart';
+import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/debouncer.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/utils/globals.dart';
@@ -33,8 +37,15 @@ import 'package:yap/widgets/search_field.dart';
 
 class InviteScreen extends StatefulWidget {
   static const id = 'InviteScreen';
+  final String fromScreenId;
+  final VoidCallback functionOnSumbit;
+  final String? finalBtnStr;
 
-  const InviteScreen({super.key});
+  const InviteScreen(
+      {super.key,
+      required this.fromScreenId,
+      required this.functionOnSumbit,
+      this.finalBtnStr});
 
   @override
   State<InviteScreen> createState() => _InviteScreenState();
@@ -96,26 +107,37 @@ class _InviteScreenState extends State<InviteScreen> {
       _inviteLoading = true;
     });
     try {
-      final ShareResult data = await ShareService().share(
-        pageId: InviteScreen.id,
+      final shareResponse = await ShareService().share(
+        pageId: '${InviteScreen.id}_${widget.fromScreenId}',
         resourceId: number_id,
         text: inviteScreenDataPage!.shareText,
       );
 
-      if (data.status == ShareResultStatus.success) {
+      if (shareResponse.inventoryUpdate?.isNotEmpty == true && mounted) {
+        BlocProvider.of<InventoryBloc>(context).add(InventoryEventUpdate(
+            data: shareResponse.inventoryUpdate!, toAdd: true));
+      }
+
+      if (shareResponse.shareServiceResponse.status ==
+          ShareResultStatus.success) {
         _user = _user.copyWith(inviteCount: (_user.inviteCount ?? 0) + 1);
-        await InviteRepository.instance.inviteUser(number_id);
         setState(() {
           alreadyInvited.add(allContactsMap[number]!);
           alreadyInvitedMap[number_id] = 1;
           _inviteLoading = false;
           _user = _user;
         });
+
+        if (mounted) {
+          BlocProvider.of<InviteBloc>(context).add(InviteEventUpdateInvite(
+              contact: allContactsMap[number]!, numberId: number_id));
+        }
         if (mounted) BlocProvider.of<AuthBloc>(context).add(AuthSetUser(_user));
         if (alreadyInvited.length == inviteScreenDataPage!.totalInvites &&
             _user.inviteCount! <= inviteScreenDataPage!.totalInvites) {
           Navigator.pushReplacementNamed(context, InviteScreenFinal.id,
               arguments: {
+                'functionOnSumbit': widget.functionOnSumbit,
                 'alreadyInvited': alreadyInvited,
                 'inviteScreenDataPage': inviteScreenDataPage,
               });
@@ -150,63 +172,105 @@ class _InviteScreenState extends State<InviteScreen> {
   Future<void> _onSuccess(int? number) async {}
 
   void _init() async {
-    final User user =
-        (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated).user;
-    final promises = Future.wait([
-      ContactsService.getValidContacts(
-          currentUserPhoneNumber: user.phoneNumber!.number),
-      InviteRepository.instance.getInviteScreenData(),
-      InviteRepository.instance.getToInvite(null),
-    ], eagerError: true);
+    try {
+      InviteScreenData? inviteScreenData;
+      ToInviteData? toInviteData;
+      final state = BlocProvider.of<InviteBloc>(context).state;
+      if (state is InviteStateLoaded &&
+          state.lastLoadedAt != null &&
+          state.lastLoadedAt!.difference(DateTime.now()) <
+              Duration(seconds: Constants.inviteScreenCacheTtlSeconds)) {
+        inviteScreenData = state.inviteScreenData;
+        toInviteData = state.toInviteScreenData;
+        alreadyInvited = state.alreadyInvited;
+        alreadyInvitedMap = state.alreadyInvitedMap;
+      }
 
-    final result = await promises;
+      if (state is InviteStateLoaded) {
+        alreadyInvited = state.alreadyInvited;
+        alreadyInvitedMap = state.alreadyInvitedMap;
+      }
 
-    final List<YapContact>? _contacts = result[0] as List<YapContact>?;
-    final InviteScreenData inviteScreenData = result[1] as InviteScreenData;
-    final ToInviteData toInviteData = result[2] as ToInviteData;
+      final User user =
+          (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated).user;
 
-    final PaginationModel<IndividualInviteData> newPaginationData =
-        PaginationModel(
-            data: toInviteData.data!,
-            itemsPerPage: toInviteData.totalResult,
-            paginationKeyGetter: (e) => e.id,
-            idGetter: (e) => e.id);
+      List<Future> futures = [
+        ContactsService.getValidContacts(
+            currentUserPhoneNumber: user.phoneNumber!.number),
+      ];
 
-    paginationData.update(newPaginationData);
+      if (inviteScreenData == null) {
+        futures.add(InviteRepository.instance.getInviteScreenData());
+      }
 
-    final Map<String, int> alreadyInvitedHash = {};
+      if (toInviteData == null) {
+        futures.add(InviteRepository.instance.getToInvite(null));
+      }
 
-    for (var r in inviteScreenData.results) {
-      alreadyInvitedHash[r] = 1;
-    }
+      final results = await Future.wait(futures, eagerError: true);
 
-    if (_contacts == null ||
-        (_contacts.length < inviteScreenData.totalInvites)) {
-      await _onSuccess(null);
-    }
+      int resultIndex = 0;
+      final List<YapContact>? _contacts =
+          results[resultIndex++] as List<YapContact>?;
 
-    final List<YapContact> alreadyInvitedLocal = [];
-    final Map<String, YapContact> allContacts = {};
+      if (inviteScreenData == null) {
+        inviteScreenData ??= results[resultIndex++] as InviteScreenData;
 
-    for (int i = 0; i < _contacts!.length; i++) {
-      final YapContact contact = _contacts[i];
+        toInviteData ??= results[resultIndex] as ToInviteData;
+        BlocProvider.of<InviteBloc>(context).add(InviteEventInitialize(
+          inviteScreenData: inviteScreenData,
+          toInviteScreenData: toInviteData,
+          contact: alreadyInvited,
+          numberId: alreadyInvitedMap,
+        ));
+      }
 
-      for (int j = 0; j < contact.phones.length; j++) {
-        final newContact = contact.copyWith(phones: [contact.phones[j]]);
-        if (alreadyInvitedHash[contact.phones[j]] == null) {
-          allContacts[contact.phones[j]] = newContact;
-        } else {
-          alreadyInvitedLocal.add(newContact);
+      final PaginationModel<IndividualInviteData> newPaginationData =
+          PaginationModel(
+              data: toInviteData!.data!,
+              itemsPerPage: toInviteData.totalResult,
+              paginationKeyGetter: (e) => e.id,
+              idGetter: (e) => e.id);
+
+      paginationData.update(newPaginationData);
+
+      final Map<String, int> alreadyInvitedHash = {};
+
+      for (var r in inviteScreenData.results) {
+        alreadyInvitedHash[r] = 1;
+      }
+
+      if (_contacts == null ||
+          (_contacts.length < inviteScreenData.totalInvites)) {
+        await _onSuccess(null);
+      }
+
+      final List<YapContact> alreadyInvitedLocal = alreadyInvited;
+      final Map<String, YapContact> allContacts = {};
+
+      for (int i = 0; i < _contacts!.length; i++) {
+        final YapContact contact = _contacts[i];
+
+        for (int j = 0; j < contact.phones.length; j++) {
+          final newContact = contact.copyWith(phones: [contact.phones[j]]);
+          if (alreadyInvitedHash[contact.phones[j]] == null) {
+            allContacts[contact.phones[j]] = newContact;
+          } else {
+            alreadyInvitedLocal.add(newContact);
+          }
         }
       }
-    }
 
-    setState(() {
-      inviteScreenDataPage = inviteScreenData;
-      allContactsMap = allContacts;
-      alreadyInvited = alreadyInvitedLocal;
-      _user = user;
-    });
+      setState(() {
+        inviteScreenDataPage = inviteScreenData;
+        allContactsMap = allContacts;
+        alreadyInvited = alreadyInvitedLocal;
+        _user = user;
+      });
+    } catch (e, s) {
+      handleError(e, stackTrace: s);
+      Navigator.pop(context);
+    }
   }
 
   @override
@@ -304,7 +368,7 @@ class _InviteScreenState extends State<InviteScreen> {
                                 ),
                               ),
                             const SizedBox(height: 20),
-                            if (_user.inviteCount! <
+                            if ((_user.inviteCount ?? 0) <
                                 inviteScreenDataPage!.totalInvites) ...[
                               if (inviteScreenDataPage!.subtitle != null)
                                 SizedBox(
@@ -333,8 +397,8 @@ class _InviteScreenState extends State<InviteScreen> {
                                             Image(
                                               image: MemoryImage(
                                                   alreadyInvited[index].photo!),
-                                              height: 76,
-                                              width: 76,
+                                              height: 76.h,
+                                              width: 76.w,
                                             )
                                           else
                                             CustomCachedNetworkImage(
@@ -343,6 +407,8 @@ class _InviteScreenState extends State<InviteScreen> {
                                                   .displayName,
                                               isCircle: true,
                                               padding: 2,
+                                              height: 76.h,
+                                              width: 76.w,
                                             )
                                         ] else ...[
                                           // Handle the case when index is out of bounds
@@ -410,8 +476,10 @@ class _InviteScreenState extends State<InviteScreen> {
                         sliver: SliverList(
                           delegate: SliverChildBuilderDelegate(
                             (context, index) {
-                              if (index + 1 == toRenderContacts!.length &&
-                                  paginationData.hasMore &&
+                              if (((index + 1 == toRenderContacts!.length &&
+                                          paginationData.hasMore) ||
+                                      toRenderContacts.length == 0 &&
+                                          paginationData.hasMore) &&
                                   !_loadMoreError) {
                                 _onLoadMore();
                                 return CustomLoader();
@@ -419,22 +487,27 @@ class _InviteScreenState extends State<InviteScreen> {
                               if (toRenderContacts[index] != null) {
                                 return Theme(
                                   data: AppTheme.darkTheme,
-                                  child: inviteUserTile(
-                                      SuggestedUser(
-                                        id: int.parse(
-                                            toRenderContacts[index].contactId!),
-                                        title:
-                                            toRenderContacts[index].displayName,
-                                        photoBuff:
-                                            toRenderContacts[index].photo,
-                                        number: toRenderContacts[index]
-                                            .phones
-                                            .first,
-                                      ),
-                                      alreadyInvitedMap[int.parse(
-                                              toRenderContacts[index]
-                                                  .contactId!)] !=
-                                          null),
+                                  child: isNullOrBlank(toRenderContacts[index]
+                                              .displayName) !=
+                                          true
+                                      ? inviteUserTile(
+                                          SuggestedUser(
+                                            id: int.parse(
+                                                toRenderContacts[index]
+                                                    .contactId!),
+                                            title: toRenderContacts[index]
+                                                .displayName,
+                                            photoBuff:
+                                                toRenderContacts[index].photo,
+                                            number: toRenderContacts[index]
+                                                .phones
+                                                .first,
+                                          ),
+                                          alreadyInvitedMap[int.parse(
+                                                  toRenderContacts[index]
+                                                      .contactId!)] !=
+                                              null)
+                                      : SizedBox.shrink(),
                                 );
                               } else {
                                 return SizedBox.shrink();

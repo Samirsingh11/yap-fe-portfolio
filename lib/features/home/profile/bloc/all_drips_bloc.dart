@@ -17,6 +17,9 @@ class AllDripsBloc extends Bloc<AllDripsEvent, AllDripsState> {
     GetDripsOfUserAllDripsEvent event,
     Emitter<AllDripsState> emit,
   ) async {
+    if (state is! AllDripsStateLoaded) {
+      return;
+    }
     final oldStateData = (state as AllDripsStateLoaded).dripsMap;
     final getOldValues = oldStateData[event.userId] != null &&
         (DateTime.now().millisecondsSinceEpoch -

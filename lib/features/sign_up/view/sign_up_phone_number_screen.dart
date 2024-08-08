@@ -7,9 +7,10 @@ import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/widgets/gradient_button.dart';
 
 class SignUpPhoneNumberScreen extends StatefulWidget {
-  const SignUpPhoneNumberScreen({super.key, required this.type});
+  const SignUpPhoneNumberScreen({super.key, required this.type, this.concent});
 
   final OtpType type;
+  final bool? concent;
 
   static const id = 'SignUpPhoneNumberScreen';
 
@@ -71,7 +72,8 @@ class _SignUpPhoneNumberScreenState extends State<SignUpPhoneNumberScreen> {
                           SignUpVerifyOtpScreen.id,
                           arguments: {
                             'phoneNumber': _phoneNumberController.text,
-                            'type': widget.type
+                            'type': widget.type,
+                            'concent': widget.concent,
                           },
                         );
                       }
@@ -101,7 +103,8 @@ class _SignUpPhoneNumberScreenState extends State<SignUpPhoneNumberScreen> {
                 SignUpVerifyOtpScreen.id,
                 arguments: {
                   'phoneNumber': _phoneNumberController.text,
-                  'type': widget.type
+                  'type': widget.type,
+                  'concent': widget.concent
                 },
               );
             },

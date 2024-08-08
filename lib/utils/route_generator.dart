@@ -18,10 +18,14 @@ import 'package:yap/features/home/questions/models/question.dart';
 import 'package:yap/features/home/questions/view/questions_screen.dart';
 import 'package:yap/features/home/questions/widget/coins_earned_page.dart';
 import 'package:yap/features/home/settings/view/manage_account_screen.dart';
+import 'package:yap/features/home/settings/view/settings_screen.dart';
+import 'package:yap/features/home/settings/widgets/blocked_users.dart';
+import 'package:yap/features/home/settings/widgets/transaction_users.dart';
 import 'package:yap/features/home/shop/view/send_yap_screen.dart';
 import 'package:yap/features/home/shop/view/send_yap_user_screen.dart';
 import 'package:yap/features/home/shop/view/shop_screen.dart';
 import 'package:yap/features/home/view/home_screen.dart';
+import 'package:yap/features/home/waitlist/view/waitlist_view.dart';
 
 import 'package:yap/features/onboarding/view/enter_age_screen.dart';
 import 'package:yap/features/onboarding/view/enter_grade_screen.dart';
@@ -101,6 +105,8 @@ class RouteGenerator {
         return routeBuilder(
           builder: (_) => InboxQuestionView(
             data: args['data'],
+            bgColor: args['bgColor'],
+            inboxDataCache: args['inboxDataCache'],
           ),
         );
       case EmptyStateScreen.id:
@@ -135,8 +141,6 @@ class RouteGenerator {
             longitude: args['longitude'],
             fromEditScreen: args['fromEditScreen'],
             onChange: args['onChange'],
-            isCollege: args['isCollege'],
-            showOther: args['showOther'],
           ),
         );
       case PickInstitutionScreen.id:
@@ -163,6 +167,7 @@ class RouteGenerator {
         return routeBuilder(
           builder: (_) => SignUpPhoneNumberScreen(
             type: args['type'],
+            concent: args['concent'],
           ),
         );
       case AddFriendScreen.id:
@@ -185,6 +190,7 @@ class RouteGenerator {
             child: SignUpVerifyOtpScreen(
               phoneNumber: args['phoneNumber'],
               type: args['type'],
+              concent: args['concent'],
             ),
           ),
         );
@@ -254,6 +260,7 @@ class RouteGenerator {
           builder: (_) => SendYapScreen(
             furtherScreensData: args['furtherScreensData'],
             type: args['type'],
+            item: args['item'],
           ),
         );
       case SendYapUserScreen.id:
@@ -262,6 +269,7 @@ class RouteGenerator {
             productType: args['productType'],
             questionId: args['questionId'],
             furtherScreensData: args['furtherScreensData'],
+            product: args['product'],
           ),
         );
 
@@ -271,15 +279,39 @@ class RouteGenerator {
       case InviteScreenFinal.id:
         return routeBuilder(
             builder: (_) => InviteScreenFinal(
-                alreadyInvited: args['alreadyInvited'],
-                inviteScreenDataPage: args['inviteScreenDataPage']));
+                  alreadyInvited: args['alreadyInvited'],
+                  inviteScreenDataPage: args['inviteScreenDataPage'],
+                  functionOnSumbit: args['functionOnSumbit'],
+                ));
       case EditProfileScreen.id:
         return routeBuilder(
-          builder: (_) => const EditProfileScreen(),
+          builder: (_) => EditProfileScreen(
+            user: args['user'],
+          ),
         );
       case InviteScreen.id:
         return routeBuilder(
-          builder: (_) => const InviteScreen(),
+          builder: (_) => InviteScreen(
+            fromScreenId: args['fromScreenId'],
+            functionOnSumbit: args['functionOnSumbit'],
+          ),
+        );
+      case WaitlistScreen.id:
+        return routeBuilder(
+          builder: (_) => const WaitlistScreen(),
+        );
+
+      case SettingsScreen.id:
+        return routeBuilder(
+          builder: (_) => const SettingsScreen(),
+        );
+      case BlockedUsersListView.id:
+        return routeBuilder(
+          builder: (_) => const BlockedUsersListView(),
+        );
+      case TransactionHistory.id:
+        return routeBuilder(
+          builder: (_) => const TransactionHistory(),
         );
       default:
         return routeBuilder(

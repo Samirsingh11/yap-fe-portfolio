@@ -3,6 +3,7 @@ import 'package:yap/features/home/inbox/model/inbox_notification.dart';
 import 'package:yap/features/home/inbox/model/inbox_question.dart';
 import 'package:yap/features/sign_up/enum/gender.dart';
 import 'package:yap/utils/base_repository.dart';
+import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/paginated_model.dart';
 
 abstract class InboxRepository {
@@ -21,12 +22,12 @@ abstract class InboxRepository {
   Future<InboxQuestion> getInboxData({required int activityId});
 }
 
-class FakeInboxRepositoryImpl extends InboxRepository with BaseRepository {
-  FakeInboxRepositoryImpl._internal();
+class InboxRepositoryImpl extends InboxRepository with BaseRepository {
+  InboxRepositoryImpl._internal();
 
-  static FakeInboxRepositoryImpl get instance => _instance;
+  static InboxRepositoryImpl get instance => _instance;
 
-  static final _instance = FakeInboxRepositoryImpl._internal();
+  static final _instance = InboxRepositoryImpl._internal();
 
   @override
   Future<PaginationModel<InboxActivity>> getInboxActivity(
@@ -138,7 +139,32 @@ class FakeInboxRepositoryImpl extends InboxRepository with BaseRepository {
 
   @override
   Future<void> markReadNotification(int id) async {}
+
+  Future<String> hintReveal({required int questionId}) async {
+    try {
+      final response = await dio.post('/inbox/p_user',
+          data: {'type': 'hint_reveal', 'activity_id': questionId});
+
+      return response.data['intials'];
+    } catch (e, s) {
+      handleError(e, stackTrace: s);
+      rethrow;
+    }
+  }
+
+  Future<int> nameReveal({required int questionId}) async {
+    try {
+      final response = await dio.post('/inbox/p_user',
+          data: {'type': 'name_reveal', 'activity_id': questionId});
+
+      return response.data['user_id'];
+    } catch (e, s) {
+      handleError(e, stackTrace: s);
+      rethrow;
+    }
+  }
 }
+
 
 // class InboxRepositoryImpl extends InboxRepository with BaseRepository {
 //   InboxRepositoryImpl._internal();

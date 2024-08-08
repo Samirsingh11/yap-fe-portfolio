@@ -6,6 +6,8 @@ part 'institution.g.dart';
 
 @freezed
 class Institution with _$Institution {
+  const Institution._();
+
   const factory Institution({
     required int id,
     required String name,
@@ -13,6 +15,8 @@ class Institution with _$Institution {
     String? address,
     int? members,
   }) = _Institution;
+
+  String get fullName => '$name${address != null ? ', $address' : ''}';
 
   factory Institution.fromJson(Map<String, dynamic> json) =>
       _$InstitutionFromJson(json);

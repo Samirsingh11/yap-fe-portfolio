@@ -1,0 +1,134 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:reflectable/reflectable.dart';
+import 'package:yap/features/auth/auth_repository.dart';
+import 'package:yap/utils/constants.dart';
+import 'package:yap/utils/parse_color_from_hex.dart';
+
+class ConstantsService {
+  ConstantsService._();
+
+  static Future<void> initialize() async {
+    final data = await AuthRepository.instance.getConstants();
+
+    Constants.lateInitFirstNameChangeCount =
+        data['lateInitFirstNameChangeCount'] ??
+            Constants.lateInitFirstNameChangeCount;
+    Constants.lateInitLastNameChangeCount =
+        data['lateInitLastNameChangeCount'] ??
+            Constants.lateInitLastNameChangeCount;
+    Constants.lateInitGenderChangeCount = data['lateInitGenderChangeCount'] ??
+        Constants.lateInitGenderChangeCount;
+    Constants.lateInitGradeChangeCount =
+        data['lateInitGradeChangeCount'] ?? Constants.lateInitGradeChangeCount;
+    Constants.lateInitInstiChangeCount =
+        data['lateInitInstiChangeCount'] ?? Constants.lateInitInstiChangeCount;
+    Constants.lateInitTotalContactsInvite =
+        data['lateInitTotalContactsInvite'] ??
+            Constants.lateInitTotalContactsInvite;
+
+    Constants.lateInitCheckMsgConditionForUnauthorizedStatusCode =
+        data['lateInitCheckMsgConditionForUnauthorizedStatusCode'] ??
+            Constants.lateInitCheckMsgConditionForUnauthorizedStatusCode;
+
+    Constants.lateInitdioSendTimeoutS3Upload =
+        Duration(seconds: (data['lateInitdioSendTimeoutS3Upload'] ?? 60000));
+
+    Constants.lateInitdioReceiveTimeoutS3Upload =
+        Duration(seconds: data['lateInitdioReceiveTimeoutS3Upload'] ?? 60000);
+
+    Constants.lateInituseS3UploadSuccessChecks =
+        data['lateInituseS3UploadSuccessChecks'] ??
+            Constants.lateInituseS3UploadSuccessChecks;
+
+    Constants.lateInitclearMemoryCacheOnImageLoadError =
+        data['lateInitclearMemoryCacheOnImageLoadError'] ??
+            Constants.lateInitclearMemoryCacheOnImageLoadError;
+
+    Constants.lateInituseCachedImage =
+        data['lateInituseCachedImage'] ?? Constants.lateInituseCachedImage;
+
+    Constants.lateInitSvTimezone =
+        data['lateInitSvTimezone'] ?? Constants.lateInitSvTimezone;
+
+    Constants.lateInittlds = data['lateInittlds'] ?? Constants.lateInittlds;
+
+    Constants.lateInitColorPalette = data['lateInitColorPalette']
+            ?.map((e) => parseColorFromHex(e))
+            .cast<Color>()
+            .toList() ??
+        Constants.lateInitColorPalette;
+    Constants.lateInitShareDripColors = data['lateInitShareDripColors']
+            ?.map((e) => parseColorFromHex(e))
+            .cast<Color>()
+            .toList() ??
+        Constants.lateInitShareDripColors;
+
+    Constants.lateInitWaitlistScreenTitle =
+        data['lateInitWaitlistScreenTitle'] ??
+            Constants.lateInitWaitlistScreenTitle;
+    Constants.lateInitWaitlistScreenSubTitle =
+        data['lateInitWaitlistScreenSubTitle'] ??
+            Constants.lateInitWaitlistScreenSubTitle;
+    Constants.lateInitWaitlistScreenNumber =
+        data['lateInitWaitlistScreenNumber'] ??
+            Constants.lateInitWaitlistScreenNumber;
+    Constants.lateInitWaitlistScreenImg = data['lateInitWaitlistScreenImg'] ??
+        Constants.lateInitWaitlistScreenImg;
+    Constants.lateInitInstaAppId =
+        data['lateInitInstaAppId'] ?? Constants.lateInitInstaAppId;
+    Constants.lateInitShareAppCopy =
+        data['lateInitShareAppCopy'] ?? Constants.lateInitShareAppCopy;
+    Constants.lateInitRateAppLink =
+        data['lateInitRateAppLink'] ?? Constants.lateInitRateAppLink;
+    Constants.lateInitBuyMeACoffeeLink =
+        data['lateInitBuyMeACoffeeLink'] ?? Constants.lateInitBuyMeACoffeeLink;
+    Constants.lateInitInstagramAttributionURL =
+        data['lateInitInstagramAttributionURL'] ??
+            Constants.lateInitInstagramAttributionURL;
+    Constants.showInstagramShare =
+        data['showInstagramShare'] ?? Constants.showInstagramShare;
+    Constants.inviteScreenCacheTtlSeconds =
+        data['inviteScreenCacheTtlSeconds'] ??
+            Constants.inviteScreenCacheTtlSeconds;
+
+    Constants.snapchatLimit = data['snapchatLimit'] ?? Constants.snapchatLimit;
+
+    Constants.inviteScreenCacheTtlSeconds =
+        data['inviteScreenCacheTtlSeconds'] ??
+            Constants.inviteScreenCacheTtlSeconds;
+    Constants.snapchatLimit = data['snapchatLimit'] ?? Constants.snapchatLimit;
+    Constants.settingsScreenShareText =
+        data['settingsScreenShareText'] ?? Constants.settingsScreenShareText;
+    Constants.profileScreenOtherProfileShareText =
+        data['profileScreenOtherProfileShareText'] ??
+            Constants.profileScreenOtherProfileShareText;
+    Constants.profileScreenSameProfileShareText =
+        data['profileScreenSameProfileShareText'] ??
+            Constants.profileScreenSameProfileShareText;
+    Constants.friendsTileShareText =
+        data['friendsTileShareText'] ?? Constants.friendsTileShareText;
+    Constants.inboxScreenInviteFinalStrBtnTxt =
+        data['inboxScreenInviteFinalStrBtnTxt'] ??
+            Constants.inboxScreenInviteFinalStrBtnTxt;
+    Constants.transcationScreenEmptyStateTitle =
+        data['transcationScreenEmptyStateTitle'] ??
+            Constants.transcationScreenEmptyStateTitle;
+    Constants.transcationScreenEmptyStateSubTitle =
+        data['transcationScreenEmptyStateSubTitle'] ??
+            Constants.transcationScreenEmptyStateSubTitle;
+
+    Constants.locationRejectMessage =
+        data['locationRejectMessage'] ?? Constants.locationRejectMessage;
+    Constants.contactsRejectMessage =
+        data['contactsRejectMessage'] ?? Constants.contactsRejectMessage;
+
+    Constants.contactAccessInviteFromBehalfStr =
+        data['contactAccessInviteFromBehalfStr'] ??
+            Constants.contactAccessInviteFromBehalfStr;
+
+    Constants.searchDebouncerMilis =
+        data['searchDebouncerMilis'] ?? Constants.searchDebouncerMilis;
+  }
+}

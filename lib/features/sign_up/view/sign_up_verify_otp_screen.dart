@@ -12,6 +12,7 @@ import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
 import 'package:yap/features/onboarding_suggestion/bloc/onboarding_suggestions_bloc.dart';
 import 'package:yap/features/onboarding_suggestion/model/onBoarding_user_model.dart';
 import 'package:yap/features/sign_up/sign_up_repository.dart';
+import 'package:yap/services/constants_service.dart';
 import 'package:yap/services/contacts_service.dart';
 import 'package:yap/services/hive_storage.dart';
 import 'package:yap/theme/theme_extensions.dart';
@@ -21,9 +22,11 @@ import 'package:yap/widgets/loading_overlay.dart';
 
 class SignUpVerifyOtpScreen extends StatefulWidget {
   const SignUpVerifyOtpScreen(
-      {super.key, required this.phoneNumber, required this.type});
+      {super.key, required this.phoneNumber, required this.type, this.concent});
 
   final String phoneNumber;
+
+  final bool? concent;
 
   final OtpType type;
 
@@ -112,8 +115,11 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
     setState(() => isOverlayLoading = true);
 
     try {
-      final meta = BlocProvider.of<OnboardingBloc>(context).getUserMeta();
-
+      dynamic meta = BlocProvider.of<OnboardingBloc>(context).getUserMeta();
+      meta ??= {};
+      meta['can_invite_from_yap_on_usr_initiation_concent'] = widget.concent;
+      meta['has_given_contact_access'] = true;
+      meta['has_given_location_access'] = true;
       final user = await SignUpRepository.instance.verifyOtp(
         type: widget.type,
         otp: _otpController.text,
@@ -140,9 +146,12 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
               .add(OnboardingSuggestionLoaded(data: suggestions));
         }
 
+        ConstantsService.initialize();
+
         final token = await initializeFcmToken();
         await AuthRepository.instance.updateFcmToken(fcmToken: token);
         BlocProvider.of<AuthBloc>(context).add(AuthSetUser(user));
+        _onVerify();
         setState(() => isOverlayLoading = false);
       }
     } catch (error) {

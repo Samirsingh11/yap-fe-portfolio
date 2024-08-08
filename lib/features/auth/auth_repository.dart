@@ -21,13 +21,8 @@ class AuthRepository with BaseRepository {
       final res = await dio.get('/user');
 
       return User.fromJson(res.data);
-    } catch (e) {
-      if (e is DioException && e.response?.statusCode == 403) {
-        await TokensStorage.deleteTokens();
-        return null;
-      } else {
-        rethrow;
-      }
+    } catch (e, s) {
+      handleError(e, stackTrace: s);
     }
   }
 
@@ -43,9 +38,24 @@ class AuthRepository with BaseRepository {
     String? fcmToken,
   }) async {
     try {
-      await dio.post('fcm_handler', data: {'token': fcmToken});
+      if (fcmToken != null) {
+        await dio.post('/fcm_handler', data: {'token': fcmToken});
+      }
     } catch (e, s) {
       handleError(e, stackTrace: s, showSnackBar: true);
+    }
+  }
+
+  Future<Map<String, dynamic>> getConstants() async {
+    try {
+      final data = await dio.get(
+        '/os/configs',
+      );
+
+      return data.data;
+    } catch (e, s) {
+      handleError(e, stackTrace: s, showSnackBar: true);
+      rethrow;
     }
   }
 
@@ -53,7 +63,11 @@ class AuthRepository with BaseRepository {
     required double latitude,
     required double longitude,
   }) async {
-    await Future.delayed(const Duration(seconds: 2));
+    try {
+      await dio.post('/user/loc', data: {'lat': latitude, 'long': longitude});
+    } catch (e, s) {
+      handleError(e, stackTrace: s);
+    }
   }
 
   Future<void> reportUser(int reportId, String reason) async {

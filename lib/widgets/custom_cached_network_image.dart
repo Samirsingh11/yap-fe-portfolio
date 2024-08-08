@@ -33,7 +33,7 @@ class CustomCachedNetworkImage extends StatefulWidget {
   final Widget Function(BuildContext)? errorBuilderOverride;
   final Color? placeholderBgColor;
   final TextStyle? placeholderInitialsTextStyle;
-  final bool? useCachedImage;
+  final bool? lateInituseCachedImage;
   final Color? errorColor;
 
   const CustomCachedNetworkImage({
@@ -59,7 +59,7 @@ class CustomCachedNetworkImage extends StatefulWidget {
     this.padding,
     this.placeholderBgColor,
     this.placeholderInitialsTextStyle,
-    this.useCachedImage,
+    this.lateInituseCachedImage,
     this.errorColor,
     this.errorIconPath,
     this.characterInitial,
@@ -141,7 +141,8 @@ class _CustomCachedNetworkImageState extends State<CustomCachedNetworkImage> {
   void didUpdateWidget(CustomCachedNetworkImage oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if ((widget.useCachedImage ?? Constants.clearMemoryCacheOnImageLoadError) &&
+    if ((widget.lateInituseCachedImage ??
+            Constants.lateInitclearMemoryCacheOnImageLoadError) &&
         oldWidget.url != widget.url &&
         _hasError) {
       _hasError = false;
@@ -213,7 +214,7 @@ class _CustomCachedNetworkImageState extends State<CustomCachedNetworkImage> {
             ? _placeholder(context,
                 color: widget.placeholderBgColor,
                 style: widget.placeholderInitialsTextStyle)
-            : widget.useCachedImage ?? Constants.useCachedImage
+            : widget.lateInituseCachedImage ?? Constants.lateInituseCachedImage
                 ? CachedNetworkImage(
                     key: _hasError ? ValueKey(widget.url) : null,
                     imageUrl: widget.url!,

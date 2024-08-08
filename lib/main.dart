@@ -9,6 +9,7 @@ import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/home/add/bloc/users_bloc.dart';
+import 'package:yap/features/home/invite/bloc/invite_bloc.dart';
 import 'package:yap/features/home/profile/bloc/all_drips_bloc.dart';
 import 'package:yap/features/home/profile/bloc/other_user_map_bloc.dart';
 import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
@@ -20,12 +21,15 @@ import 'package:yap/features/onboarding/onboarding_repository.dart';
 import 'package:yap/features/relations/bloc/relations_bloc.dart';
 import 'package:yap/features/relations/models/friends_repository.dart';
 import 'package:yap/firebase_options.dart';
+import 'package:yap/main.reflectable.dart';
 import 'package:yap/services/hive_storage.dart';
 import 'package:yap/services/local_storage.dart';
+import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/app_theme.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/logger.dart';
+import 'package:yap/utils/routeObserver.dart';
 import 'package:yap/utils/route_generator.dart';
 import 'package:yap/widgets/bottom_sheet/bloc/bottom_sheet_bloc.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
@@ -117,11 +121,18 @@ void main() async {
     await setupFlutterNotifications();
   }
 
-  runApp(const _MainApp());
+  final InventoryBloc purchaseBloc = InventoryBloc(ProductRepository.instance);
+  PurchaseService.instance.setPurchaseBloc(purchaseBloc);
+  await PurchaseService.instance.initialize();
+
+  runApp(_MainApp(
+    purchaseBloc: purchaseBloc,
+  ));
 }
 
 class _MainApp extends StatefulWidget {
-  const _MainApp();
+  final InventoryBloc purchaseBloc;
+  const _MainApp({required this.purchaseBloc});
 
   @override
   State<_MainApp> createState() => _MainAppState();
@@ -162,13 +173,16 @@ class _MainAppState extends State<_MainApp> {
                 create: (_) => UsersBloc(),
               ),
               BlocProvider(
+                create: (_) => InviteBloc(),
+              ),
+              BlocProvider(
                 create: (_) => OtherUserMapBloc(FriendsRepository.instance),
               ),
               BlocProvider(
                 create: (_) => HomeScreenBloc(),
               ),
               BlocProvider(
-                create: (_) => InventoryBloc(ProductRepository.instance),
+                create: (_) => widget.purchaseBloc,
               ),
               BlocProvider(
                   create: (_) =>
@@ -194,6 +208,7 @@ class _MainAppState extends State<_MainApp> {
                 darkTheme: AppTheme.darkTheme,
                 navigatorKey: Globals.navigatorKey,
                 scaffoldMessengerKey: Globals.scaffoldMessengerKey,
+                navigatorObservers: [RouteObserverService.instance],
               ),
             )),
       ),

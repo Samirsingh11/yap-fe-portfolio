@@ -2,19 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
-import 'package:yap/features/auth/model/inventory.dart';
-import 'package:yap/features/home/default_screens/view/empty_state_screen.dart';
+import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/home/profile/enums/profile_enum.dart';
 import 'package:yap/features/home/profile/model/product.dart';
 import 'package:yap/features/home/questions/bloc/questions_bloc.dart';
-import 'package:yap/features/home/shop/models/shop_item.dart';
 import 'package:yap/features/home/shop/models/shop_screen_data.dart';
 
 import 'package:yap/features/home/shop/models/shop_screen_product_data_detail.dart';
 import 'package:yap/features/home/shop/models/shop_screen_product_data_page.dart';
 import 'package:yap/features/home/shop/shop_repository.dart';
 import 'package:yap/features/home/shop/widgets/shop_item_widget.dart';
+import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/globals.dart';
@@ -40,9 +40,13 @@ class _ShopScreenState extends State<ShopScreen> {
 
   late ShopScreenData shopScreenData =
       ShopScreenData(productsData: <String, ShopScreenProductDataPage>{
-    ProductMainFeaturesEnum.sendAD.name: ShopScreenProductDataPage(
-        quePage: ShopScreenProductDataDetails(title: "he", subtitle: 'hey'),
-        friendsPage: ShopScreenProductDataDetails(title: "he", subtitle: 'hey'))
+    ProductMainFeaturesEnum.sendAD.name: const ShopScreenProductDataPage(
+        quePage: ShopScreenProductDataDetails(
+            title: "send a YAP to someone directly",
+            subtitle: 'select a YAP you want to send'),
+        friendsPage: ShopScreenProductDataDetails(
+            title: "send a YAP to someone directly",
+            subtitle: 'select a YAP you want to send'))
   });
 
   void _init() async {
@@ -82,13 +86,16 @@ class _ShopScreenState extends State<ShopScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final Product? coinProduct = widget.products.cast<Product?>().firstWhere(
-          (ele) => ele?.productMainCategory == ProductMainFeaturesEnum.coins,
-          orElse: () => null,
-        );
+    final User _user =
+        (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated).user;
 
     final Product? premiumProduct = widget.products.cast<Product?>().firstWhere(
           (ele) => ele?.productMainCategory == ProductMainFeaturesEnum.premium,
+          orElse: () => null,
+        );
+
+    final Product? coinProduct = widget.products.cast<Product?>().firstWhere(
+          (ele) => ele?.id == 3,
           orElse: () => null,
         );
 
@@ -164,20 +171,21 @@ class _ShopScreenState extends State<ShopScreen> {
                               if (item.productMainCategory ==
                                   ProductMainFeaturesEnum.unlockPolls) {
                                 if (state is! QuestionsLoaded) {
-                                  return SizedBox.shrink();
-                                  ;
+                                  return const SizedBox.shrink();
                                 } else if (state.nextPollIn == null) {
-                                  return SizedBox.shrink();
-                                  ;
+                                  return const SizedBox.shrink();
                                 } else {
                                   return Column(
                                     children: [
                                       ShopItemWidget(
                                         item: item,
+                                        toShowPriceButtomSheet:
+                                            _user.forAppReview != true,
                                         furtherScreensData: shopScreenData
                                                 .productsData[
                                             item.productMainCategory.toJson()],
                                         premiumProduct: premiumProduct!,
+                                        coinProduct: coinProduct!,
                                       ),
                                       const SizedBox(height: 12),
                                     ],
@@ -187,11 +195,15 @@ class _ShopScreenState extends State<ShopScreen> {
                                 return Column(
                                   children: [
                                     ShopItemWidget(
-                                        item: item,
-                                        furtherScreensData: shopScreenData
-                                                .productsData[
-                                            item.productMainCategory.toJson()],
-                                        premiumProduct: premiumProduct!),
+                                      item: item,
+                                      toShowPriceButtomSheet:
+                                          _user.forAppReview != true,
+                                      furtherScreensData: shopScreenData
+                                              .productsData[
+                                          item.productMainCategory.toJson()],
+                                      premiumProduct: premiumProduct!,
+                                      coinProduct: coinProduct!,
+                                    ),
                                     const SizedBox(height: 12),
                                   ],
                                 );
@@ -221,7 +233,8 @@ class _ShopScreenState extends State<ShopScreen> {
                       //     color: context.tokens.staticWhite,
                       //   ),
                       // ),
-                      if (coinProduct != null && false) ...[
+                      if (coinProduct != null &&
+                          _user.forAppReview != true) ...[
                         Image.asset(
                           'assets/images/decorative_bar_light.png',
                           height: 16.h,
@@ -234,28 +247,38 @@ class _ShopScreenState extends State<ShopScreen> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        Container(
-                            height: 48.h,
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 33.w, vertical: 6.h),
-                            clipBehavior: Clip.antiAlias,
-                            decoration: ShapeDecoration(
-                              gradient: const LinearGradient(
-                                begin: Alignment(0.00, 1.00),
-                                end: Alignment(0, -1),
-                                colors: [Color(0xFFF4D35E), Color(0xFFD58814)],
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(50),
-                              ),
-                            ),
-                            child: Center(
-                                child: priceBuilder(
-                                    context,
-                                    coinProduct.prefixPriceText,
-                                    coinProduct.price,
-                                    coinProduct.discountedPrice,
-                                    coinProduct.sufficPriceText)))
+                        InkWell(
+                            onTap: () async {
+                              await PurchaseService.instance.buyProduct(
+                                  PurchaseService.instance
+                                      .productMap[coinProduct.refProductId]!);
+                            },
+                            child: Container(
+                                height: 48.h,
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 33.w, vertical: 6.h),
+                                clipBehavior: Clip.antiAlias,
+                                decoration: ShapeDecoration(
+                                  gradient: const LinearGradient(
+                                    begin: Alignment(0.00, 1.00),
+                                    end: Alignment(0, -1),
+                                    colors: [
+                                      Color(0xFFF4D35E),
+                                      Color(0xFFD58814)
+                                    ],
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(50),
+                                  ),
+                                ),
+                                child: Center(
+                                    child: priceBuilder(
+                                        context,
+                                        coinProduct.prefixPriceText,
+                                        coinProduct.price,
+                                        coinProduct.discountedPrice,
+                                        coinProduct.sufficPriceText,
+                                        null))))
                       ],
                     ]),
               ),

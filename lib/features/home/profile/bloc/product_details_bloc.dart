@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:yap/features/home/profile/model/product.dart';
 import 'package:yap/features/home/profile/profile_repository.dart';
+import 'package:yap/services/purchase_service.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 
 part 'product_details_event.dart';
@@ -22,6 +23,13 @@ class ProductDetailsBloc
     late List<Product> products;
     try {
       products = await _repo.fetchProducts();
+      Set<String> appleProductIds = Set();
+      for (var ele in products) {
+        if (ele.refProductId != null) appleProductIds.add(ele.refProductId!);
+      }
+
+      await PurchaseService.instance.fetchProducts(appleProductIds);
+
       emit(ProductDetailsStateLoaded(products: products));
     } catch (e, s) {
       handleError(e, stackTrace: s, showSnackBar: true);

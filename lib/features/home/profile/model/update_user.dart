@@ -13,6 +13,8 @@ class UpdateUser with _$UpdateUser {
       {String? first_name,
       String? last_name,
       int? gender,
+      bool? topYaps,
+      String? snapchat,
       GradeStatus? grade_status,
       int? insti_id,
       String? profile_pic}) = _UpdateUser;

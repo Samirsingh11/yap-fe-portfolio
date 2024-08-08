@@ -6,6 +6,7 @@ import 'package:yap/features/home/add/model/add_friend_response.dart';
 import 'package:yap/features/home/add/model/suggested_user.dart';
 import 'package:yap/services/contacts_service.dart';
 import 'package:yap/utils/base_repository.dart';
+import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/paginated_model.dart';
 
 class AddFriendsRepository with BaseRepository {
@@ -16,8 +17,11 @@ class AddFriendsRepository with BaseRepository {
 
   static final _instance = AddFriendsRepository._internal();
 
-  Future<Map<String, AddFriendResponse>> fetchFriends(
-      {int? type, int? pagination_key, required int userId}) async {
+  Future<Map<String, AddFriendResponse>> fetchFriends({
+    int? type,
+    int? pagination_key,
+    required int userId,
+  }) async {
     Map<String, int> data = {};
 
     final res = await dio.post(
@@ -26,97 +30,104 @@ class AddFriendsRepository with BaseRepository {
       options: CustomDioOptions(showErrorSnackBar: true),
     );
 
-    bool hasContacts = false;
-    ContactsService contactsService = ContactsService.getInstance();
+    final Map<String, dynamic> responseData = res.data as Map<String, dynamic>;
 
-    List<String> inviteNumbers = [];
-
-    (res.data as Map<String, dynamic>).forEach((key, value) {
-      if (value['type'] == 'invite') {
-        final results = value['results'];
-        if (results != null && results is List) {
-          results.map((e) {
-            hasContacts = true;
-            inviteNumbers.add(e['number']);
-          }).toList();
-        }
-      }
-    });
+    List<String> inviteNumbers = responseData.values
+        .where((value) => value['type'] == 'invite' && value['results'] != null)
+        .expand((value) =>
+            (value['results'] as List).map((e) => e['number'] as String))
+        .toList();
 
     Map<String, dynamic> contactsData = {};
-    if (hasContacts) {
+    if (inviteNumbers.isNotEmpty) {
+      ContactsService contactsService = ContactsService.getInstance();
       contactsData = await contactsService.getContactsDetails(
-          numbers: inviteNumbers, userId: userId);
+        numbers: inviteNumbers,
+        userId: userId,
+      );
     }
 
-    (res.data as Map<String, dynamic>).forEach((key, value) {
-      if (value['type'] == 'invite') {
-        if (value['results'] != null) {
-          value['results'].removeWhere((e) {
-            String phoneNumber =
-                ContactsService.normalizePhoneNumber(e['number']).phoneNumber;
-            if (contactsData.containsKey(phoneNumber)) {
-              e['profile_pic'] = contactsData[phoneNumber]['photo'];
-              e['first_name'] =
-                  contactsData[phoneNumber]['names'].first.split(' ').first;
-              e['last_name'] = contactsData[phoneNumber]['names']
-                  .last
-                  .split(' ')
-                  .skip(1)
-                  .join(' ');
-              e['initials'] =
-                  '${contactsData[phoneNumber]['names'].first[0]}${contactsData[phoneNumber]['names'].last[0]}';
-              return false;
-            } else {
-              return true;
-            }
-          });
+    Map<String, AddFriendResponse> processedResponse = {};
+
+    for (var entry in responseData.entries) {
+      String key = entry.key;
+      Map<String, dynamic> value = entry.value;
+
+      List<SuggestedUser> processedResults = [];
+
+      if (value['type'] == 'invite' && value['results'] != null) {
+        for (var result in value['results'] as List) {
+          String phoneNumber =
+              ContactsService.normalizePhoneNumber(result['number'])
+                  .phoneNumber;
+          if (contactsData.containsKey(phoneNumber)) {
+            result['photoBuff'] = contactsData[phoneNumber]['photo'];
+            result['first_name'] =
+                contactsData[phoneNumber]['names'].first.split(' ').first;
+            result['last_name'] = contactsData[phoneNumber]['names']
+                .last
+                .split(' ')
+                .skip(1)
+                .join(' ');
+            result['initials'] =
+                '${contactsData[phoneNumber]['names'].first[0]}${contactsData[phoneNumber]['names'].last[0]}';
+            processedResults.add(SuggestedUser.fromJson(result));
+          }
         }
+      } else if (value['results'] != null) {
+        processedResults = (value['results'] as List)
+            .map((e) => SuggestedUser.fromJson(e))
+            .toList();
       }
-    });
 
-    final response = (res.data as Map<String, dynamic>).map(
-      (key, value) {
-        final data = value['results'] == null
-            ? <SuggestedUser>[]
-            : (value['results'] as List)
-                .map((e) {
-                  return SuggestedUser.fromJson(e);
-                })
-                .toList()
-                .cast<SuggestedUser>();
+      final hasMoreOverride = value['pagination_result'] == null
+          ? null
+          : processedResults.length < value['pagination_result']
+              ? false
+              : true;
 
-        final hasMoreOverride = value['pagination_result'] == null
-            ? null
-            : data.length < value['pagination_result']
-                ? false
-                : true;
+      processedResponse[key] = AddFriendResponse(
+        maxResults: value['max_results'],
+        pageType: value['page_type'],
+        continious: value['continuous'] ?? false,
+        paginationResults: value['pagination_result'],
+        type: AddFriendResponseButtonType.fromJson(value['type']),
+        results: PaginationModel(
+          data: processedResults,
+          itemsPerPage: processedResults.length,
+          paginationKeyGetter: (e) => e.id,
+          idGetter: (e) => e.id,
+          hasMoreOverride: hasMoreOverride,
+        ),
+      );
+    }
 
-        return MapEntry(
-          key,
-          AddFriendResponse(
-            maxResults: value['max_results'],
-            pageType: value['page_type'],
-            continious: value['continuous'] ?? false,
-            paginationResults: value['pagination_result'],
-            type: AddFriendResponseButtonType.fromJson(value['type']),
-            results: PaginationModel(
-              data: data,
-              itemsPerPage: data.length,
-              paginationKeyGetter: (e) => e.id,
-              idGetter: (e) => e.id,
-              hasMoreOverride: hasMoreOverride,
-            ),
-          ),
-        );
-      },
-    );
+    return processedResponse;
+  }
 
-    return response;
+  Future<List<Map<String, String>>> numberSearch(List<String> numbers) async {
+    try {
+      final response =
+          await dio.post('/search/p_data', data: {'numbers': numbers});
+
+      final List<Map<String, String>> result = [];
+
+      (response.data as List).forEach((ele) {
+        result.add({'mutuals': ele['mutuals'], 'number': ele['number']});
+      });
+
+      return result;
+    } catch (e, s) {
+      handleError(e, stackTrace: s);
+      rethrow;
+    }
   }
 
   Future<List<SuggestedUser>> fetchFriendsPagination(
-      {required int type, required int pagination_key}) async {
+      {required int type,
+      required int pagination_key,
+      required int userId,
+      required bool isInvite}) async {
     Map<String, int> data = {'type': type, 'pagination_key': pagination_key};
 
     final res = await dio.post(
@@ -125,8 +136,47 @@ class AddFriendsRepository with BaseRepository {
       options: CustomDioOptions(showErrorSnackBar: true),
     );
 
+    Map<String, dynamic> contactsData = {};
+    if (isInvite) {
+      final inviteNumbers =
+          (res.data as List).map((ele) => ele['number'] as String).toList();
+
+      if (inviteNumbers.isNotEmpty) {
+        ContactsService contactsService = ContactsService.getInstance();
+        contactsData = await contactsService.getContactsDetails(
+          numbers: inviteNumbers,
+          userId: userId,
+        );
+      }
+    }
     final resultData = res.data
-        .map((e) => SuggestedUser.fromJson(e))
+        .map((e) {
+          if (isInvite) {
+            String normalizedNumber =
+                ContactsService.normalizePhoneNumber(e['number']).phoneNumber;
+
+            if (contactsData.containsKey(normalizedNumber)) {
+              var names = contactsData[normalizedNumber]['names'];
+              if (names != null && names.isNotEmpty) {
+                e['profile_pic'] = contactsData[normalizedNumber]['photo'];
+                e['first_name'] = names.first.split(' ').first;
+                e['last_name'] = names.last.split(' ').skip(1).join(' ');
+
+                var firstNameInitial =
+                    names.first.isNotEmpty ? names.first[0] : '';
+                var lastNameInitial =
+                    names.last.isNotEmpty ? names.last[0] : '';
+                e['initials'] = '$firstNameInitial$lastNameInitial';
+
+                return SuggestedUser.fromJson(e);
+              }
+            }
+          } else {
+            return SuggestedUser.fromJson(e);
+          }
+          return null;
+        })
+        .where((e) => e != null)
         .toList()
         .cast<SuggestedUser>();
 

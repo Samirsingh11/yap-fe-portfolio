@@ -167,6 +167,7 @@ class ContactsService {
         }
 
         dataMap[normalizedPhone] ??= {};
+        dataMap[normalizedPhone]['originalNum'] = phone;
         dataMap[normalizedPhone]['isValid'] = normalizePhoneRes.isValid;
 
         dataMap[normalizedPhone]['photo'] = contact.photo;
@@ -215,59 +216,52 @@ class ContactsService {
     return dataList;
   }
 
-  static Map<String, dynamic> parseContactsReturnMap(List<YapContact> contacts,
-      {String? currentUserPhoneNumber, bool updateContactsRaw = true}) {
+  static Map<String, dynamic> parseContactsReturnMap(
+    List<YapContact> contacts, {
+    String? currentUserPhoneNumber,
+    bool updateContactsRaw = true,
+  }) {
     final dataMap = <String, dynamic>{};
 
-    if (updateContactsRaw) _contactsRaw ??= {};
+    if (updateContactsRaw) {
+      _contactsRaw ??= {};
+    }
+
     for (final contact in contacts) {
-      final phones = contact.phones;
-
-      if (phones.isEmpty) continue;
-
-      for (final phone in phones) {
-        if (isNullOrBlank(phone)) continue;
+      for (final phone in contact.phones) {
+        if (phone == null || phone.isEmpty) continue;
 
         final normalizePhoneRes = normalizePhoneNumber(phone);
-
         final normalizedPhone = normalizePhoneRes.phoneNumber;
+
         if (updateContactsRaw) {
-          _contactsRaw?[normalizedPhone] = contact;
+          _contactsRaw![normalizedPhone] = contact;
         }
 
-        dataMap[normalizedPhone] ??= {};
-        dataMap[normalizedPhone]['isValid'] = normalizePhoneRes.isValid;
+        dataMap.putIfAbsent(
+            normalizedPhone,
+            () => {
+                  'isValid': normalizePhoneRes.isValid,
+                  'photo': contact.photo,
+                  'names': <String>{},
+                  'emails': <String>{},
+                });
 
-        dataMap[normalizedPhone]['photo'] = contact.photo;
-
-        if (dataMap[normalizedPhone].containsKey('names')) {
-          dataMap[normalizedPhone]['names']!.add(contact.displayName);
-        } else {
-          dataMap[normalizedPhone]['names'] = [contact.displayName];
-        }
-
-        if (contact.emails.isNotEmpty) {
-          if (dataMap[normalizedPhone].containsKey('emails')) {
-            dataMap[normalizedPhone]['emails']!.addAll(contact.emails);
-          } else {
-            dataMap[normalizedPhone]['emails'] = contact.emails;
-          }
-        }
+        dataMap[normalizedPhone]['names'].add(contact.displayName);
+        dataMap[normalizedPhone]['emails'].addAll(contact.emails);
       }
     }
 
     if (currentUserPhoneNumber != null) {
-      dataMap.remove(
-        normalizePhoneNumber(currentUserPhoneNumber).phoneNumber,
-      );
+      final normalizedCurrentUserPhone =
+          normalizePhoneNumber(currentUserPhoneNumber).phoneNumber;
+      dataMap.remove(normalizedCurrentUserPhone);
     }
 
-    dataMap.forEach((phoneNumber, data) {
-      dataMap[phoneNumber]['names'] =
-          dataMap[phoneNumber]['names']?.toSet().toList();
-      dataMap[phoneNumber]['emails'] =
-          dataMap[phoneNumber]['emails']?.toSet().toList();
-    });
+    for (var data in dataMap.values) {
+      data['names'] = (data['names'] as Set).toList();
+      data['emails'] = (data['emails'] as Set).toList();
+    }
 
     return dataMap;
   }
@@ -793,8 +787,10 @@ class ContactsService {
     return contactsList;
   }
 
-  Future<Map<String, dynamic>> getContactsDetails(
-      {required List<String> numbers, required int userId}) async {
+  Future<Map<String, dynamic>> getContactsDetails({
+    required List<String> numbers,
+    required int userId,
+  }) async {
     Map<String, dynamic> response = {};
     List<YapContact>? contacts =
         _getContactsFromLocalStorage(currentUserId: userId);
@@ -809,11 +805,20 @@ class ContactsService {
     final Map<String, dynamic> formatterContacts =
         parseContactsReturnMap(contacts);
 
-    numbers.forEach((r) {
-      if (formatterContacts.containsKey(normalizePhoneNumber(r).phoneNumber)) {
-        response[normalizePhoneNumber(r).phoneNumber] = formatterContacts[r];
+    final Map<String, dynamic> normalizedFormatterContacts = Map.fromEntries(
+      formatterContacts.entries.map((entry) => MapEntry(
+            normalizePhoneNumber(entry.key).phoneNumber,
+            entry.value,
+          )),
+    );
+
+    for (String number in numbers) {
+      String normalizedNumber = normalizePhoneNumber(number).phoneNumber;
+      if (normalizedFormatterContacts.containsKey(normalizedNumber)) {
+        response[normalizedNumber] =
+            normalizedFormatterContacts[normalizedNumber];
       }
-    });
+    }
 
     return response;
   }

@@ -2,6 +2,18 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+	<string>instagram-stories</string>
+	<string>facebook-stories</string>
+	<string>facebook</string>
+	<string>instagram</string>
+	<string>twitter</string>
+	<string>whatsapp</string>
+    <string>tg</string>
+	</array>
+	<key>FacebookAppID</key>
+	<string></string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -27,19 +39,19 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Allow Yap to access your camera.</string>
+	<string>Camera access is needed to upload your profile picture.</string>
 	<key>NSContactsUsageDescription</key>
-	<string>Allow Yap to access your contacts.</string>
+	<string>Allow us to access your contacts to make better friend suggestions, as the app works best with friends.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Allow Yap to access your location.</string>
+	<string>Turning on location services allows us to show you nearby schools and improve your experience.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Allow Yap to access your location.</string>
+	<string>Turning on location services allows us to show you nearby schools and improve your experience.</string>
 	<key>NSLocationUsageDescription</key>
-	<string>Allow Yap to access your location.</string>
+	<string>Turning on location services allows us to show you nearby schools and improve your experience.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Allow Yap to access your location.</string>
+	<string>Turning on location services allows us to show you nearby schools and improve your experience.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Allow Yap to access your photos.</string>
+	<string>Gallery access is needed to upload your profile picture.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>FirebaseAppDelegateProxyEnabled</key>

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/theme/theme_extensions.dart';
 
@@ -53,14 +52,11 @@ class _CenteredTabBarState extends State<CenteredTabBar>
   late Animation<double> _fadeAnimation;
 
   final List<Widget?> _screenCache = [];
+  late List<bool> _screenBuilt;
+  late PageController _pageController;
 
   Color? _selectedTitleColor;
   Color? _unselectedTitleColor;
-
-  void _updateTitleColors() {
-    _selectedTitleColor = widget.children[_selectedIdx].titleSelectedColor;
-    _unselectedTitleColor = widget.children[_selectedIdx].titleUnselectedColor;
-  }
 
   @override
   void initState() {
@@ -69,7 +65,7 @@ class _CenteredTabBarState extends State<CenteredTabBar>
     _previousIdx = _selectedIdx;
 
     _screenCache.length = widget.children.length;
-    _updateTitleColors();
+    _screenBuilt = List<bool>.filled(widget.children.length, false);
 
     _animationController = AnimationController(
       vsync: this,
@@ -91,11 +87,26 @@ class _CenteredTabBarState extends State<CenteredTabBar>
       parent: _animationController,
       curve: _curve,
     ));
+
+    _pageController = PageController(initialPage: _selectedIdx);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updateTitleColors();
+    _buildScreen(_selectedIdx);
+  }
+
+  void _updateTitleColors() {
+    _selectedTitleColor = widget.children[_selectedIdx].titleSelectedColor;
+    _unselectedTitleColor = widget.children[_selectedIdx].titleUnselectedColor;
   }
 
   @override
   void dispose() {
     _animationController.dispose();
+    _pageController.dispose();
     super.dispose();
   }
 
@@ -106,6 +117,10 @@ class _CenteredTabBarState extends State<CenteredTabBar>
       _previousIdx = _selectedIdx;
       _selectedIdx = index;
       _updateTitleColors();
+
+      if (!_screenBuilt[index]) {
+        _buildScreen(index);
+      }
 
       final direction = _selectedIdx > _previousIdx ? 1.0 : -1.0;
       _slideAnimation = Tween<Offset>(
@@ -127,7 +142,43 @@ class _CenteredTabBarState extends State<CenteredTabBar>
       _animationController.forward(from: 0.0);
     });
 
+    _pageController.animateToPage(index,
+        duration: _switchDuration, curve: _curve);
+
     widget.onSwitch?.call(index);
+  }
+
+  void _onPageChanged(int index) {
+    setState(() {
+      _previousIdx = _selectedIdx;
+      _selectedIdx = index;
+      _updateTitleColors();
+
+      if (!_screenBuilt[index]) {
+        _buildScreen(index);
+      }
+    });
+    widget.onSwitch?.call(index);
+  }
+
+  Widget _buildScreen(int index) {
+    if (!_screenBuilt[index]) {
+      _screenCache[index] = widget.children[index].builderCoversFullScreen
+          ? widget.children[index].builder(context)
+          : Material(
+              color: widget.children[index].backgroundColor,
+              child: Padding(
+                padding: EdgeInsets.only(
+                  top: CenteredTabBar.getTopPadding(context),
+                ),
+                child: widget.children[index].builder(context),
+              ),
+            );
+      _screenBuilt[index] = true;
+    } else {
+      // print("Using cached screen for index $index");
+    }
+    return _screenCache[index]!;
   }
 
   @override
@@ -194,31 +245,13 @@ class _CenteredTabBarState extends State<CenteredTabBar>
     return Stack(
       fit: StackFit.expand,
       children: [
-        SlideTransition(
-          position: _slideAnimation,
-          child: FadeTransition(
-            opacity: _fadeAnimation,
-            child: IndexedStack(
-              index: _selectedIdx,
-              children: List.generate(widget.children.length, (index) {
-                if (_screenCache[index] == null) {
-                  _screenCache[index] =
-                      widget.children[index].builderCoversFullScreen
-                          ? widget.children[index].builder(context)
-                          : Material(
-                              color: widget.children[index].backgroundColor,
-                              child: Padding(
-                                padding: EdgeInsets.only(
-                                  top: CenteredTabBar.getTopPadding(context),
-                                ),
-                                child: widget.children[index].builder(context),
-                              ),
-                            );
-                }
-                return _screenCache[index]!;
-              }),
-            ),
-          ),
+        PageView.builder(
+          controller: _pageController,
+          onPageChanged: _onPageChanged,
+          itemCount: widget.children.length,
+          itemBuilder: (context, index) {
+            return _buildScreen(index);
+          },
         ),
         ...tabWidgets,
       ],
