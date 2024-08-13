@@ -144,7 +144,7 @@ class _InviteScreenState extends State<InviteScreen> {
           resourceId: number_id,
           text: '$shareText\n$inviteLink',
           toNumber: number,
-          onlyImessage: false);
+          onlyImessage: true);
 
       if (shareResponse.inventoryUpdate?.isNotEmpty == true && mounted) {
         BlocProvider.of<InventoryBloc>(context).add(InventoryEventUpdate(
