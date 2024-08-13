@@ -31,8 +31,8 @@ class ProductCardBuilder extends StatefulWidget {
 }
 
 class _ProductCardBuilderState extends State<ProductCardBuilder> {
-  RichText priceBuilder(String prefixPriceText, int price, int? discountedPrice,
-      String? suffixPriceText) {
+  RichText priceBuilder(String prefixPriceText, double price,
+      double? discountedPrice, String? suffixPriceText) {
     return RichText(
       text: TextSpan(
         children: <TextSpan>[

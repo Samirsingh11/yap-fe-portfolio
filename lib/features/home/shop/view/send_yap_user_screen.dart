@@ -286,7 +286,7 @@ class _SendYapUserScreenState extends State<SendYapUserScreen> {
                             BlocProvider.of<InventoryBloc>(context).add(
                                 InventoryEventConsumer(
                                     data: ProductMainFeaturesEnum.coins,
-                                    consumed: widget.product.price));
+                                    consumed: widget.product.price.round()));
 
                             final authState =
                                 BlocProvider.of<AuthBloc>(context).state;

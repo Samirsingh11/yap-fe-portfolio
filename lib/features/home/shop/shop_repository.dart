@@ -45,7 +45,7 @@ class ShopRepository with BaseRepository {
       {required int productId,
       required int questionId,
       required int userId,
-      required int amt}) async {
+      required double amt}) async {
     try {
       await dio.post('/transactions/pay', data: {
         'transaction_plan_id': productId,

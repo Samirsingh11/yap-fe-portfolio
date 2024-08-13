@@ -28,7 +28,7 @@ class Constants {
   // ignore: unused_field
   // static const _devApiBaseUrl = 'https://portfolio.example.invalid/';
   static const _devApiBaseUrl =
-      'https://ccac-2401-4900-1f3c-7431-bdf8-c868-60de-df08.ngrok-free.app';
+      'https://95ee-2401-4900-1f3c-7431-8de5-7edf-15e6-d618.ngrok-free.app';
 
   // img
   static const profilePicErrorPngPath = 'assets/images/profilePicError.png';

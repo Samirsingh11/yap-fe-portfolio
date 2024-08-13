@@ -74,7 +74,6 @@ class _InboxActivityTileState extends State<InboxActivityTile> {
 
   @override
   Widget build(BuildContext context) {
-    print(widget.activity);
     return GestureDetector(
         onTap: () {
           _questionDetailScreen(context, widget.activity.id);

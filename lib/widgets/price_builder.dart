@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 
-RichText priceBuilder(BuildContext context, String prefixPriceText, int price,
-    int? discountedPrice, String? suffixPriceText, TextStyle? style) {
+RichText priceBuilder(
+    BuildContext context,
+    String prefixPriceText,
+    double price,
+    double? discountedPrice,
+    String? suffixPriceText,
+    TextStyle? style) {
   return RichText(
     text: TextSpan(
       children: <TextSpan>[
