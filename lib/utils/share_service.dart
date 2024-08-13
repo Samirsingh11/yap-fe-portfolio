@@ -2,7 +2,6 @@ import 'package:share_plus/share_plus.dart';
 import 'package:dio/dio.dart';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
-import 'package:sms_mms/sms_mms.dart';
 import 'package:social_share/social_share.dart';
 import 'package:yap/features/auth/model/inventory.dart';
 import 'package:yap/features/home/profile/enums/profile_enum.dart';
