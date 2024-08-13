@@ -35,7 +35,7 @@ class Constants {
 
   // ignore: unused_field
   static const _productionApiBaseUrl = 'https://portfolio.example.invalid/';
-  static const apiBaseUrl = _devApiBaseUrl;
+  static const apiBaseUrl = _productionApiBaseUrl;
 
   static const isDevApp = apiBaseUrl == _devApiBaseUrl;
 
