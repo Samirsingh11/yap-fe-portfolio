@@ -2,17 +2,21 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/home/view/home_screen.dart';
 import 'package:yap/features/onboarding_suggestion/bloc/onboarding_suggestions_bloc.dart';
 import 'package:yap/features/onboarding_suggestion/model/onBoarding_user_model.dart';
 import 'package:yap/features/relations/models/friends_repository.dart';
+import 'package:yap/features/splash/view/splash_screen.dart';
 import 'package:yap/services/contacts_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/gradient_button.dart';
+import 'package:yap/widgets/image_handler.dart';
 import 'package:yap/widgets/loading_overlay.dart';
 import 'package:yap/features/home/add/model/suggested_user.dart';
 
@@ -73,7 +77,8 @@ class _OnboardingFriendsSuggestionState
         .stream
         .firstWhere((e) => e is! AuthLoading);
 
-    Navigator.pushReplacementNamed(context, HomeScreen.id);
+    Navigator.pushNamedAndRemoveUntil(context, SplashScreen.id, (_) => false,
+        arguments: {'toLoadIntermidiateData': true});
   }
 
   Future<void> refetchContactsAndUpdateOnBoardingBloc(User user) async {
@@ -104,10 +109,9 @@ class _OnboardingFriendsSuggestionState
 
     if (onBoardingScreenState is! OnboardingSuggestionsLoaded) {
       try {
-        await refetchContactsAndUpdateOnBoardingBloc(user)
-            .timeout(const Duration(seconds: 3));
+        await refetchContactsAndUpdateOnBoardingBloc(user);
       } catch (e) {
-        onSubmit(context);
+        // onSubmit(context);
       }
     } else {
       setState(() {
@@ -154,13 +158,16 @@ class _OnboardingFriendsSuggestionState
                   appBar: AppBar(toolbarHeight: 0),
                   body: Column(
                     children: [
+                      SizedBox(
+                        height: 40.h,
+                      ),
                       Text(
                         'add friends',
                         textAlign: TextAlign.center,
                         style: context.textTheme.headlineLarge!.copyWith(
                             color: context.tokens.contentPrimaryColor),
                       ),
-                      const SizedBox(height: 24),
+                      SizedBox(height: 24.h),
                       Expanded(
                         child: CustomScrollView(
                             controller: _scrollController,
@@ -175,8 +182,8 @@ class _OnboardingFriendsSuggestionState
                                           CrossAxisAlignment.start,
                                       children: [
                                         Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical: 12, horizontal: 20),
+                                          padding: EdgeInsets.symmetric(
+                                              vertical: 12.h, horizontal: 20.w),
                                           child: Text(entry.key,
                                               style: context
                                                   .textTheme.headlineSmall!
@@ -214,14 +221,23 @@ class _OnboardingFriendsSuggestionState
                     ),
                     child: Padding(
                       padding:
-                          const EdgeInsets.symmetric(horizontal: 20).copyWith(
-                        bottom: MediaQuery.viewInsetsOf(context).bottom + 20,
-                      ),
-                      child: GradientButton(
-                        text: 'continue',
-                        onTap: () {
+                          EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h)
+                              .copyWith(),
+                      // child: GradientButton(
+                      //   text: 'continue',
+                      //   onTap: () {
+                      //     onSubmit(context);
+                      //   },
+                      // ),
+                      child: CustomButton(
+                        width: 320.w,
+                        height: 48.h,
+                        ontap: () {
                           onSubmit(context);
                         },
+                        child: Text('continue',
+                            style: context.textTheme.labelLarge
+                                ?.copyWith(color: context.tokens.staticWhite)),
                       ),
                     ),
                   ),
@@ -244,20 +260,22 @@ class UserCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            profilePicBuilder(suggestedUser),
-            const SizedBox(
-              width: 12,
+            profilePicBuilder(context, suggestedUser),
+            SizedBox(
+              width: 12.w,
             ),
             Expanded(
                 child: Column(
               mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
@@ -269,9 +287,9 @@ class UserCard extends StatelessWidget {
                   style: context.textTheme.labelLarge!
                       .copyWith(color: context.tokens.contentPrimaryColor),
                 ),
-                const SizedBox(
-                  height: 2,
-                ),
+                // const SizedBox(
+                //   height: 2,
+                // ),
                 if (suggestedUser.subtitle != null)
                   Text(
                     suggestedUser.subtitle!,
@@ -282,17 +300,20 @@ class UserCard extends StatelessWidget {
                   )
               ],
             )),
-            const SizedBox(width: 12),
+            SizedBox(width: 12.h),
             GestureDetector(
               onTap: () {
                 onTap();
               },
-              child: Checkbox(
-                  value: isSelected,
-                  activeColor: context.tokens.contentPrimaryColor,
-                  onChanged: (val) {
-                    onTap();
-                  }),
+              child: SizedBox(
+                  height: 48.h,
+                  width: 48.h,
+                  child: Checkbox(
+                      value: isSelected,
+                      activeColor: context.tokens.contentPrimaryColor,
+                      onChanged: (val) {
+                        onTap();
+                      })),
             ),
           ],
         ),
@@ -300,19 +321,24 @@ class UserCard extends StatelessWidget {
     );
   }
 
-  Widget profilePicBuilder(SuggestedUser suggestedUser) {
+  Widget profilePicBuilder(BuildContext context, SuggestedUser suggestedUser) {
     String? url;
     if (suggestedUser.profilePic != null) {
       url = suggestedUser.profilePic;
     }
     return SizedBox(
-      width: 40,
-      height: 40,
-      child: CustomCachedNetworkImage(
-        url: url,
+      width: 40.w,
+      height: 40.h,
+      child: CustomImageHandler(
+        width: 40.w,
+        height: 40.w,
+        imageUrl: url,
         initials: suggestedUser.initials,
-        isCircle: true,
-        padding: 2,
+        fullName: suggestedUser.firstName,
+        initialsTextStyle: context.textTheme.kalamNormal
+            ?.copyWith(color: context.tokens.staticWhite),
+        gradientNum: suggestedUser.gradientNum ?? 1,
+        fontSizeFor: 40,
       ),
     );
   }

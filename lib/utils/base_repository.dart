@@ -173,28 +173,18 @@ final _interceptors = <Interceptor>[
     onResponse: (options, handler) {
       final responseHeaders = options.headers;
 
-      final snackBarDuration = responseHeaders.value('snack_bar_time_seconds');
-      final snackBarSeconds =
+      final snackBarDuration = responseHeaders.value('snack_bar_time_milis');
+      final snackBarMilis =
           snackBarDuration == null ? null : int.tryParse(snackBarDuration);
 
       final successMsg = responseHeaders.value('success_message');
       if (successMsg != null) {
-        showSuccessSnackBar(
-          successMsg,
-          duration: snackBarSeconds == null
-              ? kDefaultSnackBarDuration
-              : Duration(seconds: snackBarSeconds),
-        );
+        showSuccessSnackBar(successMsg, showDuration: snackBarMilis);
       }
 
       final errorMsg = responseHeaders.value('error_message');
       if (errorMsg != null) {
-        showErrorSnackBar(
-          errorMsg,
-          duration: snackBarSeconds == null
-              ? kDefaultSnackBarDuration
-              : Duration(seconds: snackBarSeconds),
-        );
+        showErrorSnackBar(errorMsg, showDuration: snackBarMilis);
       }
 
       // final msgScreen = responseHeaders.value('message_screen_data');
@@ -207,7 +197,7 @@ final _interceptors = <Interceptor>[
       //   String? slickUserId = json['slick_user_id'];
       //
       //   if (slickUserId == null && AppsSwitcherIcon.isOnDiscovery) {
-      //     final authBloc = BlocProvider.of<AuthBloc>(Globals.context);
+      //     final authBloc = BlocProvider.of<AuthBloc>(Globals.getContext());
       //     final currUser = (authBloc.state is AuthAuthenticated)
       //         ? (authBloc.state as AuthAuthenticated).user
       //         : null;
@@ -216,7 +206,7 @@ final _interceptors = <Interceptor>[
       //   }
       //
       //   CommonPageHandler.handleMessage(
-      //     Globals.context,
+      //     Globals.getContext(),
       //     message: msgData,
       //     slickUserId: slickUserId,
       //     lastSeenTimeKey: 'header_banner_msg_last_time',
@@ -227,13 +217,18 @@ final _interceptors = <Interceptor>[
       // }
 
       final shouldReInitConstants =
-          responseHeaders.value('restart_app') == 'true';
+          responseHeaders.value('re_do_app') == 'true';
       if (shouldReInitConstants) {
         // TODO: re-init constants
         // initConstantsAndRestartApp(
-        //   Globals.context,
+        //   Globals.getContext(),
         //   fetchUserAgain: true,
         // );
+
+        Globals.navigatorKey.currentState!.pushNamedAndRemoveUntil(
+          SplashScreen.id,
+          (route) => false,
+        );
       }
 
       handler.next(options);
@@ -249,7 +244,7 @@ final _interceptors = <Interceptor>[
       if (shouldReInitConstants) {
         // TODO: re-init constants
         // initConstantsAndRestartApp(
-        //   Globals.context,
+        //   Globals.getContext(),
         //   fetchUserAgain: true,
         // );
       }
@@ -467,16 +462,14 @@ class _AuthInterceptor extends Interceptor with BaseRepository {
     String? refreshToken;
 
     // check header for access token
-    accessToken = response.headers.value('x-access-token');
+    accessToken = response.headers.value('x-at');
     if (accessToken == null && response.data is Map) {
-      // check body for token, if not found in header
       accessToken = response.data['access_token'];
     }
 
     // check header for refresh token
-    refreshToken = response.headers.value('x-refresh-token');
+    refreshToken = response.headers.value('x-rt');
     if (refreshToken == null && response.data is Map) {
-      // check body for token, if not found in header
       refreshToken = response.data['refresh_token'];
     }
 
@@ -581,13 +574,15 @@ class _AuthInterceptor extends Interceptor with BaseRepository {
       }
 
       // TODO: logout
-      // BlocProvider.of<AuthBloc>(
-      //   // ignore: use_build_context_synchronously
-      //   Globals.context,
-      //   listen: false,
-      // ).add(const AuthLogoutRequested(force: true));
+      if (Globals.getContext() != null) {
+        BlocProvider.of<AuthBloc>(
+          // ignore: use_build_context_synchronously
+          Globals.getContext()!,
+          listen: false,
+        ).add(AuthLogout());
+      }
 
-      const loggedOutErrMsg = 'You are logged out. Please login again!';
+      final loggedOutErrMsg = Constants.logoutErrorMessage;
       final customError = DioException(
         requestOptions: err.requestOptions,
         response: Response(
@@ -603,17 +598,17 @@ class _AuthInterceptor extends Interceptor with BaseRepository {
       showErrorSnackBar(loggedOutErrMsg);
 
       // TODO: update common splash screen
-      // Globals.navigatorKey.currentState!.pushNamedAndRemoveUntil(
-      //   AuthScreen.id,
-      //   (route) => false,
-      // );
+      Globals.navigatorKey.currentState!.pushNamedAndRemoveUntil(
+        SplashScreen.id,
+        (route) => false,
+      );
 
       final cancelTokenKey = _getCancelTokenKey(err.requestOptions);
       _cancelTokens.remove(cancelTokenKey);
 
       // TODO: logout
       // ignore: use_build_context_synchronously
-      // logoutCommands(Globals.context);
+      // logoutCommands(Globals.getContext());
       return super.onError(customError, handler);
     }
 
@@ -668,7 +663,7 @@ class _RetryInterceptor extends Interceptor with BaseRepository {
     } else if (isCertificateError) {
       // TODO: re-init constants service
       // _certificateUpdateFuture ??= ConstantsService.initialize(
-      //   Globals.context,
+      //   Globals.getContext(),
       //   showErrorSnackBar: false,
       // );
 

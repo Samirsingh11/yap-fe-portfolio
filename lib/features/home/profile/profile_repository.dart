@@ -240,11 +240,11 @@ class ProfileSuggestionRepository with BaseRepository {
         maxResults: maxResults,
         notShowingUntil: notShowingUntil,
         results: PaginationModel(
-            data: results,
-            itemsPerPage: results.length,
-            paginationKeyGetter: (e) => e.id,
-            idGetter: (e) => e.id,
-            hasMoreOverride: results.length > paginationResult),
+          data: results,
+          itemsPerPage: results.length,
+          paginationKeyGetter: (e) => e.id,
+          idGetter: (e) => e.id,
+        ),
         paginationResults: paginationResult);
   }
 

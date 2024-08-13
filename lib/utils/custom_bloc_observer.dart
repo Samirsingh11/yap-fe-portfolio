@@ -4,7 +4,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/generics.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/logger.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
 
@@ -111,8 +113,6 @@ void handleError(
 }) async {
   stackTrace ??= StackTrace.current;
 
-  print('${error}\n${stackTrace}');
-
   final (
     errorMessage: errorMessage,
     logErrorToCrashReportTool: logErrorToCrashReportTool,
@@ -137,12 +137,10 @@ void handleError(
 
   if (showSnackBar) {
     if (isDismissible) {
-      showErrorSnackBar(errorMessage);
+      showErrorSnackBar(errorMessage ?? Constants.errorMessage);
     } else {
       showErrorSnackBar(
-        errorMessage,
-        duration: const Duration(hours: 24),
-        dismissDirection: DismissDirection.none,
+        errorMessage ?? Constants.errorMessage,
       );
     }
   }

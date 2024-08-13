@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/home/default_screens/view/empty_state_screen.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
+import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
 import 'package:yap/features/home/inbox/model/inbox_question.dart';
 import 'package:yap/features/home/inbox/view/inbox_activity_list.dart';
 import 'package:yap/features/home/inbox/view/inbox_notification_list.dart';
@@ -183,13 +184,64 @@ class _InboxScreenState extends State<InboxScreen>
               ? context.tokens.surfacePrimaryInvertedColor
               : context.tokens.surfaceSecondaryColor,
         ),
-        child: Text(
-          text,
-          style: context.textTheme.labelLarge?.copyWith(
-            color: selected
-                ? context.tokens.contentPrimaryInvertedColor
-                : context.tokens.contentTertiaryColor,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              text,
+              style: context.textTheme.labelLarge?.copyWith(
+                color: selected
+                    ? context.tokens.contentPrimaryInvertedColor
+                    : context.tokens.contentTertiaryColor,
+              ),
+            ),
+            BlocBuilder<RedDotInboxBloc, RedDotInboxState>(
+                builder: (context, state) {
+              final isInbox = text == 'you' ? true : false;
+              if (state is RedDotInboxStateLoaded &&
+                  (isInbox ? state.data.inbox > 0 : state.data.activity > 0)) {
+                final count = isInbox ? state.data.inbox : state.data.activity;
+                final cointStr = count > 9 ? '9+' : count.toString();
+
+                return Padding(
+                    padding: EdgeInsets.only(top: 3.h),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(
+                          width: 4.h,
+                        ),
+                        Container(
+                          width: 17.w,
+                          height: 15.h,
+                          // padding: const EdgeInsets.symmetric(
+                          //     horizontal: 3, vertical: 8),
+                          clipBehavior: Clip.antiAlias,
+                          decoration: ShapeDecoration(
+                            color: selected
+                                ? Colors.white
+                                : context.tokens.surfaceTertiaryColor,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(200),
+                            ),
+                          ),
+                          child: Center(
+                              child: Text(
+                            cointStr,
+                            style: context.textTheme.labelXSmall?.copyWith(
+                                color: selected
+                                    ? context.tokens.contentPrimaryColor
+                                    : context.tokens.contentTertiaryColor),
+                          )),
+                        )
+                      ],
+                    ));
+              }
+              return SizedBox.shrink();
+            })
+          ],
         ),
       ),
     );

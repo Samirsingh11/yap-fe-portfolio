@@ -73,7 +73,7 @@ class SignUpRepository with BaseRepository {
     String? imageUrl;
 
     if (profilePic != null) {
-      // imageUrl = await S3UploadHandler.instance.uploadFile(profilePic);
+      imageUrl = await S3UploadHandler.instance.uploadFile(profilePic);
     }
 
     await dio.post(

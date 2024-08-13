@@ -11,8 +11,10 @@ import 'package:yap/features/home/settings/models/transaction_model.dart';
 import 'package:yap/features/home/settings/widgets/transaction_users.dart';
 import 'package:yap/services/models/payment_create.dart';
 import 'package:yap/utils/base_repository.dart';
+import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/generics.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
 
 class PurchaseService {
@@ -29,6 +31,8 @@ class PurchaseService {
   Map<ProductMainFeaturesEnum, Inventory> alreadyBoughtProducts = {};
 
   List<ProductDetails> get products => _products;
+
+  Map<String, ProductMainFeaturesEnum> appleToProductMainFeatureMap = {};
 
   int loadingStates = 0;
 
@@ -49,7 +53,9 @@ class PurchaseService {
     });
   }
 
-  Future<void> fetchProducts(Set<String> productIds) async {
+  Future<void> fetchProducts(Set<String> productIds,
+      Map<String, ProductMainFeaturesEnum> features) async {
+    appleToProductMainFeatureMap = features;
     if (await _inAppPurchase.isAvailable()) {
       final ProductDetailsResponse response =
           await _inAppPurchase.queryProductDetails(productIds);
@@ -66,11 +72,9 @@ class PurchaseService {
   }
 
   Future<void> buyProduct(
-    ProductDetails product,
-  ) async {
-    purchaseBloc.add(InventoryEventLoading());
-    final PurchaseParam purchaseParam = PurchaseParam(
-        productDetails: product, applicationUserName: 'dreadpool');
+      ProductDetails product, ProductMainFeaturesEnum feature) async {
+    purchaseBloc.add(InventoryEventLoading(toLoad: [feature]));
+    final PurchaseParam purchaseParam = PurchaseParam(productDetails: product);
     try {
       await _inAppPurchase.buyConsumable(purchaseParam: purchaseParam);
       loadingStates += 1;
@@ -128,7 +132,13 @@ class PurchaseService {
 
   Future<bool> _verifyPurchase(PurchaseDetails purchaseDetails) async {
     try {
-      purchaseBloc.add(InventoryEventLoading());
+      if (appleToProductMainFeatureMap[purchaseDetails.productID] != null) {
+        purchaseBloc.add(InventoryEventLoading(toLoad: [
+          appleToProductMainFeatureMap[purchaseDetails.productID]!
+        ]));
+      } else {
+        purchaseBloc.add(InventoryEventLoading(toLoad: []));
+      }
       final response = await PurchaseRepository.instance.verifyIap({
         'serverVerificationData':
             purchaseDetails.verificationData.serverVerificationData,
@@ -141,7 +151,7 @@ class PurchaseService {
         purchaseBloc.add(InventoryEventInit());
       } else {
         if (response.message != null) {
-          showErrorSnackBar(response.message);
+          showErrorSnackBar(response.message ?? Constants.errorMessage);
         }
         purchaseBloc.add(InventoryEventInit());
       }

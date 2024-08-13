@@ -22,6 +22,41 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
   void inventoryConsumer(
       InventoryEventConsumer event, Emitter<InventoryState> emit) async {
     final oldData = (state as InventoryStateLoaded).data;
+
+    if (state is! InventoryStateLoaded) {
+      await stream.firstWhere((state) {
+        if (state is InventoryStateLoaded) {
+          return state.data[event.data]?.isFailed != true &&
+              state.data[event.data]?.isLoading != true;
+        }
+        return false;
+      });
+    } else {
+      final toWait = [];
+
+      if ((state as InventoryStateLoaded).data[event.data]?.isLoading == true) {
+        toWait.add(event.data);
+      }
+
+      if (toWait.isNotEmpty) {
+        await stream.firstWhere((state) {
+          if (state is InventoryStateLoaded) {
+            return state.data[event.data]?.isFailed != true &&
+                state.data[event.data]?.isLoading != true;
+          }
+          return false;
+        });
+      }
+    }
+
+    // await stream.firstWhere((state) {
+    //   if (state is InventoryStateLoaded) {
+    //     return state.data[event.data]?.isFailed != true &&
+    //         state.data[event.data]?.isLoading != true;
+    //   }
+    //   return false;
+    // });
+
     dynamic newData = oldData;
     if (oldData[event.data] != null && oldData[event.data]?.count != null) {
       final count = oldData[event.data]!.count! - (event.consumed ?? 1);
@@ -34,11 +69,68 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
 
   void setLoading(
       InventoryEventLoading event, Emitter<InventoryState> emit) async {
-    emit(InventoryStateLoading());
+    if (state is! InventoryStateLoaded) {
+      await stream.firstWhere((state) {
+        if (state is InventoryStateLoaded) {
+          return event.toLoad.every((feature) =>
+              state.data[feature]?.isFailed != true &&
+              state.data[feature]?.isLoading != true);
+        }
+        return false;
+      });
+    } else {
+      final toWait = [];
+      for (var ele in event.toLoad) {
+        (state as InventoryStateLoaded).data[ele]?.isLoading == true
+            ? toWait.add(ele)
+            : null;
+      }
+
+      if (toWait.isNotEmpty) {
+        await stream.firstWhere((state) {
+          if (state is InventoryStateLoaded) {
+            return event.toLoad.every((feature) =>
+                state.data[feature]?.isFailed != true &&
+                state.data[feature]?.isLoading != true);
+          }
+          return false;
+        });
+      }
+    }
+
+    if (state is InventoryStateLoaded) {
+      final currValue = (state as InventoryStateLoaded).data;
+      final Map<ProductMainFeaturesEnum, Inventory> toUpdt = {};
+      if (event.toLoad.isEmpty) {
+        currValue.forEach((ele, value) {
+          value = value.copyWith(isLoading: true, isFailed: false);
+          toUpdt[ele] = value;
+        });
+
+        emit(InventoryStateLoaded(data: toUpdt));
+      } else {
+        for (var ele in event.toLoad) {
+          Inventory? currVal = currValue[ele];
+          if (currVal != null) {
+            currVal = currVal.copyWith(isLoading: true, isFailed: false);
+            toUpdt[ele] = currVal;
+          }
+        }
+        emit(InventoryStateLoaded(data: toUpdt));
+      }
+    }
   }
 
   void _init(InventoryEvent event, Emitter<InventoryState> emit) async {
-    emit(InventoryStateLoading());
+    if (state is InventoryStateLoaded) {
+      final Map<ProductMainFeaturesEnum, Inventory> toUpdt = {};
+      (state as InventoryStateLoaded).data.forEach((ele, value) {
+        value = value.copyWith(isFailed: false, isLoading: true);
+        toUpdt[ele] = value;
+      });
+
+      emit(InventoryStateLoaded(data: toUpdt));
+    }
     try {
       final Map<ProductMainFeaturesEnum, Inventory> data =
           await _repo.fetchInventory();
@@ -81,8 +173,45 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
   }
 
   void _onInventoryUpdate(
-      InventoryEventUpdate event, Emitter<InventoryState> emit) {
+      InventoryEventUpdate event, Emitter<InventoryState> emit) async {
     final Map<ProductMainFeaturesEnum, Inventory> data = event.data;
+
+    final List<ProductMainFeaturesEnum> features = event.data.keys.toList();
+    if (state is! InventoryStateLoaded) {
+      await stream.firstWhere((state) {
+        if (state is InventoryStateLoaded) {
+          return features.every((feature) =>
+              state.data[feature]?.isFailed != true &&
+              state.data[feature]?.isLoading != true);
+        }
+        return false;
+      });
+    } else {
+      final toWait = [];
+      features.forEach((ele) =>
+          (state as InventoryStateLoaded).data[ele]?.isLoading == true
+              ? toWait.add(ele)
+              : null);
+
+      if (toWait.isNotEmpty) {
+        await stream.firstWhere((state) {
+          if (state is InventoryStateLoaded) {
+            return features.every((feature) =>
+                state.data[feature]?.isFailed != true &&
+                state.data[feature]?.isLoading != true);
+          }
+          return false;
+        });
+      }
+    }
+    // await stream.firstWhere((state) {
+    //   if (state is InventoryStateLoaded) {
+    //     return features.every((feature) =>
+    //         state.data[feature]?.isFailed != true &&
+    //         state.data[feature]?.isLoading != true);
+    //   }
+    //   return false;
+    // });
 
     if (state is InventoryStateLoaded) {
       Map<ProductMainFeaturesEnum, Inventory> oldData =

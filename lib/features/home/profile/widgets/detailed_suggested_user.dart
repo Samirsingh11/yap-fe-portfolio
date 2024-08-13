@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/home/add/model/add_friend_response.dart';
 import 'package:yap/features/home/add/widgets/suggested_user_tile.dart';
 import 'package:yap/features/home/profile/bloc/profile_recommendations_bloc.dart';
@@ -55,6 +56,7 @@ class _DetailedSuggestedUserState extends State<DetailedSuggestedUser> {
             ),
           ),
         ),
+        bottom: appBarButtomBorder(context),
       ),
       body:
           BlocConsumer<ProfileRecommendationsBloc, ProfileRecommendationsState>(
@@ -71,32 +73,34 @@ class _DetailedSuggestedUserState extends State<DetailedSuggestedUser> {
               return const Center(child: Text('No data available'));
             }
 
-            bool _isLoading = false;
-
             return CustomScrollView(
               controller: _scrollController,
               slivers: [
-                SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      if (index < paginationModel.results.length) {
-                        return SuggestedUserTile(
-                          user: paginationModel.results[index],
-                          fromPageId: DetailedSuggestedUser.id,
-                          isInvite: false,
-                        );
-                      } else if (paginationModel.results.hasMore &&
-                          !_isLoading) {
-                        _isLoading = true;
-                        _loadMore();
-                        return const CustomLoader();
-                      }
-                      return null;
-                    },
-                    childCount: paginationModel.results.length +
-                        (paginationModel.results.hasMore ? 1 : 0),
+                SliverPadding(
+                  padding: EdgeInsets.only(top: 0.h),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        if (index < paginationModel.results.length) {
+                          return SuggestedUserTile(
+                            user: paginationModel.results[index],
+                            fromPageId: DetailedSuggestedUser.id,
+                            isInvite:
+                                paginationModel.results[index].number != null,
+                          );
+                        } else if (paginationModel.results.hasMore &&
+                            !_isLoading) {
+                          _loadMore();
+                          _isLoading = true;
+                          return const CustomLoader();
+                        }
+                        return null;
+                      },
+                      childCount: paginationModel.results.length +
+                          (paginationModel.results.hasMore ? 1 : 0),
+                    ),
                   ),
-                ),
+                )
               ],
             );
           }
@@ -105,4 +109,14 @@ class _DetailedSuggestedUserState extends State<DetailedSuggestedUser> {
       ),
     );
   }
+}
+
+PreferredSizeWidget appBarButtomBorder(BuildContext context) {
+  return PreferredSize(
+    preferredSize: Size.fromHeight(1.h),
+    child: Container(
+      color: context.tokens.surfaceSecondaryColor,
+      height: 2.h,
+    ),
+  );
 }

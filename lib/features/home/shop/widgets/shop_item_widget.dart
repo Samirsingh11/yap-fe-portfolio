@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/home/profile/enums/profile_enum.dart';
 import 'package:yap/features/home/profile/model/product.dart';
@@ -10,8 +11,10 @@ import 'package:yap/features/home/shop/view/send_yap_screen.dart';
 import 'package:yap/features/home/shop/widgets/not_enough_coins.dart';
 import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
 import 'package:yap/widgets/gradient_button.dart';
+import 'package:yap/widgets/image_handler.dart';
 
 class ShopItemWidget extends StatelessWidget {
   const ShopItemWidget(
@@ -81,34 +84,84 @@ class ShopItemWidget extends StatelessWidget {
                       .data[ProductMainFeaturesEnum.coins]
                       ?.count ??
                   0);
-              return GradientButton.compactAndRounded(
-                text: item.price.toString(),
-                prefixIcon: SizedBox(
-                  height: 24,
-                  width: 24,
-                  child: Image.asset('assets/images/coin.png'),
-                ),
-                onTap: () {
-                  // ignore: curly_braces_in_flow_control_structures
-                  if (furtherScreensData != null) if (coins >= item.price) {
-                    Navigator.pushNamed(context, SendYapScreen.id, arguments: {
-                      'furtherScreensData': furtherScreensData,
-                      'type': item.productMainCategory.toJson(),
-                      'item': item,
-                    });
-                  } else {
-                    if (toShowPriceButtomSheet) {
-                      NotEnoughCoinsButtomSheet(
-                          context, premiumProduct, coinProduct, () async {
-                        PurchaseService.instance.buyProduct(PurchaseService
-                            .instance.productMap[premiumProduct.refProductId]!);
-                      });
+              // return GradientButton.compactAndRounded(
+              //   text: item.price.toString(),
+              //   prefixIcon: SizedBox(
+              //     height: 24,
+              //     width: 24,
+              //     child: Image.asset('assets/images/coin.png'),
+              //   ),
+              //   onTap: () {
+              //     // ignore: curly_braces_in_flow_control_structures
+              //     if (furtherScreensData != null) if (coins >= item.price) {
+              //       Navigator.pushNamed(context, SendYapScreen.id, arguments: {
+              //         'furtherScreensData': furtherScreensData,
+              //         'type': item.productMainCategory.toJson(),
+              //         'item': item,
+              //       });
+              //     } else {
+              //       if (toShowPriceButtomSheet) {
+              //         NotEnoughCoinsButtomSheet(
+              //             context, premiumProduct, coinProduct, () async {
+              //           PurchaseService.instance.buyProduct(
+              //               PurchaseService.instance
+              //                   .productMap[premiumProduct.refProductId]!,
+              //               premiumProduct.productMainCategory);
+              //         });
+              //       } else {
+              //         showErrorSnackBar('you do not have enough coins!');
+              //       }
+              //     }
+              //   },
+              // );
+
+              return CustomButton(
+                  width: 70.w,
+                  height: 36.h,
+                  borderRadius: 200,
+                  ontap: () {
+                    //  ignore: curly_braces_in_flow_control_structures
+                    if (furtherScreensData != null) if (coins >= item.price) {
+                      Navigator.pushNamed(context, SendYapScreen.id,
+                          arguments: {
+                            'furtherScreensData': furtherScreensData,
+                            'type': item.productMainCategory.toJson(),
+                            'item': item,
+                          });
                     } else {
-                      showErrorSnackBar('you do not have enough coins!');
+                      if (toShowPriceButtomSheet) {
+                        NotEnoughCoinsButtomSheet(
+                            context, premiumProduct, coinProduct, () async {
+                          PurchaseService.instance.buyProduct(
+                              PurchaseService.instance
+                                  .productMap[premiumProduct.refProductId]!,
+                              premiumProduct.productMainCategory);
+                        });
+                      } else {
+                        showErrorSnackBar('you do not have enough coins!');
+                      }
                     }
-                  }
-                },
-              );
+                  },
+                  padding: EdgeInsets.zero,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      CustomImageHandler(
+                        imagePath: 'assets/images/coin.png',
+                        width: 23.w,
+                        height: 23.h,
+                        fontSizeFor: 23,
+                      ),
+                      SizedBox(
+                        width: 4.w,
+                      ),
+                      Text(
+                        item.price.toString(),
+                        style: context.textTheme.labelMedium
+                            ?.copyWith(color: context.tokens.staticWhite),
+                      )
+                    ],
+                  ));
             })
           ],
         ),

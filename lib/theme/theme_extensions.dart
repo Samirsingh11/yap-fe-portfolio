@@ -1,5 +1,8 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart' hide ButtonStyle;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:yap/theme/app_theme.dart';
 
 extension MyBuildContextExtension on BuildContext {
@@ -50,13 +53,66 @@ extension TextThemeExtension on TextTheme {
         letterSpacing: -0.18,
       );
 
-  TextStyle? get kalam => TextStyle(
-        fontFamily: 'Kalam',
-        fontSize: 90.72.sp,
-        fontWeight: FontWeight.w400,
-        height: 1.h,
-        letterSpacing: -5.44,
+  TextStyle? get labelXSmall => TextStyle(
+        fontFamily: AppTheme.fontFamily,
+        fontSize: 10.sp,
+        fontWeight: FontWeight.w600,
+        height: (10 / 14).h,
       );
+
+  TextStyle? get kalamBig => const TextStyle(
+      fontFamily: 'Kalam',
+      fontSize: 90.72,
+      fontWeight: FontWeight.w700,
+      height: 1);
+
+  TextStyle? get kalamNormal => const TextStyle(
+      fontFamily: 'Kalam',
+      fontSize: 17.78,
+      fontWeight: FontWeight.w700,
+      height: 1);
+
+  TextStyle? get kalam64 => const TextStyle(
+      fontFamily: 'Kalam',
+      fontSize: 32,
+      fontWeight: FontWeight.w700,
+      height: 1);
+
+  TextStyle? get kalam104 => const TextStyle(
+      fontFamily: 'Kalam',
+      fontSize: 52,
+      fontWeight: FontWeight.w700,
+      height: 1);
+
+  // TextStyle? get kalam64 => GoogleFonts.kalam(
+  //       fontSize: 32.sp,
+  //       fontWeight: FontWeight.w700,
+  //       height: 1.h,
+  //     );
+
+  TextStyle? get kalam76 => const TextStyle(
+      fontFamily: 'Kalam',
+      fontSize: 38,
+      fontWeight: FontWeight.w700,
+      height: 1);
+
+  TextStyle? get kalam48 => const TextStyle(
+      fontFamily: 'Kalam',
+      fontSize: 24,
+      fontWeight: FontWeight.w700,
+      height: 1);
+
+  TextStyle? get kalam40 => const TextStyle(
+      fontFamily: 'Kalam',
+      fontSize: 18,
+      fontWeight: FontWeight.w700,
+      height: 1);
+
+  TextStyle? get kalam36 => const TextStyle(
+      fontFamily: 'Kalam',
+      fontSize: 16,
+      fontWeight: FontWeight.w700,
+      height: 1);
 }
 
 extension MyThemeExtension on ThemeData {

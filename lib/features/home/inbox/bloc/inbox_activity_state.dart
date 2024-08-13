@@ -13,12 +13,11 @@ class InboxActivityLoading extends InboxActivityState {
 }
 
 class InboxActivityLoaded extends InboxActivityState {
-  const InboxActivityLoaded(
-    this.activities, {
-    this.isFromLoadMoreError = false,
-  });
+  const InboxActivityLoaded(this.activities,
+      {this.isFromLoadMoreError = false, this.count});
 
   final PaginationModel<InboxActivity> activities;
+  final int? count;
   final bool isFromLoadMoreError;
 }
 

@@ -11,3 +11,13 @@ class UserAddEvent extends UsersEvent {
 
   UserAddEvent({required this.data});
 }
+
+class UsersEventUserUpdate extends UsersEvent {
+  final int userId;
+  String defaultInviteLink;
+
+  UsersEventUserUpdate({
+    required this.userId,
+    required this.defaultInviteLink,
+  });
+}

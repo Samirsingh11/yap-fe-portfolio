@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yap/features/home/add/bloc/users_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
+import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
 import 'package:yap/features/home/inbox/inbox_repository.dart';
 import 'package:yap/features/home/invite/bloc/invite_bloc.dart';
 import 'package:yap/features/home/profile/bloc/all_drips_bloc.dart';
@@ -35,14 +36,16 @@ class BlocCache {
         ProfileRecommendationsBloc(ProfileSuggestionRepository.instance),
     OnboardingSuggestionsBloc: () => OnboardingSuggestionsBloc(),
     UsersBloc: () => UsersBloc(),
+    RedDotInboxBloc: () => RedDotInboxBloc(),
     ProductDetailsBloc: () => ProductDetailsBloc(ProductRepository.instance),
     RelationsBloc: () => RelationsBloc(),
     InviteBloc: () => InviteBloc(),
     QuestionsBloc: () => QuestionsBloc(QuestionsRepository.instance),
     AllDripsBloc: () => AllDripsBloc(ProfileRepositoryImpl.instance),
     InboxActivityBloc: () => InboxActivityBloc(InboxRepositoryImpl.instance),
-    InboxNotificationBloc: () =>
-        InboxNotificationBloc(InboxRepositoryImpl.instance),
+    InboxNotificationBloc: () => InboxNotificationBloc(
+          InboxRepositoryImpl.instance,
+        ),
   };
 
   static Future<void> clearBlocs() async {

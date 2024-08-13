@@ -14,6 +14,7 @@ class Question with _$Question {
     String? emoji,
     String? imgUrl,
     required int totalOptions,
+    bool? usedRewindAlready,
     @JsonKey(name: 'set_no') required int setNumber,
     @JsonKey(fromJson: colorFromHex, toJson: colorToHex) required Color color,
     required List<QuestionOption> options,

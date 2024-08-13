@@ -18,20 +18,24 @@ import 'package:yap/features/home/invite/models/invite_screen.dart';
 import 'package:yap/features/home/invite/models/to_invite.dart';
 import 'package:yap/features/home/invite/widgets/invite_screen_final.dart';
 import 'package:yap/services/contacts_service.dart';
+import 'package:yap/services/custom_invite_card_service.dart';
 import 'package:yap/theme/app_theme.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/debouncer.dart';
+import 'package:yap/utils/generate_name.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/paginated_model.dart';
 import 'package:yap/utils/share_service.dart';
+import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
 import 'package:yap/widgets/gradient_button.dart';
 import 'package:yap/widgets/gradient_text.dart';
+import 'package:yap/widgets/image_handler.dart';
 import 'package:yap/widgets/loading_overlay.dart';
 import 'package:yap/widgets/search_field.dart';
 
@@ -59,6 +63,7 @@ class _InviteScreenState extends State<InviteScreen> {
 
   List<YapContact> alreadyInvited = [];
   Map<int, int> alreadyInvitedMap = {};
+  Map<int, int> numberIdToInviteType = {};
   late User _user;
 
   Map<String, YapContact> allContactsMap = {};
@@ -92,9 +97,10 @@ class _InviteScreenState extends State<InviteScreen> {
     _scrollController.dispose();
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
-        statusBarColor: Theme.of(Globals.context).tokens.staticWhite,
+        statusBarColor: Theme.of(Globals.getContext()!).tokens.staticWhite,
         statusBarIconBrightness: Brightness.dark,
-        systemNavigationBarColor: Theme.of(Globals.context).tokens.staticWhite,
+        systemNavigationBarColor:
+            Theme.of(Globals.getContext()!).tokens.staticWhite,
         systemNavigationBarIconBrightness: Brightness.dark,
       ),
     );
@@ -107,11 +113,38 @@ class _InviteScreenState extends State<InviteScreen> {
       _inviteLoading = true;
     });
     try {
+      final String contactDisplayName = allContactsMap[number]!.displayName;
+
+      final contactInitials = InitialsGenerator.generateInitials(
+          allContactsMap[number]!.displayName.split(' ').first,
+          allContactsMap[number]!.displayName.split(' ').last);
+
+      final int inviteType = numberIdToInviteType[number_id] ?? 1;
+
+      final shareText = shareTextHandler(inviteType,
+          _user.phaseOfLife?.institution?.name ?? Constants.yapInstiName);
+
+      final inviteLink = Constants.inviteLinkData[number_id] ??
+          await getInviteCardLink(context,
+              toUserShareName: contactDisplayName,
+              userSharingName: _user.name,
+              shareText: Constants.embeddedTitleDeeplink,
+              forNumberId: number,
+              cardType: inviteType,
+              initials: InitialsGenerator.generateInitials(
+                  _user.firstName!, _user.lastName),
+              gradientNum: _user.gradientNum,
+              firstUserImage: allContactsMap[number]?.photo,
+              secondUsrImageUrl: _user.profilePic);
+
+      Constants.inviteLinkData[number_id] = inviteLink;
+
       final shareResponse = await ShareService().share(
-        pageId: '${InviteScreen.id}_${widget.fromScreenId}',
-        resourceId: number_id,
-        text: inviteScreenDataPage!.shareText,
-      );
+          pageId: '${InviteScreen.id}_${widget.fromScreenId}',
+          resourceId: number_id,
+          text: '$shareText\n$inviteLink',
+          toNumber: number,
+          onlyImessage: false);
 
       if (shareResponse.inventoryUpdate?.isNotEmpty == true && mounted) {
         BlocProvider.of<InventoryBloc>(context).add(InventoryEventUpdate(
@@ -224,6 +257,13 @@ class _InviteScreenState extends State<InviteScreen> {
           numberId: alreadyInvitedMap,
         ));
       }
+
+      toInviteData?.data?.forEach((ele) {
+        numberIdToInviteType[ele.id] = ele.inviteType;
+        if (ele.inviteLink != null) {
+          Constants.inviteLinkData[ele.id] = ele.inviteLink!;
+        }
+      });
 
       final PaginationModel<IndividualInviteData> newPaginationData =
           PaginationModel(
@@ -371,14 +411,20 @@ class _InviteScreenState extends State<InviteScreen> {
                             if ((_user.inviteCount ?? 0) <
                                 inviteScreenDataPage!.totalInvites) ...[
                               if (inviteScreenDataPage!.subtitle != null)
-                                SizedBox(
-                                  child: GradientButton.compactAndRounded(
-                                    text: inviteScreenDataPage!.subtitle!,
-                                    onTap: () {},
-                                    size: Size(106.w, 28.h),
-                                    edgeInsets: const EdgeInsets.all(0),
-                                  ),
-                                ),
+                                CustomButton(
+                                    width: 123.w,
+                                    height: 32.h,
+                                    padding:
+                                        EdgeInsets.symmetric(horizontal: 12.w),
+                                    borderRadius: 200,
+                                    ontap: () {},
+                                    child: Text(
+                                      inviteScreenDataPage!.subtitle!,
+                                      style: context.textTheme.labelMedium
+                                          ?.copyWith(
+                                              color:
+                                                  context.tokens.staticWhite),
+                                    )),
                               const SizedBox(height: 28),
                               Container(
                                 padding:
@@ -392,24 +438,15 @@ class _InviteScreenState extends State<InviteScreen> {
                                     (index) => Column(
                                       children: [
                                         if (index < alreadyInvited.length) ...[
-                                          if (alreadyInvited[index].photo !=
-                                              null)
-                                            Image(
-                                              image: MemoryImage(
-                                                  alreadyInvited[index].photo!),
-                                              height: 76.h,
-                                              width: 76.w,
-                                            )
-                                          else
-                                            CustomCachedNetworkImage(
-                                              url: null,
-                                              name: alreadyInvited[index]
-                                                  .displayName,
-                                              isCircle: true,
-                                              padding: 2,
-                                              height: 76.h,
-                                              width: 76.w,
-                                            )
+                                          CustomImageHandler(
+                                            fontSizeFor: 76,
+                                            height: 76.h,
+                                            width: 76.w,
+                                            fullName: alreadyInvited[index]
+                                                .displayName,
+                                            imageBuffer:
+                                                alreadyInvited[index].photo,
+                                          ),
                                         ] else ...[
                                           // Handle the case when index is out of bounds
                                           const CustomSvgIcon(
@@ -533,23 +570,14 @@ class _InviteScreenState extends State<InviteScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          if (user.photoBuff != null) ...[
-            Image(
-              image: MemoryImage(user.photoBuff!),
-              width: 40.w,
-              height: 40.h,
-            )
-          ],
-          if (user.photoBuff == null) ...[
-            CustomCachedNetworkImage(
-              url: user.profilePic,
-              isCircle: true,
-              initials: user.initials,
-              name: user.name,
-              height: 40.h,
-              width: 40.w,
-            )
-          ],
+          CustomImageHandler(
+            fontSizeFor: 40,
+            width: 40.w,
+            height: 40.h,
+            imageUrl: user.profilePic,
+            imageBuffer: user.photoBuff,
+            fullName: user.name,
+          ),
           SizedBox(
             width: 12.w,
           ),
@@ -614,21 +642,23 @@ class _InviteScreenState extends State<InviteScreen> {
                         )
                       ],
                     )
-                  : GestureDetector(
-                      onTap: () {
+                  : CustomButton(
+                      padding: EdgeInsets.symmetric(horizontal: 12.w),
+                      borderRadius: 30,
+                      ontap: () {
                         _onInvite(user.id, user.number!);
                       },
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          CustomSvgIcon(
-                            'assets/icons/invite.svg',
-                            height: 14.h,
+                          CustomImageHandler(
+                            fontSizeFor: 14,
                             width: 14.w,
+                            height: 14.h,
+                            imagePath: 'assets/icons/invite.svg',
                           ),
                           SizedBox(
-                            width: 4.h,
+                            width: 2.h,
                           ),
                           Text(
                             'invite',
@@ -636,8 +666,7 @@ class _InviteScreenState extends State<InviteScreen> {
                                 ?.copyWith(color: context.tokens.staticWhite),
                           )
                         ],
-                      ),
-                    ))
+                      )))
         ],
       ),
     );

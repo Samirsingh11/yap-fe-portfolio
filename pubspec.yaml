@@ -57,6 +57,11 @@ dependencies:
   screenshot: ^3.0.0
   firebase_dynamic_links: ^5.3.7
   reflectable: ^4.0.6
+  control_style: ^0.1.0
+  flutter_branch_sdk: ^7.1.0
+  flutter_carousel_widget: ^2.3.0
+  flutter_sms: ^2.3.3
+  sms_mms: ^0.0.3
 
 flutter_launcher_icons:
   android: "launcher_icon"

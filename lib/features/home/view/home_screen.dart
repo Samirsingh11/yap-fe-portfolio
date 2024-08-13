@@ -7,6 +7,7 @@ import 'package:yap/features/auth/view/auth_screen.dart';
 import 'package:yap/features/home/add/view/add_friend_screen.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
+import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
 import 'package:yap/features/home/inbox/view/inbox_screen.dart';
 import 'package:yap/features/home/profile/bloc/all_drips_bloc.dart';
 import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
@@ -87,6 +88,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 as HomeScreenLoadedState)
             .pageIdx ??
         2;
+    BlocProvider.of<RedDotInboxBloc>(context).add(RedDotInboxEventIntialise());
   }
 
   @override
@@ -107,6 +109,8 @@ class _HomeScreenState extends State<HomeScreen> {
           listener: (context, state) {
             if (state is AuthNotAuthenticated) {
               Navigator.pushReplacementNamed(context, AuthScreen.id);
+              BlocProvider.of<HomeScreenBloc>(context)
+                  .add(HomeScreenNewPageEvent(pageId: 2));
             } else if (state is AuthAuthenticated) {
               Constants.AuthUserId = state.user.id;
             }

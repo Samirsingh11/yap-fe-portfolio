@@ -11,22 +11,24 @@ part 'suggested_user.g.dart';
 class SuggestedUser with _$SuggestedUser {
   const SuggestedUser._();
 
-  factory SuggestedUser({
-    required int id,
-    String? firstName,
-    String? lastName,
-    String? profilePic,
-    @Default(null) String? subtitle,
-    String? title,
-    String? initials,
-    @Uint8ListConverter() Uint8List? photoBuff,
-    String? number,
-    @Default(false) bool? isTick,
-    @JsonKey(fromJson: RelationsStatusEnum.fromString)
-    @Default(RelationsStatusEnum.none)
-    RelationsStatusEnum? status,
-    @Default(false) bool isCrossable,
-  }) = _SuggestedUser;
+  factory SuggestedUser(
+      {required int id,
+      String? firstName,
+      String? lastName,
+      String? profilePic,
+      @Default(null) String? subtitle,
+      String? title,
+      String? initials,
+      @Uint8ListConverter() Uint8List? photoBuff,
+      @Default(1) int? gradientNum,
+      String? number,
+      @Default(false) bool? isTick,
+      @JsonKey(fromJson: RelationsStatusEnum.fromString)
+      @Default(RelationsStatusEnum.none)
+      RelationsStatusEnum? status,
+      @Default(false) bool isCrossable,
+      int? inviteType,
+      String? defaultInviteLink}) = _SuggestedUser;
 
   String get name => title ?? '${firstName ?? ''} ${lastName ?? ''}';
 

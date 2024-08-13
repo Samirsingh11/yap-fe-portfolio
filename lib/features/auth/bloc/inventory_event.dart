@@ -11,7 +11,11 @@ class InventoryEventUpdate extends InventoryEvent {
   InventoryEventUpdate({required this.data, required this.toAdd});
 }
 
-class InventoryEventLoading extends InventoryEvent {}
+class InventoryEventLoading extends InventoryEvent {
+  final List<ProductMainFeaturesEnum> toLoad;
+
+  InventoryEventLoading({required this.toLoad});
+}
 
 class InventoryEventConsumer extends InventoryEvent {
   final ProductMainFeaturesEnum data;

@@ -12,6 +12,7 @@ import 'package:yap/features/auth/enum/grade_status.dart';
 import 'package:yap/features/auth/enum/otp_verify.dart';
 import 'package:yap/features/auth/view/auth_screen.dart';
 import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
+import 'package:yap/features/home/settings/widgets/transaction_users.dart';
 import 'package:yap/features/home/view/home_screen.dart';
 import 'package:yap/features/home/waitlist/view/waitlist_view.dart';
 import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
@@ -24,6 +25,7 @@ import 'package:yap/features/sign_up/view/add_name_screen.dart';
 import 'package:yap/features/sign_up/view/add_profile_pic.dart';
 import 'package:yap/features/sign_up/view/sign_up_phone_number_screen.dart';
 import 'package:yap/main.dart';
+import 'package:yap/services/branch_helper.dart';
 import 'package:yap/services/constants_service.dart';
 import 'package:yap/services/contacts_service.dart';
 import 'package:yap/services/purchase_service.dart';
@@ -36,7 +38,9 @@ import 'package:yap/widgets/custom_loader.dart';
 class SplashScreen extends StatefulWidget {
   static const id = 'SplashScreen';
 
-  const SplashScreen({super.key});
+  const SplashScreen({super.key, this.toLoadIntermidiateData});
+
+  final bool? toLoadIntermidiateData;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -96,6 +100,8 @@ class _SplashScreenState extends State<SplashScreen> {
     if (!mounted) return;
 
     if (authState is AuthAuthenticated) {
+      final token = await initializeFcmToken();
+      await AuthRepository.instance.updateFcmToken(fcmToken: token);
       Constants.AuthUserId = authState.user.id;
       await allPermissionHandler(context, authState.user.id,
           authState.user.phoneNumber?.number ?? '123');
@@ -131,63 +137,65 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: false,
-      child: Scaffold(
-        appBar: AppBar(
-          toolbarHeight: 0,
-          backgroundColor: Colors.transparent,
-          automaticallyImplyLeading: false,
-          systemOverlayStyle: const SystemUiOverlayStyle(
-            statusBarBrightness: Brightness.dark,
-            statusBarColor: Colors.transparent,
-            statusBarIconBrightness: Brightness.light,
-            systemNavigationBarColor: Color(0xFF2F1EF3),
-            systemNavigationBarIconBrightness: Brightness.dark,
-            systemNavigationBarDividerColor: Colors.transparent,
-          ),
-        ),
-        extendBodyBehindAppBar: true,
-        body: CustomRefreshIndicator(
-          onRefresh: _refresh,
-          child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            child: Container(
-              height: MediaQuery.of(context)
-                  .size
-                  .height, // Ensure the container takes full height for refresh to work
-              child: Center(
-                child: Image.asset(
-                  'assets/images/duck_mobile.png',
-                  height: 160.h,
-                  width: 127.83.w,
+    return widget.toLoadIntermidiateData == true
+        ? CustomLoader()
+        : PopScope(
+            canPop: false,
+            child: Scaffold(
+              appBar: AppBar(
+                toolbarHeight: 0,
+                backgroundColor: Colors.transparent,
+                automaticallyImplyLeading: false,
+                systemOverlayStyle: const SystemUiOverlayStyle(
+                  statusBarBrightness: Brightness.dark,
+                  statusBarColor: Colors.transparent,
+                  statusBarIconBrightness: Brightness.light,
+                  systemNavigationBarColor: Color(0xFF2F1EF3),
+                  systemNavigationBarIconBrightness: Brightness.dark,
+                  systemNavigationBarDividerColor: Colors.transparent,
                 ),
               ),
-            ),
-          ),
-          builder: (
-            BuildContext context,
-            Widget child,
-            IndicatorController controller,
-          ) {
-            return Stack(
-              alignment: Alignment.topCenter,
-              children: <Widget>[
-                if (!controller.isIdle)
-                  Positioned(
-                    top: 100.0 * controller.value,
-                    child: SizedBox(
-                        height: 30.h, width: 30.w, child: CustomLoader()),
+              extendBodyBehindAppBar: true,
+              body: CustomRefreshIndicator(
+                onRefresh: _refresh,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: Container(
+                    height: MediaQuery.of(context)
+                        .size
+                        .height, // Ensure the container takes full height for refresh to work
+                    child: Center(
+                      child: Image.asset(
+                        'assets/images/duck_mobile.png',
+                        height: 160.h,
+                        width: 127.83.w,
+                      ),
+                    ),
                   ),
-                Transform.translate(
-                  offset: Offset(0, 100.0 * controller.value),
-                  child: child,
                 ),
-              ],
-            );
-          },
-        ),
-      ),
-    );
+                builder: (
+                  BuildContext context,
+                  Widget child,
+                  IndicatorController controller,
+                ) {
+                  return Stack(
+                    alignment: Alignment.topCenter,
+                    children: <Widget>[
+                      if (!controller.isIdle)
+                        Positioned(
+                          top: 100.0 * controller.value,
+                          child: SizedBox(
+                              height: 30.h, width: 30.w, child: CustomLoader()),
+                        ),
+                      Transform.translate(
+                        offset: Offset(0, 100.0 * controller.value),
+                        child: child,
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          );
   }
 }

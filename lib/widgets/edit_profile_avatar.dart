@@ -15,15 +15,15 @@ class CustomEditProfileAvatar extends StatelessWidget {
       children: [
         circularAvatar,
         Positioned(
-          bottom: 80,
-          right: -5,
+          bottom: 71,
+          right: 5,
           child: Container(
             padding: EdgeInsets.all(iconSize / 3),
             decoration: const ShapeDecoration(
               color: Colors.white,
               shape: OvalBorder(
                 side: BorderSide(
-                  width: 1,
+                  width: 2,
                   strokeAlign: BorderSide.strokeAlignOutside,
                   color: Color(0xFFF7F7F7),
                 ),

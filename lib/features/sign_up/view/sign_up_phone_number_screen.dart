@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/auth/enum/otp_verify.dart';
 import 'package:yap/features/sign_up/view/sign_up_verify_otp_screen.dart';
 import 'package:yap/features/sign_up/widgets/phone_number_text_field.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/gradient_button.dart';
 
 class SignUpPhoneNumberScreen extends StatefulWidget {
@@ -25,13 +27,15 @@ class _SignUpPhoneNumberScreenState extends State<SignUpPhoneNumberScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(
+        toolbarHeight: 52.h,
+      ),
       body: ListView(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 20),
         children: [
-          const SizedBox(height: 108),
+          SizedBox(height: 108.h),
           Text(
             'what’s your phone number',
             textAlign: TextAlign.center,
@@ -92,24 +96,41 @@ class _SignUpPhoneNumberScreenState extends State<SignUpPhoneNumberScreen> {
           child: child,
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20).copyWith(
-            bottom: MediaQuery.viewInsetsOf(context).bottom + 20,
-          ),
-          child: GradientButton(
-            text: 'continue',
-            onTap: () {
-              Navigator.pushNamed(
-                context,
-                SignUpVerifyOtpScreen.id,
-                arguments: {
-                  'phoneNumber': _phoneNumberController.text,
-                  'type': widget.type,
-                  'concent': widget.concent
-                },
-              );
-            },
-          ),
-        ),
+            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
+            // child: GradientButton(
+            //   text: 'continue',
+            //   onTap: () {
+            //     Navigator.pushNamed(
+            //       context,
+            //       SignUpVerifyOtpScreen.id,
+            //       arguments: {
+            //         'phoneNumber': _phoneNumberController.text,
+            //         'type': widget.type,
+            //         'concent': widget.concent
+            //       },
+            //     );
+            //   },
+            // ),
+            child: CustomButton(
+              width: 320.w,
+              height: 48.h,
+              child: Text(
+                'continue',
+                style: context.textTheme.labelLarge
+                    ?.copyWith(color: context.tokens.staticWhite),
+              ),
+              ontap: () {
+                Navigator.pushNamed(
+                  context,
+                  SignUpVerifyOtpScreen.id,
+                  arguments: {
+                    'phoneNumber': _phoneNumberController.text,
+                    'type': widget.type,
+                    'concent': widget.concent
+                  },
+                );
+              },
+            )),
       ),
     );
   }

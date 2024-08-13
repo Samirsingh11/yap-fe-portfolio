@@ -1,19 +1,21 @@
+import 'package:yap/features/home/inbox/model/drip_count.dart';
 import 'package:yap/features/home/inbox/model/inbox_activity.dart';
 import 'package:yap/features/home/inbox/model/inbox_notification.dart';
 import 'package:yap/features/home/inbox/model/inbox_question.dart';
+import 'package:yap/features/home/inbox/model/inbox_response.dart';
 import 'package:yap/features/sign_up/enum/gender.dart';
 import 'package:yap/utils/base_repository.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/paginated_model.dart';
 
 abstract class InboxRepository {
-  Future<PaginationModel<InboxActivity>> getInboxActivity({
+  Future<InboxResponse> getInboxActivity({
     int? paginationKey,
   });
 
   Future<void> markReadActivity(int id);
 
-  Future<PaginationModel<InboxNotification>> getInboxNotification({
+  Future<InboxResponse> getInboxNotification({
     int? paginationKey,
   });
 
@@ -30,8 +32,7 @@ class InboxRepositoryImpl extends InboxRepository with BaseRepository {
   static final _instance = InboxRepositoryImpl._internal();
 
   @override
-  Future<PaginationModel<InboxActivity>> getInboxActivity(
-      {int? paginationKey}) async {
+  Future<InboxResponse> getInboxActivity({int? paginationKey}) async {
     // await Future.delayed(const Duration(seconds: 2));
 
     // final data = List<InboxActivity>.generate(
@@ -55,13 +56,15 @@ class InboxRepositoryImpl extends InboxRepository with BaseRepository {
         .toList()
         .cast<InboxActivity>();
 
-    return PaginationModel<InboxActivity>(
-      data: resultData,
-      idGetter: (e) => e.id,
-      itemsPerPage: response.data['total_results'] as int,
-      paginationKeyGetter: (e) => e.id,
-      hasMoreOverride: false,
-    );
+    return InboxResponse(
+        activityData: PaginationModel<InboxActivity>(
+          data: resultData,
+          idGetter: (e) => e.id,
+          itemsPerPage: response.data['total_results'] as int,
+          paginationKeyGetter: (e) => e.id,
+          hasMoreOverride: false,
+        ),
+        count: response.data['count']);
   }
 
   @override
@@ -76,8 +79,7 @@ class InboxRepositoryImpl extends InboxRepository with BaseRepository {
   Future<void> markReadActivity(int id) async {}
 
   @override
-  Future<PaginationModel<InboxNotification>> getInboxNotification(
-      {int? paginationKey}) async {
+  Future<InboxResponse> getInboxNotification({int? paginationKey}) async {
     // await Future.delayed(const Duration(seconds: 2));
 
     // final activityData = List<InboxNotification>.generate(
@@ -125,13 +127,15 @@ class InboxRepositoryImpl extends InboxRepository with BaseRepository {
           .toList()
           .cast<InboxNotification>();
 
-      return PaginationModel<InboxNotification>(
-        data: resultData,
-        idGetter: (e) => e.id,
-        itemsPerPage: response.data['total_results'] as int,
-        paginationKeyGetter: (e) => e.id,
-        hasMoreOverride: false,
-      );
+      return InboxResponse(
+          notifData: PaginationModel<InboxNotification>(
+            data: resultData,
+            idGetter: (e) => e.id,
+            itemsPerPage: response.data['total_results'] as int,
+            paginationKeyGetter: (e) => e.id,
+            hasMoreOverride: false,
+          ),
+          count: response.data['count']);
     } catch (e) {
       rethrow;
     }
@@ -162,6 +166,12 @@ class InboxRepositoryImpl extends InboxRepository with BaseRepository {
       handleError(e, stackTrace: s);
       rethrow;
     }
+  }
+
+  Future<DripCount> dripCount() async {
+    final response = await dio.post('/inbox/has_inbox');
+
+    return DripCount.fromJson(response.data);
   }
 }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/theme/theme_extensions.dart';
 
 class OnboardingTextField extends StatelessWidget {
@@ -41,7 +42,7 @@ class OnboardingTextField extends StatelessWidget {
       keyboardType: keyboardType,
       minLines: 1,
       maxLines: 1,
-      cursorHeight: 58,
+      cursorHeight: 45.h,
       textInputAction: textInputAction,
       onFieldSubmitted: onFieldSubmitted,
       textAlign: TextAlign.center,

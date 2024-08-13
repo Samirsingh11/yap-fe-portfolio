@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/auth/enum/grade_status.dart';
 import 'package:yap/features/auth/enum/otp_verify.dart';
 import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
@@ -136,7 +137,9 @@ class _PickInstitutionScreenState extends State<PickInstitutionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(
+        toolbarHeight: 52.h,
+      ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(
@@ -251,7 +254,7 @@ class InstitutionCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 12.h),
         child: Row(
           children: [
             Expanded(
@@ -268,7 +271,7 @@ class InstitutionCard extends StatelessWidget {
                       color: context.tokens.contentPrimaryColor,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  SizedBox(height: 2.h),
                   if (institution.address != null)
                     Text(
                       institution.address!,
@@ -281,7 +284,7 @@ class InstitutionCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12.w),
             Column(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
@@ -293,7 +296,7 @@ class InstitutionCard extends StatelessWidget {
                     color: context.tokens.contentAccentColor,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2.h),
                 Text(
                   institution.members == 1 ? 'MEMBER' : 'MEMBERS',
                   style: context.textTheme.labelSmall?.copyWith(

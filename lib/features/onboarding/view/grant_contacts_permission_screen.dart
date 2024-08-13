@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_fgbg/flutter_fgbg.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/model/user.dart';
@@ -11,9 +12,11 @@ import 'package:yap/features/onboarding_suggestion/model/onBoarding_user_model.d
 import 'package:yap/services/contacts_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
+import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
 import 'package:yap/widgets/gradient_button.dart';
+import 'package:yap/widgets/image_handler.dart';
 import 'package:yap/widgets/loading_overlay.dart';
 
 class GrantContactsPermissionScreen extends StatefulWidget {
@@ -144,31 +147,54 @@ class _GrantContactsPermissionScreenState
                           ),
                         ),
                         const SizedBox(height: 48),
-                        GradientButton(
-                          text: 'find my friends',
-                          prefixIcon: SvgPicture.asset(
-                            'assets/icons/search.svg',
-                            color: context.tokens.staticWhite,
-                            height: 20,
-                            width: 20,
-                          ),
-                          onTap: () async {
-                            setState(() => _isOverlayLoading = true);
+                        CustomButton(
+                            width: 320.w,
+                            height: 48.h,
+                            ontap: () async {
+                              setState(() => _isOverlayLoading = true);
 
-                            final hasPermission =
-                                await ContactsService.requestPermission();
+                              final hasPermission =
+                                  await ContactsService.requestPermission();
 
-                            if (hasPermission) {
-                              _onContactPermissionGranted();
-                            } else {
-                              showErrorSnackBar(
-                                Constants.contactsRejectMessage,
-                              );
-                            }
+                              if (hasPermission) {
+                                _onContactPermissionGranted();
+                              } else {
+                                showErrorSnackBar(
+                                  Constants.contactsRejectMessage,
+                                );
+                              }
 
-                            setState(() => _isOverlayLoading = false);
-                          },
-                        ),
+                              setState(() => _isOverlayLoading = false);
+                            },
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                CustomImageHandler(
+                                  imagePath: 'assets/images/contactIcon.png',
+                                  height: 20.h,
+                                  width: 20.w,
+                                  fontSizeFor: 20,
+                                ),
+                                SizedBox(
+                                  width: 8.w,
+                                ),
+                                Text(
+                                  'find my friends',
+                                  style: context.textTheme.labelLarge?.copyWith(
+                                      color: context.tokens.staticWhite),
+                                )
+                              ],
+                            ))
+                        // GradientButton(
+                        //   text: 'find my friends',
+                        //   prefixIcon: SvgPicture.asset(
+                        //     'assets/icons/search.svg',
+                        //     color: context.tokens.staticWhite,
+                        //     height: 20,
+                        //     width: 20,
+                        //   ),
+                        //   onTap:
+                        // ),
                       ],
                     ),
                   ),

@@ -8,6 +8,7 @@ import 'package:yap/features/home/add/add_friends_repository.dart';
 import 'package:yap/features/home/add/bloc/users_bloc.dart';
 import 'package:yap/features/home/add/model/add_friend_response.dart';
 import 'package:yap/features/home/add/widgets/suggested_user_tile.dart';
+import 'package:yap/features/home/profile/widgets/detailed_suggested_user.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/paginated_model.dart';
 import 'package:yap/widgets/custom_loader.dart';
@@ -85,15 +86,17 @@ class _DetailedAddFriendsScreen extends State<DetailedAddFriendsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-          titleSpacing: 0,
-          title: Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              widget.pageTitle,
-              style: context.textTheme.headlineSmall!
-                  .copyWith(color: context.tokens.contentPrimaryColor),
-            ),
-          )),
+        titleSpacing: 0,
+        title: Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            widget.pageTitle,
+            style: context.textTheme.headlineSmall!
+                .copyWith(color: context.tokens.contentPrimaryColor),
+          ),
+        ),
+        bottom: appBarButtomBorder(context),
+      ),
       body: CustomScrollView(
         controller: _scrollController,
         slivers: [
@@ -110,7 +113,7 @@ class _DetailedAddFriendsScreen extends State<DetailedAddFriendsScreen> {
               return SuggestedUserTile(
                 user: widget.response.results[index],
                 fromPageId: DetailedAddFriendsScreen.id,
-                isInvite: false,
+                isInvite: widget.response.results[index].number != null,
               );
             },
             childCount: widget.response.results.length +

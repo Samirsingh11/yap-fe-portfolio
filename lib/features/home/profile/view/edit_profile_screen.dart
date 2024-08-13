@@ -9,6 +9,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/enum/grade_status.dart';
 import 'package:yap/features/auth/model/user.dart';
+import 'package:yap/features/home/profile/bloc/other_user_map_bloc.dart';
 import 'package:yap/features/home/profile/model/update_user.dart';
 import 'package:yap/features/home/profile/profile_repository.dart';
 import 'package:yap/features/home/profile/widgets/edit_screen_input_text.dart';
@@ -24,20 +25,21 @@ import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/custom_buttom_sheet.dart';
 import 'package:yap/utils/generate_name.dart';
 import 'package:yap/utils/generics.dart';
+import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
 import 'package:yap/widgets/edit_profile_avatar.dart';
 import 'package:yap/widgets/gradient_button.dart';
+import 'package:yap/widgets/image_handler.dart';
 import 'package:yap/widgets/loading_overlay.dart';
 
 class EditProfileScreen extends StatefulWidget {
   final User user;
+  final Future<void> Function({bool? forceRefresh}) refreshFunc;
 
-  const EditProfileScreen({
-    super.key,
-    required this.user,
-  });
+  const EditProfileScreen(
+      {super.key, required this.user, required this.refreshFunc});
 
   static const id = 'EditProfileScreen';
 
@@ -185,75 +187,81 @@ class _EditProfileScreen extends State<EditProfileScreen> {
     diff = max(1, (diff * -1));
 
     if (canChange) {
-      if (showedWarning[fieldName] == null)
-        CustomBottomSheet.show(
-            context: context,
-            builder: (context) {
-              return Container(
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                          vertical: 12.h, horizontal: 20.w),
-                      child: Column(
-                        children: [
-                          Text(
-                            'you can ${diff == 1 ? 'only ' : ''}edit ${fieldName} ${diff} ${diff > 1 ? 'times' : 'time'}',
-                            style: context.textTheme.labelLarge?.copyWith(
-                                color: context.tokens.contentPrimaryColor),
-                          ),
-                          // SizedBox(
-                          //   height: 2.h,
-                          // ),
-                          // Text(
-                          //   'do you want to continue?',
-                          //   style: context.textTheme.paragraphMedium?.copyWith(
-                          //       color: context.tokens.contentTertiaryColor),
-                          // ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding:
-                          EdgeInsets.symmetric(vertical: 8.h, horizontal: 20.w),
-                      child: Column(
-                        children: [
-                          GradientButton.compactAndRounded(
-                              text: 'got it',
-                              applyGradient: true,
-                              defRadius: 8,
-                              onTap: () {
-                                Navigator.pop(context);
-                              }),
-                          SizedBox(
-                            height: 8.h,
-                          ),
-                          // GradientButton.compactAndRounded(
-                          //     text: 'cancel',
-                          //     defRadius: 8,
-                          //     applyGradient: false,
-                          //     onTap: () {
-                          //       Navigator.pop(context);
-                          //     }),
-                        ],
-                      ),
-                    )
-                  ],
-                ),
-              );
-            },
-            whenComplete: () {
-              onDismiss?.call();
-            });
-      else
-        onDismiss?.call();
+      if (showedWarning[fieldName] == null) {
+        showSnackBar(
+            'you can ${diff == 1 ? 'only ' : ''}edit ${fieldName} ${diff} ${diff > 1 ? 'times' : 'time'}',
+            snackBarType: SnackBarType.info);
+      }
+      onDismiss?.call();
+      // CustomBottomSheet.show(
+      //     context: context,
+      //     builder: (context) {
+      //       return Container(
+      //         child: Column(
+      //           children: [
+      //             Padding(
+      //               padding: EdgeInsets.symmetric(
+      //                   vertical: 12.h, horizontal: 20.w),
+      //               child: Column(
+      //                 children: [
+      //                   Text(
+      //                     'you can ${diff == 1 ? 'only ' : ''}edit ${fieldName} ${diff} ${diff > 1 ? 'times' : 'time'}',
+      //                     style: context.textTheme.labelLarge?.copyWith(
+      //                         color: context.tokens.contentPrimaryColor),
+      //                   ),
+      //                   // SizedBox(
+      //                   //   height: 2.h,
+      //                   // ),
+      //                   // Text(
+      //                   //   'do you want to continue?',
+      //                   //   style: context.textTheme.paragraphMedium?.copyWith(
+      //                   //       color: context.tokens.contentTertiaryColor),
+      //                   // ),
+      //                 ],
+      //               ),
+      //             ),
+      //             Padding(
+      //               padding:
+      //                   EdgeInsets.symmetric(vertical: 8.h, horizontal: 20.w),
+      //               child: Column(
+      //                 children: [
+      //                   GradientButton.compactAndRounded(
+      //                       text: 'got it',
+      //                       applyGradient: true,
+      //                       defRadius: 8,
+      //                       onTap: () {
+      //                         Navigator.pop(context);
+      //                       }),
+      //                   SizedBox(
+      //                     height: 8.h,
+      //                   ),
+      //                   // GradientButton.compactAndRounded(
+      //                   //     text: 'cancel',
+      //                   //     defRadius: 8,
+      //                   //     applyGradient: false,
+      //                   //     onTap: () {
+      //                   //       Navigator.pop(context);
+      //                   //     }),
+      //                 ],
+      //               ),
+      //             )
+      //           ],
+      //         ),
+      //       );
+      //     },
+      //     whenComplete: () {
+      //       onDismiss?.call();
+      //     });
+
       if (showedWarning[fieldName] == null)
         setState(() {
           showedWarning[fieldName] = true;
         });
     } else {
       FocusManager.instance.primaryFocus?.unfocus();
-      showErrorSnackBar('you have exhausted your change count');
+      showErrorSnackBar(
+        'you have exhausted your change count',
+      );
     }
 
     return canChange;
@@ -332,6 +340,9 @@ class _EditProfileScreen extends State<EditProfileScreen> {
 
     if (mounted) {
       BlocProvider.of<AuthBloc>(context).add(AuthRefetchUser());
+      final authBloc = BlocProvider.of<AuthBloc>(context);
+      widget.refreshFunc(forceRefresh: true);
+
       Navigator.pop(context);
     }
   }
@@ -383,16 +394,33 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                 Padding(
                     padding: EdgeInsets.only(right: 20.w),
                     child: Opacity(
-                        opacity: showSave ? 1 : 0.5,
-                        child: GradientButton.compactAndRounded(
-                          text: 'save',
-                          onTap: () async {
-                            if (showSave) {
-                              await _onSave();
-                            }
-                          },
-                          size: Size(86.w, 36.h),
-                        ))),
+                      opacity: showSave ? 1 : 0.5,
+                      // child: GradientButton.compactAndRounded(
+                      //   text: 'save',
+                      //   onTap: () async {
+                      //     if (showSave) {
+                      //       await _onSave();
+                      //     }
+                      //   },
+                      //   size: Size(86.w, 36.h),
+                      // )
+                      child: CustomButton(
+                        width: 86.w,
+                        height: 36.h,
+                        borderRadius: 100,
+                        padding: EdgeInsets.symmetric(horizontal: 12.w),
+                        ontap: () async {
+                          if (showSave) {
+                            await _onSave();
+                          }
+                        },
+                        child: Text(
+                          'save',
+                          style: context.textTheme.labelMedium
+                              ?.copyWith(color: context.tokens.staticWhite),
+                        ),
+                      ),
+                    )),
               ],
             ),
             body: LoadingOverlay(
@@ -406,37 +434,51 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                         EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
                     child: Center(
                         child: GestureDetector(
-                            onTap: () {
-                              selecteImage(context);
-                            },
-                            child: selectedImage == null
-                                ? CustomEditProfileAvatar(
-                                    iconSize: 16.r,
-                                    circularAvatar: SizedBox(
-                                        height: 104.h,
-                                        width: 104.h,
-                                        child: CustomCachedNetworkImage(
-                                          url: _user?.profilePic,
-                                          zoomToFit: false,
-                                          notApplyGradientToInitials: true,
-                                          name: NameGenerator.formatEditUpdate(
-                                              _user!.firstName!,
-                                              _user?.lastName),
-                                          isCircle: true,
-                                        )))
-                                : CustomEditProfileAvatar(
-                                    iconSize: 16.r,
-                                    circularAvatar: CircleAvatar(
-                                      radius: 52.r,
-                                      backgroundColor: selectedImage != null
-                                          ? null
-                                          : context
-                                              .tokens.surfaceSecondaryColor,
-                                      backgroundImage: selectedImage != null
-                                          ? FileImage(selectedImage!)
-                                          : null,
-                                    ),
-                                  ))),
+                      onTap: () {
+                        selecteImage(context);
+                      },
+                      // child: selectedImage == null
+                      //     ? CustomEditProfileAvatar(
+                      //         iconSize: 16.r,
+                      //         circularAvatar: SizedBox(
+                      //             height: 104.h,
+                      //             width: 104.h,
+                      //             child: CustomCachedNetworkImage(
+                      //               url: _user?.profilePic,
+                      //               zoomToFit: false,
+                      //               notApplyGradientToInitials: true,
+                      //               name: NameGenerator.formatEditUpdate(
+                      //                   _user!.firstName!,
+                      //                   _user?.lastName),
+                      //               isCircle: true,
+                      //             )))
+                      //     : CustomEditProfileAvatar(
+                      //         iconSize: 16.r,
+                      //         circularAvatar: CircleAvatar(
+                      //           radius: 52.r,
+                      //           backgroundColor: selectedImage != null
+                      //               ? null
+                      //               : context
+                      //                   .tokens.surfaceSecondaryColor,
+                      //           backgroundImage: selectedImage != null
+                      //               ? FileImage(selectedImage!)
+                      //               : null,
+                      //         ),
+                      //       )
+
+                      child: CustomEditProfileAvatar(
+                          iconSize: 16.r,
+                          circularAvatar: CustomImageHandler(
+                            fontSizeFor: 104,
+                            width: 104,
+                            height: 104,
+                            imageUrl: _user?.profilePic,
+                            fullName: _user?.name,
+                            imageBuffer: selectedImage?.readAsBytesSync(),
+                            initialsBackgroundColor:
+                                context.tokens.surfaceSecondaryColor,
+                          )),
+                    )),
                   ),
                   editBuilder(
                       context,
@@ -769,7 +811,7 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                       },
                       child: Padding(
                         padding: EdgeInsets.symmetric(
-                            vertical: 8.h, horizontal: 20.w),
+                            vertical: 16.h, horizontal: 20.w),
                         child: Row(
                           children: [
                             Image.asset(
@@ -814,8 +856,8 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                       setState(() => screenLoading = false);
                     },
                     child: Padding(
-                      padding:
-                          EdgeInsets.symmetric(vertical: 8.h, horizontal: 20.w),
+                      padding: EdgeInsets.symmetric(
+                          vertical: 16.h, horizontal: 20.w),
                       child: Row(
                         children: [
                           Image.asset(
@@ -847,7 +889,7 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                       },
                       child: Padding(
                         padding: EdgeInsets.symmetric(
-                            vertical: 8.h, horizontal: 20.w),
+                            vertical: 16.h, horizontal: 20.w),
                         child: Row(
                           children: [
                             Image.asset(

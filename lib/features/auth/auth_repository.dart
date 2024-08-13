@@ -71,6 +71,10 @@ class AuthRepository with BaseRepository {
   }
 
   Future<void> reportUser(int reportId, String reason) async {
-    await Future.delayed(const Duration(seconds: 2));
+    try {
+      await dio.post('/report', data: {'id': reportId, 'reason': reason});
+    } catch (e, s) {
+      handleError(e, stackTrace: s);
+    }
   }
 }

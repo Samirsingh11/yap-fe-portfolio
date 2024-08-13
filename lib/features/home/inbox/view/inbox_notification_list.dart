@@ -65,6 +65,7 @@ class _InboxNotificationListState extends State<InboxNotificationList> {
             final response = (state as InboxNotificationLoaded).notifications;
             return CustomScrollView(
               controller: YapScrollControllers.inboxNotifications.controller,
+              physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 CupertinoSliverRefreshControl(
                   onRefresh: () async {

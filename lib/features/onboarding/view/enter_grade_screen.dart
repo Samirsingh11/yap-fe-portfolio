@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/auth/enum/grade_status.dart';
 import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
 import 'package:yap/features/onboarding/view/pick_institution_screen.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/gradient_button.dart';
 
 class EnterGradeScreen extends StatefulWidget {
@@ -102,10 +104,13 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
       appBar: AppBar(),
       body: Center(
         child: ListView(
-          shrinkWrap: true,
+          // shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: EdgeInsets.symmetric(horizontal: 20.w),
           children: [
+            SizedBox(
+              height: 135.h,
+            ),
             Text(
               _showYears ? 'what year are you in?' : 'what grade are you in?',
               textAlign: TextAlign.center,
@@ -125,11 +130,16 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
                 (grade) => Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    GradientButton(
-                      text: grade.name,
-                      textColor: context.tokens.contentPrimaryColor,
-                      applyGradient: _selectedGrade == grade,
-                      onTap: () {
+                    // GradientButton(
+                    //   text: grade.name,
+                    //   textColor: context.tokens.contentPrimaryColor,
+                    //   applyGradient: _selectedGrade == grade,
+                    //   onTap: () {
+
+                    //   },
+                    // ),
+                    CustomButton(
+                      ontap: () {
                         if (widget.fromEditScreen != true) {
                           BlocProvider.of<OnboardingBloc>(
                             context,
@@ -140,20 +150,40 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
                         }
                         _onSelectGrade(grade);
                       },
+                      width: 320.w,
+                      height: 48.h,
+                      useGradient: _selectedGrade == grade,
+                      solidColor: _selectedGrade == grade
+                          ? null
+                          : context.tokens.surfaceSecondaryColor,
+                      borderColor: _selectedGrade == grade
+                          ? null
+                          : context.tokens.surfaceSecondaryColor,
+                      child: Text(grade.name,
+                          style: context.textTheme.labelLarge?.copyWith(
+                              color: _selectedGrade == grade
+                                  ? context.tokens.staticWhite
+                                  : context.tokens.contentPrimaryColor)),
                     ),
                     const SizedBox(height: 16),
                   ],
                 ),
               ),
-              GradientButton(
-                textColor: context.tokens.contentPrimaryColor,
-                text: 'in high school',
-                applyGradient: false,
-                onTap: () => setState(() {
+              CustomButton(
+                ontap: () {
                   _selectedGrade = null;
                   _showYears = false;
-                }),
-              )
+                  setState(() {});
+                },
+                width: 320.w,
+                height: 48.h,
+                useGradient: false,
+                solidColor: context.tokens.surfaceSecondaryColor,
+                borderColor: context.tokens.surfaceSecondaryColor,
+                child: Text('in high school',
+                    style: context.textTheme.labelLarge
+                        ?.copyWith(color: context.tokens.contentPrimaryColor)),
+              ),
             } else ...{
               ...{
                 GradeStatus.grade9,
@@ -164,11 +194,10 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
                 (grade) => Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    GradientButton(
-                      textColor: context.tokens.contentPrimaryColor,
-                      text: grade.name,
-                      applyGradient: _selectedGrade == grade,
-                      onTap: () {
+                    CustomButton(
+                      width: 320.w,
+                      height: 48.h,
+                      ontap: () {
                         if (widget.fromEditScreen != true) {
                           BlocProvider.of<OnboardingBloc>(
                             context,
@@ -179,19 +208,37 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
                         }
                         _onSelectGrade(grade);
                       },
+                      useGradient: _selectedGrade == grade,
+                      solidColor: _selectedGrade == grade
+                          ? null
+                          : context.tokens.surfaceSecondaryColor,
+                      borderColor: _selectedGrade == grade
+                          ? null
+                          : context.tokens.surfaceSecondaryColor,
+                      child: Text(grade.name,
+                          style: context.textTheme.labelLarge?.copyWith(
+                              color: _selectedGrade == grade
+                                  ? context.tokens.staticWhite
+                                  : context.tokens.contentPrimaryColor)),
                     ),
                     const SizedBox(height: 16),
                   ],
                 ),
               ),
-              GradientButton(
-                textColor: context.tokens.contentPrimaryColor,
-                text: 'not in high school',
-                applyGradient: false,
-                onTap: () => setState(() {
+              CustomButton(
+                ontap: () {
                   _selectedGrade = null;
                   _showYears = true;
-                }),
+                  setState(() {});
+                },
+                width: 320.w,
+                height: 48.h,
+                useGradient: false,
+                solidColor: context.tokens.surfaceSecondaryColor,
+                borderColor: context.tokens.surfaceSecondaryColor,
+                child: Text('not in high school',
+                    style: context.textTheme.labelLarge
+                        ?.copyWith(color: context.tokens.contentPrimaryColor)),
               ),
             },
           ],

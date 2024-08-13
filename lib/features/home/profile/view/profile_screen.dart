@@ -1,5 +1,4 @@
 import 'package:custom_refresh_indicator/custom_refresh_indicator.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,7 +6,6 @@ import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/auth/model/user.dart';
-import 'package:yap/features/home/add/view/add_friend_screen.dart';
 import 'package:yap/features/home/add/widgets/friends_button.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/home/default_screens/view/empty_state_screen.dart';
@@ -18,10 +16,8 @@ import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
 import 'package:yap/features/home/profile/bloc/profile_recommendations_bloc.dart';
 import 'package:yap/features/home/profile/enums/profile_enum.dart';
 import 'package:yap/features/home/profile/model/drip.dart';
-import 'package:yap/features/home/profile/model/drip_info.dart';
 import 'package:yap/features/home/profile/model/product.dart';
 import 'package:yap/features/home/profile/model/profile_suggestion.dart';
-import 'package:yap/features/home/profile/profile_repository.dart';
 import 'package:yap/features/home/profile/view/constants/profile_screen_constant.dart';
 import 'package:yap/features/home/profile/view/edit_profile_screen.dart';
 import 'package:yap/features/home/profile/widgets/detailed_suggested_user.dart';
@@ -30,21 +26,24 @@ import 'package:yap/features/home/profile/widgets/product_card_builder.dart';
 import 'package:yap/features/home/profile/widgets/suggested_user_tile.dart';
 import 'package:yap/features/home/profile/widgets/suggested_user_tile_see_all.dart';
 import 'package:yap/features/home/shop/view/shop_screen.dart';
-import 'package:yap/features/home/view/bloc/home_screen_bloc.dart';
 import 'package:yap/features/relations/bloc/relations_bloc.dart';
 import 'package:yap/features/relations/enum/relations_enum.dart';
 import 'package:yap/features/relations/models/user_relations.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_buttom_sheet.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/share_service.dart';
+import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_loader.dart';
+import 'package:yap/widgets/custom_shimmer.dart';
+import 'package:yap/widgets/custom_snack_bar.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
+import 'package:yap/widgets/expandable_widget.dart';
 import 'package:yap/widgets/gradient_button.dart';
-import 'package:yap/utils/generate_name.dart'; // Adjust the path if needed
-import 'package:share_plus/share_plus.dart';
-import 'package:yap/widgets/loading_overlay.dart';
+import 'package:yap/utils/generate_name.dart';
+import 'package:yap/widgets/image_handler.dart'; // Adjust the path if needed
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, required this.userId});
@@ -90,21 +89,29 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   Future<void> _init({bool? forceRefresh}) async {
+    final authBloc = BlocProvider.of<AuthBloc>(context);
+    if (authBloc.state is! AuthAuthenticated) {
+      await authBloc.stream.firstWhere((ele) => ele is AuthAuthenticated);
+    }
+
+    user = (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated).user;
     _isSelfUser = (widget.userId ==
         (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated)
             .user
             .id);
-
     if (_isSelfUser) {
-      user =
-          (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated).user;
       if (forceRefresh == true) {
         BlocProvider.of<AuthBloc>(context).add(AuthRefetchUser());
-        final authBloc = BlocProvider.of<AuthBloc>(context);
         await authBloc.stream.firstWhere((e) => e is! AuthLoading);
+        user = (authBloc.state is AuthAuthenticated)
+            ? (authBloc.state as AuthAuthenticated).user
+            : user;
         BlocProvider.of<AllDripsBloc>(context)
             .add(GetDripsOfUserAllDripsEvent(userId: widget.userId));
         BlocProvider.of<InventoryBloc>(context).add(InventoryEventInit());
+        BlocProvider.of<ProfileRecommendationsBloc>(context).add(
+            ProfileRecommendationsEventLoad(
+                userId: widget.userId, refresh: true));
       }
 
       setState(() {
@@ -162,23 +169,6 @@ class _ProfileScreenState extends State<ProfileScreen>
     super.build(context);
 
     return BlocListener<OtherUserMapBloc, OtherUserMapState>(
-        // listenWhen: (previous, current) {
-        //   if (current is OtherUserMapLoadedState) {
-        //     print(
-        //         'afeneafjlnfeajefajnjnlea: ${current.userMap[widget.userId]}');
-        //     if ((current.userMap[widget.userId] != null &&
-        //         current.userMap[widget.userId]?.fetchedAt != null &&
-        //         DateTime.now().millisecondsSinceEpoch -
-        //                 current.userMap[widget.userId]!.fetchedAt!
-        //                     .millisecondsSinceEpoch <
-        //             60 * 1000)) {
-        //       return true;
-        //     }
-
-        //     return false;
-        //   }
-        //   return true;
-        // },
         listener: (context, state) {
           if (state is OtherUserMapLoadedState &&
               widget.userId != Constants.AuthUserId) {
@@ -201,174 +191,169 @@ class _ProfileScreenState extends State<ProfileScreen>
                         RelationsStatusEnum.none));
           }
         },
-        child: _isFailed
-            ? EmptyStateScreen(
-                title: Constants.profileScreenErrorMessageTitle,
-                subtitle: Constants.profileScreenErrorMessageSubtitle)
-            : Scaffold(
-                appBar: _isSelfUser
-                    ? null
-                    : AppBar(
-                        toolbarHeight: 52.h,
-                        leading: IconButton(
-                          icon: const Icon(Icons.arrow_back),
-                          iconSize: 24.h,
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                          },
-                        ),
-                        actions: [
-                          IconButton(
-                            icon: const Icon(Icons.more_vert),
-                            iconSize: 24.h,
-                            onPressed: () {
-                              CustomBottomSheet.show(
-                                context: context,
-                                builder: (context) {
-                                  return Padding(
-                                    padding:
-                                        EdgeInsets.symmetric(horizontal: 20.w)
-                                            .copyWith(bottom: 30.h),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        SizedBox(
-                                          height: 8.h,
-                                        ),
-                                        GestureDetector(
-                                          onTap: () {
-                                            Navigator.of(context).pop();
-                                            buildReport(context, user!);
-                                          },
-                                          child: Row(children: [
-                                            Image.asset(
-                                              'assets/images/flag.png',
-                                              width: 20.w,
-                                              height: 20.h,
-                                            ),
-                                            SizedBox(
-                                              width: 12.w,
-                                            ),
-                                            Text('report user',
-                                                style: context
-                                                    .textTheme.paragraphLarge
-                                                    ?.copyWith(
-                                                        color: context.tokens
-                                                            .contentPrimaryColor)),
-                                          ]),
-                                        ),
-                                        SizedBox(
-                                          height: 8.h,
-                                        ),
-                                        const Divider(),
-                                        SizedBox(
-                                          height: 8.h,
-                                        ),
-                                        BlocBuilder<RelationsBloc,
-                                                RelationsState>(
-                                            builder: (context, state) {
-                                          if (state is RelationLoaded) {
-                                            if (state.data[user!.id] ==
-                                                RelationsStatusEnum
-                                                    .hasBlocked) {
-                                              return GestureDetector(
-                                                  onTap: () {
-                                                    BlocProvider.of<
-                                                                RelationsBloc>(
-                                                            context)
-                                                        .add(RelationUpdateEvent(
-                                                            id: user!.id,
-                                                            action:
-                                                                RelationActionTypeEnum
-                                                                    .unblock,
-                                                            newStatus:
-                                                                RelationsStatusEnum
-                                                                    .none));
-
-                                                    Navigator.of(context).pop();
-                                                  },
-                                                  child: Row(children: [
-                                                    Image.asset(
-                                                      'assets/images/cancel.png',
-                                                      width: 20.w,
-                                                      height: 20.h,
-                                                      color: context.tokens
-                                                          .contentPrimaryColor,
-                                                    ),
-                                                    SizedBox(
-                                                      width: 12.w,
-                                                    ),
-                                                    Text('unblock user',
-                                                        style: context.textTheme
-                                                            .paragraphLarge
-                                                            ?.copyWith(
-                                                                color: context
-                                                                    .tokens
-                                                                    .contentPrimaryColor)),
-                                                  ]));
-                                            }
-                                            return GestureDetector(
-                                                onTap: () {
-                                                  BlocProvider.of<
-                                                              RelationsBloc>(
-                                                          context)
-                                                      .add(RelationUpdateEvent(
-                                                          id: user!.id,
-                                                          action:
-                                                              RelationActionTypeEnum
-                                                                  .block,
-                                                          newStatus:
-                                                              RelationsStatusEnum
-                                                                  .hasBlocked));
-
-                                                  Navigator.of(context).pop();
-                                                },
-                                                child: Row(children: [
-                                                  Image.asset(
-                                                    'assets/images/cancel.png',
-                                                    width: 20.w,
-                                                    height: 20.h,
-                                                  ),
-                                                  SizedBox(
-                                                    width: 12.w,
-                                                  ),
-                                                  Text('block user',
-                                                      style: context.textTheme
-                                                          .paragraphLarge
-                                                          ?.copyWith(
-                                                              color: const Color(
-                                                                  0xFFDC2626))),
-                                                ]));
-                                          }
-                                          return Scaffold();
-                                        })
-                                      ],
+        child: Scaffold(
+            appBar: _isSelfUser
+                ? null
+                : AppBar(
+                    toolbarHeight: 52.h,
+                    leading: IconButton(
+                      icon: const Icon(Icons.arrow_back),
+                      iconSize: 24.h,
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                    actions: [
+                      IconButton(
+                        icon: const Icon(Icons.more_vert),
+                        iconSize: 24.h,
+                        onPressed: () {
+                          CustomBottomSheet.show(
+                            context: context,
+                            builder: (context) {
+                              return Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 20.w)
+                                    .copyWith(bottom: 30.h),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SizedBox(
+                                      height: 8.h,
                                     ),
-                                  );
-                                },
-                                backgroundColor: Colors.white,
-                                showCrossButton: false,
-                                showSheetGlobalLoader: false,
-                                wrapWithBottomSheet: true,
-                                isScrollControlled: false,
-                                enableDrag: false,
-                                isDismissible: true,
+                                    GestureDetector(
+                                      onTap: () {
+                                        Navigator.of(context).pop();
+                                        buildReport(context, user!);
+                                      },
+                                      child: Row(children: [
+                                        Image.asset(
+                                          'assets/images/flag.png',
+                                          width: 20.w,
+                                          height: 20.h,
+                                        ),
+                                        SizedBox(
+                                          width: 12.w,
+                                        ),
+                                        Text('report user',
+                                            style: context
+                                                .textTheme.paragraphLarge
+                                                ?.copyWith(
+                                                    color: context.tokens
+                                                        .contentPrimaryColor)),
+                                      ]),
+                                    ),
+                                    SizedBox(
+                                      height: 8.h,
+                                    ),
+                                    const Divider(),
+                                    SizedBox(
+                                      height: 8.h,
+                                    ),
+                                    BlocBuilder<RelationsBloc, RelationsState>(
+                                        builder: (context, state) {
+                                      if (state is RelationLoaded) {
+                                        if (state.data[user!.id] ==
+                                            RelationsStatusEnum.hasBlocked) {
+                                          return GestureDetector(
+                                              onTap: () {
+                                                BlocProvider.of<RelationsBloc>(
+                                                        context)
+                                                    .add(RelationUpdateEvent(
+                                                        id: user!.id,
+                                                        action:
+                                                            RelationActionTypeEnum
+                                                                .unblock,
+                                                        newStatus:
+                                                            RelationsStatusEnum
+                                                                .none));
+
+                                                Navigator.of(context).pop();
+                                              },
+                                              child: Row(children: [
+                                                Image.asset(
+                                                  'assets/images/cancel.png',
+                                                  width: 20.w,
+                                                  height: 20.h,
+                                                  color: context.tokens
+                                                      .contentPrimaryColor,
+                                                ),
+                                                SizedBox(
+                                                  width: 12.w,
+                                                ),
+                                                Text('unblock user',
+                                                    style: context.textTheme
+                                                        .paragraphLarge
+                                                        ?.copyWith(
+                                                            color: context
+                                                                .tokens
+                                                                .contentPrimaryColor)),
+                                              ]));
+                                        }
+                                        return GestureDetector(
+                                            onTap: () {
+                                              BlocProvider.of<RelationsBloc>(
+                                                      context)
+                                                  .add(RelationUpdateEvent(
+                                                      id: user!.id,
+                                                      action:
+                                                          RelationActionTypeEnum
+                                                              .block,
+                                                      newStatus:
+                                                          RelationsStatusEnum
+                                                              .hasBlocked));
+
+                                              Navigator.of(context).pop();
+                                            },
+                                            child: Row(children: [
+                                              Image.asset(
+                                                'assets/images/cancel.png',
+                                                width: 20.w,
+                                                height: 20.h,
+                                              ),
+                                              SizedBox(
+                                                width: 12.w,
+                                              ),
+                                              Text('block user',
+                                                  style: context
+                                                      .textTheme.paragraphLarge
+                                                      ?.copyWith(
+                                                          color: const Color(
+                                                              0xFFDC2626))),
+                                            ]));
+                                      }
+                                      return Scaffold();
+                                    })
+                                  ],
+                                ),
                               );
                             },
-                          ),
-                        ],
+                            backgroundColor: Colors.white,
+                            showCrossButton: false,
+                            showSheetGlobalLoader: false,
+                            wrapWithBottomSheet: true,
+                            isScrollControlled: false,
+                            enableDrag: false,
+                            isDismissible: true,
+                          );
+                        },
                       ),
-                // body: BlocBuilder<InventoryBloc, InventoryState>(
-                //     builder: (context, state) {
-                //   bool isLoading = false;
-                //   if (state is InventoryStateLoading) {
-                //     isLoading = true;
-                //   }
-                //   return LoadingOverlay(
-                //       isLoading: isLoading,
-                //       child: );
-                // })
-                body: _isLoading
+                    ],
+                  ),
+            // body: BlocBuilder<InventoryBloc, InventoryState>(
+            //     builder: (context, state) {
+            //   bool isLoading = false;
+            //   if (state is InventoryStateLoading) {
+            //     isLoading = true;
+            //   }
+            //   return LoadingOverlay(
+            //       isLoading: isLoading,
+            //       child: );
+            // })
+            body: _isFailed
+                ? EmptyStateScreen(
+                    title: Constants.profileScreenErrorMessageTitle,
+                    subtitle: Constants.profileScreenErrorMessageSubtitle)
+                : _isLoading
                     ? CustomLoader()
                     : CustomRefreshIndicator(
                         onRefresh: () async {
@@ -399,20 +384,6 @@ class _ProfileScreenState extends State<ProfileScreen>
                         },
                         child: CustomScrollView(
                           slivers: [
-                            // CupertinoSliverRefreshControl(
-                            //   onRefresh: () async {
-                            //     await _init(forceRefresh: true);
-                            //   },
-                            //   builder: (context,
-                            //       refreshState,
-                            //       pulledExtent,
-                            //       refreshTriggerPullDistance,
-                            //       refreshIndicatorExtent) {
-                            //     return const Center(
-                            //       child: CustomLoader(),
-                            //     );
-                            //   },
-                            // ),
                             SliverPadding(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               sliver: _isLoading
@@ -447,34 +418,31 @@ class _ProfileScreenState extends State<ProfileScreen>
               if ((state is! InventoryStateLoaded ||
                   state.data[ProductMainFeaturesEnum.premium]?.isValid !=
                       true)) {
-                return SizedBox(
-                  width: 64.w,
+                return CustomImageHandler(
                   height: 64.h,
-                  child: CustomCachedNetworkImage(
-                    url: user.profilePic,
-                    name: NameGenerator.formatEditUpdate(
-                        user.firstName!, user.lastName),
-                    isCircle: true,
-                    zoomToFit: false,
+                  width: 64.w,
+                  fontSizeFor: 64,
+                  imageUrl: user.profilePic,
+                  fullName: user.name,
+                  initialsTextStyle: context.textTheme.kalam64?.copyWith(
+                    color: context.tokens.staticWhite,
                   ),
+                  gradientNum: user.gradientNum ?? 1,
                 );
               }
 
               return Stack(
                 children: [
-                  Container(
-                    width: 64.w,
-                    height: 64.h,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                    ),
-                    child: CustomCachedNetworkImage(
-                      url: user.profilePic,
-                      name: NameGenerator.formatEditUpdate(
-                          user.firstName!, user.lastName),
-                      isCircle: true,
-                    ),
-                  ),
+                  CustomImageHandler(
+                      height: 64.h,
+                      width: 64.w,
+                      fontSizeFor: 64,
+                      imageUrl: user.profilePic,
+                      fullName: user.name,
+                      initialsTextStyle: context.textTheme.kalam64?.copyWith(
+                        color: context.tokens.staticWhite,
+                      ),
+                      gradientNum: user.gradientNum ?? 1),
                   Positioned(
                     bottom: 0,
                     right: 5,
@@ -643,9 +611,6 @@ class _ProfileScreenState extends State<ProfileScreen>
     Widget buildFooter(BuildContext context) {
       return BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
           builder: (context, state) {
-        if (state is! ProductDetailsStateLoaded) {
-          return SizedBox.shrink();
-        }
         return Padding(
           padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 0.h)
               .copyWith(bottom: 0.h),
@@ -670,12 +635,29 @@ class _ProfileScreenState extends State<ProfileScreen>
                       //   applyGradient: false,
                       // ),
 
-                      child: GestureDetector(
-                    onTap: () {
-                      Navigator.pushNamed(context, ShopScreen.id,
-                          arguments: {'products': state.products});
-                    },
-                    child: Container(
+                      child: GestureDetector(onTap: () {
+                    if (state is! ProductDetailsStateLoaded) {
+                      return showSuccessSnackBar('loading..');
+                    }
+                    Navigator.pushNamed(context, ShopScreen.id,
+                        arguments: {'products': state.products});
+                  }, child: BlocBuilder<InventoryBloc, InventoryState>(
+                          builder: (inventoryContext, invetoryState) {
+                    final coins = invetoryState is InventoryStateLoaded
+                        ? invetoryState
+                                .data[ProductMainFeaturesEnum.coins]?.count ??
+                            0
+                        : 0;
+
+                    bool isCoinsLoading = false;
+
+                    if (invetoryState is! InventoryStateLoaded ||
+                        invetoryState.data[ProductMainFeaturesEnum.coins]
+                                ?.isLoadingOrFailed ==
+                            true) {
+                      isCoinsLoading = true;
+                    }
+                    final contents = Container(
                       width: 134.w,
                       height: 38.h,
                       decoration: ShapeDecoration(
@@ -696,32 +678,33 @@ class _ProfileScreenState extends State<ProfileScreen>
                           SizedBox(
                             width: 4.w,
                           ),
-                          BlocBuilder<InventoryBloc, InventoryState>(
-                            builder: (context, state) {
-                              if (state is! InventoryStateLoaded) {
-                                return Text(
-                                  padCoins(0, 5),
-                                  style:
-                                      context.textTheme.labelMedium?.copyWith(
-                                    color: context.tokens.contentTertiaryColor
-                                        .withOpacity(0.7),
-                                  ),
-                                );
-                                ;
-                              }
-                              return Text(
-                                padCoins(
-                                    state.data[ProductMainFeaturesEnum.coins]
-                                            ?.count ??
-                                        0,
-                                    5),
-                                style: context.textTheme.labelMedium?.copyWith(
-                                  color: context.tokens.contentTertiaryColor
-                                      .withOpacity(0.7),
-                                ),
-                              );
-                            },
+                          Text(
+                            padCoins(coins, 5),
+                            style: context.textTheme.labelMedium?.copyWith(
+                              color: context.tokens.contentTertiaryColor
+                                  .withOpacity(0.7),
+                            ),
                           ),
+                          // BlocBuilder<InventoryBloc, InventoryState>(
+                          //   builder: (context, state) {
+                          //     if (state is! InventoryStateLoaded) {
+                          //       return CustomShimmer(
+                          //           baseColor:
+                          //               context.tokens.contentTertiaryColor,
+                          //           highlightColor: Colors.red,
+                          //           child: Text(
+                          //             padCoins(0, 5),
+                          //             style: context.textTheme.labelMedium
+                          //                 ?.copyWith(
+                          //               color: context
+                          //                   .tokens.contentTertiaryColor
+                          //                   .withOpacity(0.7),
+                          //             ),
+                          //           ));
+                          //     }
+
+                          //   },
+                          // ),
                           SizedBox(
                             width: 4.w,
                           ),
@@ -732,13 +715,18 @@ class _ProfileScreenState extends State<ProfileScreen>
                           ),
                         ],
                       ),
-                    ),
-                  )),
+                    );
+
+                    return CustomShimmer(
+                      child: contents,
+                      isLoading: isCoinsLoading,
+                    );
+                  }))),
                   SizedBox(width: 8.w),
                   GestureDetector(
                     onTap: () {
                       Navigator.pushNamed(context, EditProfileScreen.id,
-                          arguments: {'user': user});
+                          arguments: {'user': user, 'refreshFunc': _init});
                     },
                     child: Container(
                       width: 134.w,
@@ -823,23 +811,53 @@ class _ProfileScreenState extends State<ProfileScreen>
                 color: Colors.transparent,
                 child: InkWell(
                   onTap: () {},
-                  child: GradientButton.compactAndRounded(
-                    text: 'invite friends',
-                    prefixIcon: CustomSvgIcon(
-                      'assets/icons/invite.svg',
-                      height: 14.h,
-                      width: 14.w,
-                    ),
-                    edgeInsets:
-                        EdgeInsets.symmetric(vertical: 0.h, horizontal: 12.w),
-                    size: Size(320.w, 34.h),
-                    defRadius: 120,
-                    onTap: () {
+                  // child: GradientButton.compactAndRounded(
+                  //   text: 'invite friends',
+                  //   prefixIcon: CustomSvgIcon(
+                  //     'assets/icons/invite.svg',
+                  //     height: 14.h,
+                  //     width: 14.w,
+                  //   ),
+                  //   edgeInsets:
+                  //       EdgeInsets.symmetric(vertical: 0.h, horizontal: 12.w),
+                  //   size: Size(320.w, 34.h),
+                  //   defRadius: 120,
+                  //   onTap: () {
+                  //     Navigator.pushNamed(context, InviteScreen.id, arguments: {
+                  //       'fromScreenId': ProfileScreen.id,
+                  //       'functionOnSumbit': () {}
+                  //     });
+                  //   },
+                  // ),
+                  child: CustomButton(
+                    borderRadius: 120.r,
+                    width: 320.w,
+                    height: 36.h,
+                    ontap: () {
                       Navigator.pushNamed(context, InviteScreen.id, arguments: {
                         'fromScreenId': ProfileScreen.id,
                         'functionOnSumbit': () {}
                       });
                     },
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        CustomImageHandler(
+                          imagePath: 'assets/icons/invite.svg',
+                          width: 14.w,
+                          height: 14.h,
+                          fontSizeFor: 14,
+                        ),
+                        SizedBox(
+                          width: 2.w,
+                        ),
+                        Text(
+                          'invite friends',
+                          style: context.textTheme.labelMedium
+                              ?.copyWith(color: context.tokens.staticWhite),
+                        )
+                      ],
+                    ),
                   ),
                 ),
               )
@@ -858,6 +876,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             Expanded(
               child: FriendsButton(
                 pageId: ProfileScreen.id,
+                recipient: Recipient.user(user),
                 coverFullSpace: true,
                 id: user.id,
               ),
@@ -876,11 +895,10 @@ class _ProfileScreenState extends State<ProfileScreen>
                 size: Size(double.infinity, 36.h),
                 onTap: () async {
                   final shareResponse = await ShareService().share(
-                    pageId: ProfileScreen.id,
-                    resourceId: widget.userId,
-                    text: Constants.profileScreenOtherProfileShareText
-                        .replaceAll('<First name>', user.firstName!),
-                  );
+                      pageId: ProfileScreen.id,
+                      resourceId: widget.userId,
+                      text: Constants().profileScreenOtherProfileShareTextFunc(
+                          name: user.firstName ?? ''));
                   if (shareResponse.inventoryUpdate?.isNotEmpty == true &&
                       mounted) {
                     BlocProvider.of<InventoryBloc>(context).add(
@@ -928,138 +946,145 @@ class _ProfileScreenState extends State<ProfileScreen>
         }
       }
 
-      return Padding(
-          padding: EdgeInsets.symmetric(vertical: 8.h),
-          child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (_isSelfUser)
-                  DefaultTabController(
-                      length: 1,
-                      child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Stack(
-                              alignment: Alignment.centerRight,
+      return ExpandableWidget(
+          isExpanded: true,
+          child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 8.h),
+              child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (_isSelfUser)
+                      DefaultTabController(
+                          length: 1,
+                          child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                TabBar(
-                                  labelPadding: EdgeInsets.only(left: 20.w),
-                                  tabAlignment: TabAlignment.start,
-                                  isScrollable: true,
-                                  dividerColor:
-                                      context.tokens.surfaceSecondaryColor,
-                                  labelStyle:
-                                      context.textTheme.labelLarge?.copyWith(
-                                    color: context.tokens.contentPrimaryColor,
-                                  ),
-                                  indicatorColor:
-                                      context.tokens.contentPrimaryColor,
-                                  splashFactory: NoSplash.splashFactory,
-                                  tabs: const [Tab(text: 'suggestions')],
-                                ),
-                                if (_isSelfUser &&
-                                    data!.notShowingUntil == null) ...[
-                                  GestureDetector(
-                                    onTap: () {},
-                                    child: Padding(
-                                      padding: EdgeInsets.only(right: 20.w),
-                                      child: IconButton(
-                                        icon: Icon(Icons.close,
-                                            color: context
-                                                .tokens.contentPrimaryColor),
-                                        onPressed: () {
-                                          BlocProvider.of<
-                                                      ProfileRecommendationsBloc>(
-                                                  context)
-                                              .add(
-                                                  ProfileRecommendationsEventCross(
-                                                      userId: widget.userId));
-                                        },
+                                Stack(
+                                  alignment: Alignment.centerRight,
+                                  children: [
+                                    TabBar(
+                                      labelPadding: EdgeInsets.only(left: 20.w),
+                                      tabAlignment: TabAlignment.start,
+                                      isScrollable: true,
+                                      dividerColor:
+                                          context.tokens.surfaceSecondaryColor,
+                                      labelStyle: context.textTheme.labelLarge
+                                          ?.copyWith(
+                                        color:
+                                            context.tokens.contentPrimaryColor,
                                       ),
+                                      indicatorColor:
+                                          context.tokens.contentPrimaryColor,
+                                      splashFactory: NoSplash.splashFactory,
+                                      tabs: const [Tab(text: 'suggestions')],
                                     ),
+                                    if (_isSelfUser &&
+                                        data!.notShowingUntil == null) ...[
+                                      GestureDetector(
+                                        onTap: () {},
+                                        child: Padding(
+                                          padding: EdgeInsets.only(right: 20.w),
+                                          child: IconButton(
+                                            icon: Icon(Icons.close,
+                                                color: context.tokens
+                                                    .contentPrimaryColor),
+                                            onPressed: () {
+                                              BlocProvider.of<
+                                                          ProfileRecommendationsBloc>(
+                                                      context)
+                                                  .add(
+                                                      ProfileRecommendationsEventCross(
+                                                          userId:
+                                                              widget.userId));
+                                            },
+                                          ),
+                                        ),
+                                      )
+                                    ]
+                                  ],
+                                ),
+                                SizedBox(
+                                  height: 20.h,
+                                ),
+                                SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  child: Row(
+                                    children: [
+                                      SizedBox(width: 20.w),
+                                      for (int i = 0;
+                                          i < data!.resultsLength;
+                                          i++) ...{
+                                        SuggestedUserTile(
+                                          user: data.results.data[i],
+                                          fromPageId: ProfileScreen.id,
+                                          selfUserId: Constants.AuthUserId!,
+                                        ),
+                                        SizedBox(width: 12.w),
+                                      },
+                                      if (data.results.data.length >
+                                          data.maxResults) ...[
+                                        InkWell(
+                                          onTap: () {
+                                            Navigator.pushNamed(context,
+                                                DetailedSuggestedUser.id,
+                                                arguments: {
+                                                  'pageTitle': 'suggestions',
+                                                  'bloc': BlocProvider.of<
+                                                          ProfileRecommendationsBloc>(
+                                                      context),
+                                                  'userId': widget.userId,
+                                                });
+                                          },
+                                          child:
+                                              const SuggestedUserTileSeeAll(),
+                                        )
+                                      ],
+                                      SizedBox(width: 8.w),
+                                    ],
+                                  ),
+                                )
+                              ]))
+                    else
+                      Padding(
+                          padding: EdgeInsets.only(top: 12.h),
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                SizedBox(width: 20.w),
+                                for (int i = 0;
+                                    i < data!.resultsLength;
+                                    i++) ...{
+                                  SuggestedUserTile(
+                                    user: data.results.data[i],
+                                    fromPageId: ProfileScreen.id,
+                                    selfUserId: user!.id,
+                                  ),
+                                  SizedBox(width: 12.w),
+                                },
+                                if (data.results.hasMore) ...[
+                                  InkWell(
+                                    onTap: () {
+                                      Navigator.pushNamed(
+                                          context, DetailedSuggestedUser.id,
+                                          arguments: {
+                                            'pageTitle': 'suggestions',
+                                            'bloc': BlocProvider.of<
+                                                    ProfileRecommendationsBloc>(
+                                                context),
+                                            'userId': widget.userId,
+                                          });
+                                    },
+                                    child: const SuggestedUserTileSeeAll(),
                                   )
-                                ]
+                                ],
+                                SizedBox(width: 8.w),
                               ],
                             ),
-                            SizedBox(
-                              height: 20.h,
-                            ),
-                            SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              child: Row(
-                                children: [
-                                  SizedBox(width: 20.w),
-                                  for (int i = 0;
-                                      i < data!.resultsLength;
-                                      i++) ...{
-                                    SuggestedUserTile(
-                                      user: data.results.data[i],
-                                      fromPageId: ProfileScreen.id,
-                                      selfUserId: Constants.AuthUserId!,
-                                    ),
-                                    SizedBox(width: 12.w),
-                                  },
-                                  if (data.results.data.length >
-                                      data.maxResults) ...[
-                                    InkWell(
-                                      onTap: () {
-                                        Navigator.pushNamed(
-                                            context, DetailedSuggestedUser.id,
-                                            arguments: {
-                                              'pageTitle': 'suggestions',
-                                              'bloc': BlocProvider.of<
-                                                      ProfileRecommendationsBloc>(
-                                                  context),
-                                              'userId': widget.userId,
-                                            });
-                                      },
-                                      child: const SuggestedUserTileSeeAll(),
-                                    )
-                                  ],
-                                  SizedBox(width: 8.w),
-                                ],
-                              ),
-                            )
-                          ]))
-                else
-                  Padding(
-                      padding: EdgeInsets.only(top: 12.h),
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            SizedBox(width: 20.w),
-                            for (int i = 0; i < data!.resultsLength; i++) ...{
-                              SuggestedUserTile(
-                                user: data.results.data[i],
-                                fromPageId: ProfileScreen.id,
-                                selfUserId: user!.id,
-                              ),
-                              SizedBox(width: 12.w),
-                            },
-                            if (data.results.hasMore) ...[
-                              InkWell(
-                                onTap: () {
-                                  Navigator.pushNamed(
-                                      context, DetailedSuggestedUser.id,
-                                      arguments: {
-                                        'pageTitle': 'suggestions',
-                                        'bloc': BlocProvider.of<
-                                                ProfileRecommendationsBloc>(
-                                            context),
-                                        'userId': widget.userId,
-                                      });
-                                },
-                                child: const SuggestedUserTileSeeAll(),
-                              )
-                            ],
-                            SizedBox(width: 8.w),
-                          ],
-                        ),
-                      ))
-              ]));
+                          ))
+                  ])));
     });
   }
 
@@ -1332,30 +1357,49 @@ class _ProfileScreenState extends State<ProfileScreen>
                       EdgeInsets.symmetric(vertical: 8.h, horizontal: 20.w),
                   child: Column(
                     children: [
-                      GradientButton.compactAndRounded(
-                          text: 'submit',
-                          edgeInsets: EdgeInsets.symmetric(horizontal: 20.w)
-                              .copyWith(bottom: 8.h, top: 6.h),
-                          size: Size(320.w, 48.h),
-                          defRadius: 8,
-                          onTap: () {
+                      // GradientButton.compactAndRounded(
+                      //     text: 'submit',
+                      //     edgeInsets: EdgeInsets.symmetric(horizontal: 20.w)
+                      //         .copyWith(bottom: 8.h, top: 6.h),
+                      //     size: Size(320.w, 48.h),
+                      //     defRadius: 8,
+                      //     onTap: () {
+                      //       reportUser(reportId);
+                      //       Navigator.of(context).pop();
+                      //     }),
+                      CustomButton(
+                          ontap: () {
                             reportUser(reportId);
                             Navigator.of(context).pop();
-                          }),
+                          },
+                          width: 320.w,
+                          height: 48.h,
+                          child: Text('submit',
+                              style: context.textTheme.labelLarge?.copyWith(
+                                  color: context.tokens.staticWhite))),
                       SizedBox(
                         height: 8.h,
                       ),
-                      GradientButton.compactAndRounded(
-                          text: 'cancel',
-                          textColor: context.tokens.contentPrimaryColor,
-                          applyGradient: false,
-                          edgeInsets: EdgeInsets.symmetric(horizontal: 20.w)
-                              .copyWith(bottom: 8.h, top: 6.h),
-                          size: Size(320.w, 48.h),
-                          defRadius: 8,
-                          onTap: () {
+                      CustomButton(
+                          ontap: () {
                             Navigator.of(context).pop();
-                          })
+                          },
+                          width: 320.w,
+                          height: 48.h,
+                          child: Text('cancel',
+                              style: context.textTheme.labelLarge?.copyWith(
+                                  color: context.tokens.staticWhite))),
+                      // GradientButton.compactAndRounded(
+                      //     text: 'cancel',
+                      //     textColor: context.tokens.contentPrimaryColor,
+                      //     applyGradient: false,
+                      //     edgeInsets: EdgeInsets.symmetric(horizontal: 20.w)
+                      //         .copyWith(bottom: 8.h, top: 6.h),
+                      //     size: Size(320.w, 48.h),
+                      //     defRadius: 8,
+                      //     onTap: () {
+                      //       Navigator.of(context).pop();
+                      //     })
                     ],
                   ),
                 )
@@ -1372,28 +1416,26 @@ class _ProfileScreenState extends State<ProfileScreen>
       autofocus: true,
       maxLines: 4,
       maxLength: 220,
-      style: TextStyle(
-        letterSpacing: 0,
-        fontSize: 14.sp,
-        color: context.tokens.contentPrimaryColor,
-        fontWeight: FontWeight.w400,
-      ),
+      style: context.textTheme.labelMedium
+          ?.copyWith(color: context.tokens.contentPrimaryColor),
       decoration: InputDecoration(
+        helperStyle: context.textTheme.labelMedium
+            ?.copyWith(color: context.tokens.contentPrimaryColor),
         hintText: 'Report reason',
-        hintStyle:
-            context.textTheme.labelMedium?.copyWith(color: Color(0xFFACACAC)),
+        hintStyle: context.textTheme.labelMedium
+            ?.copyWith(color: const Color(0xFFACACAC)),
         filled: true,
-        fillColor: Color(0xFFF7F7F7),
+        fillColor: const Color(0xFFF7F7F7),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r), // Add border radius
-          borderSide: BorderSide(
+          borderSide: const BorderSide(
             width: 0, // Set to 0 for no border
             color: Colors.transparent,
           ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r), // Add border radius
-          borderSide: BorderSide(
+          borderSide: const BorderSide(
             width: 0,
             color: Color(0xFFF7F7F7),
           ),

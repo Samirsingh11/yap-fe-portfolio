@@ -15,6 +15,7 @@ import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/home/default_screens/view/empty_state_screen.dart';
 import 'package:yap/features/home/profile/view/profile_screen.dart';
+import 'package:yap/features/relations/bloc/relations_bloc.dart';
 import 'package:yap/services/contacts_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
@@ -47,7 +48,7 @@ final VersionedFunctionWrapper<Map<String, AddFriendResponse>> _initWrapper =
 class _AddFriendScreenState extends State<AddFriendScreen>
     with AutomaticKeepAliveClientMixin<AddFriendScreen> {
   Map<String, AddFriendResponse>? response = {};
-  bool isLoading = false;
+  bool isLoading = true;
   bool isError = false;
 
   late Map<String, String>? contactsMap = null;
@@ -222,6 +223,12 @@ class _AddFriendScreenState extends State<AddFriendScreen>
 
         BlocProvider.of<UsersBloc>(context)
             .add(UserAddEvent(data: suggestedUsers));
+        suggestedUsers.forEach((ele) {
+          if (ele.number == null) {
+            BlocProvider.of<RelationsBloc>(context)
+                .add(RelationUpdateOnlyStatus(id: ele.id, status: ele.status!));
+          }
+        });
       }
 
       if (initialLoading == true) {
@@ -462,7 +469,7 @@ class _AddFriendScreenState extends State<AddFriendScreen>
                       onRefresh: () async {
                         await _init(query: _searchController.text);
                       },
-                      child: isLoading && !isNullOrBlank(_searchController.text)
+                      child: isLoading
                           ? SizedBox.shrink()
                           : ListView.builder(
                               padding: const EdgeInsets.all(0),
@@ -474,22 +481,14 @@ class _AddFriendScreenState extends State<AddFriendScreen>
                             ),
                     ),
                   ),
-          if (response != null && response!.entries.isEmpty)
-            isError
-                ? EmptyStateScreen(
-                    title: 'uh oh! looks like something broke',
-                    subtitle: 'try again shortly',
-                    onRefresh: () {
-                      _init(initialLoading: true);
-                    },
-                  )
-                : Expanded(
-                    child: EmptyStateScreen(
-                        title: _searchController.text != '' ||
-                                _searchController.text != null
-                            ? 'no such user found'
-                            : 'no activity',
-                        subtitle: ''))
+          if (response != null && response!.entries.isEmpty && isError)
+            EmptyStateScreen(
+              title: 'uh oh! looks like something broke',
+              subtitle: 'try again shortly',
+              onRefresh: () {
+                _init(initialLoading: true);
+              },
+            )
         ],
       ),
     );
@@ -576,7 +575,6 @@ class _AddFriendScreenState extends State<AddFriendScreen>
             isInvite: response.type == AddFriendResponseButtonType.invite,
           ),
         ),
-        if (!isLastItem) SizedBox(height: 12.h),
         if (isLastItem &&
             response.type == AddFriendResponseButtonType.invite &&
             response.results.hasMore)

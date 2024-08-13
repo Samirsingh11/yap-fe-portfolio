@@ -4,11 +4,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_branch_sdk/flutter_branch_sdk.dart';
 import 'package:flutter_fgbg/flutter_fgbg.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/home/add/bloc/users_bloc.dart';
+import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
 import 'package:yap/features/home/invite/bloc/invite_bloc.dart';
 import 'package:yap/features/home/profile/bloc/all_drips_bloc.dart';
 import 'package:yap/features/home/profile/bloc/other_user_map_bloc.dart';
@@ -125,6 +127,10 @@ void main() async {
   PurchaseService.instance.setPurchaseBloc(purchaseBloc);
   await PurchaseService.instance.initialize();
 
+  await FlutterBranchSdk.init(enableLogging: false, disableTracking: false);
+  WidgetsFlutterBinding.ensureInitialized();
+  // FlutterBranchSdk.validateSDKIntegration();
+
   runApp(_MainApp(
     purchaseBloc: purchaseBloc,
   ));
@@ -183,6 +189,9 @@ class _MainAppState extends State<_MainApp> {
               ),
               BlocProvider(
                 create: (_) => widget.purchaseBloc,
+              ),
+              BlocProvider(
+                create: (_) => Globals.redDotInboxBloc,
               ),
               BlocProvider(
                   create: (_) =>

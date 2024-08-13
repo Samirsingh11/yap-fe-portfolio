@@ -2,8 +2,12 @@ import 'dart:ffi';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
+import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
+import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
 import 'package:yap/features/home/inbox/inbox_repository.dart';
 import 'package:yap/features/home/inbox/model/inbox_activity.dart';
 import 'package:yap/features/home/inbox/model/inbox_question.dart';
@@ -42,7 +46,6 @@ class _InboxActivityTileState extends State<InboxActivityTile> {
         data = await InboxRepositoryImpl.instance
             .getInboxData(activityId: activityId);
 
-        widget.activity = widget.activity.copyWith(seen: true);
         setState(() {});
         widget.inboxDataCache[activityId] = data;
       } else {
@@ -56,6 +59,14 @@ class _InboxActivityTileState extends State<InboxActivityTile> {
             Random().nextInt(Constants.lateInitColorPalette.length)],
         'inboxDataCache': widget.inboxDataCache,
       });
+
+      if (widget.activity.seen != true) {
+        BlocProvider.of<InboxActivityBloc>(context)
+            .add(InboxActivityMarkRead(widget.activity.id));
+
+        BlocProvider.of<RedDotInboxBloc>(context)
+            .add(RedDotInboxEventUpdate(inbox: -1, activity: 0));
+      }
     } catch (e) {
       widget.onClick(false);
     }
@@ -63,6 +74,7 @@ class _InboxActivityTileState extends State<InboxActivityTile> {
 
   @override
   Widget build(BuildContext context) {
+    print(widget.activity);
     return GestureDetector(
         onTap: () {
           _questionDetailScreen(context, widget.activity.id);
@@ -88,7 +100,7 @@ class _InboxActivityTileState extends State<InboxActivityTile> {
                 ),
               ),
               const Spacer(),
-              if (widget.activity.seen == true) ...{
+              if (widget.activity.seen != true) ...{
                 CircleAvatar(
                   radius: 3.r,
                   backgroundColor: context.tokens.unreadInboxColor,

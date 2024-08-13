@@ -14,6 +14,7 @@ import 'package:yap/utils/share_service.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
 import 'package:yap/widgets/gradient_button.dart';
+import 'package:yap/widgets/image_handler.dart';
 
 class SuggestedUserTile extends StatelessWidget {
   const SuggestedUserTile(
@@ -35,73 +36,73 @@ class SuggestedUserTile extends StatelessWidget {
             Navigator.pushNamed(context, ProfileScreen.id,
                 arguments: {'userId': user.id});
           } else {
-            try {
-              if (true) {
-                final shareResponse = await ShareService().share(
-                  pageId: fromPageId,
-                  resourceId: user.id,
-                  text: Constants.friendsTileShareText,
-                );
-                if (shareResponse.shareServiceResponse.status ==
-                    ShareResultStatus.success) {
-                  final shareState = BlocProvider.of<InviteBloc>(context).state;
+            // try {
+            //   if (true) {
+            //     final shareResponse = await ShareService().share(
+            //       pageId: fromPageId,
+            //       resourceId: user.id,
+            //       text: Constants().friendsTileShareTextFunc(),
+            //     );
+            //     if (shareResponse.shareServiceResponse.status ==
+            //         ShareResultStatus.success) {
+            //       final shareState = BlocProvider.of<InviteBloc>(context).state;
 
-                  if (shareState is! InviteStateLoaded) {
-                    () async {
-                      final contact = await ContactsService.getInstance()
-                          .getContactsDetails(
-                              numbers: [user.number!], userId: selfUserId!);
+            //       if (shareState is! InviteStateLoaded) {
+            //         () async {
+            //           final contact = await ContactsService.getInstance()
+            //               .getContactsDetails(
+            //                   numbers: [user.number!], userId: selfUserId!);
 
-                      BlocProvider.of<InviteBloc>(context).add(
-                          InviteEventInitialize(
-                              inviteScreenData: null,
-                              toInviteScreenData: null,
-                              contact: [
-                            YapContact(
-                                displayName:
-                                    contact[user.number!]?['names']?.first,
-                                phones: [
-                                  user.number!
-                                ],
-                                emails: [
-                                  contact[user.number!]?['emails']?.first
-                                ])
-                          ],
-                              numberId: {
-                            user.id: 1
-                          }));
-                    }();
-                  }
+            //           BlocProvider.of<InviteBloc>(context).add(
+            //               InviteEventInitialize(
+            //                   inviteScreenData: null,
+            //                   toInviteScreenData: null,
+            //                   contact: [
+            //                 YapContact(
+            //                     displayName:
+            //                         contact[user.number!]?['names']?.first,
+            //                     phones: [
+            //                       user.number!
+            //                     ],
+            //                     emails: [
+            //                       contact[user.number!]?['emails']?.first
+            //                     ])
+            //               ],
+            //                   numberId: {
+            //                 user.id: 1
+            //               }));
+            //         }();
+            //       }
 
-                  if (shareState is InviteStateLoaded) {
-                    final contact = await ContactsService.getInstance()
-                        .getContactsDetails(
-                            numbers: [user.number!], userId: selfUserId!);
-                    if (contact[user.number!] != null) {
-                      BlocProvider.of<InviteBloc>(context).add(
-                          InviteEventUpdateInvite(
-                              contact: YapContact(
-                                  displayName:
-                                      contact[user.number!]?['names']?.first,
-                                  phones: [
-                                    user.number!
-                                  ],
-                                  emails: [
-                                    contact[user.number!]?['emails']?.first
-                                  ]),
-                              numberId: user.id));
-                    }
-                  }
-                }
-                if (shareResponse.inventoryUpdate?.isNotEmpty == true) {
-                  BlocProvider.of<InventoryBloc>(context).add(
-                      InventoryEventUpdate(
-                          data: shareResponse.inventoryUpdate!, toAdd: true));
-                }
-              }
-            } catch (e) {
-              rethrow;
-            }
+            //       if (shareState is InviteStateLoaded) {
+            //         final contact = await ContactsService.getInstance()
+            //             .getContactsDetails(
+            //                 numbers: [user.number!], userId: selfUserId!);
+            //         if (contact[user.number!] != null) {
+            //           BlocProvider.of<InviteBloc>(context).add(
+            //               InviteEventUpdateInvite(
+            //                   contact: YapContact(
+            //                       displayName:
+            //                           contact[user.number!]?['names']?.first,
+            //                       phones: [
+            //                         user.number!
+            //                       ],
+            //                       emails: [
+            //                         contact[user.number!]?['emails']?.first
+            //                       ]),
+            //                   numberId: user.id));
+            //         }
+            //       }
+            //     }
+            //     if (shareResponse.inventoryUpdate?.isNotEmpty == true) {
+            //       BlocProvider.of<InventoryBloc>(context).add(
+            //           InventoryEventUpdate(
+            //               data: shareResponse.inventoryUpdate!, toAdd: true));
+            //     }
+            //   }
+            // } catch (e) {
+            //   rethrow;
+            // }
           }
         },
         child: Container(
@@ -116,13 +117,13 @@ class SuggestedUserTile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              CustomCachedNetworkImage(
-                url: null,
-                name: user.title,
-                isCircle: true,
-                width: 48.w,
-                height: 48.h,
-              ),
+              CustomImageHandler(
+                  imageUrl: user.profilePic,
+                  fullName: user.name,
+                  width: 48.w,
+                  height: 48.h,
+                  fontSizeFor: 48,
+                  gradientNum: user.gradientNum ?? 1),
               SizedBox(height: 8.h),
               Text(
                 user.title ?? '',
@@ -152,6 +153,7 @@ class SuggestedUserTile extends StatelessWidget {
               FriendsButton(
                 status: user.status,
                 pageId: fromPageId,
+                recipient: Recipient.suggestedUser(user),
                 id: user.id,
                 isInvite: user.number != null,
                 number: user.number,

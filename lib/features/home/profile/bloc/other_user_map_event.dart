@@ -7,3 +7,16 @@ class OtherUserMapAddUserEvent extends OtherUserMapEvent {
 
   OtherUserMapAddUserEvent({required this.userId});
 }
+
+class OtherUserMapEventUpdateUser extends OtherUserMapEvent {
+  final int userId;
+  int? friendCount;
+  int? yapCount;
+  String? defaultInviteLink;
+
+  OtherUserMapEventUpdateUser(
+      {required this.userId,
+      this.friendCount,
+      this.defaultInviteLink,
+      this.yapCount});
+}

@@ -22,6 +22,7 @@ import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
 import 'package:yap/features/sign_up/view/add_gender_screen.dart';
 import 'package:yap/features/sign_up/view/add_name_screen.dart';
 import 'package:yap/features/sign_up/view/add_profile_pic.dart';
+import 'package:yap/features/splash/view/splash_screen.dart';
 import 'package:yap/services/contacts_service.dart';
 import 'package:yap/services/location_service.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
@@ -370,8 +371,9 @@ String validateUserAccess(BuildContext context) {
   final user = BlocProvider.of<AuthBloc>(context).getCurrentUser(context)!;
 
   if (!user.hasNotSeenOnboardingScreen) {
-    return HomeScreen.id;
+    return SplashScreen.id;
   }
+  return AddNameScreen.id;
 
   final data = BlocProvider.of<SignUpBloc>(context).getUserMeta() ?? {};
 

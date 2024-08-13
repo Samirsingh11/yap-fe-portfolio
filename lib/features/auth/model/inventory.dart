@@ -9,10 +9,13 @@ part 'inventory.g.dart';
 class Inventory with _$Inventory {
   const Inventory._();
 
-  factory Inventory({
-    int? count,
-    @JsonKey(fromJson: _dateTimeFromJson) DateTime? expiry,
-  }) = _Inventory;
+  factory Inventory(
+      {int? count,
+      @JsonKey(fromJson: _dateTimeFromJson) DateTime? expiry,
+      @Default(false) bool? isFailed,
+      @Default(false) bool? isLoading}) = _Inventory;
+
+  bool get isLoadingOrFailed => isFailed == true || isLoading == true;
 
   bool get isValid {
     if (expiry != null) {

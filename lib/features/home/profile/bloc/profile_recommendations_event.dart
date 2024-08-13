@@ -5,8 +5,10 @@ class ProfileRecommendationsEvent {}
 class ProfileRecommendationsEventLoad extends ProfileRecommendationsEvent {
   final int userId;
   final bool? refresh;
+  final bool? loadMore;
 
-  ProfileRecommendationsEventLoad({required this.userId, this.refresh});
+  ProfileRecommendationsEventLoad(
+      {required this.userId, this.refresh, this.loadMore});
 }
 
 class ProfileRecommendationsEventCross extends ProfileRecommendationsEvent {

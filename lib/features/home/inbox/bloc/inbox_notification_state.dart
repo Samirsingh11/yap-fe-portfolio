@@ -13,12 +13,11 @@ class InboxNotificationLoading extends InboxNotificationState {
 }
 
 class InboxNotificationLoaded extends InboxNotificationState {
-  const InboxNotificationLoaded(
-    this.notifications, {
-    this.isFromLoadMoreError = false,
-  });
+  const InboxNotificationLoaded(this.notifications,
+      {this.isFromLoadMoreError = false, this.count});
 
   final PaginationModel<InboxNotification> notifications;
+  final int? count;
   final bool isFromLoadMoreError;
 }
 

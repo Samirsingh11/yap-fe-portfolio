@@ -5,10 +5,13 @@ import 'package:intl/intl.dart';
 import 'package:pinput/pinput.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:yap/features/home/default_screens/view/empty_state_screen.dart';
+import 'package:yap/features/home/profile/widgets/detailed_suggested_user.dart';
 import 'package:yap/features/home/settings/models/transaction_model.dart';
 import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
+import 'package:yap/utils/globals.dart';
+import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
 import 'package:yap/widgets/loading_overlay.dart';
 
@@ -73,9 +76,10 @@ class _TransactionHistoryState extends State<TransactionHistory> {
               ),
             ),
             titleSpacing: 4.w,
+            bottom: appBarButtomBorder(context),
           ),
           body: isLoading
-              ? const Expanded(child: Center())
+              ? const Center(child: CustomLoader())
               : transaction.isEmpty && !isLoading
                   ? Flexible(
                       child: EmptyStateScreen(

@@ -10,9 +10,7 @@ import 'package:yap/utils/base_repository.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/generics.dart';
 
-enum S3UploaderType {
-  general,
-}
+enum S3UploaderType { general, inviteCard }
 
 /// A custom error message class.
 class S3ErrorMessage {
@@ -32,46 +30,43 @@ class S3UploadHandler with BaseRepository {
     switch (type) {
       case S3UploaderType.general:
         return '/img_handler/up';
+      case S3UploaderType.inviteCard:
+        return '/img_handler/invite_card';
       default:
         final suffix = convertCamelCaseToSnakeCase(type.name);
         return '/img_handler/up_$suffix';
     }
   }
 
-  Future<String> _getUploadUrl(
-    String fileType, {
-    required S3UploaderType type,
-    required bool showErrorSnackBar,
-  }) async {
+  Future<String> _getUploadUrl(String fileType,
+      {required S3UploaderType type,
+      required bool showErrorSnackBar,
+      dynamic? meta}) async {
     final path = _getSignedUrlCallPath(type);
 
     final res = await dio.post(
       path,
       options: CustomDioOptions(showErrorSnackBar: showErrorSnackBar),
-      data: {'type': fileType},
+      data: {'type': fileType, 'meta': meta},
     );
 
     return res.data;
   }
 
-  Future<String> uploadFile(
-    File file, {
-    S3UploaderType type = S3UploaderType.general,
-    bool showErrorSnackBar = true,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-    CancelToken? cancelToken,
-    double? maxFileSizeMb,
-  }) async {
+  Future<String> uploadFile(File file,
+      {S3UploaderType type = S3UploaderType.general,
+      bool showErrorSnackBar = true,
+      ProgressCallback? onSendProgress,
+      ProgressCallback? onReceiveProgress,
+      CancelToken? cancelToken,
+      double? maxFileSizeMb,
+      dynamic? meta}) async {
     final fileName = file.path.split('/').last;
     final mimeType = lookupMimeType(fileName)!;
     final extension = mimeType.split('/').last;
 
-    final url = await _getUploadUrl(
-      extension,
-      type: type,
-      showErrorSnackBar: showErrorSnackBar,
-    );
+    final url = await _getUploadUrl(extension,
+        type: type, showErrorSnackBar: showErrorSnackBar, meta: meta);
 
     final res = await dio.put(
       url,

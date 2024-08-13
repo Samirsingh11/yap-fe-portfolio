@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
 import 'package:yap/features/home/inbox/inbox_repository.dart';
 import 'package:yap/features/home/inbox/model/inbox_activity.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/paginated_model.dart';
 
 part 'inbox_activity_event.dart';
@@ -15,7 +17,9 @@ class InboxActivityBloc extends Bloc<InboxActivityEvent, InboxActivityState> {
 
   bool _isLoadingMore = false;
 
-  InboxActivityBloc(this._repo) : super(const InboxActivityInitial()) {
+  InboxActivityBloc(
+    this._repo,
+  ) : super(const InboxActivityInitial()) {
     on<InboxActivityInitialize>(_onInboxActivityInitialize);
     on<InboxActivityLoadMore>(_onInboxActivityLoadMore);
     on<InboxActivityUpdate>(_onInboxActivityUpdate);
@@ -73,7 +77,12 @@ class InboxActivityBloc extends Bloc<InboxActivityEvent, InboxActivityState> {
       //   inboxResponse.data.map((e) => e.toJson()).toList(),
       // );
 
-      emit(InboxActivityLoaded(inboxResponse));
+      if (inboxResponse.count != null) {
+        Globals.redDotInboxBloc.add(
+            RedDotInboxEventUpdate(inbox: inboxResponse.count!, replace: true));
+      }
+
+      emit(InboxActivityLoaded(inboxResponse.activityData!));
     } catch (e, s) {
       if (oldState is InboxActivityLoaded) {
         emit(InboxActivityLoaded(oldState.activities));
@@ -132,14 +141,21 @@ class InboxActivityBloc extends Bloc<InboxActivityEvent, InboxActivityState> {
       //   }
       // }
       //
-      final newRes = event.currentInboxResponse.update(res);
+      final newRes = event.currentInboxResponse.update(res.activityData!);
       //
       // CustomCacheHandler.addToCache(
       //   CacheKeys.inbox,
       //   newRes.data.map((e) => e.toJson()).toList(),
       // );
 
-      emit(InboxActivityLoaded(newRes));
+      if (res.count != null) {
+        Globals.redDotInboxBloc
+            .add(RedDotInboxEventUpdate(inbox: res.count!, replace: true));
+      }
+
+      emit(
+        InboxActivityLoaded(newRes),
+      );
     } catch (e, s) {
       if (oldState is InboxActivityLoaded) {
         emit(InboxActivityLoaded(oldState.activities,

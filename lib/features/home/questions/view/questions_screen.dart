@@ -11,7 +11,9 @@ import 'package:yap/features/auth/model/inventory.dart';
 import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/home/default_screens/view/empty_state_screen.dart';
 import 'package:yap/features/home/invite/invite_screen.dart';
+import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
 import 'package:yap/features/home/profile/enums/profile_enum.dart';
+import 'package:yap/features/home/profile/model/product.dart';
 import 'package:yap/features/home/questions/bloc/questions_bloc.dart';
 import 'package:yap/features/home/questions/models/question.dart';
 import 'package:yap/features/home/questions/models/question_more_options.dart';
@@ -19,15 +21,20 @@ import 'package:yap/features/home/questions/models/question_option.dart';
 import 'package:yap/features/home/questions/questions_repository.dart';
 import 'package:yap/features/home/questions/widget/coins_earned_page.dart';
 import 'package:yap/features/home/view/bloc/home_screen_bloc.dart';
+import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
+import 'package:yap/utils/custom_buttom_sheet.dart';
 import 'package:yap/widgets/centered_tab_bar.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
 import 'package:yap/widgets/gradient_button.dart';
+import 'package:yap/widgets/gradient_text.dart';
+import 'package:yap/widgets/image_handler.dart';
 import 'package:yap/widgets/loading_overlay.dart';
+import 'package:yap/widgets/price_builder.dart';
 
 class QuestionsScreen extends StatefulWidget {
   const QuestionsScreen({super.key});
@@ -147,13 +154,31 @@ class _QuestionsScreenState extends State<QuestionsScreen>
     required int activityId,
   }) async {
     try {
+      final index = question.indexWhere((r) => r.id == activityId);
+      if (question[index].setNumber == 3) {
+        final invetoryState = BlocProvider.of<InventoryBloc>(context).state;
+        if (invetoryState is InventoryStateLoaded &&
+            invetoryState.data[ProductMainFeaturesEnum.rewind]?.isValid !=
+                true) {
+          rewindButtomSheet(context);
+          return;
+        } else {
+          if (question[index].usedRewindAlready != true) {
+            BlocProvider.of<InventoryBloc>(context).add(
+                InventoryEventConsumer(data: ProductMainFeaturesEnum.rewind));
+            question = [...question];
+            final updatedQuestion =
+                question[index].copyWith(usedRewindAlready: true);
+            question[index] = updatedQuestion;
+          }
+        }
+      }
       setState(() {
         _questionLoading = true;
       });
       final QuestionMoreOptions newOptions = await QuestionsRepository.instance
           .moreOptions(activityId: activityId);
 
-      final index = question.indexWhere((r) => r.id == activityId);
       if (index != -1) {
         question = [...question];
         final updatedQuestion = question[index].copyWith(
@@ -289,34 +314,54 @@ class _QuestionsScreenState extends State<QuestionsScreen>
                         closeCoinsEarned: _closeCoinsEarned, coins: 24)
                     : question.isEmpty
                         ? _questionAllAttempted(context)
-                        : LoadingOverlay(
-                            isLoading: _questionLoading,
-                            child: Scaffold(
-                              backgroundColor: Colors.transparent,
-                              body: PageView.builder(
-                                controller: _contentPageController,
-                                physics: const NeverScrollableScrollPhysics(),
-                                scrollDirection: Axis.vertical,
-                                itemBuilder: (context, index) => _QuestionView(
-                                    question: question[index],
-                                    switchDuration: _switchDuration,
-                                    curve: _curve,
-                                    currQuestionNumber: index +
-                                        1 +
-                                        (totalQuestions - question.length),
-                                    totalQuestionsCount: totalQuestions,
-                                    nextQuestion: _nextQuestion,
-                                    questionAttempted: questionAttempt,
-                                    shuffleOptions: _shuffleOptions,
-                                    selectedOpt: selectedOpt,
-                                    isLastQuestion: (index +
-                                            1 +
-                                            (totalQuestions -
-                                                question.length)) ==
-                                        totalQuestions),
-                                itemCount: totalQuestions,
-                              ),
-                            )));
+                        : BlocBuilder<InventoryBloc, InventoryState>(
+                            builder: (context, inventoryState) {
+                            final isLoading = inventoryState
+                                    is InventoryStateLoaded
+                                ? (inventoryState
+                                            .data[
+                                                ProductMainFeaturesEnum.rewind]
+                                            ?.isLoadingOrFailed ==
+                                        true ||
+                                    inventoryState
+                                            .data[
+                                                ProductMainFeaturesEnum.premium]
+                                            ?.isLoadingOrFailed ==
+                                        true)
+                                : true;
+
+                            return LoadingOverlay(
+                                isLoading: _questionLoading || isLoading,
+                                child: Scaffold(
+                                  backgroundColor: Colors.transparent,
+                                  body: PageView.builder(
+                                    controller: _contentPageController,
+                                    physics:
+                                        const NeverScrollableScrollPhysics(),
+                                    scrollDirection: Axis.vertical,
+                                    itemBuilder: (context, index) =>
+                                        _QuestionView(
+                                            question: question[index],
+                                            switchDuration: _switchDuration,
+                                            curve: _curve,
+                                            currQuestionNumber: index +
+                                                1 +
+                                                (totalQuestions -
+                                                    question.length),
+                                            totalQuestionsCount: totalQuestions,
+                                            nextQuestion: _nextQuestion,
+                                            questionAttempted: questionAttempt,
+                                            shuffleOptions: _shuffleOptions,
+                                            selectedOpt: selectedOpt,
+                                            isLastQuestion: (index +
+                                                    1 +
+                                                    (totalQuestions -
+                                                        question.length)) ==
+                                                totalQuestions),
+                                    itemCount: totalQuestions,
+                                  ),
+                                ));
+                          }));
   }
 
   Widget _questionAllAttempted(BuildContext context) {
@@ -486,7 +531,7 @@ class _QuestionView extends StatelessWidget {
                   : 1
               : 1,
           child: Container(
-            height: 60.h,
+            height: 62.h,
             decoration: BoxDecoration(
               boxShadow: const [
                 BoxShadow(
@@ -503,15 +548,22 @@ class _QuestionView extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
             child: Row(
               children: [
-                CustomCachedNetworkImage(
-                  url: option.imageUrl,
-                  name: option.name,
-                  padding: 0,
-                  isCircle: true,
-                  height: 36.h,
+                // CustomCachedNetworkImage(
+                //   url: option.imageUrl,
+                //   name: option.name,
+                //   padding: 0,
+                //   isCircle: true,
+                //   height: 36.h,
+                //   width: 36.w,
+                // ),
+                CustomImageHandler(
+                  fontSizeFor: 36,
                   width: 36.w,
+                  height: 36.h,
+                  imageUrl: option.imageUrl,
+                  fullName: option.name,
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8.w),
                 Expanded(
                   child: Text(
                     option.name,
@@ -596,17 +648,26 @@ class _QuestionView extends StatelessWidget {
                 //   height: (Platform.isIOS ? 120 : 100).r,
                 // ),
                 // CustomCachedNetworkImage(url: url)
-                CustomCachedNetworkImage(
-                  url: question.imgUrl,
-                  isCircle: false,
+                CustomImageHandler(
+                  fontSizeFor: 120,
+                  imageUrl: question.imgUrl,
                   width: 120,
                   height: 120,
+                  shape: BoxShape.rectangle,
                 ),
+                // CustomCachedNetworkImage(
+                //   url: question.imgUrl,
+                //   isCircle: false,
+                //   width: 120,
+                //   height: 120,
+                // ),
                 SizedBox(height: 32.h),
                 SizedBox(
                   height: 125.h,
                   child: Text(
                     question.text,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: context.textTheme.headlineLarge?.copyWith(
                       color: context.tokens.staticWhite,
@@ -662,11 +723,19 @@ class _QuestionView extends StatelessWidget {
                         GestureDetector(
                           onTap: () =>
                               {shuffleOptions(activityId: question.id)},
-                          child: SizedBox(
-                            height: 41.h,
-                            width: 97.w,
-                            child: Image.asset('assets/images/shuffle_img.png'),
-                          ),
+                          child: question.setNumber == 3
+                              ? SizedBox(
+                                  height: 41.h,
+                                  width: 97.w,
+                                  child: Image.asset(
+                                      'assets/images/yap_rewind_btn.png'),
+                                )
+                              : SizedBox(
+                                  height: 41.h,
+                                  width: 97.w,
+                                  child: Image.asset(
+                                      'assets/images/shuffle_img.png'),
+                                ),
                         ),
                         SizedBox(width: 48.w),
                         GestureDetector(
@@ -805,4 +874,167 @@ class _CoinsEarned extends StatelessWidget {
       ),
     );
   }
+}
+
+void rewindButtomSheet(BuildContext context) {
+  final productState = BlocProvider.of<ProductDetailsBloc>(context).state;
+  if (productState is! ProductDetailsStateLoaded) {
+    return;
+  }
+  final Product? rewind = (productState as ProductDetailsStateLoaded)
+      .products
+      .cast<Product?>()
+      .firstWhere(
+        (ele) => ele?.productMainCategory == ProductMainFeaturesEnum.rewind,
+        orElse: () => null,
+      );
+
+  final Product? premium = (productState as ProductDetailsStateLoaded)
+      .products
+      .cast<Product?>()
+      .firstWhere(
+        (ele) => ele?.productMainCategory == ProductMainFeaturesEnum.premium,
+        orElse: () => null,
+      );
+  return CustomBottomSheet.show(
+      context: context,
+      builder: (context) {
+        return Container(
+          height: 362.81.h,
+          child: Center(
+            child: Column(
+              children: [
+                CustomImageHandler(
+                  fontSizeFor: 31,
+                  width: 134.w,
+                  height: 113.h,
+                  imagePath: 'assets/images/rewind_indi.png',
+                ),
+                Padding(
+                  padding: EdgeInsets.symmetric(),
+                  child: Column(
+                    children: [
+                      Text(
+                        'get rewinds',
+                        style: context.textTheme.labelLarge?.copyWith(
+                            color: context.tokens.contentPrimaryColor),
+                      ),
+                      SizedBox(
+                        height: 2.h,
+                      ),
+                      Text(
+                        'rewind is a premium feature',
+                        style: context.textTheme.paragraphMedium?.copyWith(
+                            color: context.tokens.contentTertiaryColor),
+                      )
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+                  child: Column(
+                    children: [
+                      CustomButton(
+                          width: 320.w,
+                          height: 48.h,
+                          ontap: () {
+                            PurchaseService.instance.buyProduct(
+                                PurchaseService
+                                    .instance.productMap[rewind.refProductId]!,
+                                rewind.productMainCategory);
+                            Navigator.pop(context);
+                          },
+                          child: priceBuilder(
+                              context,
+                              rewind!.prefixPriceText,
+                              rewind.price,
+                              rewind.discountedPrice,
+                              rewind.sufficPriceText,
+                              context.textTheme.labelLarge?.copyWith(
+                                  color: context.tokens.staticWhite))),
+                      BlocBuilder<InventoryBloc, InventoryState>(
+                          builder: (context, state) {
+                        if (state is InventoryStateLoaded &&
+                            state.data[ProductMainFeaturesEnum.premium]
+                                    ?.isLoadingOrFailed !=
+                                true) {
+                          return Column(
+                            children: [
+                              SizedBox(
+                                height: 16.h,
+                              ),
+                              CustomImageHandler(
+                                fontSizeFor: 32,
+                                imagePath: 'assets/images/decorative_bar.png',
+                                width: 264.w,
+                                height: 16.h,
+                              ),
+                              SizedBox(
+                                height: 16.h,
+                              ),
+                              // InkWell(
+                              //     onTap: () {
+                              //       // buyProduct(premium!);
+                              //       PurchaseService.instance.buyProduct(
+                              //           PurchaseService.instance
+                              //               .productMap[premium!.refProductId]!,
+                              //           premium.productMainCategory);
+                              //       Navigator.pop(context);
+                              //     },
+                              //     child: Container(
+                              //       width: 93.w,
+                              //       height: 32.h,
+                              //       padding: const EdgeInsets.symmetric(
+                              //           horizontal: 10, vertical: 8),
+                              //       decoration: ShapeDecoration(
+                              //         color: Colors.black,
+                              //         shape: RoundedRectangleBorder(
+                              //           side: BorderSide(width: 0.40),
+                              //           borderRadius: BorderRadius.circular(52),
+                              //         ),
+                              //       ),
+                              //       child: Center(
+                              //           child: ),
+                              //     )),
+
+                              CustomButton(
+                                  ontap: () {
+                                    PurchaseService.instance.buyProduct(
+                                        PurchaseService.instance
+                                            .productMap[premium!.refProductId]!,
+                                        premium.productMainCategory);
+                                    Navigator.pop(context);
+                                  },
+                                  width: 320.w,
+                                  height: 48.h,
+                                  gradientColors: [
+                                    Color(0xff222222),
+                                    Color(0xff000000)
+                                  ],
+                                  child: GradientText(
+                                    'get premium',
+                                    gradient: const LinearGradient(colors: [
+                                      Color(0xFFF4D35E),
+                                      Color(0xFFD68814)
+                                    ]),
+                                    style: TextStyle(
+                                      fontFamily: 'Visby Round CF',
+                                      fontSize: 16.sp,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  )),
+                            ],
+                          );
+                        }
+                        return SizedBox.shrink();
+                      })
+                    ],
+                  ),
+                )
+              ],
+            ),
+          ),
+        );
+      });
 }

@@ -301,7 +301,7 @@ class _CustomCachedNetworkImageState extends State<CustomCachedNetworkImage> {
                         : Text(
                             _getInitials().toUpperCase(),
                             style: style ??
-                                context.textTheme.kalam?.copyWith(
+                                context.textTheme.kalamBig?.copyWith(
                                   letterSpacing: 0,
                                   fontSize:
                                       widget.notApplyGradientToInitials == true

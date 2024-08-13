@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
 import 'package:yap/features/home/inbox/inbox_repository.dart';
 import 'package:yap/features/home/inbox/model/inbox_notification.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/paginated_model.dart';
 
 part 'inbox_notification_event.dart';
@@ -77,7 +79,12 @@ class InboxNotificationBloc
       //   inboxResponse.data.map((e) => e.toJson()).toList(),
       // );
 
-      emit(InboxNotificationLoaded(inboxResponse));
+      if (inboxResponse.count != null) {
+        Globals.redDotInboxBloc.add(RedDotInboxEventUpdate(
+            activity: inboxResponse.count!, replace: true));
+      }
+
+      emit(InboxNotificationLoaded(inboxResponse.notifData!));
     } catch (e, s) {
       if (oldState is InboxNotificationLoaded) {
         emit(InboxNotificationLoaded(oldState.notifications));
@@ -136,7 +143,12 @@ class InboxNotificationBloc
       //   }
       // }
       //
-      final newRes = event.currentInboxResponse.update(res);
+      if (res.count != null) {
+        Globals.redDotInboxBloc
+            .add(RedDotInboxEventUpdate(activity: res.count!, replace: true));
+      }
+
+      final newRes = event.currentInboxResponse.update(res.notifData!);
       //
       // CustomCacheHandler.addToCache(
       //   CacheKeys.inbox,

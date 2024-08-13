@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
 import 'package:yap/features/onboarding/view/enter_grade_screen.dart';
 import 'package:yap/features/onboarding/view/grant_location_permission_screen.dart';
@@ -98,11 +99,11 @@ class _EnterAgeScreen extends State<EnterAgeScreen> {
     return Scaffold(
       appBar: AppBar(),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: EdgeInsets.symmetric(horizontal: 20.w),
         child: ListView(
           shrinkWrap: true,
           children: [
-            const SizedBox(height: 135),
+            SizedBox(height: 135.h),
             Text(
               'how old are you?',
               textAlign: TextAlign.center,
@@ -110,7 +111,7 @@ class _EnterAgeScreen extends State<EnterAgeScreen> {
                 color: context.tokens.contentPrimaryColor,
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
             OnboardingTextField(
               controller: _ageController,
               autofocus: true,

@@ -29,12 +29,14 @@ class User with _$User {
     int? inviteCount,
     int? genderChangeCount,
     int? lastNameChangeCount,
+    int? gradientNum,
     String? profilePic,
     @JsonKey(name: 'curr_pol') PhaseOfLife? phaseOfLife,
     @Default(0) @JsonKey(name: 'num_of_friends') int friendCount,
     @Default(0) @JsonKey(name: 'num_of_yaps') int yapCount,
     String? instaId,
     String? snapId,
+    String? defaultInviteLink,
     @JsonKey(name: 'has_not_seen_onboarding_screen')
     @Default(true)
     bool hasNotSeenOnboardingScreen,

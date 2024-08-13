@@ -8,7 +8,9 @@ import 'package:yap/features/sign_up/view/sign_up_phone_number_screen.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/generics.dart';
+import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/gradient_button.dart';
+import 'package:yap/widgets/test_snackbar.dart';
 
 class AuthScreen extends StatelessWidget {
   static const id = 'AuthScreen';
@@ -100,15 +102,28 @@ class AuthScreen extends StatelessWidget {
             SizedBox(
               height: 97.h,
             ),
+            // CustomButton(
+            //     ontap: () {
+            //       CustomSnackBar
+            //     },
+            //     child: Text(
+            //       'continue',
+            //       style: context.textTheme.labelLarge
+            //           ?.copyWith(color: context.tokens.staticWhite),
+            //     )),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
-              child: GradientButton.compactAndRounded(
-                  size: Size(320.w, 48.h),
-                  defRadius: 8,
-                  text: 'continue',
-                  onTap: () {
+              child: CustomButton(
+                  width: 320.w,
+                  height: 48.h,
+                  ontap: () {
                     Navigator.pushNamed(context, EnterAgeScreen.id);
-                  }),
+                  },
+                  child: Text(
+                    'continue',
+                    style: context.textTheme.labelLarge
+                        ?.copyWith(color: context.tokens.staticWhite),
+                  )),
             )
           ],
         ),

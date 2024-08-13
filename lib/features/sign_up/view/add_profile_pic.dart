@@ -2,6 +2,7 @@ import 'dart:io' show File;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
@@ -12,7 +13,9 @@ import 'package:yap/features/sign_up/sign_up_repository.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/generics.dart';
+import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/gradient_button.dart';
+import 'package:yap/widgets/image_handler.dart';
 import 'package:yap/widgets/loading_overlay.dart';
 
 class AddProfilePic extends StatefulWidget {
@@ -95,10 +98,12 @@ class _AddProfilePicState extends State<AddProfilePic> {
   @override
   Widget build(BuildContext context) {
     final fullName = BlocProvider.of<SignUpBloc>(context).getFullName();
+
     return LoadingOverlay(
       isLoading: isOverlayLoading,
       child: Scaffold(
         appBar: AppBar(
+          toolbarHeight: 52.h,
           actions: [
             TextButton(
               onPressed: () => _updateDetails(includeProfilePic: false),
@@ -120,7 +125,7 @@ class _AddProfilePicState extends State<AddProfilePic> {
           physics: const NeverScrollableScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 20),
           children: [
-            const SizedBox(height: 108),
+            SizedBox(height: 108.h),
             Text(
               'add a profile photo',
               textAlign: TextAlign.center,
@@ -129,27 +134,44 @@ class _AddProfilePicState extends State<AddProfilePic> {
               ),
             ),
             const SizedBox(height: 24),
-            CircleAvatar(
-              radius: 74,
-              backgroundColor: context.tokens.surfaceSecondaryColor,
-              backgroundImage:
-                  selectedImage != null ? FileImage(selectedImage!) : null,
-              child: selectedImage != null
-                  ? null
-                  : fullName == null
-                      ? Icon(
-                          Icons.add,
-                          size: 60,
-                          color: context.tokens.contentPrimaryColor,
-                        )
-                      : Text(
-                          getInitials(fullName),
-                          textAlign: TextAlign.center,
-                          style: context.textTheme.kalam?.copyWith(
-                            color: context.tokens.contentPrimaryColor,
-                          ),
-                        ),
-            ),
+            // CircleAvatar(
+            //   radius: 74,
+            //   backgroundColor: context.tokens.surfaceSecondaryColor,
+            //   backgroundImage:
+            //       selectedImage != null ? FileImage(selectedImage!) : null,
+            //   child: selectedImage != null
+            //       ? null
+            //       : fullName == null
+            //           ? Icon(
+            //               Icons.add,
+            //               size: 60,
+            //               color: context.tokens.contentPrimaryColor,
+            //             )
+            //           : Text(
+            //               getInitials(fullName),
+            //               textAlign: TextAlign.center,
+            //               style: context.textTheme.kalam?.copyWith(
+            //                 color: context.tokens.contentPrimaryColor,
+            //               ),
+            //             ),
+            // ),
+            fullName == null
+                ? Icon(
+                    Icons.add,
+                    size: 60,
+                    color: context.tokens.contentPrimaryColor,
+                  )
+                : CustomImageHandler(
+                    width: 148.w,
+                    height: 148.h,
+                    fontSizeFor: 148,
+                    imageBuffer: selectedImage?.readAsBytesSync(),
+                    fullName: fullName,
+                    initialsBackgroundColor:
+                        context.tokens.surfaceSecondaryColor,
+                    initialsTextStyle: context.textTheme.kalamBig
+                        ?.copyWith(color: context.tokens.contentPrimaryColor),
+                  ),
             const SizedBox(height: 16),
             Text(
               'add a photo so your friends\ncan find you',
@@ -161,67 +183,85 @@ class _AddProfilePicState extends State<AddProfilePic> {
           ],
         ),
         bottomNavigationBar: Padding(
-          padding: const EdgeInsets.all(20),
-          child: selectedImage == null
-              ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    GradientButton(
-                      text: 'choose a photo',
-                      onTap: () async {
-                        setState(() => isOverlayLoading = true);
+            padding: EdgeInsets.symmetric(vertical: 25.h, horizontal: 20.w),
+            child: selectedImage == null
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CustomButton(
+                          width: 320.w,
+                          height: 48.h,
+                          ontap: () async {
+                            setState(() => isOverlayLoading = true);
 
-                        try {
-                          final hasPermission = await requestPhotosPermission();
-                          if (hasPermission) {
-                            final imgFile =
-                                await pickImage(ImageSource.gallery);
-                            if (imgFile != null) _updateImage(imgFile);
-                          }
-                        } catch (e, s) {
-                          handleError(
-                            e,
-                            stackTrace: s,
-                            id: '${AddProfilePic.id}.gallery',
-                            showSnackBar: false,
-                          );
-                        }
+                            try {
+                              final hasPermission =
+                                  await requestPhotosPermission();
+                              if (hasPermission) {
+                                final imgFile =
+                                    await pickImage(ImageSource.gallery);
+                                if (imgFile != null) _updateImage(imgFile);
+                              }
+                            } catch (e, s) {
+                              handleError(
+                                e,
+                                stackTrace: s,
+                                id: '${AddProfilePic.id}.gallery',
+                                showSnackBar: false,
+                              );
+                            }
 
-                        setState(() => isOverlayLoading = false);
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    GradientButton(
-                      text: 'take a photo',
-                      onTap: () async {
-                        setState(() => isOverlayLoading = true);
+                            setState(() => isOverlayLoading = false);
+                          },
+                          child: Text(
+                            'choose a photo',
+                            style: context.textTheme.labelLarge
+                                ?.copyWith(color: context.tokens.staticWhite),
+                          )),
+                      SizedBox(height: 12.h),
+                      CustomButton(
+                          width: 320.w,
+                          height: 48.h,
+                          ontap: () async {
+                            setState(() => isOverlayLoading = true);
 
-                        try {
-                          final hasPermission =
-                              await handlePermission(Permission.camera);
-                          if (hasPermission) {
-                            final imgFile = await pickImage(ImageSource.camera);
-                            if (imgFile != null) _updateImage(imgFile);
-                          }
-                        } catch (e, s) {
-                          handleError(
-                            e,
-                            stackTrace: s,
-                            id: '${AddProfilePic.id}.camera',
-                            showSnackBar: false,
-                          );
-                        }
+                            try {
+                              final hasPermission =
+                                  await handlePermission(Permission.camera);
+                              if (hasPermission) {
+                                final imgFile =
+                                    await pickImage(ImageSource.camera);
+                                if (imgFile != null) _updateImage(imgFile);
+                              }
+                            } catch (e, s) {
+                              handleError(
+                                e,
+                                stackTrace: s,
+                                id: '${AddProfilePic.id}.camera',
+                                showSnackBar: false,
+                              );
+                            }
 
-                        setState(() => isOverlayLoading = false);
-                      },
-                    ),
-                  ],
-                )
-              : GradientButton(
-                  text: 'continue',
-                  onTap: _updateDetails,
-                ),
-        ),
+                            setState(() => isOverlayLoading = false);
+                          },
+                          child: Text(
+                            'take a photo',
+                            style: context.textTheme.labelLarge
+                                ?.copyWith(color: context.tokens.staticWhite),
+                          )),
+                    ],
+                  )
+                : CustomButton(
+                    height: 48.h,
+                    width: 320.w,
+                    ontap: () {
+                      _updateDetails();
+                    },
+                    child: Text(
+                      'continue',
+                      style: context.textTheme.labelLarge
+                          ?.copyWith(color: context.tokens.staticWhite),
+                    ))),
       ),
     );
   }

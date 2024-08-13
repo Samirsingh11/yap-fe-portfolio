@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:reflectable/reflectable.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/utils/constants.dart';
+import 'package:yap/utils/generics.dart';
 import 'package:yap/utils/parse_color_from_hex.dart';
 
 class ConstantsService {
@@ -104,6 +105,7 @@ class ConstantsService {
     Constants.profileScreenOtherProfileShareText =
         data['profileScreenOtherProfileShareText'] ??
             Constants.profileScreenOtherProfileShareText;
+
     Constants.profileScreenSameProfileShareText =
         data['profileScreenSameProfileShareText'] ??
             Constants.profileScreenSameProfileShareText;
@@ -130,5 +132,16 @@ class ConstantsService {
 
     Constants.searchDebouncerMilis =
         data['searchDebouncerMilis'] ?? Constants.searchDebouncerMilis;
+
+    if (data['initialsBgColors'] != null) {
+      if (data['initialsBgColorsOverride'] == true) {
+        Constants.initialsColorsBackgroundGradient = [];
+      }
+      (data['initialsBgColors'] as List<List<Color>>).forEach((ele) =>
+          Constants.initialsColorsBackgroundGradient.add([
+            colorFromHex(ele.first as String),
+            colorFromHex(ele.last as String)
+          ]));
+    }
   }
 }

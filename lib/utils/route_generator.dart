@@ -80,7 +80,10 @@ class RouteGenerator {
     switch (settings.name) {
       case SplashScreen.id:
         return routeBuilder(
-          builder: (_) => const SplashScreen(),
+          builder: (_) => SplashScreen(
+            toLoadIntermidiateData:
+                args != null ? args['toLoadIntermidiateData'] : null,
+          ),
         );
       case OnboardingFriendsSuggestion.id:
         // return routeBuilder(
@@ -287,6 +290,7 @@ class RouteGenerator {
         return routeBuilder(
           builder: (_) => EditProfileScreen(
             user: args['user'],
+            refreshFunc: args['refreshFunc'],
           ),
         );
       case InviteScreen.id:

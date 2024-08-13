@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pinput/pinput.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
@@ -42,6 +43,7 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
 
   bool _otpSent = false;
   bool isOverlayLoading = false;
+  bool _alreadyPushed = false;
 
   Timer? _timer;
   final ValueNotifier<int?> _timeLeftForResentOtpNotifier = ValueNotifier(null);
@@ -146,10 +148,6 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
               .add(OnboardingSuggestionLoaded(data: suggestions));
         }
 
-        ConstantsService.initialize();
-
-        final token = await initializeFcmToken();
-        await AuthRepository.instance.updateFcmToken(fcmToken: token);
         BlocProvider.of<AuthBloc>(context).add(AuthSetUser(user));
         _onVerify();
         setState(() => isOverlayLoading = false);
@@ -170,15 +168,22 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is AuthAuthenticated) {
-          _onVerify();
-          final destination = validateUserAccess(context);
-          Navigator.pushNamedAndRemoveUntil(context, destination, (_) => false);
+          if (_alreadyPushed != true) {
+            _onVerify();
+            final destination = validateUserAccess(context);
+            Navigator.pushNamedAndRemoveUntil(
+                context, destination, (_) => false,
+                arguments: {'toLoadIntermidiateData': true});
+            _alreadyPushed = true;
+          }
         }
       },
       child: LoadingOverlay(
         isLoading: isOverlayLoading,
         child: Scaffold(
-          appBar: AppBar(),
+          appBar: AppBar(
+            toolbarHeight: 52.h,
+          ),
           body: ListView(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -223,6 +228,8 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
                     gradient: const LinearGradient(
+                      begin: Alignment(0, -1),
+                      end: Alignment(0, 1),
                       colors: [
                         Color(0xFF427DFF),
                         Color(0xFF2F1EF3),

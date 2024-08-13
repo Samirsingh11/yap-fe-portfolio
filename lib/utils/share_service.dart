@@ -2,10 +2,12 @@ import 'package:share_plus/share_plus.dart';
 import 'package:dio/dio.dart';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
+import 'package:sms_mms/sms_mms.dart';
 import 'package:social_share/social_share.dart';
 import 'package:yap/features/auth/model/inventory.dart';
 import 'package:yap/features/home/profile/enums/profile_enum.dart';
 import 'package:yap/features/home/profile/model/product.dart';
+import 'package:yap/services/native_imesssage_service.dart';
 import 'package:yap/utils/base_repository.dart';
 import 'package:path/path.dart' as path;
 import 'package:http/http.dart' as http;
@@ -24,18 +26,29 @@ class ShareServiceResponse {
 }
 
 class ShareService with BaseRepository {
-  Future<ShareServiceResponse> share({
-    required String pageId,
-    required int resourceId,
-    String? text,
-    String? subject,
-    List<String>? imageLinks,
-    List<XFile>? files,
-    String? filePath,
-    bool? shareOnInstagram,
-    String? link,
-    List<String>? allowedTargets,
-  }) async {
+  Future<ShareServiceResponse> share(
+      {required String pageId,
+      required int resourceId,
+      String? text,
+      String? subject,
+      List<String>? imageLinks,
+      List<XFile>? files,
+      String? filePath,
+      bool? shareOnInstagram,
+      String? link,
+      List<String>? allowedTargets,
+      String? toNumber,
+      bool? onlyImessage}) async {
+    if (onlyImessage == true && toNumber != null && text != null) {
+      final response = await NativeIMessageService.sendMessage(toNumber, text);
+
+      return ShareServiceResponse(
+          shareServiceResponse: ShareResult(
+        'imessage',
+        response,
+      ));
+    }
+
     if (shareOnInstagram == true && filePath != null) {
       SocialShare.shareInstagramStory(
         appId: Constants.lateInitInstaAppId ?? 'abc',

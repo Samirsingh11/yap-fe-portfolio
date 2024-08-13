@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
 import 'package:yap/theme/theme_extensions.dart';
 
 class CenteredTabBarChild {
@@ -222,18 +224,45 @@ class _CenteredTabBarState extends State<CenteredTabBar>
                             ? EdgeInsets.only(left: 20.w)
                             : EdgeInsets.only(right: 20.w)))
                     .copyWith(top: 12.h, bottom: 12.h),
-                child: Text(
-                  currChild.title,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        color: isSelected
-                            ? _selectedTitleColor ??
-                                Theme.of(context).tokens.contentPrimaryColor
-                            : _unselectedTitleColor ??
-                                Theme.of(context)
-                                    .tokens
-                                    .contentPrimaryColor
-                                    .withOpacity(0.5),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(currChild.title,
+                        style:
+                            Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                  color: isSelected
+                                      ? _selectedTitleColor ??
+                                          Theme.of(context)
+                                              .tokens
+                                              .contentPrimaryColor
+                                      : _unselectedTitleColor ??
+                                          Theme.of(context)
+                                              .tokens
+                                              .contentPrimaryColor
+                                              .withOpacity(0.5),
+                                )),
+                    if (currChild.title == 'inbox') ...[
+                      const SizedBox(
+                        width: 4,
                       ),
+                      BlocBuilder<RedDotInboxBloc, RedDotInboxState>(
+                          builder: (context, state) {
+                        if (state is RedDotInboxStateLoaded &&
+                            state.data.hasData) {
+                          return Padding(
+                              padding: EdgeInsets.only(top: 5.h),
+                              child: CircleAvatar(
+                                radius: 3.r,
+                                backgroundColor:
+                                    context.tokens.unreadInboxColor,
+                              ));
+                        }
+                        return SizedBox.shrink();
+                      })
+                    ]
+                  ],
                 ),
               ),
             ),

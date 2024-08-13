@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:version/version.dart';
+import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
 
 class Globals {
   const Globals._();
@@ -16,9 +17,11 @@ class Globals {
 
   static bool isAppInForeground = true;
 
+  static final RedDotInboxBloc redDotInboxBloc = RedDotInboxBloc();
+
   static final navigatorKey = GlobalKey<NavigatorState>();
 
   static final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
-  static BuildContext get context => navigatorKey.currentContext!;
+  static BuildContext? getContext() => navigatorKey.currentContext;
 }

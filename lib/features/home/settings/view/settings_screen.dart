@@ -359,31 +359,50 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 color: context.theme.dividerTheme.color,
               ),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h)
+                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 25.h)
                     .copyWith(top: 8.h),
-                child: ElevatedButton(
-                  onPressed: () {
+                // child: ElevatedButton(
+                //   onPressed: () {
+                //     BlocProvider.of<AuthBloc>(context).add(AuthLogout());
+                //     Navigator.pushReplacementNamed(context, SplashScreen.id);
+                //   },
+                //   style: ElevatedButton.styleFrom(
+                //     padding: const EdgeInsets.only(top: 13, bottom: 15),
+                //     backgroundColor: const Color(0xFFDC2626),
+                //     shape: RoundedRectangleBorder(
+                //       side: const BorderSide(
+                //         width: 1,
+                //         color: Color(0xFFC21212),
+                //       ),
+                //       borderRadius: BorderRadius.circular(8),
+                //     ),
+                //   ),
+                //   child: Center(
+                //     child: Text(
+                //       'logout',
+                //       style: context.textTheme.labelLarge?.copyWith(
+                //         color: context.tokens.staticWhite,
+                //       ),
+                //     ),
+                //   ),
+                // ),
+                child: CustomButtonDanger(
+                  ontap: () {
                     BlocProvider.of<AuthBloc>(context).add(AuthLogout());
                     Navigator.pushReplacementNamed(context, SplashScreen.id);
                   },
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.only(top: 13, bottom: 15),
-                    backgroundColor: const Color(0xFFDC2626),
-                    shape: RoundedRectangleBorder(
-                      side: const BorderSide(
-                        width: 1,
-                        color: Color(0xFFC21212),
-                      ),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+                  width: 320.w,
+                  height: 48.h,
+                  gradient: LinearGradient(
+                    begin: Alignment(0.00, -1.00),
+                    end: Alignment(0, 1),
+                    colors: [Color(0xffDC2626), Color(0xffDC2626)],
                   ),
-                  child: Center(
-                    child: Text(
-                      'logout',
-                      style: context.textTheme.labelLarge?.copyWith(
-                        color: context.tokens.staticWhite,
-                      ),
-                    ),
+                  borderColor: Color(0xffC21212),
+                  child: Text(
+                    'logout',
+                    style: context.textTheme.labelLarge
+                        ?.copyWith(color: context.tokens.staticWhite),
                   ),
                 ),
               )

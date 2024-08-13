@@ -78,6 +78,7 @@ class _InboxActivityListState extends State<InboxActivityList> {
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20.h),
                 child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
                   controller: YapScrollControllers.inboxActivities.controller,
                   slivers: [
                     CupertinoSliverRefreshControl(
@@ -85,9 +86,13 @@ class _InboxActivityListState extends State<InboxActivityList> {
                         final bloc =
                             BlocProvider.of<InboxActivityBloc>(context);
                         bloc.add(const InboxActivityInitialize());
+
+                        await bloc.stream
+                            .firstWhere((ele) => ele is! InboxActivityInitial);
                       },
-                      builder: (_, __, ___, ____, _____) =>
-                          const CustomLoader(),
+                      builder: (_, __, ___, ____, _____) => const CustomLoader(
+                        visible: true,
+                      ),
                     ),
                     SliverList(
                       delegate: SliverChildBuilderDelegate(

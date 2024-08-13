@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_fgbg/flutter_fgbg.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart'
     as PermissionHandler;
@@ -10,6 +11,7 @@ import 'package:yap/services/location_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/generics.dart';
+import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
 import 'package:yap/widgets/gradient_button.dart';
@@ -165,31 +167,34 @@ class _GrantLocationPermissionScreenState
                           ),
                         ),
                         const SizedBox(height: 48),
-                        GradientButton(
-                          text: 'continue',
-                          onTap: () async {
-                            setState(() => _isOverlayLoading = true);
+                        CustomButton(
+                            height: 48.h,
+                            width: 320.w,
+                            ontap: () async {
+                              setState(() => _isOverlayLoading = true);
 
-                            if (!_isGpsEnabled) {
-                              await LocationService.openLocationSettings();
+                              if (!_isGpsEnabled) {
+                                await LocationService.openLocationSettings();
+                                setState(() => _isOverlayLoading = false);
+                                return;
+                              }
+
+                              final hasPermission =
+                                  await LocationService.requestPermission();
+
+                              if (hasPermission) {
+                                await _onGrantAccess();
+                              } else {
+                                showErrorSnackBar(
+                                  Constants.locationRejectMessage,
+                                );
+                              }
+
                               setState(() => _isOverlayLoading = false);
-                              return;
-                            }
-
-                            final hasPermission =
-                                await LocationService.requestPermission();
-
-                            if (hasPermission) {
-                              await _onGrantAccess();
-                            } else {
-                              showErrorSnackBar(
-                                Constants.locationRejectMessage,
-                              );
-                            }
-
-                            setState(() => _isOverlayLoading = false);
-                          },
-                        ),
+                            },
+                            child: Text('continue',
+                                style: context.textTheme.labelLarge?.copyWith(
+                                    color: context.tokens.staticWhite)))
                       ],
                     ),
                   ),

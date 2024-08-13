@@ -34,8 +34,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(const AuthLoading());
       final user = await _repo.getUser();
       if (user != null) {
-        emit(AuthAuthenticated(user,
-            fromInitialize: true)); // Use 'user' instead of 'currUser'
+        emit(AuthAuthenticated(user, fromInitialize: true));
       } else {
         emit(const AuthNotAuthenticated(forceLoggedOut: false));
       }

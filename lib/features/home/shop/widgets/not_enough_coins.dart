@@ -49,10 +49,12 @@ void NotEnoughCoinsButtomSheet(BuildContext context, Product premiumProduct,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     GestureDetector(
-                      onTap: () {
-                        Navigator.pop(context);
-                      },
-                      child: ProductCardBuilder(product: coinProduct),
+                      child: ProductCardBuilder(
+                        product: coinProduct,
+                        onTap: () {
+                          Navigator.pop(context);
+                        },
+                      ),
                     ),
                     SizedBox(
                       height: 16.h,
@@ -63,8 +65,10 @@ void NotEnoughCoinsButtomSheet(BuildContext context, Product premiumProduct,
                     ),
                     GestureDetector(
                         onTap: () {
-                          PurchaseService.instance.buyProduct(PurchaseService
-                              .instance.productMap[premiumProduct]!);
+                          PurchaseService.instance.buyProduct(
+                              PurchaseService.instance
+                                  .productMap[premiumProduct.refProductId]!,
+                              premiumProduct.productMainCategory);
                           Navigator.pop(context);
                         },
                         child: premiumButton(context, onTap))

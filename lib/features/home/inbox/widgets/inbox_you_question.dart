@@ -29,6 +29,7 @@ import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/gradient_text.dart';
+import 'package:yap/widgets/image_handler.dart';
 import 'package:yap/widgets/loading_overlay.dart';
 import 'package:yap/widgets/price_builder.dart';
 
@@ -85,13 +86,12 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
               child: Row(
                 children: [
-                  CustomCachedNetworkImage(
-                    url: option.imageUrl,
-                    name: option.name,
-                    padding: 0,
-                    isCircle: true,
-                    height: 36.h,
+                  CustomImageHandler(
+                    fontSizeFor: 36,
                     width: 36.w,
+                    height: 36.h,
+                    imageUrl: option.imageUrl,
+                    fullName: option.name,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -114,6 +114,81 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
           );
   }
 
+  Widget _buildOptionWithoutScale(BuildContext context,
+      {required InboxQuestionOption option, required bool? selectedOpt}) {
+    final isNotVisible = option.type == 'contact' ? true : false;
+    return isNotVisible
+        ? Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            width: 60, // Set the container width to match the height
+            height: 60,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.asset(
+                'assets/images/option_hidden.png',
+                width: 60,
+                height: 60,
+                fit: BoxFit.cover,
+              ),
+            ),
+          )
+        : Opacity(
+            opacity: selectedOpt != true ? 0.3 : 1,
+            child: Container(
+              width: 154,
+              height: 60,
+              decoration: BoxDecoration(
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0xFFDADADA),
+                    offset: Offset(0, 4),
+                    blurRadius: 0,
+                    spreadRadius: 0,
+                    blurStyle: BlurStyle.inner,
+                  ),
+                ],
+                color: context.tokens.staticWhite,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              child: Row(
+                children: [
+                  CustomImageHandler(
+                    fontSizeFor: 36,
+                    width: 36,
+                    height: 36,
+                    imageUrl: option.imageUrl,
+                    fullName: option.name,
+                    initialsTextStyle: const TextStyle(
+                        fontFamily: 'Kalam',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        height: 1,
+                        color: Color(0xFFFFFFFF)),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      option.name!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15,
+                        height: 0,
+                        fontWeight: FontWeight.w500,
+                        color: context.tokens.staticBlack,
+                        decoration: TextDecoration.none,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ScreenshotController screenshotController = ScreenshotController();
@@ -124,8 +199,13 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
     late Uint8List? photoData = null;
 
     Future<void> getScreenShotData() async {
-      photoData = await screenshotController
-          .captureFromWidget(screenshotOptionsWidget(context));
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        photoData = await screenshotController.captureFromWidget(
+            delay: Duration(seconds: Constants.MilisInboxLoadTime),
+            targetSize: Size(320, 454),
+            screenshotOptionsWidget(context),
+            pixelRatio: 3.0);
+      });
     }
 
     Future<void> doReveal(
@@ -207,18 +287,15 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                     borderRadius: BorderRadius.circular(38),
                     onTap: () async {
                       try {
+                        setState(() {
+                          isLoading = true;
+                        });
                         if (photoData == null) {
-                          setState(() {
-                            isLoading = true;
-                          });
                           await getScreenShotData();
                         }
                         final Uint8List arr = photoData!;
 
                         if (arr.isNotEmpty) {
-                          setState(() {
-                            isLoading = true;
-                          });
                           final tempDir = await getTemporaryDirectory();
                           final file =
                               await File('${tempDir.path}/screenshot.png')
@@ -227,10 +304,11 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
 
                           XFile xFile = XFile(file.path, mimeType: 'image/png');
                           final shareResponse = await ShareService().share(
-                            pageId: InboxQuestionView.id,
-                            resourceId: widget.data.id,
-                            files: [xFile],
-                          );
+                              pageId: InboxQuestionView.id,
+                              resourceId: widget.data.id,
+                              files: [xFile],
+                              link: Constants.yapAppDeeplink,
+                              text: Constants.yapAppDeeplink);
                           if (shareResponse.inventoryUpdate?.isNotEmpty ==
                                   true &&
                               mounted) {
@@ -323,10 +401,17 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                   //   height: (Platform.isIOS ? 120 : 100).r,
                   // ),
                   // CustomCachedNetworkImage(url: url)
-                  CustomCachedNetworkImage(
-                    url: widget.data.imageUrl,
-                    width: 120.w,
-                    height: 120.h,
+                  // CustomCachedNetworkImage(
+                  //   url: widget.data.imageUrl,
+                  //   width: 120.w,
+                  //   height: 120.h,
+                  // ),
+                  CustomImageHandler(
+                    fontSizeFor: 120,
+                    width: 120,
+                    height: 120,
+                    shape: BoxShape.rectangle,
+                    imageUrl: widget.data.imageUrl,
                   ),
                   SizedBox(height: 32.h),
                   SizedBox(
@@ -684,7 +769,8 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
 
     Future<void> buyProduct(Product product) async {
       await PurchaseService.instance.buyProduct(
-          PurchaseService.instance.productMap[product.refProductId]!);
+          PurchaseService.instance.productMap[product.refProductId]!,
+          product.productMainCategory);
       userOpened = false;
     }
 
@@ -693,7 +779,8 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
         (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated).user;
     final bool shouldInvite =
         (user.inviteCount ?? 0) < Constants.lateInitTotalContactsInvite &&
-            question.toInvite == true;
+            question.toInvite == true &&
+            question.hintRevealed != null;
 
     CustomBottomSheet.show(
         whenComplete: onComplete,
@@ -723,8 +810,9 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                   if (state.data[ProductMainFeaturesEnum.hint]?.isValid !=
                       true) ...[
                     Padding(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 20.w, vertical: 12.h),
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h)
+                              .copyWith(bottom: 0),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -736,16 +824,31 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                           SizedBox(
                             height: 2.h,
                           ),
-                          Text(
-                            'you\'ve used all your hints for this week',
-                            style: context.textTheme.paragraphMedium?.copyWith(
-                                color: context.tokens.contentTertiaryColor),
-                          ),
+                          BlocBuilder<InventoryBloc, InventoryState>(
+                              builder: (context, invState) {
+                            String text = 'hint is a premium feature';
+                            if (invState is InventoryStateLoaded &&
+                                state.data[ProductMainFeaturesEnum.premium]
+                                        ?.isValid ==
+                                    true) {
+                              text =
+                                  'you\'ve used all your hints for this week';
+                            }
+                            return Text(
+                              text,
+                              style: context.textTheme.paragraphMedium
+                                  ?.copyWith(
+                                      color:
+                                          context.tokens.contentTertiaryColor),
+                            );
+                          }),
                           SizedBox(
                             height: 12.h,
                           ),
                           if (fiveHints != null)
                             CustomButton(
+                              width: 320.w,
+                              height: 48.h,
                               child: Text(
                                 fiveHints.title!,
                                 style: context.textTheme.labelLarge?.copyWith(
@@ -761,7 +864,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                   ]
                 ],
                 if (question.hintRevealed != null) ...[
-                  SizedBox(height: 20.h),
+                  SizedBox(height: 12.h),
                   Container(
                       width: 84.w,
                       height: 84.h,
@@ -995,9 +1098,6 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                     state.data[ProductMainFeaturesEnum.premium]?.isValid !=
                         true &&
                     !shouldInvite) ...[
-                  SizedBox(
-                    height: 20.h,
-                  ),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 20.w),
                     child: Column(
@@ -1045,14 +1145,11 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                                     fontWeight: FontWeight.w600,
                                   ),
                                 )))),
-                        SizedBox(
-                          height: 24.h,
-                        )
                       ],
                     ),
                   )
                 ],
-                if (shouldInvite) ...[
+                if (shouldInvite && question.hintRevealed != null) ...[
                   SizedBox(
                     height: 20,
                   ),
@@ -1112,7 +1209,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                   )
                 ],
                 SizedBox(
-                  height: 20.h,
+                  height: 24.h,
                 )
               ],
             );
@@ -1120,143 +1217,152 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
         });
   }
 
-  Widget screenshotOptionsWidget(BuildContext context) {
+  Widget screenshotOptionsWidget(
+    BuildContext context,
+  ) {
     return MediaQuery(
       data: const MediaQueryData(),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         home: Scaffold(
-          body: Container(
-            color: Colors.black,
-            child: Center(
-              child: IntrinsicHeight(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(
-                      20), // Set your desired border radius here
-                  child: Container(
-                    width: 360,
-                    constraints: const BoxConstraints(
-                      minHeight: 454,
-                      maxWidth: 360,
-                    ),
-                    color: Constants.lateInitShareDripColors[Random()
-                        .nextInt(Constants.lateInitShareDripColors.length)],
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 20,
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Container(
-                            width: 320,
-                            height: 48,
-                            clipBehavior: Clip.antiAlias,
-                            decoration: ShapeDecoration(
-                              color: Colors.black,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(88),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Image.asset(
-                                  widget.data.attempterGender.inboxAssetPath,
-                                  height: 30,
-                                  width: 30,
-                                ),
-                                const SizedBox(width: 8),
-                                Flexible(
-                                  child: Text(
-                                    widget.data.title!,
-                                    style: const TextStyle(
-                                      fontFamily: 'Visby Round CF',
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      height: 0.777777,
-                                      color: Color(0xffFFFFFF),
-                                      decoration: TextDecoration.none,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
-                            ),
+          body: Center(
+            child: Container(
+              color: Colors.black,
+              child: Container(
+                width: 360,
+                decoration: BoxDecoration(
+                  color: Constants.lateInitShareDripColors[Random()
+                      .nextInt(Constants.lateInitShareDripColors.length)],
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                constraints: const BoxConstraints(
+                  minHeight: 454,
+                  maxWidth: 360,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 20,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 320,
+                        height: 48,
+                        clipBehavior: Clip.antiAlias,
+                        decoration: ShapeDecoration(
+                          color: Colors.black,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(88),
                           ),
-                          const SizedBox(height: 20),
-                          CustomCachedNetworkImage(
-                            url: widget.data.imageUrl,
-                            width: 80,
-                            height: 80,
-                          ),
-                          const SizedBox(height: 20),
-                          Text(
-                            widget.data.prompt,
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelLarge
-                                ?.copyWith(
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Image.asset(
+                              widget.data.attempterGender.inboxAssetPath,
+                              height: 30,
+                              width: 30,
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                widget.data.title!,
+                                style: const TextStyle(
+                                  fontFamily: 'Visby Round CF',
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  height: 0.777777,
                                   color: Color(0xffFFFFFF),
                                   decoration: TextDecoration.none,
                                 ),
-                            textAlign: TextAlign.center,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      // CustomCachedNetworkImage(
+                      //   url: widget.data.imageUrl,
+                      //   width: 80,
+                      //   height: 80,
+                      // ),
+                      CustomImageHandler(
+                        fontSizeFor: 80,
+                        width: 80,
+                        height: 80,
+                        imageUrl: widget.data.imageUrl,
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        widget.data.prompt,
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                              color: Color(0xffFFFFFF),
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              height: 1.25,
+                              decoration: TextDecoration.none,
+                            ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 28),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildOptionWithoutScale(
+                              context,
+                              option: widget.data.options[0],
+                              selectedOpt: widget.data.selectedIdx == 0,
+                            ),
                           ),
-                          const SizedBox(height: 28),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _buildOption(
-                                  context,
-                                  option: widget.data.options[0],
-                                  selectedOpt: widget.data.selectedIdx == 0,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: _buildOption(
-                                  context,
-                                  option: widget.data.options[1],
-                                  selectedOpt: widget.data.selectedIdx == 1,
-                                ),
-                              ),
-                            ],
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _buildOptionWithoutScale(
+                              context,
+                              option: widget.data.options[1],
+                              selectedOpt: widget.data.selectedIdx == 1,
+                            ),
                           ),
-                          const SizedBox(height: 12),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _buildOption(
-                                  context,
-                                  option: widget.data.options[2],
-                                  selectedOpt: widget.data.selectedIdx == 2,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: _buildOption(
-                                  context,
-                                  option: widget.data.options[3],
-                                  selectedOpt: widget.data.selectedIdx == 3,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 28),
-                          Text(
-                            'portfolio.example.invalid',
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelMedium
-                                ?.copyWith(color: Color(0xffFFFFFF)),
-                          )
                         ],
                       ),
-                    ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildOptionWithoutScale(
+                              context,
+                              option: widget.data.options[2],
+                              selectedOpt: widget.data.selectedIdx == 2,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _buildOptionWithoutScale(
+                              context,
+                              option: widget.data.options[3],
+                              selectedOpt: widget.data.selectedIdx == 3,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 28),
+                      Text(
+                        'portfolio.example.invalid',
+                        style:
+                            Theme.of(context).textTheme.labelMedium?.copyWith(
+                                  color: Color(0xffFFFFFF),
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.287,
+                                  letterSpacing: 0,
+                                ),
+                      )
+                    ],
                   ),
                 ),
               ),

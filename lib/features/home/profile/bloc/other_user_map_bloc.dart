@@ -13,6 +13,51 @@ class OtherUserMapBloc extends Bloc<OtherUserMapEvent, OtherUserMapState> {
   final FriendsRepository _repo;
   OtherUserMapBloc(this._repo) : super(OtherUserMapLoadedState(userMap: {})) {
     on<OtherUserMapAddUserEvent>(_onAddUser);
+    on<OtherUserMapEventUpdateUser>(_onUpdateUser);
+  }
+
+  void _onUpdateUser(
+      OtherUserMapEventUpdateUser event, Emitter<OtherUserMapState> emit) {
+    final oldState = (state as OtherUserMapLoadedState).userMap;
+
+    UserRelations? user = oldState[event.userId];
+
+    if (user == null || user.user == null) {
+      return;
+    }
+
+    bool toUpdate = false;
+
+    if (event.friendCount != null) {
+      final oldFriendCount = user.user!.friendCount;
+
+      user = user.copyWith(
+          user: user.user!
+              .copyWith(friendCount: oldFriendCount + event.friendCount!));
+
+      toUpdate = true;
+    }
+
+    if (event.yapCount != null) {
+      final oldYapCount = user.user!.yapCount;
+
+      user = user.copyWith(
+          user: user.user!.copyWith(yapCount: oldYapCount + event.yapCount!));
+
+      toUpdate = true;
+    }
+
+    if (event.defaultInviteLink != null) {
+      user = user.copyWith(
+          user:
+              user.user!.copyWith(defaultInviteLink: event.defaultInviteLink));
+
+      toUpdate = true;
+    }
+
+    if (toUpdate) {
+      emit(OtherUserMapLoadedState(userMap: {...oldState, event.userId: user}));
+    }
   }
 
   void _onAddUser(

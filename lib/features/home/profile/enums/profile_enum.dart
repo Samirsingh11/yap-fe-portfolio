@@ -37,7 +37,8 @@ enum ProductMainFeaturesEnum {
   sendAQ,
   sendAD,
   unlockPolls,
-  premium;
+  premium,
+  rewind;
 
   static ProductMainFeaturesEnum fromName(String name) {
     switch (name) {
@@ -59,6 +60,8 @@ enum ProductMainFeaturesEnum {
         return ProductMainFeaturesEnum.unlockPolls;
       case 'premium':
         return ProductMainFeaturesEnum.premium;
+      case 'rewind':
+        return ProductMainFeaturesEnum.rewind;
       default:
         throw ArgumentError('Invalid ProductMainFeaturesEnum value: $name');
     }
@@ -68,6 +71,8 @@ enum ProductMainFeaturesEnum {
     switch (this) {
       case ProductMainFeaturesEnum.coins:
         return 'coins';
+      case ProductMainFeaturesEnum.rewind:
+        return 'rewind';
       case ProductMainFeaturesEnum.reveal:
         return 'reveal';
       case ProductMainFeaturesEnum.hint:
