@@ -56,15 +56,15 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Camera access is needed to upload your profile picture.</string>
 	<key>NSContactsUsageDescription</key>
-	<string>Allow us to access your contacts to make better friend suggestions, as the app works best with friends.</string>
+	<string>Allow us to access your contacts to suggest friends already using the app. We will use your contacts’ information for only this purpose and not share it with third parties.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Turning on location services allows us to show you nearby schools and improve your experience.</string>
+	<string>Granting access to your location helps us suggest friends from nearby institutions on the app. Your location will be used only for this and won’t be shared with third parties.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Turning on location services allows us to show you nearby schools and improve your experience.</string>
+	<string>Granting access to your location helps us suggest friends from nearby institutions on the app. Your location will be used only for this and won’t be shared with third parties.</string>
 	<key>NSLocationUsageDescription</key>
-	<string>Turning on location services allows us to show you nearby schools and improve your experience.</string>
+	<string>Granting access to your location helps us suggest friends from nearby institutions on the app. Your location will be used only for this and won’t be shared with third parties.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Turning on location services allows us to show you nearby schools and improve your experience.</string>
+	<string>Granting access to your location helps us suggest friends from nearby institutions on the app. Your location will be used only for this and won’t be shared with third parties.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Gallery access is needed to upload your profile picture.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
