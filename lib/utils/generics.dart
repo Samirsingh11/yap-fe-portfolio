@@ -362,7 +362,7 @@ Future<void> allPermissionHandler(context, int userId, String pnNumber) async {
 
   AuthRepository.instance.updateFcmToken(fcmToken: fcmToken);
   LocationService.updateCurrentLocation();
-  ContactsService.computeDifferenceAndUpdate(
+  await ContactsService.computeDifferenceAndUpdate(
       currentUserId: userId, currentUserPhoneNumber: pnNumber);
 }
 

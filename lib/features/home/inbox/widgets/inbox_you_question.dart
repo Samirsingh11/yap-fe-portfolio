@@ -210,10 +210,12 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
 
     Future<void> doReveal(
         {required bool doHintReveal, bool userOpened = false}) async {
-      loaderButtomSheetOpened = true;
-      loaderButtomSheet(() {
-        loaderButtomSheetOpened = false;
-      });
+      if (loaderButtomSheetOpened == false) {
+        loaderButtomSheetOpened = true;
+        loaderButtomSheet(() {
+          loaderButtomSheetOpened = false;
+        });
+      }
       final state = BlocProvider.of<InventoryBloc>(context).state;
       if (doHintReveal) {
         if (state is InventoryStateLoaded &&
@@ -259,6 +261,14 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
       normalButtomSheetOpened = true;
       questionButtomSheet(context, widget.data, doReveal, userOpened, () {
         normalButtomSheetOpened = false;
+      }, () {
+        if (loaderButtomSheetOpened == false) {
+          loaderButtomSheetOpened = true;
+          Navigator.pop(context);
+          loaderButtomSheet(() {
+            loaderButtomSheetOpened = false;
+          });
+        }
       });
     }
 
@@ -724,11 +734,13 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
   }
 
   void questionButtomSheet(
-      BuildContext context,
-      InboxQuestion question,
-      void Function({required bool doHintReveal}) doReveal,
-      bool userOpened,
-      VoidCallback onComplete) async {
+    BuildContext context,
+    InboxQuestion question,
+    void Function({required bool doHintReveal}) doReveal,
+    bool userOpened,
+    VoidCallback onComplete,
+    VoidCallback onBuyClick,
+  ) async {
     final ScreenshotController screenshotController = ScreenshotController();
     final ProductDetailsState productState =
         (BlocProvider.of<ProductDetailsBloc>(context).state);
@@ -768,6 +780,8 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
         );
 
     Future<void> buyProduct(Product product) async {
+      // onBuyClick();
+
       await PurchaseService.instance.buyProduct(
           PurchaseService.instance.productMap[product.refProductId]!,
           product.productMainCategory);
@@ -790,6 +804,21 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
               builder: (context, state) {
             if (state is! InventoryStateLoaded) {
               return const CustomLoader();
+            }
+
+            if (state.data[ProductMainFeaturesEnum.reveal]?.isLoadingOrFailed ==
+                    true ||
+                state.data[ProductMainFeaturesEnum.hint]?.isLoadingOrFailed ==
+                    true ||
+                state.data[ProductMainFeaturesEnum.premium]
+                        ?.isLoadingOrFailed ==
+                    true) {
+              return Container(
+                height: 390.h,
+                child: Center(
+                  child: CustomLoader(),
+                ),
+              );
             }
 
             if (state.data[ProductMainFeaturesEnum.hint]?.isValid == true &&
@@ -914,9 +943,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
 
                       final revealProduct =
                           productState.products.cast<Product?>().firstWhere(
-                                (ele) =>
-                                    ele?.productMainCategory ==
-                                    ProductMainFeaturesEnum.reveal,
+                                (ele) => ele?.id == 13,
                                 orElse: () => null,
                               );
                       if (revealProduct == null) {

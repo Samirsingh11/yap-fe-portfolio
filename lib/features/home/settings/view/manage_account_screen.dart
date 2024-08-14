@@ -70,6 +70,8 @@ class ManageAccountScreen extends StatelessWidget {
               // ),
               dividerWithTitle(context, null, topTile: true),
               CustomButton(
+                  width: 320.h,
+                  height: 48.h,
                   ontap: () async {
                     await accountAction(1);
                     BlocProvider.of<AuthBloc>(context).add(AuthLogout());
@@ -87,6 +89,8 @@ class ManageAccountScreen extends StatelessWidget {
                 height: 8.h,
               ),
               CustomButton(
+                  width: 320.h,
+                  height: 48.h,
                   ontap: () async {
                     await accountAction(2);
                     BlocProvider.of<AuthBloc>(context).add(AuthLogout());

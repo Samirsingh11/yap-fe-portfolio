@@ -156,7 +156,9 @@ class AuthScreen extends StatelessWidget {
                           : (TapGestureRecognizer()
                             ..onTap = () => launchUrl(
                                   Uri.parse(Constants.tncLink),
-                                  mode: LaunchMode.externalApplication,
+                                  mode: Constants.inAppWebView
+                                      ? LaunchMode.platformDefault
+                                      : LaunchMode.externalApplication,
                                 )),
                       style: context.textTheme.paragraphMedium?.copyWith(
                           color: context.tokens.contentPrimaryColor,
@@ -174,7 +176,9 @@ class AuthScreen extends StatelessWidget {
                           : (TapGestureRecognizer()
                             ..onTap = () => launchUrl(
                                   Uri.parse(Constants.privacyPolicyLink),
-                                  mode: LaunchMode.externalApplication,
+                                  mode: Constants.inAppWebView
+                                      ? LaunchMode.platformDefault
+                                      : LaunchMode.externalApplication,
                                 )),
                       style: context.textTheme.paragraphMedium?.copyWith(
                           color: context.tokens.contentPrimaryColor,

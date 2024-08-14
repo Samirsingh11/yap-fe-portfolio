@@ -28,7 +28,7 @@ class Constants {
   // ignore: unused_field
   // static const _devApiBaseUrl = 'https://portfolio.example.invalid/';
   static const _devApiBaseUrl =
-      'https://95ee-2401-4900-1f3c-7431-8de5-7edf-15e6-d618.ngrok-free.app';
+      'https://5fca-2401-4900-1f3c-7431-80c1-9d64-3085-92fc.ngrok-free.app';
 
   // img
   static const profilePicErrorPngPath = 'assets/images/profilePicError.png';
@@ -62,6 +62,8 @@ class Constants {
     'assets/images/premium_5.png',
   ];
 
+  static late String secret;
+
   static Map<int, String> inviteLinkData = {};
 
   static late bool lateInitCheckMsgConditionForUnauthorizedStatusCode = false;
@@ -91,9 +93,9 @@ class Constants {
 
   // settings page
   static late String lateInitShareAppCopy =
-      'hey, check out the Yap app:\nhttps://portfolio.example.invalid/';
+      'hey, check out the Yap app to see who is yapping about you:\nhttps://portfolio.example.invalid/';
   static late String lateInitRateAppLink =
-      'https://www.apple.com/in/app-store/';
+      'https://apps.apple.com/app/yap-see-who-is-yapping/id0';
   static late String lateInitBuyMeACoffeeLink =
       'https://buymeacoffee.com/teamyap';
 
@@ -239,4 +241,8 @@ class Constants {
       'Oops, something went wrong. Please try again later or contact support if the issue continues.';
   static late String logoutErrorMessage =
       'Oops, you\'ve been logged out! Time to log back in and start yapping';
+
+  static late bool showCanDonate = true;
+
+  static late bool inAppWebView = false;
 }

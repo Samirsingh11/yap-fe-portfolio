@@ -133,6 +133,9 @@ class ConstantsService {
     Constants.searchDebouncerMilis =
         data['searchDebouncerMilis'] ?? Constants.searchDebouncerMilis;
 
+    Constants.showCanDonate = data['showCanDonate'] ?? Constants.showCanDonate;
+    Constants.inAppWebView = data['inAppWebView'] ?? Constants.inAppWebView;
+
     if (data['initialsBgColors'] != null) {
       if (data['initialsBgColorsOverride'] == true) {
         Constants.initialsColorsBackgroundGradient = [];

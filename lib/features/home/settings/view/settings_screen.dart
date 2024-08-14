@@ -259,18 +259,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   launchUrl(Uri.parse(Constants.lateInitRateAppLink));
                 },
               ),
-              buildSettingTile(
-                context,
-                user: user,
-                imgPath: 'assets/images/buymeacoffee.png',
-                text: 'buy me a coffee',
-                onTap: () {
-                  launchUrl(
-                    Uri.parse(Constants.lateInitBuyMeACoffeeLink),
-                    mode: LaunchMode.inAppBrowserView,
-                  );
-                },
-              ),
+              if (Constants.showCanDonate)
+                buildSettingTile(
+                  context,
+                  user: user,
+                  imgPath: 'assets/images/buymeacoffee.png',
+                  text: 'buy me a coffee',
+                  onTap: () {
+                    launchUrl(
+                      Uri.parse(Constants.lateInitBuyMeACoffeeLink),
+                      mode: Constants.inAppWebView
+                          ? LaunchMode.platformDefault
+                          : LaunchMode.externalApplication,
+                    );
+                  },
+                ),
               const SizedBox(height: 18),
               Divider(
                 thickness: 4,
@@ -292,10 +295,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 context,
                 iconPath: 'assets/icons/faq.svg',
                 text: 'faq\'s',
-                onTap: () {
-                  launchUrl(
+                onTap: () async {
+                  await launchUrl(
                     Uri.parse(Constants.faqLink),
-                    mode: LaunchMode.inAppBrowserView,
+                    mode: Constants.inAppWebView
+                        ? LaunchMode.platformDefault
+                        : Constants.inAppWebView
+                            ? LaunchMode.platformDefault
+                            : LaunchMode.externalApplication,
                   );
                 },
                 user: user,
@@ -309,7 +316,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   try {
                     launchUrl(
                       Uri.parse(Constants.helpAndSupportLink),
-                      mode: LaunchMode.inAppBrowserView,
+                      mode: Constants.inAppWebView
+                          ? LaunchMode.platformDefault
+                          : LaunchMode.externalApplication,
                     );
                     await Clipboard.setData(
                         ClipboardData(text: 'team@portfolio.example.invalid'));
@@ -324,7 +333,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onTap: () {
                   launchUrl(
                     Uri.parse(Constants.tncLink),
-                    mode: LaunchMode.inAppBrowserView,
+                    mode: Constants.inAppWebView
+                        ? LaunchMode.platformDefault
+                        : LaunchMode.externalApplication,
                   );
                 },
               ),
@@ -336,7 +347,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onTap: () {
                   launchUrl(
                     Uri.parse(Constants.privacyPolicyLink),
-                    mode: LaunchMode.inAppBrowserView,
+                    mode: Constants.inAppWebView
+                        ? LaunchMode.platformDefault
+                        : LaunchMode.externalApplication,
                   );
                 },
               ),
@@ -348,7 +361,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onTap: () {
                   launchUrl(
                     Uri.parse(Constants.aboutUsLink),
-                    mode: LaunchMode.inAppBrowserView,
+                    mode: Constants.inAppWebView
+                        ? LaunchMode.platformDefault
+                        : LaunchMode.externalApplication,
                   );
                 },
               ),

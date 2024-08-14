@@ -227,7 +227,9 @@ class _TransactionHistoryState extends State<TransactionHistory> {
                         onTap: () {
                           launchUrl(
                             Uri.parse(transaction.invoice!),
-                            mode: LaunchMode.inAppBrowserView,
+                            mode: Constants.inAppWebView
+                                ? LaunchMode.platformDefault
+                                : LaunchMode.externalApplication,
                           );
                         },
                         child: Row(
