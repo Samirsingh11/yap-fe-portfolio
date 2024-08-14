@@ -263,8 +263,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 buildSettingTile(
                   context,
                   user: user,
-                  imgPath: 'assets/images/buymeacoffee.png',
+                  imgPath: 'assets/images/Buy-Me-a-Coffee1.png',
                   text: 'buy me a coffee',
+                  subtitle: 'this is a donation to help out the developers',
                   onTap: () {
                     launchUrl(
                       Uri.parse(Constants.lateInitBuyMeACoffeeLink),
@@ -274,7 +275,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     );
                   },
                 ),
-              const SizedBox(height: 18),
+              SizedBox(height: 8.h),
               Divider(
                 thickness: 4,
                 height: 0,
@@ -433,6 +434,7 @@ Widget buildSettingTile(
   String? iconPath,
   String? imgPath,
   required String text,
+  String? subtitle,
   required VoidCallback onTap,
   bool? isSwitch,
   Function(bool change)? onSwitch,
@@ -458,11 +460,23 @@ Widget buildSettingTile(
             ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              text,
-              style: context.textTheme.labelLarge?.copyWith(
-                color: context.tokens.contentPrimaryColor,
-              ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  text,
+                  style: context.textTheme.labelLarge?.copyWith(
+                    color: context.tokens.contentPrimaryColor,
+                  ),
+                ),
+                if (subtitle != null)
+                  Text(
+                    subtitle,
+                    style: context.textTheme.labelSmall
+                        ?.copyWith(color: context.tokens.contentTertiaryColor),
+                  )
+              ],
             ),
           ),
           if (isSwitch == true && user != null)
