@@ -75,7 +75,8 @@ class ManageAccountScreen extends StatelessWidget {
                   ontap: () async {
                     await accountAction(1);
                     BlocProvider.of<AuthBloc>(context).add(AuthLogout());
-                    Navigator.pushReplacementNamed(context, AuthScreen.id);
+                    Navigator.pushReplacementNamed(context, SplashScreen.id,
+                        arguments: {'hardLogout': true});
                   },
                   useGradient: false,
                   solidColor: context.tokens.surfaceSecondaryColor,
@@ -94,7 +95,8 @@ class ManageAccountScreen extends StatelessWidget {
                   ontap: () async {
                     await accountAction(2);
                     BlocProvider.of<AuthBloc>(context).add(AuthLogout());
-                    Navigator.pushReplacementNamed(context, AuthScreen.id);
+                    Navigator.pushReplacementNamed(context, SplashScreen.id,
+                        arguments: {'hardLogout': true});
                   },
                   useGradient: false,
                   solidColor: Color(0xffDC2626),

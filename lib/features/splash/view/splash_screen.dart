@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mixpanel_flutter/mixpanel_flutter.dart';
 import 'package:social_share/social_share.dart';
+import 'package:uuid/uuid.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
@@ -28,19 +30,23 @@ import 'package:yap/main.dart';
 import 'package:yap/services/branch_helper.dart';
 import 'package:yap/services/constants_service.dart';
 import 'package:yap/services/contacts_service.dart';
+import 'package:yap/services/encryption_service.dart';
+import 'package:yap/services/hive_storage.dart';
 import 'package:yap/services/purchase_service.dart';
 import 'package:yap/services/token_storage.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/generics.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_loader.dart';
 
 class SplashScreen extends StatefulWidget {
   static const id = 'SplashScreen';
 
-  const SplashScreen({super.key, this.toLoadIntermidiateData});
+  const SplashScreen({super.key, this.toLoadIntermidiateData, this.hardLogout});
 
   final bool? toLoadIntermidiateData;
+  final bool? hardLogout;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -61,6 +67,16 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _initState() async {
+    String? deviceId = HiveStorage.read<String>('device_id');
+    if (deviceId == null) {
+      deviceId = (const Uuid()).v4();
+      HiveStorage.write('device_id', deviceId);
+    }
+    Globals.deviceId = deviceId;
+
+    await initializeFcmToken();
+    await AESEncryptor.instance.refetchKeys();
+
     FirebaseMessaging.onMessage.listen(showFlutterNotification);
 
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
@@ -70,6 +86,7 @@ class _SplashScreenState extends State<SplashScreen> {
     // basic init
     LocalEvents.instance.callRouteEveryMinute();
     final socialData = await SocialShare.checkInstalledAppsForShare();
+    Constants.socialShareData = socialData;
     if (socialData?['instagram'] == true) {
       Constants.instagramInstalled = true;
     }
@@ -77,7 +94,14 @@ class _SplashScreenState extends State<SplashScreen> {
     final onBoardingBloc = BlocProvider.of<OnboardingBloc>(context);
     PurchaseService.instance.restorePurchases;
 
-    ConstantsService.initialize();
+    await ConstantsService.initialize();
+
+    if (Constants.InitializeMixPannel && Constants.mixPannelToken != null) {
+      final mixpannel = await Mixpanel.init(
+        Constants.mixPannelToken!,
+        trackAutomaticEvents: true,
+      );
+    }
 
     TokensStorage.initializeTokens();
     onBoardingBloc.add(OnboardingInitialize());
@@ -99,12 +123,14 @@ class _SplashScreenState extends State<SplashScreen> {
 
     if (!mounted) return;
 
-    if (authState is AuthAuthenticated) {
+    await AESEncryptor.instance.refetchKeys();
+    if (authState is AuthAuthenticated && widget.hardLogout != true) {
       final token = await initializeFcmToken();
       await AuthRepository.instance.updateFcmToken(fcmToken: token);
       Constants.AuthUserId = authState.user.id;
-      await allPermissionHandler(context, authState.user.id,
-          authState.user.phoneNumber?.number ?? '123');
+      await allPermissionHandler(context,
+          userId: authState.user.id,
+          pnNumber: authState.user.phoneNumber?.number ?? '123');
       final user = authState.user;
       if (user.fromWaitlist == true) {
         Navigator.pushReplacementNamed(context, WaitlistScreen.id);
@@ -121,7 +147,7 @@ class _SplashScreenState extends State<SplashScreen> {
         Navigator.pushReplacementNamed(context, HomeScreen.id);
         return;
       }
-    } else if (authState is AuthNotAuthenticated) {
+    } else if (authState is AuthNotAuthenticated || widget.hardLogout == true) {
       Navigator.pushReplacementNamed(context, AuthScreen.id);
       return;
     } else if (authState is AuthFailure) {
@@ -138,7 +164,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return widget.toLoadIntermidiateData == true
-        ? CustomLoader()
+        ? Container(child: CustomLoader())
         : PopScope(
             canPop: false,
             child: Scaffold(

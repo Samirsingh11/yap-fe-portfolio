@@ -67,7 +67,9 @@ class _ProductCardBuilderState extends State<ProductCardBuilder> {
   ) {
     return GestureDetector(
         onTap: () {
-          premiumExplanerPopup(context, widget.product);
+          if (widget.product.productMainCategory ==
+              ProductMainFeaturesEnum.premium)
+            premiumExplanerPopup(context, widget.product);
         },
         child: Container(
           width: 320.w,
@@ -242,7 +244,17 @@ void premiumExplanerPopup(BuildContext context, Product product) {
                       height: 15.h,
                     ),
                     FlutterCarousel(
-                      options: CarouselOptions(height: 208.81.h),
+                      options: CarouselOptions(
+                          height: 208.81.h,
+                          enableInfiniteScroll: true,
+                          autoPlayInterval: Duration(seconds: 4),
+                          indicatorMargin: 2.w,
+                          slideIndicator: CircularSlideIndicator(
+                              slideIndicatorOptions: SlideIndicatorOptions(
+                                  indicatorRadius: 3.r,
+                                  padding: EdgeInsets.all(2),
+                                  itemSpacing: 12.w)),
+                          autoPlay: true),
                       items: List<Widget>.generate(
                           Constants.premiumSubtitles.length, (index) {
                         return Builder(
@@ -252,7 +264,7 @@ void premiumExplanerPopup(BuildContext context, Product product) {
                               children: [
                                 CustomImageHandler(
                                   fontSizeFor: 31,
-                                  width: 200.w,
+                                  width: 170.w,
                                   height: 120.h,
                                   shape: BoxShape.rectangle,
                                   imagePath: Constants.premiumCardImg[index],

@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:yap/features/auth/bloc/data_events_bloc.dart';
 import 'package:yap/features/home/add/bloc/users_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
@@ -40,6 +41,7 @@ class BlocCache {
     ProductDetailsBloc: () => ProductDetailsBloc(ProductRepository.instance),
     RelationsBloc: () => RelationsBloc(),
     InviteBloc: () => InviteBloc(),
+    DataEventsBloc: () => DataEventsBloc(),
     QuestionsBloc: () => QuestionsBloc(QuestionsRepository.instance),
     AllDripsBloc: () => AllDripsBloc(ProfileRepositoryImpl.instance),
     InboxActivityBloc: () => InboxActivityBloc(InboxRepositoryImpl.instance),

@@ -60,6 +60,10 @@ dependencies:
   control_style: ^0.1.0
   flutter_branch_sdk: ^7.1.0
   flutter_carousel_widget: ^2.3.0
+  encrypt: ^5.0.3
+  uuid: ^3.0.7
+  mixpanel_flutter: ^2.2.0
+  smooth_corner: ^1.1.0
 
 flutter_launcher_icons:
   android: "launcher_icon"

@@ -18,14 +18,15 @@ import Firebase
         messageChannel.setMethodCallHandler({
             (call: FlutterMethodCall, result: @escaping FlutterResult) -> Void in
             if call.method == "sendMessage" {
-                guard let args = call.arguments as? [String: String],
-                      let recipient = args["recipient"],
-                      let body = args["body"] else {
+                guard let args = call.arguments as? [String: Any],
+                      let recipient = args["recipient"] as? String,
+                      let body = args["body"] as? String,
+                      let files = args["files"] as? [[String: String]] else {
                     result(FlutterError(code: "INVALID_ARGUMENTS", message: "Invalid arguments", details: nil))
                     return
                 }
-                
-                MessageHandler.shared.sendMessage(recipient: recipient, body: body) { response in
+
+                MessageHandler.shared.sendMessage(recipient: recipient, body: body, files: files) { response in
                     result(response)
                 }
             } else {

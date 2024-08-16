@@ -7,6 +7,7 @@ class EditScreenTextField extends StatefulWidget {
   final String fieldName;
   final String? hintTexts;
   final int limit;
+  final FocusNode? focusNode;
   final Function(String fieldName, String change) onChange;
   final Function(
     String fieldName,
@@ -16,6 +17,7 @@ class EditScreenTextField extends StatefulWidget {
       {this.initialValue,
       required this.fieldName,
       required this.onChange,
+      this.focusNode,
       this.hintTexts,
       int? limit,
       required this.onTap})
@@ -60,6 +62,7 @@ class _EditScreenTextFieldState extends State<EditScreenTextField> {
       onChanged: (change) {
         widget.onChange(widget.fieldName, change);
       },
+      focusNode: widget.focusNode,
       decoration: InputDecoration(
         filled: true,
         fillColor: const Color(0xFFF7F7F7),

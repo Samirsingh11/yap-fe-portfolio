@@ -17,6 +17,7 @@ class CustomBottomSheet {
     bool isScrollControlled = false,
     bool enableDrag = true,
     bool isDismissible = true,
+    bool shouldInvokeDismissCallbackOnInternalDismiss = true,
   }) {
     showModalBottomSheet(
       context: context,
@@ -37,7 +38,10 @@ class CustomBottomSheet {
                 left: 0,
                 right: 0,
                 child: GestureDetector(
-                  onTap: () => Navigator.of(context).pop(),
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    shouldInvokeDismissCallbackOnInternalDismiss = true;
+                  },
                   child: BackdropFilter(
                     filter: ImageFilter.compose(
                       outer: ImageFilter.blur(sigmaX: 6.0, sigmaY: 6.0),
@@ -112,7 +116,7 @@ class CustomBottomSheet {
         );
       },
     ).whenComplete(() {
-      whenComplete?.call();
+      if (shouldInvokeDismissCallbackOnInternalDismiss) whenComplete?.call();
     });
   }
 }

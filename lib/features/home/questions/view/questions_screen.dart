@@ -433,6 +433,8 @@ class _QuestionsScreenState extends State<QuestionsScreen>
                               //           context, InviteScreen.id);
                               //     })
                               CustomButton(
+                                  width: 320.w,
+                                  height: 48.h,
                                   ontap: () {
                                     Navigator.pushNamed(
                                         context, InviteScreen.id,
@@ -1018,11 +1020,7 @@ void rewindButtomSheet(BuildContext context) {
                                       Color(0xFFF4D35E),
                                       Color(0xFFD68814)
                                     ]),
-                                    style: TextStyle(
-                                      fontFamily: 'Visby Round CF',
-                                      fontSize: 16.sp,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                                    style: context.textTheme.labelXLarge,
                                   )),
                             ],
                           );

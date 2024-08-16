@@ -146,5 +146,83 @@ class ConstantsService {
             colorFromHex(ele.last as String)
           ]));
     }
+
+    Constants.profileScreenErrorMessageTitle =
+        data['profileScreenErrorMessageTitle'] ??
+            Constants.profileScreenErrorMessageTitle;
+    Constants.profileScreenErrorMessageSubtitle =
+        data['profileScreenErrorMessageSubtitle'] ??
+            Constants.profileScreenErrorMessageSubtitle;
+    Constants.imgLoadTimeMilis =
+        data['imgLoadTimeMilis'] ?? Constants.imgLoadTimeMilis;
+    Constants.inviteImgBaseUrl =
+        data['inviteImgBaseUrl'] ?? Constants.inviteImgBaseUrl;
+    Constants.sharePersonalCardSubtitle = data['sharePersonalCardSubtitle'] ??
+        Constants.sharePersonalCardSubtitle;
+
+    if ((data['premiumSubtitles'] as List?)?.isNotEmpty == true) {
+      Constants.premiumSubtitles = [];
+      (data['premiumSubtitles'] as List).forEach((ele) {
+        Constants.premiumSubtitles.add(ele);
+      });
+    }
+
+    if ((data['premiumIconsUrls'] as List?)?.isNotEmpty == true) {
+      Constants.premiumIconsUrls = [];
+
+      (data['premiumIconsUrls'] as List).forEach((ele) {
+        Constants.premiumIconsUrls.add(ele);
+      });
+    }
+
+    Constants.MilisInboxLoadTime =
+        data['MilisInboxLoadTime'] ?? Constants.MilisInboxLoadTime;
+    Constants.qrImageLInk = data['qrImageLInk'] ?? Constants.qrImageLInk;
+    Constants.inviteWithDripTimeOutMilis = data['inviteWithDripTimeOutMilis'] ??
+        Constants.inviteWithDripTimeOutMilis;
+
+    Constants.shareQuestionPrompt =
+        data['shareQuestionPrompt'] ?? Constants.shareQuestionPrompt;
+    Constants.shareQuestionImgUrl =
+        data['shareQuestionImgUrl'] ?? Constants.shareQuestionImgUrl;
+    Constants.InviteType3ShareText =
+        data['InviteType3ShareText'] ?? Constants.InviteType3ShareText;
+
+    Constants.InviteType2ShareText =
+        data['InviteType2ShareText'] ?? Constants.InviteType2ShareText;
+    Constants.InviteType1ShareText =
+        data['InviteType1ShareText'] ?? Constants.InviteType1ShareText;
+    Constants.yapInstiName = data['yapInstiName'] ?? Constants.yapInstiName;
+    Constants.yapUserStr = data['yapUserStr'] ?? Constants.yapUserStr;
+    Constants.yapAppDeeplink =
+        data['yapAppDeeplink'] ?? Constants.yapAppDeeplink;
+    Constants.embeddedTitleDeeplink =
+        data['embeddedTitleDeeplink'] ?? Constants.embeddedTitleDeeplink;
+    Constants.shareType1ImageQuality =
+        data['shareType1ImageQuality'] ?? Constants.shareType1ImageQuality;
+    Constants.shareType2ImageQuality =
+        data['shareType2ImageQuality'] ?? Constants.shareType2ImageQuality;
+    Constants.shareType3ImageQuality =
+        data['shareType3ImageQuality'] ?? Constants.shareType3ImageQuality;
+
+    Constants.inviteQueEmojiImgTimeoutMilis =
+        data['inviteQueEmojiImgTimeoutMilis'] ??
+            Constants.inviteQueEmojiImgTimeoutMilis;
+    Constants.errorMessage = data['errorMessage'] ?? Constants.errorMessage;
+    Constants.logoutErrorMessage =
+        data['logoutErrorMessage'] ?? Constants.logoutErrorMessage;
+    Constants.showCanDonate = data['showCanDonate'] ?? Constants.showCanDonate;
+    Constants.inAppWebView = data['inAppWebView'] ?? Constants.inAppWebView;
+    Constants.eventsGapMinutes =
+        data['eventsGapMinutes'] ?? Constants.eventsGapMinutes;
+    Constants.socialShareData =
+        data['socialShareData'] ?? Constants.socialShareData;
+    Constants.InitializeMixPannel =
+        data['InitializeMixPannel'] ?? Constants.InitializeMixPannel;
+    Constants.InitializeBranch =
+        data['InitializeBranch'] ?? Constants.InitializeBranch;
+
+    Constants.mixPannelToken =
+        data['mixPannelToken'] ?? Constants.mixPannelToken;
   }
 }

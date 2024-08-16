@@ -35,9 +35,19 @@ class InviteImageHandler with BaseRepository {
   }
 }
 
-Future<String> createBranchLinkHandler(BuildContext context, Widget widget,
-    dynamic meta, String shareText, Size size, double quality,
-    {int imageLoadTime = 100}) async {
+// Future<String> uploadData(File file, String shareText) {}
+
+Future<String> createBranchLinkHandler(
+  BuildContext context,
+  Widget widget,
+  dynamic meta,
+  String shareText,
+  Size size,
+  double quality, {
+  int imageLoadTime = 100,
+  bool getXFileAndAddToLinkAsync = false,
+  bool getXFile = false,
+}) async {
   final completer = Completer<String>();
 
   OverlayEntry? overlayEntry;
@@ -79,15 +89,22 @@ Future<String> createBranchLinkHandler(BuildContext context, Widget widget,
   return completer.future;
 }
 
-Future<String> getPersonalCard(BuildContext context,
-    {required String forNumberId,
-    required String title,
-    required String initials,
-    required String subTitle,
-    required String? imageUrl,
-    required String imgSubtitle,
-    required int? gradientNum,
-    required String shareText}) async {
+Future<String> getPersonalCard(
+  BuildContext context, {
+  required String forNumberId,
+  required String title,
+  required String initials,
+  required String subTitle,
+  required String? imageUrl,
+  required String imgSubtitle,
+  required int? gradientNum,
+  required String shareText,
+  bool getXFileAndAddToLinkAsync = false,
+  bool getXFile = false,
+}) async {
+  if (Constants.InitializeBranch == false) {
+    return Constants.inviteLink;
+  }
   final widget = InviteProfilePersonalCard(context,
       title: title,
       imageUrl: imageUrl,
@@ -104,14 +121,26 @@ Future<String> getPersonalCard(BuildContext context,
       },
       shareText,
       const Size(535, 880),
-      Constants.shareType1ImageQuality);
+      Constants.shareType1ImageQuality,
+      getXFile: getXFile,
+      getXFileAndAddToLinkAsync: getXFileAndAddToLinkAsync);
 }
 
-Future<String> getPersonalQr(BuildContext context,
-    {required String title,
-    required String forNumberId,
-    required String shareText}) async {
-  final widget = InviteProfileQeCard(context, title: title);
+Future<String> getPersonalQr(
+  BuildContext context, {
+  required String title,
+  required String forNumberId,
+  required String shareText,
+  bool getXFileAndAddToLinkAsync = false,
+  bool getXFile = false,
+}) async {
+  if (Constants.InitializeBranch == false) {
+    return Constants.inviteLink;
+  }
+  final widget = InviteProfileQeCard(
+    context,
+    title: title,
+  );
 
   return await createBranchLinkHandler(
       context,
@@ -119,16 +148,25 @@ Future<String> getPersonalQr(BuildContext context,
       {'num': forNumberId, 'type': 2},
       shareText,
       const Size(386, 440),
-      Constants.shareType2ImageQuality);
+      Constants.shareType2ImageQuality,
+      getXFile: getXFile,
+      getXFileAndAddToLinkAsync: getXFileAndAddToLinkAsync);
 }
 
-Future<String> getDripCard(BuildContext context,
-    {required String firstName,
-    required String secondName,
-    required String forNumberId,
-    Uint8List? firstUserImage,
-    String? secondUsrImageUrl,
-    required String shareText}) async {
+Future<String> getDripCard(
+  BuildContext context, {
+  required String firstName,
+  required String secondName,
+  required String forNumberId,
+  Uint8List? firstUserImage,
+  String? secondUsrImageUrl,
+  required String shareText,
+  bool getXFileAndAddToLinkAsync = false,
+  bool getXFile = false,
+}) async {
+  if (Constants.InitializeBranch == false) {
+    return Constants.inviteLink;
+  }
   ShareDripData? extraData;
   try {
     extraData = await InviteImageHandler._instance
@@ -171,7 +209,9 @@ Future<String> getDripCard(BuildContext context,
         shareText,
         const Size(360, 406),
         Constants.shareType3ImageQuality,
-        imageLoadTime: Constants.inviteQueEmojiImgTimeoutMilis);
+        imageLoadTime: Constants.inviteQueEmojiImgTimeoutMilis,
+        getXFile: getXFile,
+        getXFileAndAddToLinkAsync: getXFileAndAddToLinkAsync);
   } catch (e) {
     rethrow;
   }
@@ -186,6 +226,8 @@ Future<String> getInviteCardLink(BuildContext context,
     String? secondUsrImageUrl,
     required String initials,
     required int? gradientNum,
+    bool getXFileAndAddToLinkAsync = false,
+    bool getXFile = false,
     required String shareText}) async {
   switch (cardType) {
     case 1:
@@ -197,12 +239,16 @@ Future<String> getInviteCardLink(BuildContext context,
           imageUrl: secondUsrImageUrl,
           imgSubtitle: userSharingName,
           gradientNum: gradientNum,
-          shareText: shareText);
+          shareText: shareText,
+          getXFile: getXFile,
+          getXFileAndAddToLinkAsync: getXFileAndAddToLinkAsync);
     case 2:
       return await getPersonalQr(context,
           title: userSharingName,
           forNumberId: forNumberId,
-          shareText: shareText);
+          shareText: shareText,
+          getXFile: getXFile,
+          getXFileAndAddToLinkAsync: getXFileAndAddToLinkAsync);
     case 3:
       return await getDripCard(context,
           firstName: toUserShareName,
@@ -210,7 +256,9 @@ Future<String> getInviteCardLink(BuildContext context,
           firstUserImage: firstUserImage,
           secondUsrImageUrl: secondUsrImageUrl,
           forNumberId: forNumberId,
-          shareText: shareText);
+          shareText: shareText,
+          getXFile: getXFile,
+          getXFileAndAddToLinkAsync: getXFileAndAddToLinkAsync);
     default:
       return await getPersonalCard(context,
           forNumberId: forNumberId,
@@ -220,7 +268,9 @@ Future<String> getInviteCardLink(BuildContext context,
           imageUrl: secondUsrImageUrl,
           imgSubtitle: userSharingName,
           gradientNum: gradientNum,
-          shareText: shareText);
+          shareText: shareText,
+          getXFile: getXFile,
+          getXFileAndAddToLinkAsync: getXFileAndAddToLinkAsync);
   }
 }
 

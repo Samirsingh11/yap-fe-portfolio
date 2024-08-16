@@ -43,8 +43,8 @@ class ShopRepository with BaseRepository {
   @override
   Future<void> buyCoinTransaction(
       {required int productId,
-      required int questionId,
-      required int userId,
+      int? questionId,
+      int? userId,
       required double amt}) async {
     try {
       await dio.post('/transactions/pay', data: {

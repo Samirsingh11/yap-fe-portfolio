@@ -21,6 +21,7 @@ import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/custom_shimmer.dart';
 import 'package:yap/widgets/gradient_text.dart';
+import 'package:yap/widgets/loading_overlay.dart';
 import 'package:yap/widgets/price_builder.dart';
 
 class ShopScreen extends StatefulWidget {
@@ -38,6 +39,8 @@ class _ShopScreenState extends State<ShopScreen> {
   void setState(VoidCallback fn) {
     if (mounted) super.setState(fn);
   }
+
+  bool isLoading = false;
 
   late ShopScreenData shopScreenData =
       ShopScreenData(productsData: <String, ShopScreenProductDataPage>{
@@ -124,169 +127,186 @@ class _ShopScreenState extends State<ShopScreen> {
         ),
         titleSpacing: 0,
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: 20.w),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          SizedBox(height: 32.h),
-          Text(
-            'YOUR BALANCE',
-            style: context.textTheme.labelMedium?.copyWith(
-              color: context.tokens.staticWhite.withOpacity(0.5),
-            ),
-          ),
-          SizedBox(height: 8.h),
-          SizedBox(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Image.asset(
-                  'assets/images/coin.png',
-                  height: 44.91.h,
-                  width: 45.8.w,
-                ),
-                SizedBox(width: 8.w),
-                BlocBuilder<InventoryBloc, InventoryState>(
-                    builder: (context, state) {
-                  final coins = state is InventoryStateLoaded
-                      ? state.data[ProductMainFeaturesEnum.coins]
-                                  ?.isLoadingOrFailed !=
-                              true
-                          ? state.data[ProductMainFeaturesEnum.coins]
-                                  ?.getExpiryString ??
-                              '0'
-                          : '0000'
-                      : '0000';
-                  return CustomShimmer(
-                      baseColor: Color(0xFFF4D35E),
-                      highlightColor: Color(0xFFD68814),
-                      isLoading: state is! InventoryStateLoaded ||
-                          state.data[ProductMainFeaturesEnum.coins]
-                                  ?.isLoadingOrFailed ==
-                              true,
-                      child: GradientText(
-                        coins.toString(),
-                        style: context.textTheme.displayMedium,
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFF4D35E), Color(0xFFD68814)],
-                        ),
-                      ));
-                })
-              ],
-            ),
-          ),
-          const SizedBox(height: 40),
-          for (final item in widget.products) ...{
-            if (item.type == ProductTypeEnum.coinTransaction) ...[
-              BlocBuilder<QuestionsBloc, QuestionsState>(
-                builder: (context, state) {
-                  if (item.productMainCategory ==
-                      ProductMainFeaturesEnum.unlockPolls) {
-                    if (state is! QuestionsLoaded) {
-                      return const SizedBox.shrink();
-                    } else if (state.nextPollIn == null) {
-                      return const SizedBox.shrink();
-                    } else {
-                      return Column(
-                        children: [
-                          ShopItemWidget(
-                            item: item,
-                            toShowPriceButtomSheet: _user.forAppReview != true,
-                            furtherScreensData: shopScreenData.productsData[
-                                item.productMainCategory.toJson()],
-                            premiumProduct: premiumProduct!,
-                            coinProduct: coinProduct!,
-                          ),
-                          const SizedBox(height: 12),
-                        ],
-                      );
-                    }
-                  } else {
-                    return Column(
+      body: LoadingOverlay(
+          isLoading: isLoading,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  SizedBox(height: 32.h),
+                  Text(
+                    'YOUR BALANCE',
+                    style: context.textTheme.labelMedium?.copyWith(
+                      color: context.tokens.staticWhite.withOpacity(0.5),
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
+                  SizedBox(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        ShopItemWidget(
-                          item: item,
-                          toShowPriceButtomSheet: _user.forAppReview != true,
-                          furtherScreensData: shopScreenData
-                              .productsData[item.productMainCategory.toJson()],
-                          premiumProduct: premiumProduct!,
-                          coinProduct: coinProduct!,
+                        Image.asset(
+                          'assets/images/coin.png',
+                          height: 44.91.h,
+                          width: 45.8.w,
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(width: 8.w),
+                        BlocBuilder<InventoryBloc, InventoryState>(
+                            builder: (context, state) {
+                          final coins = state is InventoryStateLoaded
+                              ? state.data[ProductMainFeaturesEnum.coins]
+                                          ?.isLoadingOrFailed !=
+                                      true
+                                  ? state.data[ProductMainFeaturesEnum.coins]
+                                          ?.count ??
+                                      '0'
+                                  : '0000'
+                              : '0000';
+                          return CustomShimmer(
+                              baseColor: Color(0xFFF4D35E),
+                              highlightColor: Color(0xFFD68814),
+                              isLoading: state is! InventoryStateLoaded ||
+                                  state.data[ProductMainFeaturesEnum.coins]
+                                          ?.isLoadingOrFailed ==
+                                      true,
+                              child: GradientText(
+                                coins.toString(),
+                                style: context.textTheme.displayMedium,
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    Color(0xFFF4D35E),
+                                    Color(0xFFD68814)
+                                  ],
+                                ),
+                              ));
+                        })
                       ],
-                    );
-                  }
-                },
-              ),
-            ]
-          },
-          const SizedBox(height: 28),
-          Text(
-            'how do i get more coins?',
-            style: context.textTheme.labelLarge?.copyWith(
-              color: context.tokens.staticWhite,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'answer polls about your friends to win coins.',
-            style: context.textTheme.labelMedium?.copyWith(
-              color: context.tokens.staticWhite.withOpacity(0.5),
-            ),
-          ),
-          const SizedBox(height: 20),
-          // Text(
-          //   'or',
-          //   style: context.textTheme.labelSmall?.copyWith(
-          //     color: context.tokens.staticWhite,
-          //   ),
-          // ),
-          if (coinProduct != null && _user.forAppReview != true) ...[
-            Image.asset(
-              'assets/images/decorative_bar_light.png',
-              height: 16.h,
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'buy coins',
-              style: context.textTheme.labelMedium?.copyWith(
-                color: context.tokens.staticWhite.withOpacity(0.5),
-              ),
-            ),
-            const SizedBox(height: 12),
-            InkWell(
-                onTap: () async {
-                  await PurchaseService.instance.buyProduct(
-                      PurchaseService
-                          .instance.productMap[coinProduct.refProductId]!,
-                      coinProduct.productMainCategory);
-                },
-                child: Container(
-                    height: 48.h,
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 33.w, vertical: 6.h),
-                    clipBehavior: Clip.antiAlias,
-                    decoration: ShapeDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment(0.00, 1.00),
-                        end: Alignment(0, -1),
-                        colors: [Color(0xFFF4D35E), Color(0xFFD58814)],
+                    ),
+                  ),
+                  const SizedBox(height: 40),
+                  for (final item in widget.products) ...{
+                    if (item.type == ProductTypeEnum.coinTransaction) ...[
+                      BlocBuilder<QuestionsBloc, QuestionsState>(
+                        builder: (context, state) {
+                          if (item.productMainCategory ==
+                              ProductMainFeaturesEnum.unlockPolls) {
+                            if (state is! QuestionsLoaded) {
+                              return const SizedBox.shrink();
+                            } else if (state.nextPollIn == null) {
+                              return const SizedBox.shrink();
+                            } else {
+                              return Column(
+                                children: [
+                                  ShopItemWidget(
+                                    item: item,
+                                    toShowPriceButtomSheet: true,
+                                    ontap: () {
+                                      isLoading = !isLoading;
+                                      setState(() {});
+                                    },
+                                    furtherScreensData:
+                                        shopScreenData.productsData[
+                                            item.productMainCategory.toJson()],
+                                    premiumProduct: premiumProduct!,
+                                    coinProduct: coinProduct!,
+                                  ),
+                                  const SizedBox(height: 12),
+                                ],
+                              );
+                            }
+                          } else {
+                            return Column(
+                              children: [
+                                ShopItemWidget(
+                                  item: item,
+                                  ontap: () {
+                                    isLoading = !isLoading;
+                                    setState(() {});
+                                  },
+                                  toShowPriceButtomSheet: true,
+                                  furtherScreensData:
+                                      shopScreenData.productsData[
+                                          item.productMainCategory.toJson()],
+                                  premiumProduct: premiumProduct!,
+                                  coinProduct: coinProduct!,
+                                ),
+                                const SizedBox(height: 12),
+                              ],
+                            );
+                          }
+                        },
                       ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(50),
+                    ]
+                  },
+                  const SizedBox(height: 28),
+                  Text(
+                    'how do i get more coins?',
+                    style: context.textTheme.labelLarge?.copyWith(
+                      color: context.tokens.staticWhite,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'answer polls about your friends to win coins.',
+                    style: context.textTheme.labelMedium?.copyWith(
+                      color: context.tokens.staticWhite.withOpacity(0.5),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  // Text(
+                  //   'or',
+                  //   style: context.textTheme.labelSmall?.copyWith(
+                  //     color: context.tokens.staticWhite,
+                  //   ),
+                  // ),
+                  if (coinProduct != null && _user.forAppReview != true) ...[
+                    Image.asset(
+                      'assets/images/decorative_bar_light.png',
+                      height: 16.h,
+                    ),
+                    const SizedBox(height: 20),
+                    Text(
+                      'buy coins',
+                      style: context.textTheme.labelMedium?.copyWith(
+                        color: context.tokens.staticWhite.withOpacity(0.5),
                       ),
                     ),
-                    child: Center(
-                        child: priceBuilder(
-                            context,
-                            coinProduct.prefixPriceText,
-                            coinProduct.price,
-                            coinProduct.discountedPrice,
-                            coinProduct.sufficPriceText,
-                            null))))
-          ],
-        ]),
-      ),
+                    const SizedBox(height: 12),
+                    InkWell(
+                        onTap: () async {
+                          await PurchaseService.instance.buyProduct(
+                              PurchaseService.instance
+                                  .productMap[coinProduct.refProductId]!,
+                              coinProduct.productMainCategory);
+                        },
+                        child: Container(
+                            height: 48.h,
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 33.w, vertical: 6.h),
+                            clipBehavior: Clip.antiAlias,
+                            decoration: ShapeDecoration(
+                              gradient: const LinearGradient(
+                                begin: Alignment(0.00, 1.00),
+                                end: Alignment(0, -1),
+                                colors: [Color(0xFFF4D35E), Color(0xFFD58814)],
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(50),
+                              ),
+                            ),
+                            child: Center(
+                                child: priceBuilder(
+                                    context,
+                                    coinProduct.prefixPriceText,
+                                    coinProduct.price,
+                                    coinProduct.discountedPrice,
+                                    coinProduct.sufficPriceText,
+                                    null))))
+                  ],
+                ]),
+          )),
     );
   }
 }

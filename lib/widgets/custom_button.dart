@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:control_style/control_style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:smooth_corner/smooth_corner.dart';
 import 'package:social_share/social_share.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/widgets/custom_inner_shadow.dart';
@@ -61,10 +62,16 @@ class CustomButton extends StatelessWidget {
                 )
             : null,
         color: useGradient == true ? null : solidColor,
-        shape: RoundedRectangleBorder(
+        shape: SmoothRectangleBorder(
+          smoothness: 1,
           side: BorderSide(
             width: 1,
-            color: borderColor ?? const Color(0xFF2F1EF3),
+            color: borderColor ??
+                (gradientColors?.isNotEmpty == true
+                    ? gradientColors![0]
+                    : null) ??
+                solidColor ??
+                const Color(0xFF2F1EF3),
           ),
           borderRadius: BorderRadius.circular(borderRadius ?? 8),
         ),

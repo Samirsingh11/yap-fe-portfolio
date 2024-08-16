@@ -1,12 +1,16 @@
+import 'dart:ffi';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/home/profile/enums/profile_enum.dart';
 import 'package:yap/features/home/profile/model/product.dart';
+import 'package:yap/features/home/questions/bloc/questions_bloc.dart';
 import 'package:yap/features/home/shop/models/shop_item.dart';
 import 'package:yap/features/home/shop/models/shop_screen_product_data_detail.dart';
 import 'package:yap/features/home/shop/models/shop_screen_product_data_page.dart';
+import 'package:yap/features/home/shop/shop_repository.dart';
 import 'package:yap/features/home/shop/view/send_yap_screen.dart';
 import 'package:yap/features/home/shop/widgets/not_enough_coins.dart';
 import 'package:yap/services/purchase_service.dart';
@@ -17,16 +21,18 @@ import 'package:yap/widgets/gradient_button.dart';
 import 'package:yap/widgets/image_handler.dart';
 
 class ShopItemWidget extends StatelessWidget {
-  const ShopItemWidget(
+  ShopItemWidget(
       {super.key,
       required this.item,
       required this.furtherScreensData,
       required this.premiumProduct,
       required this.coinProduct,
+      this.ontap,
       required this.toShowPriceButtomSheet});
 
   final Product premiumProduct;
   final Product coinProduct;
+  VoidCallback? ontap;
   final Product item;
   final bool toShowPriceButtomSheet;
   final ShopScreenProductDataPage? furtherScreensData;
@@ -119,15 +125,32 @@ class ShopItemWidget extends StatelessWidget {
                   width: 70.w,
                   height: 36.h,
                   borderRadius: 200,
-                  ontap: () {
+                  ontap: () async {
                     //  ignore: curly_braces_in_flow_control_structures
-                    if (furtherScreensData != null) if (coins >= item.price) {
-                      Navigator.pushNamed(context, SendYapScreen.id,
-                          arguments: {
-                            'furtherScreensData': furtherScreensData,
-                            'type': item.productMainCategory.toJson(),
-                            'item': item,
-                          });
+                    if (coins >= item.price) {
+                      if (furtherScreensData != null && item.id != 6) {
+                        Navigator.pushNamed(context, SendYapScreen.id,
+                            arguments: {
+                              'furtherScreensData': furtherScreensData,
+                              'type': item.productMainCategory.toJson(),
+                              'item': item,
+                            });
+                      } else if (item.id == 6) {
+                        ontap?.call();
+                        try {
+                          await ShopRepository.instance.buyCoinTransaction(
+                            amt: item.price,
+                            productId: item.id,
+                          );
+                          BlocProvider.of<InventoryBloc>(context).add(
+                              InventoryEventConsumer(
+                                  data: ProductMainFeaturesEnum.coins,
+                                  consumed: item.price.toInt()));
+                          BlocProvider.of<QuestionsBloc>(context)
+                              .add(QuestionsInitial());
+                        } catch (e) {}
+                        ontap?.call();
+                      }
                     } else {
                       if (toShowPriceButtomSheet) {
                         NotEnoughCoinsButtomSheet(
@@ -156,7 +179,7 @@ class ShopItemWidget extends StatelessWidget {
                         width: 4.w,
                       ),
                       Text(
-                        item.price.toString(),
+                        item.price.toInt().toString(),
                         style: context.textTheme.labelMedium
                             ?.copyWith(color: context.tokens.staticWhite),
                       )

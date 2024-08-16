@@ -236,7 +236,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 user: user,
                 context,
                 iconPath: 'assets/icons/share-01.svg',
-                text: Constants.settingsScreenShareText,
+                text: 'share the app',
                 onTap: () async {
                   final shareResponse = await ShareService().share(
                       pageId: SettingsScreen.id,
@@ -405,7 +405,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: CustomButtonDanger(
                   ontap: () {
                     BlocProvider.of<AuthBloc>(context).add(AuthLogout());
-                    Navigator.pushReplacementNamed(context, SplashScreen.id);
+                    Navigator.pushReplacementNamed(context, SplashScreen.id,
+                        arguments: {'hardLogout': true});
                   },
                   width: 320.w,
                   height: 48.h,

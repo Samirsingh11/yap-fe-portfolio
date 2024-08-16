@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/model/user.dart';
+import 'package:yap/services/encryption_service.dart';
 import 'package:yap/services/token_storage.dart';
 
 part 'auth_event.dart';
@@ -21,9 +22,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   void _onAuthLogout(
     AuthLogout event,
     Emitter<AuthState> emit,
-  ) {
+  ) async {
     TokensStorage.deleteTokens();
     emit(const AuthNotAuthenticated(forceLoggedOut: true));
+    // await AESEncryptor.instance.refetchKeys();
   }
 
   void _onRefetchUserFromBe(

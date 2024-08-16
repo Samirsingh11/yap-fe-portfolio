@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 enum SnackBarType { success, error, gift, info }
 
 const kDefaultSnackBarPopAnimation = Duration(milliseconds: 300);
-const kDefaultSnackBarShowAnimation = Duration(milliseconds: 300);
+const kDefaultSnackBarShowAnimation = Duration(milliseconds: 1500);
 
 void showSuccessSnackBar(
   BuildContext context,
@@ -50,8 +50,8 @@ void showSnackBar(
   required SnackBarType snackBarType,
   Duration popDuration = kDefaultSnackBarPopAnimation,
   Duration showDuration = kDefaultSnackBarShowAnimation,
-  required DismissDirection dismissDirection,
-  required bool showCloseIcon,
+  DismissDirection dismissDirection = DismissDirection.down,
+  bool showCloseIcon = true,
 }) {
   if (text.isEmpty) return;
 
@@ -227,6 +227,8 @@ class CustomSnackBar extends StatelessWidget {
                 Expanded(
                   child: Text(
                     text,
+                    maxLines: 1,
+                    overflow: TextOverflow.visible,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: textColor,
                         ),

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_notifications_handler/firebase_notifications_handler.dart';
 import 'package:flutter/foundation.dart';
@@ -8,6 +10,7 @@ import 'package:flutter_branch_sdk/flutter_branch_sdk.dart';
 import 'package:flutter_fgbg/flutter_fgbg.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/auth/bloc/data_events_bloc.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/home/add/bloc/users_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
@@ -24,11 +27,13 @@ import 'package:yap/features/relations/bloc/relations_bloc.dart';
 import 'package:yap/features/relations/models/friends_repository.dart';
 import 'package:yap/firebase_options.dart';
 import 'package:yap/main.reflectable.dart';
+import 'package:yap/services/encryption_service.dart';
 import 'package:yap/services/hive_storage.dart';
 import 'package:yap/services/local_storage.dart';
 import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/app_theme.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
+import 'package:yap/utils/generics.dart';
 import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/logger.dart';
 import 'package:yap/utils/routeObserver.dart';
@@ -159,6 +164,9 @@ class _MainAppState extends State<_MainApp> {
       child: FGBGNotifier(
         onEvent: (event) {
           Globals.isAppInForeground = event == FGBGType.foreground;
+          Globals.dateEventBloc.add(DataEventsEventSendEvent(
+              currentPageKey: RouteObserverService.instance.currentRoute,
+              eventOriginatedAt: getUtcCurrTime()));
           log<_MainApp>(msg: 'App is now in ${event.name}!');
         },
         child: MultiBlocProvider(
@@ -192,6 +200,9 @@ class _MainAppState extends State<_MainApp> {
               ),
               BlocProvider(
                 create: (_) => Globals.redDotInboxBloc,
+              ),
+              BlocProvider(
+                create: (_) => Globals.dateEventBloc,
               ),
               BlocProvider(
                   create: (_) =>

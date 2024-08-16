@@ -5,7 +5,7 @@ import 'package:yap/utils/globals.dart';
 enum SnackBarType { success, error, gift, info }
 
 const kDefaultSnackBarPopAnimationMilis = 500;
-const kDefaultSnackBarShowAnimationMilis = 1500;
+const kDefaultSnackBarShowAnimationMilis = 3500;
 const kDefaultSnackBarPopAnimation =
     Duration(milliseconds: kDefaultSnackBarPopAnimationMilis);
 const kDefaultSnackBarShowAnimation =
@@ -109,9 +109,9 @@ class _AnimatedSnackBarState extends State<AnimatedSnackBar>
       begin: const Offset(0, 1),
       end: Offset.zero,
     ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOut,
-    ));
+        parent: _controller,
+        curve: Curves.easeIn,
+        reverseCurve: Curves.easeIn));
 
     _controller.forward();
 

@@ -53,6 +53,9 @@ class _EditProfileScreen extends State<EditProfileScreen> {
     if (mounted) super.setState(fn);
   }
 
+  final FocusNode firstNameFN = FocusNode();
+  final FocusNode lastNameFN = FocusNode();
+
   File? selectedImage;
   User? _user;
   User updatedUser = User(id: 1);
@@ -132,10 +135,12 @@ class _EditProfileScreen extends State<EditProfileScreen> {
     }
   }
 
-  bool _checkCanChange(String fieldName, VoidCallback? onDismiss) {
+  bool _checkCanChange(String fieldName,
+      {VoidCallback? onGotItCall, VoidCallback? onDismissCall}) {
     bool canChange = false;
 
     int diff = 1;
+    String? customText;
 
     switch (fieldName) {
       case 'first name':
@@ -179,6 +184,47 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                 ? false
                 : true;
         break;
+      case 'instiGrade':
+        int gradeDiff =
+            Constants.lateInitGradeChangeCount - (_user!.gradeChangeCount ?? 0);
+        int instiDiff =
+            Constants.lateInitInstiChangeCount - (_user!.instiChangeCount ?? 0);
+
+        canChange = ((_user!.instiChangeCount ?? 0) >=
+                    Constants.lateInitInstiChangeCount
+                ? false
+                : true) ||
+            ((_user!.instiChangeCount ?? 0) >=
+                    Constants.lateInitInstiChangeCount
+                ? false
+                : true);
+
+        customText = 'you can ';
+        bool hasGrade = false;
+
+        // instiDiff = 1;
+        gradeDiff = 1;
+
+        if (instiDiff == 1 && gradeDiff == 1) {
+          customText += 'only change your grade and institution 1 time';
+        } else {
+          if (gradeDiff > 0) {
+            hasGrade = true;
+            customText +=
+                '${gradeDiff == 1 ? 'only ' : ''}change your grade ${gradeDiff} ${gradeDiff > 1 ? 'times' : 'time'}';
+          }
+          if (instiDiff > 0) {
+            if (hasGrade) {
+              customText +=
+                  ' and your institution ${instiDiff == 1 ? 'only ' : ''}${instiDiff} ${instiDiff > 1 ? 'times' : 'time'}';
+            } else {
+              customText +=
+                  '${instiDiff == 1 ? 'only ' : ''}change your institution ${instiDiff} ${instiDiff > 1 ? 'times' : 'time'}';
+            }
+          }
+        }
+        // customText = 'you can ${diff }'
+        break;
       default:
         canChange = true;
         showedWarning[fieldName] = true;
@@ -188,70 +234,86 @@ class _EditProfileScreen extends State<EditProfileScreen> {
 
     if (canChange) {
       if (showedWarning[fieldName] == null) {
-        showSnackBar(
-            'you can ${diff == 1 ? 'only ' : ''}edit ${fieldName} ${diff} ${diff > 1 ? 'times' : 'time'}',
-            snackBarType: SnackBarType.info);
+        //   showSnackBar(
+        //       'you can ${diff == 1 ? 'only ' : ''}edit ${fieldName} ${diff} ${diff > 1 ? 'times' : 'time'}',
+        //       snackBarType: SnackBarType.info);
+        // }
+        // onDismiss?.call();
+        CustomBottomSheet.show(
+            context: context,
+            shouldInvokeDismissCallbackOnInternalDismiss: false,
+            builder: (context) {
+              return Container(
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                          vertical: 12.h, horizontal: 20.w),
+                      child: Column(
+                        children: [
+                          Text(
+                            customText ??
+                                'you can ${diff == 1 ? 'only ' : ''}edit ${fieldName} ${diff} ${diff > 1 ? 'times' : 'time'}',
+                            style: context.textTheme.labelLarge?.copyWith(
+                                color: context.tokens.contentPrimaryColor),
+                          ),
+                          // SizedBox(
+                          //   height: 2.h,
+                          // ),
+                          // Text(
+                          //   'do you want to continue?',
+                          //   style: context.textTheme.paragraphMedium?.copyWith(
+                          //       color: context.tokens.contentTertiaryColor),
+                          // ),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding:
+                          EdgeInsets.symmetric(vertical: 8.h, horizontal: 20.w),
+                      child: Column(
+                        children: [
+                          // GradientButton.compactAndRounded(
+                          //     text: 'got it',
+                          //     applyGradient: true,
+                          //     defRadius: 8,
+                          //     onTap: () {
+                          //
+                          //     }),
+                          CustomButton(
+                              width: 320.w,
+                              height: 48.h,
+                              ontap: () {
+                                onGotItCall?.call();
+                                Navigator.pop(context);
+                              },
+                              child: Text('got it',
+                                  style: context.textTheme.labelXLarge
+                                      ?.copyWith(
+                                          color: context.tokens.staticWhite))),
+                          SizedBox(
+                            height: 25.h,
+                          ),
+                          // GradientButton.compactAndRounded(
+                          //     text: 'cancel',
+                          //     defRadius: 8,
+                          //     applyGradient: false,
+                          //     onTap: () {
+                          //       Navigator.pop(context);
+                          //     }),
+                        ],
+                      ),
+                    )
+                  ],
+                ),
+              );
+            },
+            whenComplete: () {
+              onDismissCall?.call();
+            });
+      } else {
+        onGotItCall?.call();
       }
-      onDismiss?.call();
-      // CustomBottomSheet.show(
-      //     context: context,
-      //     builder: (context) {
-      //       return Container(
-      //         child: Column(
-      //           children: [
-      //             Padding(
-      //               padding: EdgeInsets.symmetric(
-      //                   vertical: 12.h, horizontal: 20.w),
-      //               child: Column(
-      //                 children: [
-      //                   Text(
-      //                     'you can ${diff == 1 ? 'only ' : ''}edit ${fieldName} ${diff} ${diff > 1 ? 'times' : 'time'}',
-      //                     style: context.textTheme.labelLarge?.copyWith(
-      //                         color: context.tokens.contentPrimaryColor),
-      //                   ),
-      //                   // SizedBox(
-      //                   //   height: 2.h,
-      //                   // ),
-      //                   // Text(
-      //                   //   'do you want to continue?',
-      //                   //   style: context.textTheme.paragraphMedium?.copyWith(
-      //                   //       color: context.tokens.contentTertiaryColor),
-      //                   // ),
-      //                 ],
-      //               ),
-      //             ),
-      //             Padding(
-      //               padding:
-      //                   EdgeInsets.symmetric(vertical: 8.h, horizontal: 20.w),
-      //               child: Column(
-      //                 children: [
-      //                   GradientButton.compactAndRounded(
-      //                       text: 'got it',
-      //                       applyGradient: true,
-      //                       defRadius: 8,
-      //                       onTap: () {
-      //                         Navigator.pop(context);
-      //                       }),
-      //                   SizedBox(
-      //                     height: 8.h,
-      //                   ),
-      //                   // GradientButton.compactAndRounded(
-      //                   //     text: 'cancel',
-      //                   //     defRadius: 8,
-      //                   //     applyGradient: false,
-      //                   //     onTap: () {
-      //                   //       Navigator.pop(context);
-      //                   //     }),
-      //                 ],
-      //               ),
-      //             )
-      //           ],
-      //         ),
-      //       );
-      //     },
-      //     whenComplete: () {
-      //       onDismiss?.call();
-      //     });
 
       if (showedWarning[fieldName] == null)
         setState(() {
@@ -486,7 +548,8 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                       [_user!.firstName, _user!.lastName],
                       ['first name', 'last name'],
                       null,
-                      null),
+                      null,
+                      focusNodes: [firstNameFN, lastNameFN]),
                   Padding(
                       padding:
                           EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
@@ -595,7 +658,8 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                                     setState(() {
                                       screenLoading = false;
                                     });
-                                    _checkCanChange('', () {
+                                    _checkCanChange('instiGrade',
+                                        onGotItCall: () {
                                       Navigator.pushNamed(
                                           context, EnterGradeScreen.id,
                                           arguments: {
@@ -918,7 +982,7 @@ class _EditProfileScreen extends State<EditProfileScreen> {
   Widget genderCard(bool selected, String name, int id) {
     return GestureDetector(
         onTap: () {
-          _checkCanChange('gender', () {
+          _checkCanChange('gender', onGotItCall: () {
             _onChange('gender', id);
           });
         },
@@ -953,7 +1017,8 @@ class _EditProfileScreen extends State<EditProfileScreen> {
       List<dynamic> initialValues,
       List<String> fieldName,
       List<String>? hintTexts,
-      int? limit) {
+      int? limit,
+      {List<FocusNode>? focusNodes}) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
       child: Column(
@@ -974,9 +1039,14 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                 fieldName: fieldName[i],
                 hintTexts: hintTexts != null ? hintTexts[i] : null,
                 initialValue: initialValues[i],
+                focusNode: focusNodes?[i],
                 onChange: _onChange,
                 onTap: (change) {
-                  _checkCanChange(fieldName[i], null);
+                  _checkCanChange(fieldName[i], onGotItCall: () {
+                    focusNodes?[i].requestFocus();
+                  }, onDismissCall: () {
+                    focusNodes?[i].unfocus();
+                  });
                 },
               )),
               SizedBox(

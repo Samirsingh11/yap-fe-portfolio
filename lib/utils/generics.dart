@@ -17,6 +17,7 @@ import 'package:intl/intl.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/auth/bloc/data_events_bloc.dart';
 import 'package:yap/features/home/view/home_screen.dart';
 import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
 import 'package:yap/features/sign_up/view/add_gender_screen.dart';
@@ -29,8 +30,10 @@ import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/globals.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
+import 'package:yap/utils/routeObserver.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
 import 'package:yap/utils/base_repository.dart';
+import 'dart:math';
 
 import 'constants.dart';
 
@@ -40,14 +43,11 @@ class LocalEvents with BaseRepository {
   static const instance = LocalEvents._();
   void callRouteEveryMinute() {
     try {
-      Timer.periodic(Duration(minutes: 1), (Timer timer) {
-        String currentRoute =
-            ModalRoute.of(Globals.navigatorKey.currentContext!)
-                    ?.settings
-                    .name ??
-                'unknown';
-        dio.post('/os/events',
-            data: {'datetime': DateTime.now().toUtc().toIso8601String()});
+      Timer.periodic(Duration(minutes: Constants.eventsGapMinutes),
+          (Timer timer) {
+        Globals.dateEventBloc.add(DataEventsEventSendEvent(
+            currentPageKey: RouteObserverService.instance.currentRoute,
+            eventOriginatedAt: getUtcCurrTime()));
       });
     } catch (e) {}
   }
@@ -205,6 +205,8 @@ Future<String?> initializeFcmToken() async {
     Globals.fcmToken ??=
         await FirebaseNotificationsHandler.initializeFcmToken();
 
+    await AuthRepository.instance.updateFcmToken(fcmToken: Globals.fcmToken);
+
     return Globals.fcmToken;
   } catch (e, s) {
     handleError(
@@ -319,7 +321,8 @@ Future<File?> pickImage(
   }
 }
 
-Future<void> allPermissionHandler(context, int userId, String pnNumber) async {
+Future<void> allPermissionHandler(context,
+    {int? userId, String? pnNumber}) async {
   // location
   String? fcmToken;
   final _isLocationPermissionGranted =
@@ -483,8 +486,19 @@ String getTimeStamp(String timeStamp) {
   return result.replaceFirst('~', '');
 }
 
+DateTime getUtcCurrTime() {
+  return DateTime.now().toUtc();
+}
+
 DateTime getDatetime(
   int timestamp,
 ) {
   return convertToLocalTime(timestamp);
+}
+
+String generateRandomString(int len) {
+  final r = Random.secure();
+  const chars =
+      'AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz1234567890';
+  return List.generate(len, (index) => chars[r.nextInt(chars.length)]).join();
 }

@@ -92,7 +92,11 @@ class _AddProfilePicState extends State<AddProfilePic> {
 
     setState(() => isOverlayLoading = false);
 
-    Navigator.pushNamed(context, OnboardingFriendsSuggestion.id);
+    Navigator.pushNamedAndRemoveUntil(
+        context, OnboardingFriendsSuggestion.id, (_) => false,
+        arguments: {'toLoadIntermidiateData': true});
+
+    // Navigator.pushNamed(context, OnboardingFriendsSuggestion.id);
   }
 
   @override

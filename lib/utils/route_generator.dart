@@ -41,6 +41,7 @@ import 'package:yap/features/sign_up/view/add_name_screen.dart';
 import 'package:yap/features/sign_up/view/add_profile_pic.dart';
 import 'package:yap/features/sign_up/view/sign_up_phone_number_screen.dart';
 import 'package:yap/features/sign_up/view/sign_up_verify_otp_screen.dart';
+import 'package:yap/features/splash/view/maintenance_screen.dart';
 import 'package:yap/features/splash/view/splash_screen.dart';
 import 'package:yap/utils/bloc_cache.dart';
 
@@ -83,6 +84,7 @@ class RouteGenerator {
           builder: (_) => SplashScreen(
             toLoadIntermidiateData:
                 args != null ? args['toLoadIntermidiateData'] : null,
+            hardLogout: args != null ? args['hardLogout'] : null,
           ),
         );
       case OnboardingFriendsSuggestion.id:
@@ -173,6 +175,8 @@ class RouteGenerator {
             concent: args['concent'],
           ),
         );
+      case MaintenanceScreen.id:
+        return routeBuilder(builder: (_) => const MaintenanceScreen());
       case AddFriendScreen.id:
         return routeBuilder(builder: (_) => const AddFriendScreen());
       case DetailedAddFriendsScreen.id:

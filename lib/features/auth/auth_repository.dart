@@ -59,6 +59,21 @@ class AuthRepository with BaseRepository {
     }
   }
 
+  Future<void> updateEvent(
+      {required String currentPage,
+      required DateTime eventTIme,
+      dynamic meta}) async {
+    try {
+      await dio.post('/os/events', data: {
+        'datetime': eventTIme.toIso8601String(),
+        'current_page': currentPage,
+        'meta': meta,
+      });
+    } catch (e, s) {
+      handleError(e, stackTrace: s);
+    }
+  }
+
   Future<void> updateCoordinates({
     required double latitude,
     required double longitude,

@@ -76,8 +76,10 @@ class PurchaseService {
     purchaseBloc.add(InventoryEventLoading(toLoad: [feature]));
     final PurchaseParam purchaseParam = PurchaseParam(productDetails: product);
     try {
-      await _inAppPurchase.buyConsumable(purchaseParam: purchaseParam);
-      loadingStates += 1;
+      if (loadingStates == 0) {
+        await _inAppPurchase.buyConsumable(purchaseParam: purchaseParam);
+        loadingStates += 1;
+      }
     } catch (e) {
       loadingStates -= 1;
       purchaseBloc.add(InventoryEventInit());

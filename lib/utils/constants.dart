@@ -27,8 +27,7 @@ class Constants {
 
   // ignore: unused_field
   // static const _devApiBaseUrl = 'https://portfolio.example.invalid/';
-  static const _devApiBaseUrl =
-      'https://5fca-2401-4900-1f3c-7431-80c1-9d64-3085-92fc.ngrok-free.app';
+  static const _devApiBaseUrl = 'http://localhost:3000/';
 
   // img
   static const profilePicErrorPngPath = 'assets/images/profilePicError.png';
@@ -39,9 +38,9 @@ class Constants {
 
   static const isDevApp = apiBaseUrl == _devApiBaseUrl;
 
-  static const defaultDioConnectTimeout = Duration(seconds: 500);
-  static const defaultDioSendTimeout = Duration(seconds: 100);
-  static const defaultDioReceiveTimeout = Duration(seconds: 300);
+  static const defaultDioConnectTimeout = Duration(seconds: 10);
+  static const defaultDioSendTimeout = Duration(seconds: 10);
+  static const defaultDioReceiveTimeout = Duration(seconds: 10);
 
   static const apiHealthCheckPath = '/app/health';
   static const appInstallPath = '/constants/update_count';
@@ -61,6 +60,10 @@ class Constants {
     'assets/images/premium_4.png',
     'assets/images/premium_5.png',
   ];
+
+  static const quadraints = 10;
+  // not for init
+  static late int? AuthUserId = null;
 
   static late String secret;
 
@@ -175,21 +178,17 @@ class Constants {
 
   static late int searchDebouncerMilis = 250;
 
+  // from here
+
   static late String profileScreenErrorMessageTitle =
       'uh oh! looks like something broke';
   static late String profileScreenErrorMessageSubtitle = 'try again shortly';
 
-  static late int? AuthUserId = null;
-
   static late int imgLoadTimeMilis = 5 * 1000;
-
-  static late String sharePersonalCardTitle = 'hey checkout this app';
 
   static late String inviteImgBaseUrl = 'http://portfolio.example.invalid/';
 
   static late String sharePersonalCardSubtitle = 'see who’s yapping about you';
-
-  static late int inviteCardType = 1;
 
   static late List<String> premiumSubtitles = [
     'reveal 3 names per week',
@@ -233,7 +232,7 @@ class Constants {
 
   static late double shareType1ImageQuality = 1.0;
   static late double shareType2ImageQuality = 1.0;
-  static late double shareType3ImageQuality = 3.0;
+  static late double shareType3ImageQuality = 1.0;
 
   static late int inviteQueEmojiImgTimeoutMilis = 500;
 
@@ -245,4 +244,15 @@ class Constants {
   static late bool showCanDonate = true;
 
   static late bool inAppWebView = false;
+
+  static late int eventsGapMinutes = 1;
+
+  static late Map<dynamic, dynamic>? socialShareData = {};
+
+  static late bool InitializeMixPannel = true;
+  static late bool InitializeBranch = true;
+
+  static String? mixPannelToken = null;
+
+  static String inviteLink = 'https://portfolio.example.invalid/';
 }

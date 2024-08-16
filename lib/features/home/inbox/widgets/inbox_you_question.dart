@@ -1091,31 +1091,50 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                         if (state.data[ProductMainFeaturesEnum.premium]
                                 ?.isValid !=
                             true)
-                          InkWell(
-                              onTap: () {
+                          // InkWell(
+                          //     onTap: () {
+                          //       buyProduct(premium!);
+                          //     },
+                          //     child: Container(
+                          //       width: 93.w,
+                          //       height: 32.h,
+                          //       padding: const EdgeInsets.symmetric(
+                          //           horizontal: 10, vertical: 8),
+                          //       decoration: ShapeDecoration(
+                          //         color: Colors.black,
+                          //         shape: RoundedRectangleBorder(
+                          //           side: BorderSide(width: 0.40),
+                          //           borderRadius: BorderRadius.circular(52),
+                          //         ),
+                          //       ),
+                          //       child: Center(
+                          //           child: GradientText(
+                          //         'get premium',
+                          //         gradient: const LinearGradient(colors: [
+                          //           Color(0xFFF4D35E),
+                          //           Color(0xFFD68814)
+                          //         ]),
+                          //       )),
+                          //     ))
+
+                          CustomButton(
+                              ontap: () {
                                 buyProduct(premium!);
                               },
-                              child: Container(
-                                width: 93.w,
-                                height: 32.h,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 8),
-                                decoration: ShapeDecoration(
-                                  color: Colors.black,
-                                  shape: RoundedRectangleBorder(
-                                    side: BorderSide(width: 0.40),
-                                    borderRadius: BorderRadius.circular(52),
-                                  ),
-                                ),
-                                child: Center(
-                                    child: GradientText(
-                                  'get premium',
-                                  gradient: const LinearGradient(colors: [
-                                    Color(0xFFF4D35E),
-                                    Color(0xFFD68814)
-                                  ]),
-                                )),
-                              ))
+                              width: 320.w,
+                              height: 48.h,
+                              gradientColors: [
+                                Color(0xff222222),
+                                Color(0xff000000)
+                              ],
+                              child: GradientText(
+                                'get premium',
+                                gradient: const LinearGradient(colors: [
+                                  Color(0xFFF4D35E),
+                                  Color(0xFFD68814)
+                                ]),
+                                style: context.textTheme.labelXLarge,
+                              )),
                       ],
                     ),
                   )
@@ -1140,38 +1159,56 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                         SizedBox(
                           height: 16.h,
                         ),
-                        InkWell(
-                            onTap: () async {
-                              await buyProduct(premium!);
+                        // InkWell(
+                        //     onTap: () async {
+                        //       await buyProduct(premium!);
+                        //     },
+                        //     child: Container(
+                        //         width: 320.w,
+                        //         height: 48.h,
+                        //         decoration: ShapeDecoration(
+                        //           gradient: const LinearGradient(
+                        //             begin: Alignment(0.00, -1.00),
+                        //             end: Alignment(0, 1),
+                        //             colors: [Color(0xFF222222), Colors.black],
+                        //           ),
+                        //           shape: RoundedRectangleBorder(
+                        //             side: const BorderSide(
+                        //                 width: 1, color: Color(0xFF484848)),
+                        //             borderRadius: BorderRadius.circular(8),
+                        //           ),
+                        //         ),
+                        //         child: Center(
+                        //             child: GradientText(
+                        //           'get premium',
+                        //           gradient: const LinearGradient(colors: [
+                        //             Color(0xFFF4D35E),
+                        //             Color(0xFFD68814)
+                        //           ]),
+                        //           style: TextStyle(
+                        //             fontFamily: 'Visby Round CF',
+                        //             fontSize: 16.sp,
+                        //             fontWeight: FontWeight.w600,
+                        //           ),
+                        //         )))),
+                        CustomButton(
+                            ontap: () {
+                              buyProduct(premium!);
                             },
-                            child: Container(
-                                width: 320.w,
-                                height: 48.h,
-                                decoration: ShapeDecoration(
-                                  gradient: const LinearGradient(
-                                    begin: Alignment(0.00, -1.00),
-                                    end: Alignment(0, 1),
-                                    colors: [Color(0xFF222222), Colors.black],
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    side: const BorderSide(
-                                        width: 1, color: Color(0xFF484848)),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                ),
-                                child: Center(
-                                    child: GradientText(
-                                  'get premium',
-                                  gradient: const LinearGradient(colors: [
-                                    Color(0xFFF4D35E),
-                                    Color(0xFFD68814)
-                                  ]),
-                                  style: TextStyle(
-                                    fontFamily: 'Visby Round CF',
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                )))),
+                            width: 320.w,
+                            height: 48.h,
+                            gradientColors: [
+                              Color(0xff222222),
+                              Color(0xff000000)
+                            ],
+                            child: GradientText(
+                              'get premium',
+                              gradient: const LinearGradient(colors: [
+                                Color(0xFFF4D35E),
+                                Color(0xFFD68814)
+                              ]),
+                              style: context.textTheme.labelXLarge,
+                            )),
                       ],
                     ),
                   )

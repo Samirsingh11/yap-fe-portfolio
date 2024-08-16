@@ -6,6 +6,7 @@ import 'package:yap/features/home/profile/widgets/product_card_builder.dart';
 import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/custom_buttom_sheet.dart';
+import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/gradient_text.dart';
 
 void NotEnoughCoinsButtomSheet(BuildContext context, Product premiumProduct,
@@ -63,15 +64,23 @@ void NotEnoughCoinsButtomSheet(BuildContext context, Product premiumProduct,
                     SizedBox(
                       height: 16.h,
                     ),
-                    GestureDetector(
-                        onTap: () {
+                    CustomButton(
+                        ontap: () {
                           PurchaseService.instance.buyProduct(
                               PurchaseService.instance
                                   .productMap[premiumProduct.refProductId]!,
                               premiumProduct.productMainCategory);
                           Navigator.pop(context);
                         },
-                        child: premiumButton(context, onTap))
+                        width: 320.w,
+                        height: 48.h,
+                        gradientColors: [Color(0xff222222), Color(0xff000000)],
+                        child: GradientText(
+                          'get premium',
+                          gradient: const LinearGradient(
+                              colors: [Color(0xFFF4D35E), Color(0xFFD68814)]),
+                          style: context.textTheme.labelXLarge,
+                        )),
                   ],
                 ),
               )

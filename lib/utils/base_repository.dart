@@ -9,10 +9,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/view/auth_screen.dart';
+import 'package:yap/features/splash/view/maintenance_screen.dart';
 import 'package:yap/features/splash/view/splash_screen.dart';
+import 'package:yap/services/encryption_service.dart';
 import 'package:yap/services/token_storage.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
+import 'package:yap/utils/generics.dart';
 import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/logger.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
@@ -104,6 +107,7 @@ void _handleCancelledCall(DioException err, ErrorInterceptorHandler handler) {
 }
 
 final _interceptors = <Interceptor>[
+  EncryptionInterceptor(),
   InterceptorsWrapper(
     onRequest: (options, handler) {
       options.headers['platformUnqid'] = Globals.deviceId;
@@ -414,6 +418,90 @@ Future<Response> _retryRequest(
   );
 }
 
+class EncryptionInterceptor extends Interceptor with BaseRepository {
+  EncryptionInterceptor();
+
+  final List<String> exemptRoutes = ['/rs'];
+
+  @override
+  Future<void> onRequest(
+      RequestOptions options, RequestInterceptorHandler handler) async {
+    if (exemptRoutes.contains(options.path) ||
+        options.baseUrl != Constants.apiBaseUrl) {
+      return handler.next(options);
+    }
+    if (options.data != null && options.data is Map<String, dynamic>) {
+      try {
+        final time = getUtcCurrTime();
+        final encryptedData = await AESEncryptor.instance
+            .encrypt(jsonEncode(options.data), time: time);
+        options.data = {'encryptedData': encryptedData};
+
+        options.headers['st'] = time.toIso8601String();
+      } catch (e) {
+        rethrow;
+      }
+    }
+    handler.next(options);
+  }
+
+  @override
+  Future<void> onResponse(
+      Response response, ResponseInterceptorHandler handler) async {
+    if (exemptRoutes.contains(response.requestOptions.path) ||
+        response.requestOptions.baseUrl != Constants.apiBaseUrl) {
+      return handler.next(response);
+    }
+    if (response.data != null && response.data is Map<String, dynamic>) {
+      final createTime = response.headers.value('ct');
+      try {
+        final decryptedData = await AESEncryptor.instance.decrypt(
+            response.data['encryptedData'],
+            time: DateTime.fromMillisecondsSinceEpoch(int.parse(createTime!)));
+        response.data = jsonDecode(decryptedData);
+      } catch (e) {
+        rethrow;
+      }
+    }
+    handler.next(response);
+  }
+
+  @override
+  Future<void> onError(
+      DioException err, ErrorInterceptorHandler handler) async {
+    if (exemptRoutes.contains(err.requestOptions.path) ||
+        err.requestOptions.baseUrl != Constants.apiBaseUrl) {
+      return handler.next(err);
+    }
+
+    if (err.response != null &&
+        (err.response!.headers.value('rs') == 'true' ||
+            err.response!.headers.value('rs') == true)) {
+      await AESEncryptor.instance.refetchKeys();
+      return handler.resolve(
+        await _retryRequest(
+          getRetryDio(err.requestOptions.path),
+          requestOptions: err.requestOptions,
+        ),
+      );
+    }
+
+    if (err.response?.data != null &&
+        err.response!.data is Map<String, dynamic>) {
+      final createTime = err.response!.headers.value('ct');
+      try {
+        final decryptedData = await AESEncryptor.instance.decrypt(
+            err.response!.data['encryptedData'],
+            time: DateTime.fromMillisecondsSinceEpoch(int.parse(createTime!)));
+        err.response!.data = jsonDecode(decryptedData);
+      } catch (e) {
+        rethrow;
+      }
+    }
+    handler.next(err);
+  }
+}
+
 class _AuthInterceptor extends Interceptor with BaseRepository {
   static const _unauthorizedStatusCodes = [401, 403];
 
@@ -573,7 +661,6 @@ class _AuthInterceptor extends Interceptor with BaseRepository {
         _refreshTokenFuture = null;
       }
 
-      // TODO: logout
       if (Globals.getContext() != null) {
         BlocProvider.of<AuthBloc>(
           // ignore: use_build_context_synchronously
@@ -597,11 +684,9 @@ class _AuthInterceptor extends Interceptor with BaseRepository {
 
       showErrorSnackBar(loggedOutErrMsg);
 
-      // TODO: update common splash screen
       Globals.navigatorKey.currentState!.pushNamedAndRemoveUntil(
-        SplashScreen.id,
-        (route) => false,
-      );
+          SplashScreen.id, (route) => false,
+          arguments: {'hardLogout': true});
 
       final cancelTokenKey = _getCancelTokenKey(err.requestOptions);
       _cancelTokens.remove(cancelTokenKey);
@@ -759,22 +844,17 @@ class _RetryInterceptor extends Interceptor with BaseRepository {
             if (error.requestOptions.path != Constants.apiHealthCheckPath) {
               BaseRepository.cancelAllCalls();
 
-              // TODO: maintenance screen
-              //   if (!MaintenanceScreen.isVisible) {
-              //     Globals.navigatorKey.currentState?.pushNamedAndRemoveUntil(
-              //       MaintenanceScreen.id,
-              //       (route) => false,
-              //     );
-              //   }
-              // }
+              Globals.navigatorKey.currentState?.pushNamedAndRemoveUntil(
+                MaintenanceScreen.id,
+                (route) => false,
+              );
 
               error = DioException(
                 requestOptions: error.requestOptions,
                 response: Response(
                   data: {
                     if (error.response?.data is Map) ...?error.response?.data,
-                    'message':
-                        'Server is down for maintenance! Please try again after some time!',
+                    'message': '',
                   },
                   requestOptions: error.requestOptions,
                 ),

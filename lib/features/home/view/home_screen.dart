@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/auth/bloc/data_events_bloc.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/auth/view/auth_screen.dart';
 import 'package:yap/features/home/add/view/add_friend_screen.dart';
@@ -20,6 +21,9 @@ import 'package:yap/features/home/view/bloc/home_screen_bloc.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/constants.dart';
+import 'package:yap/utils/generics.dart';
+import 'package:yap/utils/globals.dart';
+import 'package:yap/utils/routeObserver.dart';
 import 'package:yap/widgets/centered_tab_bar.dart';
 
 typedef HomeScreenKeyGetter = GlobalKey<_HomeScreenState>;
@@ -59,6 +63,11 @@ class _HomeScreenState extends State<HomeScreen> {
     });
     BlocProvider.of<HomeScreenBloc>(context)
         .add(HomeScreenNewPageEvent(pageId: index));
+
+    RouteObserverService.instance.currentRoute = 'homeScreen${index}';
+    Globals.dateEventBloc.add(DataEventsEventSendEvent(
+        currentPageKey: 'homeScreen${index}',
+        eventOriginatedAt: getUtcCurrTime()));
   }
 
   SystemUiOverlayStyle _getStatusBarStyle() {

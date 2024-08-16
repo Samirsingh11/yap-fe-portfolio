@@ -38,8 +38,21 @@ class ShareService with BaseRepository {
       List<String>? allowedTargets,
       String? toNumber,
       bool? onlyImessage}) async {
+    files ??= [];
+
+    if (imageLinks != null && imageLinks.isNotEmpty) {
+      files = await getImagesAsXFiles(imageLinks);
+    }
     if (onlyImessage == true && toNumber != null && text != null) {
-      final response = await NativeIMessageService.sendMessage(toNumber, text);
+      final response =
+          await NativeIMessageService.sendMessage(toNumber, text, files: files);
+
+      final logShareData = await _logShareToApi(
+        pageId,
+        resourceId,
+        response.toString(),
+        'imessage',
+      );
 
       return ShareServiceResponse(
           shareServiceResponse: ShareResult(
@@ -70,14 +83,9 @@ class ShareService with BaseRepository {
     }
     try {
       String? shareText = text;
-      files ??= [];
 
       if (link != null && link.isNotEmpty) {
         shareText = (shareText ?? '') + '\n\n' + link;
-      }
-
-      if (imageLinks != null && imageLinks.isNotEmpty) {
-        files = await getImagesAsXFiles(imageLinks);
       }
 
       ShareResult result =

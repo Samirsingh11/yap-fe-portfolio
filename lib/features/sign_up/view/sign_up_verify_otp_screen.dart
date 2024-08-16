@@ -15,6 +15,7 @@ import 'package:yap/features/onboarding_suggestion/model/onBoarding_user_model.d
 import 'package:yap/features/sign_up/sign_up_repository.dart';
 import 'package:yap/services/constants_service.dart';
 import 'package:yap/services/contacts_service.dart';
+import 'package:yap/services/encryption_service.dart';
 import 'package:yap/services/hive_storage.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
@@ -166,9 +167,10 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
-      listener: (context, state) {
+      listener: (context, state) async {
         if (state is AuthAuthenticated) {
           if (_alreadyPushed != true) {
+            // await AESEncryptor.instance.refetchKeys();
             _onVerify();
             final destination = validateUserAccess(context);
             Navigator.pushNamedAndRemoveUntil(

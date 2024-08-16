@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:yap/features/auth/bloc/data_events_bloc.dart';
 import 'package:yap/features/home/default_screens/view/empty_state_screen.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
@@ -9,6 +10,9 @@ import 'package:yap/features/home/inbox/model/inbox_question.dart';
 import 'package:yap/features/home/inbox/view/inbox_activity_list.dart';
 import 'package:yap/features/home/inbox/view/inbox_notification_list.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/generics.dart';
+import 'package:yap/utils/globals.dart';
+import 'package:yap/utils/routeObserver.dart';
 import 'package:yap/widgets/custom_loader.dart';
 
 class InboxScreen extends StatefulWidget {
@@ -21,6 +25,8 @@ class InboxScreen extends StatefulWidget {
 class _InboxScreenState extends State<InboxScreen>
     with AutomaticKeepAliveClientMixin<InboxScreen>, TickerProviderStateMixin {
   Map<int, InboxQuestion> inboxDataCache = {};
+
+  bool onInbox = true;
 
   @override
   void setState(VoidCallback fn) {
@@ -48,6 +54,12 @@ class _InboxScreenState extends State<InboxScreen>
   }
 
   void _tabListener() {
+    onInbox = !onInbox;
+    final idx = onInbox ? 0 : 1;
+    RouteObserverService.instance.currentRoute = 'homeScreen1${idx}';
+    Globals.dateEventBloc.add(DataEventsEventSendEvent(
+        currentPageKey: 'homeScreen1${idx}',
+        eventOriginatedAt: getUtcCurrTime()));
     setState(() {});
   }
 
@@ -112,7 +124,7 @@ class _InboxScreenState extends State<InboxScreen>
                     if (state.activities.data.isEmpty) {
                       return EmptyStateScreen(
                         title: 'no activity',
-                        subtitle: 'start polling to get it flowing',
+                        subtitle: 'start yapping to get it flowing',
                         onRefresh: () {
                           BlocProvider.of<InboxActivityBloc>(
                             context,
@@ -147,7 +159,7 @@ class _InboxScreenState extends State<InboxScreen>
                     if (state.notifications.data.isEmpty) {
                       return EmptyStateScreen(
                         title: 'no activity',
-                        subtitle: 'add friends to get it flowing',
+                        subtitle: 'start yapping to get it flowing',
                         onRefresh: () {
                           BlocProvider.of<InboxNotificationBloc>(
                             context,
