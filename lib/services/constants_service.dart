@@ -224,5 +224,31 @@ class ConstantsService {
 
     Constants.mixPannelToken =
         data['mixPannelToken'] ?? Constants.mixPannelToken;
+
+    Constants.permissionSettingsScreenTitle =
+        data['permissionSettingsScreenTitle'] ??
+            Constants.permissionSettingsScreenTitle;
+    Constants.permissionSettingsScreenSubTitle =
+        data['permissionSettingsScreenSubTitle'] ??
+            Constants.permissionSettingsScreenSubTitle;
+    Constants.notificationButtomSheetTitle =
+        data['notificationButtomSheetTitle'] ??
+            Constants.notificationButtomSheetTitle;
+    Constants.notificationButtomSheetSubtitle =
+        data['notificationButtomSheetSubtitle'] ??
+            Constants.notificationButtomSheetSubtitle;
+    Constants.notificationBtnText =
+        data['notificationBtnText'] ?? Constants.notificationBtnText;
+    Constants.permissionSettingsScreenBtnText =
+        data['permissionSettingsScreenBtnText'] ??
+            Constants.permissionSettingsScreenBtnText;
+    Constants.permissionSettingsScreenLocationTitle =
+        data['permissionSettingsScreenLocationTitle'] ??
+            Constants.permissionSettingsScreenLocationTitle;
+    Constants.permissionSettingsScreenContactTitle =
+        data['permissionSettingsScreenContactTitle'] ??
+            Constants.permissionSettingsScreenContactTitle;
+    Constants.notificationPopupDuration = data['notificationPopupDuration'] ??
+        Constants.notificationPopupDuration;
   }
 }

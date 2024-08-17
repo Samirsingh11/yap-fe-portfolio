@@ -1,3 +1,5 @@
+import 'dart:ffi';
+
 import 'package:custom_refresh_indicator/custom_refresh_indicator.dart';
 import 'package:firebase_notifications_handler/firebase_notifications_handler.dart';
 import 'package:flutter/material.dart';
@@ -10,26 +12,14 @@ import 'package:uuid/uuid.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
-import 'package:yap/features/auth/enum/grade_status.dart';
-import 'package:yap/features/auth/enum/otp_verify.dart';
 import 'package:yap/features/auth/view/auth_screen.dart';
-import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
-import 'package:yap/features/home/settings/widgets/transaction_users.dart';
 import 'package:yap/features/home/view/home_screen.dart';
 import 'package:yap/features/home/waitlist/view/waitlist_view.dart';
 import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
 import 'package:yap/features/onboarding/view/enter_age_screen.dart';
-import 'package:yap/features/onboarding/view/enter_grade_screen.dart';
-import 'package:yap/features/onboarding/view/grant_location_permission_screen.dart';
-import 'package:yap/features/onboarding/view/pick_institution_screen.dart';
-import 'package:yap/features/sign_up/view/add_gender_screen.dart';
 import 'package:yap/features/sign_up/view/add_name_screen.dart';
-import 'package:yap/features/sign_up/view/add_profile_pic.dart';
-import 'package:yap/features/sign_up/view/sign_up_phone_number_screen.dart';
 import 'package:yap/main.dart';
-import 'package:yap/services/branch_helper.dart';
 import 'package:yap/services/constants_service.dart';
-import 'package:yap/services/contacts_service.dart';
 import 'package:yap/services/encryption_service.dart';
 import 'package:yap/services/hive_storage.dart';
 import 'package:yap/services/purchase_service.dart';
@@ -43,10 +33,17 @@ import 'package:yap/widgets/custom_loader.dart';
 class SplashScreen extends StatefulWidget {
   static const id = 'SplashScreen';
 
-  const SplashScreen({super.key, this.toLoadIntermidiateData, this.hardLogout});
+  const SplashScreen(
+      {super.key,
+      this.toLoadIntermidiateData,
+      this.hardLogout,
+      this.isSignupReload,
+      this.callback});
 
   final bool? toLoadIntermidiateData;
   final bool? hardLogout;
+  final bool? isSignupReload;
+  final VoidCallback? callback;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -58,6 +55,8 @@ class _SplashScreenState extends State<SplashScreen> {
     if (mounted) super.setState(fn);
   }
 
+  bool isLoading = true;
+
   Future<void> _refresh() async {
     try {
       await _initState();
@@ -67,92 +66,129 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _initState() async {
-    String? deviceId = HiveStorage.read<String>('device_id');
-    if (deviceId == null) {
-      deviceId = (const Uuid()).v4();
-      HiveStorage.write('device_id', deviceId);
-    }
-    Globals.deviceId = deviceId;
+    isLoading = true;
+    setState(() {});
+    try {
+      String? deviceId = HiveStorage.read<String>('device_id');
+      if (deviceId == null) {
+        deviceId = (const Uuid()).v4();
+        HiveStorage.write('device_id', deviceId);
+      }
+      Globals.deviceId = deviceId;
 
-    await initializeFcmToken();
-    await AESEncryptor.instance.refetchKeys();
+      await AESEncryptor.instance.refetchKeys();
 
-    FirebaseMessaging.onMessage.listen(showFlutterNotification);
+      FirebaseMessaging.onMessage.listen(showFlutterNotification);
 
-    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      // print('A new onMessageOpenedApp event was published! : ${message}');
-    });
+      FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+        // print('A new onMessageOpenedApp event was published! : ${message}');
+      });
 
-    // basic init
-    LocalEvents.instance.callRouteEveryMinute();
-    final socialData = await SocialShare.checkInstalledAppsForShare();
-    Constants.socialShareData = socialData;
-    if (socialData?['instagram'] == true) {
-      Constants.instagramInstalled = true;
-    }
-    final authBloc = BlocProvider.of<AuthBloc>(context);
-    final onBoardingBloc = BlocProvider.of<OnboardingBloc>(context);
-    PurchaseService.instance.restorePurchases;
-
-    await ConstantsService.initialize();
-
-    if (Constants.InitializeMixPannel && Constants.mixPannelToken != null) {
-      final mixpannel = await Mixpanel.init(
-        Constants.mixPannelToken!,
-        trackAutomaticEvents: true,
-      );
-    }
-
-    TokensStorage.initializeTokens();
-    onBoardingBloc.add(OnboardingInitialize());
-    await onBoardingBloc.stream.firstWhere((e) => e is! OnBoardingDataLoading);
-    final onBoardingBlocState = onBoardingBloc.state;
-
-    if (!mounted) return;
-
-    if ((onBoardingBlocState is OnboardingLoaded) &&
-        onBoardingBlocState.data.isNotEmpty) {
-      Navigator.pushReplacementNamed(context, AuthScreen.id);
-      Navigator.pushNamed(context, EnterAgeScreen.id);
-      return;
-    }
-
-    authBloc.add(const AuthInitialize());
-    await authBloc.stream.firstWhere((e) => e is! AuthLoading);
-    final authState = authBloc.state;
-
-    if (!mounted) return;
-
-    await AESEncryptor.instance.refetchKeys();
-    if (authState is AuthAuthenticated && widget.hardLogout != true) {
-      final token = await initializeFcmToken();
-      await AuthRepository.instance.updateFcmToken(fcmToken: token);
-      Constants.AuthUserId = authState.user.id;
-      await allPermissionHandler(context,
-          userId: authState.user.id,
-          pnNumber: authState.user.phoneNumber?.number ?? '123');
-      final user = authState.user;
-      if (user.fromWaitlist == true) {
-        Navigator.pushReplacementNamed(context, WaitlistScreen.id);
+      if (mounted) {
+        await allPermissionHandler(context);
       }
 
-      BlocProvider.of<InventoryBloc>(context).add(InventoryEventInit());
-      if (user.firstName == null ||
-          user.gender == null ||
-          (user.profilePic == null && user.hasNotSeenOnboardingScreen)) {
-        Navigator.pushReplacementNamed(context, AddNameScreen.id);
-        return;
-      } else if (user.fromWaitlist == true) {
-      } else {
-        Navigator.pushReplacementNamed(context, HomeScreen.id);
-        return;
+      // basic init
+      LocalEvents.instance.callRouteEveryMinute();
+      final socialData = await SocialShare.checkInstalledAppsForShare();
+      Constants.socialShareData = socialData;
+      if (socialData?['instagram'] == true) {
+        Constants.instagramInstalled = true;
       }
-    } else if (authState is AuthNotAuthenticated || widget.hardLogout == true) {
-      Navigator.pushReplacementNamed(context, AuthScreen.id);
-      return;
-    } else if (authState is AuthFailure) {
-      BlocProvider.of<AuthBloc>(context).add(AuthLogout());
-    }
+
+      if (mounted) {
+        final authBloc = BlocProvider.of<AuthBloc>(context);
+        final onBoardingBloc = BlocProvider.of<OnboardingBloc>(context);
+
+        PurchaseService.instance.restorePurchases;
+
+        await ConstantsService.initialize();
+
+        if (Constants.InitializeMixPannel && Constants.mixPannelToken != null) {
+          if (Globals.isMixPannelInitialized != true) {
+            () async {
+              final mixpannel = await Mixpanel.init(
+                Constants.mixPannelToken!,
+                trackAutomaticEvents: true,
+              );
+              Globals.isMixPannelInitialized = true;
+            }();
+          }
+        }
+
+        TokensStorage.initializeTokens();
+        onBoardingBloc.add(OnboardingInitialize());
+        await onBoardingBloc.stream
+            .firstWhere((e) => e is! OnBoardingDataLoading);
+        final onBoardingBlocState = onBoardingBloc.state;
+
+        if (!mounted) return;
+
+        if ((onBoardingBlocState is OnboardingLoaded) &&
+            onBoardingBlocState.data.isNotEmpty &&
+            widget.isSignupReload != true) {
+          Navigator.pushReplacementNamed(context, AuthScreen.id);
+          Navigator.pushNamed(context, EnterAgeScreen.id);
+          return;
+        }
+
+        authBloc.add(const AuthInitialize());
+        await authBloc.stream.firstWhere((e) => e is! AuthLoading);
+        final authState = authBloc.state;
+
+        if (!mounted) return;
+
+        await AESEncryptor.instance.refetchKeys();
+        if (authState is AuthAuthenticated && widget.hardLogout != true) {
+          Constants.AuthUserId = authState.user.id;
+          if (mounted) {
+            final data = await allPermissionHandler(context,
+                userId: authState.user.id,
+                pnNumber: authState.user.phoneNumber?.number ?? '123');
+            if (!data) {
+              return;
+            }
+          }
+          final user = authState.user;
+          if (user.fromWaitlist == true) {
+            if (mounted) {
+              Navigator.pushReplacementNamed(context, WaitlistScreen.id);
+            }
+          }
+
+          if (mounted) {
+            BlocProvider.of<InventoryBloc>(context).add(InventoryEventInit());
+          }
+          if (user.firstName == null ||
+              user.gender == null ||
+              (user.profilePic == null && user.hasNotSeenOnboardingScreen)) {
+            if (mounted) {
+              Navigator.pushReplacementNamed(context, AddNameScreen.id);
+            }
+            return;
+          } else if (user.fromWaitlist == true) {
+          } else {
+            if (mounted) {
+              Navigator.pushReplacementNamed(context, HomeScreen.id);
+            }
+            return;
+          }
+        } else if (authState is AuthNotAuthenticated ||
+            widget.hardLogout == true) {
+          if (mounted) {
+            Navigator.pushReplacementNamed(context, AuthScreen.id);
+          }
+          return;
+        } else if (authState is AuthFailure) {
+          if (mounted) {
+            BlocProvider.of<AuthBloc>(context).add(AuthLogout());
+          }
+        }
+      }
+      widget.callback?.call();
+    } catch (e) {}
+    isLoading = false;
+    setState(() {});
   }
 
   @override
@@ -163,26 +199,26 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return widget.toLoadIntermidiateData == true
-        ? Container(child: CustomLoader())
-        : PopScope(
-            canPop: false,
-            child: Scaffold(
-              appBar: AppBar(
-                toolbarHeight: 0,
-                backgroundColor: Colors.transparent,
-                automaticallyImplyLeading: false,
-                systemOverlayStyle: const SystemUiOverlayStyle(
-                  statusBarBrightness: Brightness.dark,
-                  statusBarColor: Colors.transparent,
-                  statusBarIconBrightness: Brightness.light,
-                  systemNavigationBarColor: Color(0xFF2F1EF3),
-                  systemNavigationBarIconBrightness: Brightness.dark,
-                  systemNavigationBarDividerColor: Colors.transparent,
-                ),
-              ),
-              extendBodyBehindAppBar: true,
-              body: CustomRefreshIndicator(
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        appBar: AppBar(
+          toolbarHeight: 0,
+          backgroundColor: Colors.transparent,
+          automaticallyImplyLeading: false,
+          systemOverlayStyle: const SystemUiOverlayStyle(
+            statusBarBrightness: Brightness.dark,
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: Brightness.light,
+            systemNavigationBarColor: Color(0xFF2F1EF3),
+            systemNavigationBarIconBrightness: Brightness.dark,
+            systemNavigationBarDividerColor: Colors.transparent,
+          ),
+        ),
+        extendBodyBehindAppBar: true,
+        body: widget.toLoadIntermidiateData == true
+            ? Container(child: CustomLoader())
+            : CustomRefreshIndicator(
                 onRefresh: _refresh,
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -191,10 +227,19 @@ class _SplashScreenState extends State<SplashScreen> {
                         .size
                         .height, // Ensure the container takes full height for refresh to work
                     child: Center(
-                      child: Image.asset(
-                        'assets/images/duck_mobile.png',
-                        height: 160.h,
-                        width: 127.83.w,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Image.asset(
+                            'assets/images/duck_mobile.png',
+                            height: 160.h,
+                            width: 127.83.w,
+                          ),
+                          SizedBox(
+                            height: 10.h,
+                          ),
+                          if (isLoading) CustomLoader()
+                        ],
                       ),
                     ),
                   ),
@@ -221,7 +266,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   );
                 },
               ),
-            ),
-          );
+      ),
+    );
   }
 }

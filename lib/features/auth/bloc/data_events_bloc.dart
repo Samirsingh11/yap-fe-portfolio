@@ -24,8 +24,9 @@ class DataEventsBloc extends Bloc<DataEventsEvent, DataEventsState> {
                 .inMinutes >=
             5)) {
       try {
-        if (LocationService.hasLocationAccess() == true)
+        if (Globals.permissionHelperRunning == false) {
           await LocationService.updateCurrentLocation();
+        }
       } catch (e, s) {
         handleError(e, stackTrace: s);
       }

@@ -162,11 +162,14 @@ class _MainAppState extends State<_MainApp> {
       behavior: HitTestBehavior.opaque,
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       child: FGBGNotifier(
-        onEvent: (event) {
+        onEvent: (event) async {
           Globals.isAppInForeground = event == FGBGType.foreground;
           Globals.dateEventBloc.add(DataEventsEventSendEvent(
               currentPageKey: RouteObserverService.instance.currentRoute,
               eventOriginatedAt: getUtcCurrTime()));
+          if (event == FGBGType.foreground) {
+            await allPermissionHandler(context);
+          }
           log<_MainApp>(msg: 'App is now in ${event.name}!');
         },
         child: MultiBlocProvider(
@@ -175,7 +178,7 @@ class _MainAppState extends State<_MainApp> {
                 create: (_) => BottomSheetBloc(),
               ),
               BlocProvider(
-                create: (_) => AuthBloc(AuthRepository.instance),
+                create: (_) => Globals.authBloc,
               ),
               BlocProvider(
                 create: (_) => OnboardingBloc(),

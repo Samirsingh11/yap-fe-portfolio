@@ -93,7 +93,8 @@ class _GrantLocationPermissionScreenState
     try {
       final handledPermission = await handlePermission(
           PermissionHandler.Permission.notification,
-          openAppSettingsIfRequired: true);
+          openAppSettingsIfRequired: true,
+          locationStrict: true);
 
       if (handledPermission) {
         final token = await initializeFcmToken();
@@ -180,7 +181,8 @@ class _GrantLocationPermissionScreenState
                               }
 
                               final hasPermission =
-                                  await LocationService.requestPermission();
+                                  await LocationService.requestPermission(
+                                      locationStrict: true);
 
                               if (hasPermission) {
                                 await _onGrantAccess();

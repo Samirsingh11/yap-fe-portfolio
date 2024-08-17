@@ -38,9 +38,9 @@ class Constants {
 
   static const isDevApp = apiBaseUrl == _devApiBaseUrl;
 
-  static const defaultDioConnectTimeout = Duration(seconds: 10);
-  static const defaultDioSendTimeout = Duration(seconds: 10);
-  static const defaultDioReceiveTimeout = Duration(seconds: 10);
+  static const defaultDioConnectTimeout = Duration(seconds: 30);
+  static const defaultDioSendTimeout = Duration(seconds: 30);
+  static const defaultDioReceiveTimeout = Duration(seconds: 30);
 
   static const apiHealthCheckPath = '/app/health';
   static const appInstallPath = '/constants/update_count';
@@ -255,4 +255,22 @@ class Constants {
   static String? mixPannelToken = null;
 
   static String inviteLink = 'https://portfolio.example.invalid/';
+
+  static late String permissionSettingsScreenTitle = 'see who’s yapping around';
+  static late String permissionSettingsScreenSubTitle =
+      'your privacy is our top priority. we use these access to improve your experience on the app and do not share it with any third parties';
+
+  static late String notificationButtomSheetTitle =
+      'stay in the loop on everything';
+  static late String notificationButtomSheetSubtitle =
+      'turn on notifications, so you don\'t miss what your friends are yapping about';
+  static late String notificationBtnText = 'turn on notifications';
+
+  static late String permissionSettingsScreenBtnText = 'go to settings';
+  static late String permissionSettingsScreenLocationTitle =
+      'location helps us suggest friends from nearby institutions on the app';
+  static late String permissionSettingsScreenContactTitle =
+      'we take contact access to make your suggestions better';
+
+  static late int notificationPopupDuration = 3;
 }

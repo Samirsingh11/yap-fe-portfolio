@@ -18,6 +18,7 @@ import 'package:yap/features/home/questions/bloc/questions_bloc.dart';
 import 'package:yap/features/home/questions/view/questions_screen.dart';
 import 'package:yap/features/home/settings/view/settings_screen.dart';
 import 'package:yap/features/home/view/bloc/home_screen_bloc.dart';
+import 'package:yap/services/hive_storage.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/constants.dart';
@@ -83,6 +84,28 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void notificationButtomSheet(BuildContext context) {
+    final context = Globals.getContext();
+    if (context != null) {
+      final canShow = HiveStorage.read<int>('notification_pop_up');
+      if (canShow == null ||
+          DateTime.fromMillisecondsSinceEpoch(canShow)
+                  .difference(getUtcCurrTime())
+                  .inHours <
+              Constants.notificationPopupDuration) {
+        if (canShow == null) {
+          HiveStorage.write(
+              'notification_pop_up', getUtcCurrTime().millisecondsSinceEpoch);
+        }
+      } else {
+        if (Globals.notificationButomSheetOn == false) {
+          Globals.notificationButomSheetOn == true;
+          ShowNotificationButtomSheet(context);
+        }
+      }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -98,6 +121,9 @@ class _HomeScreenState extends State<HomeScreen> {
             .pageIdx ??
         2;
     BlocProvider.of<RedDotInboxBloc>(context).add(RedDotInboxEventIntialise());
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      notificationButtomSheet(context);
+    });
   }
 
   @override

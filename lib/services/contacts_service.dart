@@ -134,6 +134,14 @@ class ContactsService {
     return await _permission.status.isGranted;
   }
 
+  Future<bool> hasContactsPermissionGranted() async {
+    return await _permission.status.isGranted;
+  }
+
+  Future<bool> isContactsPermissionPermanentlyDenined() async {
+    return await _permission.status.isPermanentlyDenied;
+  }
+
   static Future<bool> requestPermission({
     bool openAppSettingsIfRequired = true,
   }) async {

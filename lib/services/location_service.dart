@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart' hide ServiceStatus;
 import 'package:yap/features/auth/auth_repository.dart';
+import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
@@ -20,6 +21,10 @@ class LocationService {
 
   static Future<bool> openLocationSettings() async {
     return await Geolocator.openLocationSettings();
+  }
+
+  static Future<bool> hasPermanentlyDeniedLocation() async {
+    return await _permission.status.isPermanentlyDenied;
   }
 
   static Future<bool> hasLocationAccess() async {
@@ -78,11 +83,11 @@ class LocationService {
     _serviceSubscription?.cancel();
   }
 
-  static Future<bool> requestPermission() async {
-    final isServiceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!isServiceEnabled) return false;
+  static Future<bool> requestPermission({bool? locationStrict}) async {
+    // final isServiceEnabled = await Geolocator.isLocationServiceEnabled();
+    // if (!isServiceEnabled) return false;
 
-    return await handlePermission(_permission);
+    return await handlePermission(_permission, locationStrict: locationStrict);
   }
 
   static Future<Position> _getCurrentLocation() async {
@@ -104,9 +109,54 @@ class LocationService {
     }
   }
 
-  static Future<void> updateCurrentLocation({
-    ValueChanged<Position>? updateLocation,
-  }) async {
+  static Future<bool> updateCurrentLocationCompleteHandler(
+      {bool? locationStrict}) async {
+    final isLocationPermissionGranted =
+        await LocationService.hasLocationAccess();
+    if (!isLocationPermissionGranted) {
+      final isGpsEnabled = await LocationService.isGpsEnabled();
+      if (!isGpsEnabled) {
+        await LocationService.openLocationSettings();
+      } else {
+        final hasLocationPermission = await LocationService.requestPermission(
+            locationStrict: locationStrict);
+
+        if (!hasLocationPermission) {
+          // showErrorSnackBar(
+          //   Constants.locationRejectMessage,
+          // );
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  static Future<void> updateCurrentLocation(
+      {ValueChanged<Position>? updateLocation, bool? locationStrict}) async {
+    final data = await updateCurrentLocationCompleteHandler(
+        locationStrict: locationStrict);
+    if (data == false && locationStrict == true) {
+      Globals.locationStrict = true;
+      Globals.editProductLocationCallBack = () async {
+        final data = await updateCurrentLocationCompleteHandler(
+            locationStrict: locationStrict);
+        final currLocationData = await _getCurrentLocation();
+        if (data == true) {
+          Globals.locationStrict = false;
+        }
+
+        await AuthRepository.instance.updateCoordinates(
+          latitude: currLocationData.latitude,
+          longitude: currLocationData.longitude,
+        );
+
+        updateLocation?.call(currLocationData);
+      };
+      return;
+    } else if (data == false && locationStrict != true) {
+      return;
+    }
     final currLocationData = await _getCurrentLocation();
 
     await AuthRepository.instance.updateCoordinates(

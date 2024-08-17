@@ -42,6 +42,7 @@ import 'package:yap/features/sign_up/view/add_profile_pic.dart';
 import 'package:yap/features/sign_up/view/sign_up_phone_number_screen.dart';
 import 'package:yap/features/sign_up/view/sign_up_verify_otp_screen.dart';
 import 'package:yap/features/splash/view/maintenance_screen.dart';
+import 'package:yap/features/splash/view/permission_settings_screen.dart';
 import 'package:yap/features/splash/view/splash_screen.dart';
 import 'package:yap/utils/bloc_cache.dart';
 
@@ -82,9 +83,11 @@ class RouteGenerator {
       case SplashScreen.id:
         return routeBuilder(
           builder: (_) => SplashScreen(
+            isSignupReload: args != null ? args['isSignupReload'] : null,
             toLoadIntermidiateData:
                 args != null ? args['toLoadIntermidiateData'] : null,
             hardLogout: args != null ? args['hardLogout'] : null,
+            callback: args != null ? args['callback'] : null,
           ),
         );
       case OnboardingFriendsSuggestion.id:
@@ -128,6 +131,14 @@ class RouteGenerator {
             child: const QuestionsScreen(),
           ),
         );
+
+      case PermissionSettingsScreen.id:
+        return routeBuilder(
+          builder: (_) => PermissionSettingsScreen(
+            forPermission: args['forPermission'],
+          ),
+        );
+
       case EnterAgeScreen.id:
         return routeBuilder(
           builder: (_) => const EnterAgeScreen(),

@@ -185,20 +185,33 @@ class CustomSnackBar extends StatelessWidget {
         break;
       case SnackBarType.error:
         textColor = const Color(0xffFFFFFF);
-        backgroundColor = Color(0xffB32306);
+        backgroundColor = const Color(0xffB32306);
         break;
       case SnackBarType.info:
         textColor = const Color(0xff171717);
-        backgroundColor = Color(0xffDDDDDD);
+        backgroundColor = const Color(0xffDDDDDD);
         break;
       case SnackBarType.gift:
         textColor = const Color(0xffFFFFFF);
-        gradientColors = [Color(0xff427DFF), Color(0xff2F1EF3)];
+        gradientColors = [const Color(0xff427DFF), const Color(0xff2F1EF3)];
         break;
     }
 
+    final textStyle = Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: textColor,
+        );
+
+    final textSpan = TextSpan(text: text, style: textStyle);
+    final textPainter = TextPainter(
+      text: textSpan,
+      maxLines: 2,
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: 288.w);
+
+    final textHeight = textPainter.size.height;
+
     return Align(
-      alignment: Alignment(0, 0.92),
+      alignment: const Alignment(0, 0.92),
       child: Dismissible(
         direction: dismissDirection,
         key: UniqueKey(),
@@ -207,16 +220,16 @@ class CustomSnackBar extends StatelessWidget {
           color: Colors.transparent,
           child: Container(
             width: 320.w,
-            height: 44.h,
+            height: textHeight + 24.h,
             padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 16.w),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8.r),
-              color: backgroundColor ?? null,
+              color: backgroundColor,
               gradient: backgroundColor == null
                   ? LinearGradient(
                       colors: gradientColors!,
-                      begin: Alignment(0, -1),
-                      end: Alignment(0, 1))
+                      begin: const Alignment(0, -1),
+                      end: const Alignment(0, 1))
                   : null,
             ),
             child: Center(
@@ -226,16 +239,15 @@ class CustomSnackBar extends StatelessWidget {
                 Expanded(
                   child: Text(
                     text,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: textColor,
-                        ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: textStyle,
                   ),
                 ),
                 if (showCloseIcon)
                   Container(
                     width: 15.5.w,
-                    height: 44.h,
-                    // color: Colors.red,
+                    height: textHeight + 24.h,
                     child: IconButton(
                       icon: Icon(Icons.close, color: textColor),
                       onPressed: onDismiss,

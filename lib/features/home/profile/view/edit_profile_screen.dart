@@ -256,6 +256,7 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                                 'you can ${diff == 1 ? 'only ' : ''}edit ${fieldName} ${diff} ${diff > 1 ? 'times' : 'time'}',
                             style: context.textTheme.labelLarge?.copyWith(
                                 color: context.tokens.contentPrimaryColor),
+                            textAlign: TextAlign.center,
                           ),
                           // SizedBox(
                           //   height: 2.h,
@@ -647,30 +648,30 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                               height: 8.h,
                             ),
                             GestureDetector(
-                              onTap: () {
+                              onTap: () async {
                                 try {
                                   setState(() {
                                     screenLoading = true;
                                   });
-                                  LocationService.requestPermission();
-                                  LocationService.updateCurrentLocation(
+                                  await LocationService.updateCurrentLocation(
+                                      locationStrict: true,
                                       updateLocation: (location) {
-                                    setState(() {
-                                      screenLoading = false;
-                                    });
-                                    _checkCanChange('instiGrade',
-                                        onGotItCall: () {
-                                      Navigator.pushNamed(
-                                          context, EnterGradeScreen.id,
-                                          arguments: {
-                                            'onChange': _onChange,
-                                            'fromEditScreen': true,
-                                            'showOther': true,
-                                            'latitude': location.latitude,
-                                            'longitude': location.longitude
-                                          });
-                                    });
-                                  });
+                                        setState(() {
+                                          screenLoading = false;
+                                        });
+                                        _checkCanChange('instiGrade',
+                                            onGotItCall: () {
+                                          Navigator.pushNamed(
+                                              context, EnterGradeScreen.id,
+                                              arguments: {
+                                                'onChange': _onChange,
+                                                'fromEditScreen': true,
+                                                'showOther': true,
+                                                'latitude': location.latitude,
+                                                'longitude': location.longitude
+                                              });
+                                        });
+                                      });
                                 } catch (e) {
                                   setState(() {
                                     screenLoading = false;

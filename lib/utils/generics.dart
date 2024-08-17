@@ -7,6 +7,7 @@ import 'package:firebase_notifications_handler/firebase_notifications_handler.da
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:path/path.dart' as path;
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -18,21 +19,28 @@ import 'package:timeago/timeago.dart' as timeago;
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/data_events_bloc.dart';
+import 'package:yap/features/home/profile/view/edit_profile_screen.dart';
 import 'package:yap/features/home/view/home_screen.dart';
 import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
 import 'package:yap/features/sign_up/view/add_gender_screen.dart';
 import 'package:yap/features/sign_up/view/add_name_screen.dart';
 import 'package:yap/features/sign_up/view/add_profile_pic.dart';
+import 'package:yap/features/splash/view/permission_settings_screen.dart';
 import 'package:yap/features/splash/view/splash_screen.dart';
 import 'package:yap/services/contacts_service.dart';
+import 'package:yap/services/hive_storage.dart';
 import 'package:yap/services/location_service.dart';
+import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
+import 'package:yap/utils/custom_buttom_sheet.dart';
 import 'package:yap/utils/globals.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:yap/utils/routeObserver.dart';
+import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
 import 'package:yap/utils/base_repository.dart';
+import 'package:yap/widgets/image_handler.dart';
 import 'dart:math';
 
 import 'constants.dart';
@@ -220,17 +228,34 @@ Future<String?> initializeFcmToken() async {
   return null;
 }
 
-Future<bool> handlePermission(
-  Permission permission, {
-  bool openAppSettingsIfRequired = true,
-}) async {
+Future<bool> handlePermission(Permission permission,
+    {bool openAppSettingsIfRequired = true, bool? locationStrict}) async {
+  final List<Permission> toOpenSettingsFor = [
+    Permission.locationWhenInUse,
+    Permission.contacts
+  ];
   try {
     if (Platform.isIOS) {
       final currStatus = await permission.status;
 
-      if (currStatus.isPermanentlyDenied) {
-        if (openAppSettingsIfRequired) {
-          openAppSettings();
+      if (currStatus.isPermanentlyDenied &&
+          (permission == Permission.locationWhenInUse
+              ? locationStrict == true
+              : true)) {
+        if (openAppSettingsIfRequired &&
+            toOpenSettingsFor.contains(permission)) {
+          if (RouteObserverService.instance.currentRoute !=
+                  PermissionSettingsScreen.id &&
+              Globals.authBloc.state is AuthAuthenticated) {
+            Navigator.pushNamedAndRemoveUntil(Globals.getContext()!,
+                PermissionSettingsScreen.id, (_) => false,
+                arguments: {'forPermission': permission});
+          } else {
+            if (RouteObserverService.instance.currentRoute !=
+                PermissionSettingsScreen.id) {
+              openAppSettings();
+            }
+          }
         }
         return false;
       } else {
@@ -321,52 +346,94 @@ Future<File?> pickImage(
   }
 }
 
-Future<void> allPermissionHandler(context,
-    {int? userId, String? pnNumber}) async {
+Future<bool> allPermissionHandler(context,
+    {int? userId, String? pnNumber, bool? locationStrict}) async {
   // location
-  String? fcmToken;
-  final _isLocationPermissionGranted =
-      await LocationService.hasLocationAccess();
-  if (!_isLocationPermissionGranted) {
-    final _isGpsEnabled = await LocationService.isGpsEnabled();
-    if (!_isGpsEnabled) {
-      await LocationService.openLocationSettings();
-    } else {
-      final hasLocationPermission = await LocationService.requestPermission();
+  final authBloc = Globals.authBloc.state;
+  if (authBloc is! AuthAuthenticated) {
+    return true;
+  }
 
-      if (!hasLocationPermission) {
-        showErrorSnackBar(
-          Constants.locationRejectMessage,
-        );
+  if (Globals.permissionHelperRunning == false) {
+    final isOpenedPermissionPage = RouteObserverService.instance.currentRoute ==
+        PermissionSettingsScreen.id;
+
+    locationStrict =
+        locationStrict == true ? locationStrict : Globals.locationStrict;
+
+    Globals.permissionHelperRunning = true;
+    try {
+      String? fcmToken;
+      if (authBloc is AuthAuthenticated) {
+        final _isLocationPermissionGranted =
+            await LocationService.hasLocationAccess();
+        if (!_isLocationPermissionGranted) {
+          final _isGpsEnabled = await LocationService.isGpsEnabled();
+          if (!_isGpsEnabled) {
+            await LocationService.openLocationSettings();
+          } else {
+            final hasLocationPermission =
+                await LocationService.requestPermission(
+                    locationStrict: locationStrict);
+
+            if (!hasLocationPermission) {
+              if (locationStrict == true) {
+                Globals.permissionHelperRunning = false;
+                return false;
+              }
+            }
+          }
+        }
       }
-    }
+      // notification
+      final handledPermission = await handlePermission(Permission.notification,
+          openAppSettingsIfRequired: true);
+
+      if (handledPermission) {
+        fcmToken = await initializeFcmToken();
+      }
+      // contact
+      if (authBloc is AuthAuthenticated) {
+        final _isContactPermissionGranted =
+            await ContactsService.isContactsPermissionGranted();
+
+        if (!_isContactPermissionGranted) {
+          final hasContactPermission =
+              await ContactsService.requestPermission();
+
+          if (!hasContactPermission) {
+            showErrorSnackBar(
+              Constants.contactsRejectMessage,
+            );
+            Globals.permissionHelperRunning = false;
+            return false;
+          }
+        }
+      }
+      if (isOpenedPermissionPage == true) {
+        Globals.navigatorKey.currentState!
+            .pushNamedAndRemoveUntil(SplashScreen.id, (_) => false, arguments: {
+          'callback': () {
+            if (Globals.locationStrict) {
+              Navigator.pushNamed(Globals.getContext()!, EditProfileScreen.id);
+              Globals.editProductLocationCallBack?.call();
+              Globals.editProductLocationCallBack = () {};
+            }
+          }
+        });
+      }
+
+      if (authBloc is AuthAuthenticated) {
+        await LocationService.updateCurrentLocation();
+        await ContactsService.computeDifferenceAndUpdate(
+            currentUserId: userId, currentUserPhoneNumber: pnNumber);
+      }
+      await AuthRepository.instance.updateFcmToken(fcmToken: fcmToken);
+    } catch (e) {}
+
+    Globals.permissionHelperRunning = false;
   }
-  // notification
-  final handledPermission = await handlePermission(Permission.notification,
-      openAppSettingsIfRequired: true);
-
-  if (handledPermission) {
-    fcmToken = await initializeFcmToken();
-  }
-
-  // contact
-  final _isContactPermissionGranted =
-      await ContactsService.isContactsPermissionGranted();
-
-  if (!_isContactPermissionGranted) {
-    final hasContactPermission = await ContactsService.requestPermission();
-
-    if (!hasContactPermission) {
-      showErrorSnackBar(
-        Constants.contactsRejectMessage,
-      );
-    }
-  }
-
-  AuthRepository.instance.updateFcmToken(fcmToken: fcmToken);
-  LocationService.updateCurrentLocation();
-  await ContactsService.computeDifferenceAndUpdate(
-      currentUserId: userId, currentUserPhoneNumber: pnNumber);
+  return true;
 }
 
 String validateUserAccess(BuildContext context) {
@@ -501,4 +568,69 @@ String generateRandomString(int len) {
   const chars =
       'AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz1234567890';
   return List.generate(len, (index) => chars[r.nextInt(chars.length)]).join();
+}
+
+void ShowNotificationButtomSheet(BuildContext context) {
+  return CustomBottomSheet.show(
+      context: context,
+      builder: (builder) {
+        return Container(
+          child: Column(
+            children: [
+              CustomImageHandler(
+                fontSizeFor: 31,
+                imagePath: 'assets/images/permission_settings_screen_a1.png',
+                shape: BoxShape.rectangle,
+                width: 414.26.w,
+                height: 159.6.h,
+              ),
+              SizedBox(
+                height: 4.h,
+              ),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                child: Column(
+                  children: [
+                    Text(
+                      Constants.notificationButtomSheetTitle,
+                      style: context.textTheme.headingLarge
+                          ?.copyWith(color: context.tokens.contentPrimaryColor),
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(
+                      height: 4.h,
+                    ),
+                    Text(
+                      Constants.notificationButtomSheetSubtitle,
+                      style: context.textTheme.labelMedium
+                          ?.copyWith(color: Color(0xff717171)),
+                      textAlign: TextAlign.center,
+                    ),
+                    SizedBox(
+                      height: 20.h,
+                    ),
+                    CustomButton(
+                        height: 48.h,
+                        ontap: () {
+                          Globals.notificationButomSheetOn = false;
+                          openAppSettings();
+                          HiveStorage.write('notification_pop_up',
+                              getUtcCurrTime().millisecondsSinceEpoch);
+                          Navigator.pop(context);
+                        },
+                        child: Text(
+                          'turn on notifications',
+                          style: context.textTheme.labelMedium
+                              ?.copyWith(color: context.tokens.staticWhite),
+                        )),
+                    SizedBox(
+                      height: 25.h,
+                    ),
+                  ],
+                ),
+              )
+            ],
+          ),
+        );
+      });
 }

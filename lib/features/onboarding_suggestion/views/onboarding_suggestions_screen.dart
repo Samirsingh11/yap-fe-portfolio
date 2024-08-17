@@ -78,7 +78,7 @@ class _OnboardingFriendsSuggestionState
         .firstWhere((e) => e is! AuthLoading);
 
     Navigator.pushNamedAndRemoveUntil(context, SplashScreen.id, (_) => false,
-        arguments: {'toLoadIntermidiateData': true});
+        arguments: {'toLoadIntermidiateData': true, 'isSignupReload': true});
   }
 
   Future<void> refetchContactsAndUpdateOnBoardingBloc(User user) async {
@@ -152,11 +152,11 @@ class _OnboardingFriendsSuggestionState
       },
       child: LoadingOverlay(
           isLoading: isOverlayLoading,
-          child: isOverlayLoading
-              ? const CustomLoader()
-              : Scaffold(
-                  appBar: AppBar(toolbarHeight: 0),
-                  body: Column(
+          child: Scaffold(
+            appBar: AppBar(toolbarHeight: 0),
+            body: isOverlayLoading
+                ? const CustomLoader()
+                : Column(
                     children: [
                       SizedBox(
                         height: 40.h,
@@ -213,35 +213,34 @@ class _OnboardingFriendsSuggestionState
                       )
                     ],
                   ),
-                  bottomNavigationBar: ListenableBuilder(
-                    listenable: _scrollController,
-                    builder: (context, child) => Opacity(
-                      opacity: 1,
-                      child: child,
-                    ),
-                    child: Padding(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h)
-                              .copyWith(),
-                      // child: GradientButton(
-                      //   text: 'continue',
-                      //   onTap: () {
-                      //     onSubmit(context);
-                      //   },
-                      // ),
-                      child: CustomButton(
-                        width: 320.w,
-                        height: 48.h,
-                        ontap: () {
-                          onSubmit(context);
-                        },
-                        child: Text('continue',
-                            style: context.textTheme.labelLarge
-                                ?.copyWith(color: context.tokens.staticWhite)),
-                      ),
-                    ),
-                  ),
-                )),
+            bottomNavigationBar: ListenableBuilder(
+              listenable: _scrollController,
+              builder: (context, child) => Opacity(
+                opacity: 1,
+                child: child,
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h)
+                    .copyWith(),
+                // child: GradientButton(
+                //   text: 'continue',
+                //   onTap: () {
+                //     onSubmit(context);
+                //   },
+                // ),
+                child: CustomButton(
+                  width: 320.w,
+                  height: 48.h,
+                  ontap: () {
+                    onSubmit(context);
+                  },
+                  child: Text('continue',
+                      style: context.textTheme.labelLarge
+                          ?.copyWith(color: context.tokens.staticWhite)),
+                ),
+              ),
+            ),
+          )),
     );
   }
 }

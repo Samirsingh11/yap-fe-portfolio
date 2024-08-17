@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:version/version.dart';
+import 'package:yap/features/auth/auth_repository.dart';
+import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/data_events_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
 
@@ -22,11 +24,24 @@ class Globals {
 
   static final DataEventsBloc dateEventBloc = DataEventsBloc();
 
+  static final AuthBloc authBloc = AuthBloc(AuthRepository.instance);
+
   static final navigatorKey = GlobalKey<NavigatorState>();
 
   static final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
   static BuildContext? getContext() => navigatorKey.currentContext;
 
-  static DateTime? lastLocationFetchTime;
+  static DateTime? lastLocationFetchTime =
+      DateTime.now().add(Duration(minutes: 5));
+
+  static bool isMixPannelInitialized = false;
+
+  static bool permissionHelperRunning = false;
+
+  static bool notificationButomSheetOn = false;
+
+  static VoidCallback editProductLocationCallBack = () {};
+
+  static bool locationStrict = false;
 }

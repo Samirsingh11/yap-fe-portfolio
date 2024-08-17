@@ -1,61 +1,69 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
+import 'package:smooth_corner/smooth_corner.dart';
 
-// not working used foregroundDecoration and then stacked multiple containers
-class InnerShadow extends SingleChildRenderObjectWidget {
-  const InnerShadow({
-    Key? key,
-    this.shadows = const <Shadow>[],
-    Widget? child,
-  }) : super(key: key, child: child);
+class InnerShadowParams {
+  final Alignment startAlignment;
+  final Alignment endAlignment;
+  final List<Color> colors;
 
-  final List<Shadow> shadows;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) {
-    final renderObject = _RenderInnerShadow();
-    updateRenderObject(context, renderObject);
-    return renderObject;
-  }
-
-  @override
-  void updateRenderObject(
-      BuildContext context, _RenderInnerShadow renderObject) {
-    renderObject.shadows = shadows;
-  }
+  InnerShadowParams({
+    required this.startAlignment,
+    required this.endAlignment,
+    required this.colors,
+  });
 }
 
-class _RenderInnerShadow extends RenderProxyBox {
-  late List<Shadow> shadows;
+class InnerShadow extends StatelessWidget {
+  const InnerShadow(
+      {Key? key,
+      required this.child,
+      this.topShadow,
+      this.bottomShadow,
+      this.leftShadow,
+      this.rightShadow,
+      this.borderRadius = 8.0,
+      required this.shape})
+      : super(key: key);
+
+  final Widget child;
+  final InnerShadowParams? topShadow;
+  final InnerShadowParams? bottomShadow;
+  final InnerShadowParams? leftShadow;
+  final InnerShadowParams? rightShadow;
+  final SmoothRectangleBorder shape;
+
+  final double borderRadius;
 
   @override
-  void paint(PaintingContext context, Offset offset) {
-    if (child == null) return;
-    final bounds = offset & size;
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: Stack(
+        children: [
+          child,
+          if (topShadow != null) _buildShadow(topShadow!),
+          if (bottomShadow != null) _buildShadow(bottomShadow!),
+          if (leftShadow != null) _buildShadow(leftShadow!),
+          if (rightShadow != null) _buildShadow(rightShadow!),
+        ],
+      ),
+    );
+  }
 
-    // Save the canvas state for the main child
-    context.canvas.saveLayer(bounds, Paint());
-    context.paintChild(child!, offset);
-
-    // Draw shadows on a separate layer
-    for (final shadow in shadows) {
-      final shadowRect = bounds.inflate(shadow.blurSigma);
-      final shadowPaint = Paint()
-        ..blendMode = BlendMode.dstOut
-        ..colorFilter = ColorFilter.mode(shadow.color, BlendMode.srcIn)
-        ..imageFilter = ImageFilter.blur(
-            sigmaX: shadow.blurSigma, sigmaY: shadow.blurSigma);
-
-      // Save the canvas state for each shadow
-      context.canvas.saveLayer(shadowRect, shadowPaint);
-      context.canvas.translate(-shadow.offset.dx, -shadow.offset.dy);
-      context.paintChild(child!, offset);
-      context.canvas.restore(); // Restore canvas state after painting shadow
-    }
-
-    context.canvas.restore(); // Restore canvas state after painting main child
+  Widget _buildShadow(InnerShadowParams params) {
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: Container(
+          decoration: ShapeDecoration(
+            shape: shape,
+            gradient: LinearGradient(
+              begin: params.startAlignment,
+              end: params.endAlignment,
+              colors: params.colors,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
