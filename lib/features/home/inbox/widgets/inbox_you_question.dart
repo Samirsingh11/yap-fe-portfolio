@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:math';
@@ -199,13 +200,23 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
     late Uint8List? photoData = null;
 
     Future<void> getScreenShotData() async {
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        photoData = await screenshotController.captureFromWidget(
-            delay: Duration(seconds: Constants.MilisInboxLoadTime),
-            targetSize: Size(320, 454),
-            screenshotOptionsWidget(context),
-            pixelRatio: 3.0);
+      Completer<void> completer = Completer<void>();
+
+      screenshotController
+          .captureFromWidget(
+        screenshotOptionsWidget(context),
+        delay: Duration(seconds: Constants.MilisInboxLoadTime),
+        targetSize: Size(320, 454),
+        pixelRatio: 3.0,
+      )
+          .then((data) {
+        photoData = data;
+        completer.complete();
+      }).catchError((error) {
+        completer.completeError(error);
       });
+
+      await completer.future;
     }
 
     Future<void> doReveal(
@@ -292,7 +303,6 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
               ),
               actions: [
                 Material(
-                  color: Colors.transparent,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(38),
                     onTap: () async {
@@ -331,7 +341,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                         setState(() {
                           isLoading = false;
                         });
-                      } catch (e) {
+                      } catch (e, s) {
                         setState(() {
                           isLoading = false;
                         });

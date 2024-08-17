@@ -200,7 +200,7 @@ class Constants {
 
   static late List<String> premiumIconsUrls = [];
 
-  static late int MilisInboxLoadTime = 1000;
+  static late int MilisInboxLoadTime = 0;
 
   static late String? qrImageLInk = null;
 
