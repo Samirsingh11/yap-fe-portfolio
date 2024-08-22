@@ -273,4 +273,6 @@ class Constants {
       'we take contact access to make your suggestions better';
 
   static late int notificationPopupDuration = 3;
+
+  static late bool awaitForContacts = false;
 }

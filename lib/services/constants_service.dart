@@ -250,5 +250,8 @@ class ConstantsService {
             Constants.permissionSettingsScreenContactTitle;
     Constants.notificationPopupDuration = data['notificationPopupDuration'] ??
         Constants.notificationPopupDuration;
+
+    Constants.awaitForContacts =
+        data['awaitForContacts'] ?? Constants.awaitForContacts;
   }
 }

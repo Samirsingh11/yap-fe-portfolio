@@ -105,14 +105,14 @@ class _SplashScreenState extends State<SplashScreen> {
         await ConstantsService.initialize();
 
         if (Constants.InitializeMixPannel && Constants.mixPannelToken != null) {
-          if (Globals.isMixPannelInitialized != true) {
-            () async {
+          if (!Globals.isMixPannelInitialized) {
+            Future(() async {
               final mixpannel = await Mixpanel.init(
                 Constants.mixPannelToken!,
                 trackAutomaticEvents: true,
               );
               Globals.isMixPannelInitialized = true;
-            }();
+            });
           }
         }
 

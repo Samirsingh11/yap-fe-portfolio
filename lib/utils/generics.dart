@@ -424,9 +424,14 @@ Future<bool> allPermissionHandler(context,
       }
 
       if (authBloc is AuthAuthenticated) {
-        await LocationService.updateCurrentLocation();
-        await ContactsService.computeDifferenceAndUpdate(
-            currentUserId: userId, currentUserPhoneNumber: pnNumber);
+        LocationService.updateCurrentLocation();
+        if (Constants.awaitForContacts) {
+          await ContactsService.computeDifferenceAndUpdate(
+              currentUserId: userId, currentUserPhoneNumber: pnNumber);
+        } else {
+          ContactsService.computeDifferenceAndUpdate(
+              currentUserId: userId, currentUserPhoneNumber: pnNumber);
+        }
       }
       await AuthRepository.instance.updateFcmToken(fcmToken: fcmToken);
     } catch (e) {}
