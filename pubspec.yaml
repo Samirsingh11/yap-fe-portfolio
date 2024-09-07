@@ -64,6 +64,10 @@ dependencies:
   uuid: ^3.0.7
   mixpanel_flutter: ^2.2.0
   smooth_corner: ^1.1.0
+  geocoding: ^3.0.0
+  flutter_libphonenumber: ^2.3.3
+  dlibphonenumber: ^1.1.21
+  country_codes: ^3.1.0+2
 
 flutter_launcher_icons:
   android: "launcher_icon"

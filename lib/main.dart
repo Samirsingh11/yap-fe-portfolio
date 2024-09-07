@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:country_codes/country_codes.dart';
+import 'package:dlibphonenumber/dlibphonenumber.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_notifications_handler/firebase_notifications_handler.dart';
 import 'package:flutter/foundation.dart';
@@ -8,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_branch_sdk/flutter_branch_sdk.dart';
 import 'package:flutter_fgbg/flutter_fgbg.dart';
+import 'package:flutter_libphonenumber/flutter_libphonenumber.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/data_events_bloc.dart';
@@ -168,6 +171,10 @@ class _MainAppState extends State<_MainApp> {
               currentPageKey: RouteObserverService.instance.currentRoute,
               eventOriginatedAt: getUtcCurrTime()));
           if (event == FGBGType.foreground) {
+            if (Globals.countryDetails == null) {
+              await CountryCodes.init();
+              Globals.countryDetails = CountryCodes.detailsForLocale();
+            }
             await allPermissionHandler(context);
           }
           log<_MainApp>(msg: 'App is now in ${event.name}!');

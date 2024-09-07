@@ -13,10 +13,10 @@ class HiveStorage {
   static Box? _yapBox;
   static bool isInitialized = _yapBox != null;
 
-  static Future<void> initialize() async {
+  static Future<void> initialize({String? boxSuffix}) async {
     try {
       await Hive.initFlutter();
-      _yapBox = await Hive.openBox(_boxName);
+      _yapBox = await Hive.openBox('${_boxName}_${boxSuffix ?? 'default'}');
 
       if (_yapBox != null) {
         log<HiveStorage>(msg: 'Initialized with ${_yapBox?.length} entries');

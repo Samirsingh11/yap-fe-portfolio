@@ -68,34 +68,38 @@ class S3UploadHandler with BaseRepository {
     final url = await _getUploadUrl(extension,
         type: type, showErrorSnackBar: showErrorSnackBar, meta: meta);
 
-    final res = await dio.put(
-      url,
-      data: file.openRead(),
-      onReceiveProgress: onReceiveProgress,
-      onSendProgress: onSendProgress,
-      cancelToken: cancelToken,
-      options: Options(
-        extra: CustomDioOptions(showErrorSnackBar: showErrorSnackBar).extra,
-        sendTimeout: Constants.lateInitdioSendTimeoutS3Upload,
-        receiveTimeout: Constants.lateInitdioReceiveTimeoutS3Upload,
-        headers: {
-          'Authorization': null,
-          'Content-Type': mimeType,
-          'Content-Length': await file.length(),
-          if (maxFileSizeMb != null)
-            'X-Goog-Content-Length-Range':
-                '0,${(maxFileSizeMb * 1024 * 1024).floor()}',
-        },
-      ),
-    );
+    try {
+      final res = await Dio().put(
+        url,
+        data: file.openRead(),
+        onReceiveProgress: onReceiveProgress,
+        onSendProgress: onSendProgress,
+        cancelToken: cancelToken,
+        options: Options(
+          extra: CustomDioOptions(showErrorSnackBar: showErrorSnackBar).extra,
+          sendTimeout: Constants.lateInitdioSendTimeoutS3Upload,
+          receiveTimeout: Constants.lateInitdioReceiveTimeoutS3Upload,
+          headers: {
+            'Authorization': null,
+            'Content-Type': mimeType,
+            'Content-Length': await file.length(),
+            if (maxFileSizeMb != null)
+              'X-Goog-Content-Length-Range':
+                  '0,${(maxFileSizeMb * 1024 * 1024).floor()}',
+          },
+        ),
+      );
 
-    if (Constants.lateInituseS3UploadSuccessChecks &&
-        (res.statusCode != 200 || isNullOrBlank(res.headers.value('etag')))) {
-      throw const S3ErrorMessage('Failed to upload image!');
+      if (Constants.lateInituseS3UploadSuccessChecks &&
+          (res.statusCode != 200 || isNullOrBlank(res.headers.value('etag')))) {
+        throw const S3ErrorMessage('Failed to upload image!');
+      }
+
+      final uri = Uri.parse(url);
+      return uri.path.replaceFirst('/', '');
+    } catch (e) {
+      rethrow;
     }
-
-    final uri = Uri.parse(url);
-    return uri.path.replaceFirst('/', '');
   }
 
   Future<File> downloadFile(

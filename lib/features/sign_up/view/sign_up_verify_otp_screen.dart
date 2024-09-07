@@ -149,8 +149,8 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
               .add(OnboardingSuggestionLoaded(data: suggestions));
         }
 
-        BlocProvider.of<AuthBloc>(context).add(AuthSetUser(user));
         _onVerify();
+        BlocProvider.of<AuthBloc>(context).add(AuthSetUser(user));
         setState(() => isOverlayLoading = false);
       }
     } catch (error) {

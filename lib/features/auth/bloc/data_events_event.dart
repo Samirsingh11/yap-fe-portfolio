@@ -5,7 +5,10 @@ class DataEventsEvent {}
 class DataEventsEventSendEvent extends DataEventsEvent {
   final String currentPageKey;
   final DateTime eventOriginatedAt;
+  Map<dynamic, dynamic>? meta;
 
   DataEventsEventSendEvent(
-      {required this.currentPageKey, required this.eventOriginatedAt});
+      {required this.currentPageKey,
+      required this.eventOriginatedAt,
+      this.meta});
 }

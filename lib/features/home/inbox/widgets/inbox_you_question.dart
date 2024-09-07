@@ -302,78 +302,75 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                 ),
               ),
               actions: [
-                Material(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(38),
-                    onTap: () async {
-                      try {
-                        setState(() {
-                          isLoading = true;
-                        });
-                        if (photoData == null) {
-                          await getScreenShotData();
-                        }
-                        final Uint8List arr = photoData!;
-
-                        if (arr.isNotEmpty) {
-                          final tempDir = await getTemporaryDirectory();
-                          final file =
-                              await File('${tempDir.path}/screenshot.png')
-                                  .create();
-                          await file.writeAsBytes(arr);
-
-                          XFile xFile = XFile(file.path, mimeType: 'image/png');
-                          final shareResponse = await ShareService().share(
-                              pageId: InboxQuestionView.id,
-                              resourceId: widget.data.id,
-                              files: [xFile],
-                              link: Constants.yapAppDeeplink,
-                              text: Constants.yapAppDeeplink);
-                          if (shareResponse.inventoryUpdate?.isNotEmpty ==
-                                  true &&
-                              mounted) {
-                            BlocProvider.of<InventoryBloc>(context).add(
-                                InventoryEventUpdate(
-                                    data: shareResponse.inventoryUpdate!,
-                                    toAdd: true));
-                          }
-                        }
-                        setState(() {
-                          isLoading = false;
-                        });
-                      } catch (e, s) {
-                        setState(() {
-                          isLoading = false;
-                        });
+                InkWell(
+                  borderRadius: BorderRadius.circular(38),
+                  onTap: () async {
+                    try {
+                      setState(() {
+                        isLoading = true;
+                      });
+                      if (photoData == null) {
+                        await getScreenShotData();
                       }
-                    },
-                    child: Ink(
-                      width: 97.w,
-                      height: 38.h,
-                      // padding: EdgeInsets.symmetric(horizontal: 16.w)
-                      //     .copyWith(top: 8.h, bottom: 10.h),
-                      decoration: BoxDecoration(
+                      final Uint8List arr = photoData!;
+
+                      if (arr.isNotEmpty) {
+                        final tempDir = await getTemporaryDirectory();
+                        final file =
+                            await File('${tempDir.path}/screenshot.png')
+                                .create();
+                        await file.writeAsBytes(arr);
+
+                        XFile xFile = XFile(file.path, mimeType: 'image/png');
+                        final shareResponse = await ShareService().share(
+                            pageId: InboxQuestionView.id,
+                            resourceId: widget.data.id,
+                            files: [xFile],
+                            link: Constants.yapAppDeeplink,
+                            text: Constants.yapAppDeeplink);
+                        if (shareResponse.inventoryUpdate?.isNotEmpty == true &&
+                            mounted) {
+                          BlocProvider.of<InventoryBloc>(context).add(
+                              InventoryEventUpdate(
+                                  data: shareResponse.inventoryUpdate!,
+                                  toAdd: true));
+                        }
+                      }
+                      setState(() {
+                        isLoading = false;
+                      });
+                    } catch (e, s) {
+                      setState(() {
+                        isLoading = false;
+                      });
+                    }
+                  },
+                  child: Ink(
+                    width: 97.w,
+                    height: 38.h,
+                    // padding: EdgeInsets.symmetric(horizontal: 16.w)
+                    //     .copyWith(top: 8.h, bottom: 10.h),
+                    decoration: BoxDecoration(
                         color: Color(0xFF161616),
                         borderRadius: BorderRadius.circular(38),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Image.asset(
-                            'assets/images/share.png',
-                            height: 16.h,
-                            width: 16.w,
-                          ),
-                          SizedBox(
-                            width: 6.w,
-                          ),
-                          Text(
-                            'share',
-                            style: context.textTheme.labelLarge
-                                ?.copyWith(color: const Color(0xFFFFFFFF)),
-                          )
-                        ],
-                      ),
+                        backgroundBlendMode: BlendMode.clear),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          'assets/images/share.png',
+                          height: 16.h,
+                          width: 16.w,
+                        ),
+                        SizedBox(
+                          width: 6.w,
+                        ),
+                        Text(
+                          'share',
+                          style: context.textTheme.labelLarge
+                              ?.copyWith(color: const Color(0xFFFFFFFF)),
+                        )
+                      ],
                     ),
                   ),
                 ),

@@ -1,5 +1,6 @@
 import 'dart:ffi';
 
+import 'package:country_codes/country_codes.dart';
 import 'package:custom_refresh_indicator/custom_refresh_indicator.dart';
 import 'package:firebase_notifications_handler/firebase_notifications_handler.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ import 'package:social_share/social_share.dart';
 import 'package:uuid/uuid.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
+import 'package:yap/features/auth/bloc/data_events_bloc.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/auth/view/auth_screen.dart';
 import 'package:yap/features/home/view/home_screen.dart';
@@ -28,6 +30,7 @@ import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/utils/globals.dart';
+import 'package:yap/utils/routeObserver.dart';
 import 'package:yap/widgets/custom_loader.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -69,6 +72,10 @@ class _SplashScreenState extends State<SplashScreen> {
     isLoading = true;
     setState(() {});
     try {
+      if (Globals.countryDetails == null) {
+        await CountryCodes.init();
+        Globals.countryDetails = CountryCodes.detailsForLocale();
+      }
       String? deviceId = HiveStorage.read<String>('device_id');
       if (deviceId == null) {
         deviceId = (const Uuid()).v4();
@@ -81,6 +88,13 @@ class _SplashScreenState extends State<SplashScreen> {
       FirebaseMessaging.onMessage.listen(showFlutterNotification);
 
       FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+        if (message.data['type'] != null) {
+          Globals.dateEventBloc.add(DataEventsEventSendEvent(
+              meta: {'activated_from_type': message.data['type']},
+              currentPageKey: RouteObserverService.instance.currentRoute,
+              eventOriginatedAt: getUtcCurrTime()));
+        }
+
         // print('A new onMessageOpenedApp event was published! : ${message}');
       });
 

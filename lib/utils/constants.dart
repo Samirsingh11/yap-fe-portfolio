@@ -27,13 +27,14 @@ class Constants {
 
   // ignore: unused_field
   // static const _devApiBaseUrl = 'https://portfolio.example.invalid/';
-  static const _devApiBaseUrl = 'http://localhost:3000/';
+  static const _devApiBaseUrl = 'http://192.168.1.7:3000/';
 
   // img
   static const profilePicErrorPngPath = 'assets/images/profilePicError.png';
 
   // ignore: unused_field
   static const _productionApiBaseUrl = 'https://portfolio.example.invalid/';
+  static const _productionApiBaseUrlInd = 'https://portfolio.example.invalid/';
   static const apiBaseUrl = _productionApiBaseUrl;
 
   static const isDevApp = apiBaseUrl == _devApiBaseUrl;
@@ -218,7 +219,7 @@ class Constants {
   final InviteType3ShareTextGet = (String insti) =>
       InviteType3ShareText.replaceAll('<Sender Institute>', insti);
 
-  static late String InviteType2ShareText = 'add me yap';
+  static late String InviteType2ShareText = 'add me on yap';
 
   static late String InviteType1ShareText = 'get this app';
 

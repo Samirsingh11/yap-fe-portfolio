@@ -665,8 +665,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(120),
                           )),
-                      padding: EdgeInsets.symmetric(horizontal: 12.w)
-                          .copyWith(top: 8.h, bottom: 10.h),
+                      // padding: EdgeInsets.symmetric(horizontal: 12.w)
+                      //     .copyWith(top: 8.h, bottom: 10.h),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [

@@ -4,6 +4,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/services/encryption_service.dart';
+import 'package:yap/services/hive_storage.dart';
 import 'package:yap/services/token_storage.dart';
 
 part 'auth_event.dart';
@@ -25,6 +26,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     TokensStorage.deleteTokens();
     emit(const AuthNotAuthenticated(forceLoggedOut: true));
+    await HiveStorage.initialize();
     // await AESEncryptor.instance.refetchKeys();
   }
 
@@ -36,8 +38,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(const AuthLoading());
       final user = await _repo.getUser();
       if (user != null) {
+        await HiveStorage.initialize(boxSuffix: user.id.toString());
         emit(AuthAuthenticated(user, fromInitialize: true));
       } else {
+        await HiveStorage.initialize();
         emit(const AuthNotAuthenticated(forceLoggedOut: false));
       }
     } catch (e, s) {
@@ -56,6 +60,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         : null;
 
     if (currUser == null) {
+      HiveStorage.initialize();
       emit(const AuthNotAuthenticated(forceLoggedOut: true));
     }
 
@@ -76,7 +81,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       if (user != null) {
         emit(AuthAuthenticated(user,
             fromInitialize: true)); // Use 'user' instead of 'currUser'
+        await HiveStorage.initialize(boxSuffix: user.id.toString());
       } else {
+        await HiveStorage.initialize();
         emit(const AuthNotAuthenticated(forceLoggedOut: false));
       }
     } catch (e, s) {

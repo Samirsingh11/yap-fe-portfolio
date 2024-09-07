@@ -1,3 +1,4 @@
+import 'package:country_codes/country_codes.dart';
 import 'package:flutter/material.dart';
 import 'package:version/version.dart';
 import 'package:yap/features/auth/auth_repository.dart';
@@ -44,4 +45,6 @@ class Globals {
   static VoidCallback editProductLocationCallBack = () {};
 
   static bool locationStrict = false;
+
+  static CountryDetails? countryDetails;
 }

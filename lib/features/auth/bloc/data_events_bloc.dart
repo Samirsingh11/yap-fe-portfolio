@@ -31,6 +31,7 @@ class DataEventsBloc extends Bloc<DataEventsEvent, DataEventsState> {
         handleError(e, stackTrace: s);
       }
     }
+    meta = {...meta, ...(event.meta ?? {})};
     meta['isAppInForeground'] = Globals.isAppInForeground;
     meta['social_apps'] = Constants.socialShareData;
     await AuthRepository.instance.updateEvent(

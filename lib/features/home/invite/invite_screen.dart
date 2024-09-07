@@ -119,6 +119,15 @@ class _InviteScreenState extends State<InviteScreen> {
           allContactsMap[number]!.displayName.split(' ').first,
           allContactsMap[number]!.displayName.split(' ').last);
 
+      String? toNumber;
+      try {
+        toNumber = (allContactsMap[number]?.countryCodes?[0] ??
+                ContactsService.getCurrentCountryDialCode()) +
+            number;
+      } catch (e) {
+        toNumber = number;
+      }
+
       final int inviteType = numberIdToInviteType[number_id] ?? 1;
 
       final shareText = shareTextHandler(inviteType,
@@ -143,7 +152,7 @@ class _InviteScreenState extends State<InviteScreen> {
           pageId: '${InviteScreen.id}_${widget.fromScreenId}',
           resourceId: number_id,
           text: '$shareText\n$inviteLink',
-          toNumber: number,
+          toNumber: toNumber,
           onlyImessage: true);
 
       if (shareResponse.inventoryUpdate?.isNotEmpty == true && mounted) {
@@ -292,7 +301,12 @@ class _InviteScreenState extends State<InviteScreen> {
         final YapContact contact = _contacts[i];
 
         for (int j = 0; j < contact.phones.length; j++) {
-          final newContact = contact.copyWith(phones: [contact.phones[j]]);
+          final newContact = contact.copyWith(phones: [
+            contact.phones[j]
+          ], countrCodes: [
+            contact.countryCodes?[j] ??
+                ContactsService.getCurrentCountryDialCode()
+          ]);
           if (alreadyInvitedHash[contact.phones[j]] == null) {
             allContacts[contact.phones[j]] = newContact;
           } else {

@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:country_codes/country_codes.dart';
+import 'package:dlibphonenumber/dlibphonenumber.dart' as dlibphonenumber;
 import 'package:fast_contacts/fast_contacts.dart' as fast_contacts;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -13,12 +15,14 @@ import 'package:yap/services/local_storage.dart';
 import 'package:yap/utils/base_repository.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/generics.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/logger.dart';
 import 'package:yap/utils/paginated_model.dart';
 
 class YapContact {
   final String? contactId;
   final String? contactJsonString;
+  final List<String>? countryCodes;
   final List<String> phones;
 
   final List<String> emails;
@@ -29,6 +33,7 @@ class YapContact {
 
   YapContact({
     this.contactId,
+    this.countryCodes,
     this.contactJsonString,
     required this.displayName,
     required this.phones,
@@ -39,12 +44,14 @@ class YapContact {
   YapContact copyWith({
     String? contactId,
     String? contactJsonString,
+    List<String>? countrCodes,
     String? displayName,
     List<String>? phones,
     List<String>? emails,
     Uint8List? photo,
   }) {
     return YapContact(
+      countryCodes: countrCodes ?? this.countryCodes,
       contactId: contactId ?? this.contactId,
       contactJsonString: contactJsonString ?? this.contactJsonString,
       displayName: displayName ?? this.displayName,
@@ -63,6 +70,16 @@ class YapContact {
       }
 
       return phone.toString();
+    }
+
+    String parseDialCodes(dynamic code) {
+      if (code is String) {
+        return code;
+      } else if (code is Map) {
+        return code['countryCodes'];
+      }
+
+      return code.toString();
     }
 
     String parseEmail(dynamic email) {
@@ -88,6 +105,8 @@ class YapContact {
 
     return YapContact(
       contactId: json['contactId'],
+      countryCodes:
+          json['countryCodes'].map(parseDialCodes).cast<String>().toList(),
       contactJsonString: json['contactJsonString'],
       displayName: json['displayName'],
       phones: json['phones'].map(parsePhone).cast<String>().toList(),
@@ -104,6 +123,7 @@ class YapContact {
       if (!excludeContactObj) 'contactJsonString': contactJsonString,
       'displayName': displayName,
       'phones': phones,
+      'countryCodes': countryCodes,
       'emails': emails,
       'photo': photo,
     };
@@ -179,6 +199,7 @@ class ContactsService {
         dataMap[normalizedPhone]['isValid'] = normalizePhoneRes.isValid;
 
         dataMap[normalizedPhone]['photo'] = contact.photo;
+        dataMap[normalizedPhone]['countryCode'] = normalizePhoneRes.countryCode;
 
         if (dataMap[normalizedPhone].containsKey('names')) {
           dataMap[normalizedPhone]['names']!.add(contact.displayName);
@@ -216,6 +237,7 @@ class ContactsService {
       dataList.add({
         'names': (data['names'] as List<dynamic>).toSet().toList(),
         'phone': phoneNumber,
+        'country_code': data['countryCode'],
         'photo': data['photo'],
         'is_valid': data['isValid'],
         'emails': (data['emails'] as List<dynamic>?)?.toSet().toList() ?? [],
@@ -250,6 +272,7 @@ class ContactsService {
             normalizedPhone,
             () => {
                   'isValid': normalizePhoneRes.isValid,
+                  'countryCode': normalizePhoneRes.countryCode,
                   'photo': contact.photo,
                   'names': <String>{},
                   'emails': <String>{},
@@ -445,7 +468,7 @@ class ContactsService {
   }
 
   @pragma('vm:entry-point')
-  static Future<String> _fastContactsIsolate(_) async {
+  static Future<String> _fastContactsIsolate(String? defaultCountryCode) async {
     try {
       final contacts = await fast_contacts.FastContacts.getAllContacts(
         fields: [
@@ -460,14 +483,23 @@ class ContactsService {
       for (int i = 0; i < contacts.length; i++) {
         final contact = contacts[i];
 
+        final List<String> countryCodes = [];
+        final List<String> phones = [];
+
+        for (var e in contact.phones) {
+          final res =
+              normalizePhoneNumber(e.number, countryCode: defaultCountryCode);
+          countryCodes.add(res.countryCode);
+          phones.add(res.phoneNumber);
+        }
+
         yapContactsJson.add(
           YapContact(
+            countryCodes: countryCodes,
             contactId: contact.id,
             contactJsonString: jsonEncode(_contactToJson(contact)),
             displayName: contact.displayName,
-            phones: contact.phones
-                .map((e) => normalizePhoneNumber(e.number).phoneNumber)
-                .toList(),
+            phones: phones,
             emails: contact.emails.map((e) => e.address).toList(),
           ).toJson(),
         );
@@ -624,79 +656,49 @@ class ContactsService {
   static String? getContactName(String phone) =>
       _contactsRaw?[phone]?.displayName;
 
-  // static ({
-  //   String phoneNumber,
-  //   bool isValid,
-  // }) normalizePhoneNumber(String phoneNumber) {
-  //   bool validateNumberStart(String phone) {
-  //     return true;
-  //     return ['6', '7', '8', '9'].any(phone.startsWith);
-  //   }
+  static ({String phoneNumber, bool isValid, String countryCode})
+      normalizePhoneNumber(String input, {String? countryCode}) {
+    try {
+      final utilInstance = dlibphonenumber.PhoneNumberUtil.instance;
 
-  //   phoneNumber = phoneNumber
-  //       .replaceAll(' ', '')
-  //       .replaceAll('(', '')
-  //       .replaceAll(')', '')
-  //       .replaceAll('-', '');
+      String? dialCode;
+      String formattedNumber = input;
+      bool isValid = false;
 
-  //   print('phoneNumber ${phoneNumber}');
-  //   if (phoneNumber.length == 10) {
-  //     if (validateNumberStart(phoneNumber)) {
-  //       return (phoneNumber: phoneNumber, isValid: true);
-  //     }
-  //   } else if (phoneNumber.startsWith('+')) {
-  //     if (phoneNumber.length == 13 && phoneNumber.startsWith('+91')) {
-  //       final substring = phoneNumber.substring(3);
+      String? finalCountryCode = countryCode ??
+          Globals.countryDetails?.countryCode?.replaceAll('hi_', '') ??
+          '';
 
-  //       if (validateNumberStart(substring)) {
-  //         return (phoneNumber: substring, isValid: true);
-  //       }
-  //     }
-  //   } else if (phoneNumber.startsWith('0')) {
-  //     final substring = phoneNumber.substring(1);
-  //     // substring[1] non zero
-  //     if (!substring.startsWith('0') && substring.length == 10) {
-  //       if (validateNumberStart(substring)) {
-  //         return (phoneNumber: substring, isValid: true);
-  //       }
-  //     }
-  //   } else if (phoneNumber.startsWith('91')) {
-  //     final substring = phoneNumber.substring(2);
-  //     if (substring.length == 10) {
-  //       if (validateNumberStart(substring)) {
-  //         return (phoneNumber: substring, isValid: true);
-  //       }
-  //     }
-  //   }
+      final phoneNumber = utilInstance.parse(input, finalCountryCode);
+      formattedNumber = phoneNumber.nationalNumber.toString();
+      dialCode = phoneNumber.countryCode.toString();
 
-  //   return (phoneNumber: phoneNumber, isValid: false);
-  // }
+      return (
+        phoneNumber: formattedNumber,
+        isValid: isValid,
+        countryCode: dialCode,
+      );
+    } catch (e) {
+      return (
+        phoneNumber: input,
+        isValid: false,
+        countryCode: getCurrentCountryDialCode(),
+      );
+    }
+  }
 
-  static ({
-    String phoneNumber,
-    bool isValid,
-  }) normalizePhoneNumber(String input) {
-    RegExp regExp = RegExp(r'(\+?\d[\d\s\-\(\)]*)');
+  static String getCurrentCountryDialCode() {
+    try {
+      final CountryDetails? details = Globals.countryDetails;
 
-    Iterable<Match> matches = regExp.allMatches(input);
-
-    List<String> potentialNumbers = [];
-
-    for (var match in matches) {
-      String matchText = match.group(0)!;
-      String cleanedText = matchText.replaceAll(RegExp(r'\D'), '');
-
-      if (cleanedText.length >= 10) {
-        String phoneNumber = cleanedText.substring(cleanedText.length - 10);
-        potentialNumbers.add(phoneNumber);
+      if (details?.dialCode != null) {
+        return details!.dialCode!.replaceAll('+', '');
+      } else {
+        return 'Unknown';
       }
+    } catch (e) {
+      return 'Unknown';
     }
-
-    if (potentialNumbers.isNotEmpty) {
-      return (phoneNumber: potentialNumbers.last, isValid: true);
-    }
-
-    return (phoneNumber: input, isValid: false);
   }
 
   static Future<List<YapContact>?> getValidContacts({
@@ -728,28 +730,15 @@ class ContactsService {
 
       if (phones.isEmpty) continue;
 
-      final normalizedPhones = <String>[];
-
-      for (final phone in phones) {
-        if (isNullOrBlank(phone) || phone == currentUserPhoneNumber) continue;
-
-        final normalizePhoneRes = normalizePhoneNumber(phone);
-
-        if (normalizePhoneRes.isValid) {
-          normalizedPhones.add(normalizePhoneRes.phoneNumber);
-        }
-      }
-
-      if (normalizedPhones.isNotEmpty) {
-        normalizedContacts.add(
-          YapContact(
-              contactId: contact.contactId,
-              displayName: contact.displayName,
-              phones: normalizedPhones,
-              photo: contact.photo,
-              emails: contact.emails),
-        );
-      }
+      normalizedContacts.add(
+        YapContact(
+            countryCodes: contact.countryCodes,
+            contactId: contact.contactId,
+            displayName: contact.displayName,
+            phones: contact.phones,
+            photo: contact.photo,
+            emails: contact.emails),
+      );
     }
 
     return normalizedContacts;
@@ -767,7 +756,7 @@ class ContactsService {
 
     _deviceContactsFuture ??= flutterCompute(
       _fastContactsIsolate,
-      '',
+      Globals.countryDetails?.countryCode?.replaceAll('hi_', '') ?? '',
     );
 
     List<YapContact>? contactsList;
@@ -788,7 +777,7 @@ class ContactsService {
       }
 
       log<ContactsService>(msg: 'Read ${contactsList!.length} contacts..');
-    } catch (_) {}
+    } catch (e) {}
 
     _deviceContactsFuture = null;
 

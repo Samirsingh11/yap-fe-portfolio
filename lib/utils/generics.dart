@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:country_codes/country_codes.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_notifications_handler/firebase_notifications_handler.dart';
 import 'package:flutter/cupertino.dart';
@@ -348,6 +349,11 @@ Future<File?> pickImage(
 
 Future<bool> allPermissionHandler(context,
     {int? userId, String? pnNumber, bool? locationStrict}) async {
+  if (Globals.countryDetails == null) {
+    await CountryCodes.init();
+    Globals.countryDetails = CountryCodes.detailsForLocale();
+  }
+
   // location
   final authBloc = Globals.authBloc.state;
   if (authBloc is! AuthAuthenticated) {
@@ -445,7 +451,7 @@ String validateUserAccess(BuildContext context) {
   // final user = AuthBloc.getCurrentUser(context);
   final user = BlocProvider.of<AuthBloc>(context).getCurrentUser(context)!;
 
-  if (!user.hasNotSeenOnboardingScreen) {
+  if (!user!.hasNotSeenOnboardingScreen) {
     return SplashScreen.id;
   }
   return AddNameScreen.id;
