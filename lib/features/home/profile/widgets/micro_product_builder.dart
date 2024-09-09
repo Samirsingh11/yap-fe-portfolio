@@ -39,6 +39,8 @@ class _MicroProductBuilderState extends State<MicroProductBuilder> {
         builder: (context, state) {
       return BlocBuilder<InventoryBloc, InventoryState>(
           builder: (context, state) {
+        print(
+            'product: ${widget.product.title}, isValid: ${(state is InventoryStateLoaded) ? state.data[widget.product.productMainCategory]?.isValid : 'undefined'}, title:${widget.product.title}');
         final title = ((state is InventoryStateLoaded)
                 ? state.data[widget.product.productMainCategory]?.isValid ==
                         true

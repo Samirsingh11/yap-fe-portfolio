@@ -4,7 +4,9 @@ import 'package:version/version.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/data_events_bloc.dart';
+import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
+import 'package:yap/features/home/profile/profile_repository.dart';
 
 class Globals {
   const Globals._();
@@ -22,6 +24,9 @@ class Globals {
   static bool isAppInForeground = true;
 
   static final RedDotInboxBloc redDotInboxBloc = RedDotInboxBloc();
+
+  static final InventoryBloc inventoryBloc =
+      InventoryBloc(ProductRepository.instance);
 
   static final DataEventsBloc dateEventBloc = DataEventsBloc();
 

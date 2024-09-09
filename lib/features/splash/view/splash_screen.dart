@@ -41,9 +41,11 @@ class SplashScreen extends StatefulWidget {
       this.toLoadIntermidiateData,
       this.hardLogout,
       this.isSignupReload,
-      this.callback});
+      this.callback,
+      this.doNotLoadOnboarding});
 
   final bool? toLoadIntermidiateData;
+  final bool? doNotLoadOnboarding;
   final bool? hardLogout;
   final bool? isSignupReload;
   final VoidCallback? callback;
@@ -140,7 +142,8 @@ class _SplashScreenState extends State<SplashScreen> {
 
         if ((onBoardingBlocState is OnboardingLoaded) &&
             onBoardingBlocState.data.isNotEmpty &&
-            widget.isSignupReload != true) {
+            widget.isSignupReload != true &&
+            widget.doNotLoadOnboarding != true) {
           Navigator.pushReplacementNamed(context, AuthScreen.id);
           Navigator.pushNamed(context, EnterAgeScreen.id);
           return;
@@ -167,6 +170,7 @@ class _SplashScreenState extends State<SplashScreen> {
           if (user.fromWaitlist == true) {
             if (mounted) {
               Navigator.pushReplacementNamed(context, WaitlistScreen.id);
+              return;
             }
           }
 
@@ -175,12 +179,14 @@ class _SplashScreenState extends State<SplashScreen> {
           }
           if (user.firstName == null ||
               user.gender == null ||
-              (user.profilePic == null && user.hasNotSeenOnboardingScreen)) {
+              (user.profilePic == null && user.hasNotSeenOnboardingScreen) &&
+                  widget.doNotLoadOnboarding != true) {
             if (mounted) {
               Navigator.pushReplacementNamed(context, AddNameScreen.id);
             }
             return;
           } else if (user.fromWaitlist == true) {
+            Navigator.pushReplacementNamed(context, WaitlistScreen.id);
           } else {
             if (mounted) {
               Navigator.pushReplacementNamed(context, HomeScreen.id);

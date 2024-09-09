@@ -7,6 +7,7 @@ import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/home/invite/invite_screen.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
+import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/gradient_button.dart';
 import 'package:yap/widgets/gradient_text.dart';
@@ -154,40 +155,24 @@ class _WaitlistScreeState extends State<WaitlistScreen> {
               //   child:
               // ),
               Positioned(
-                  top: 100,
-                  child: GestureDetector(
-                      onTap: () {
-                        Navigator.pushNamed(context, InviteScreen.id,
-                            arguments: {
-                              'fromScreenId': WaitlistScreen.id,
-                              'functionOnSumbit': () {}
-                            });
-                      },
-                      child: Container(
-                          width: 320.w,
-                          height: 48.h,
-                          padding: const EdgeInsets.only(
-                              top: 6, left: 20, right: 20, bottom: 8),
-                          decoration: ShapeDecoration(
-                            gradient: const LinearGradient(
-                              begin: Alignment(0.00, -1.00),
-                              end: Alignment(0, 1),
-                              colors: [Color(0xFF427DFF), Color(0xFF2F1EF3)],
-                            ),
-                            shape: RoundedRectangleBorder(
-                              side: const BorderSide(
-                                  width: 1, color: Color(0xFF394BF9)),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          child: Center(
-                            child: Text(
-                              'invite your friends',
-                              style: context.textTheme.labelLarge
-                                  ?.copyWith(color: context.tokens.staticWhite),
-                              textAlign: TextAlign.center,
-                            ),
-                          )))),
+                top: 100,
+                child: CustomButton(
+                  ontap: () {
+                    Navigator.pushNamed(context, InviteScreen.id, arguments: {
+                      'fromScreenId': WaitlistScreen.id,
+                      'functionOnSumbit': () {}
+                    });
+                  },
+                  width: 320.w,
+                  height: 48.h,
+                  child: Text(
+                    'invite your friends',
+                    style: context.textTheme.labelLarge
+                        ?.copyWith(color: context.tokens.staticWhite),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
             ],
           )),
         ],

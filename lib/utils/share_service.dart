@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:social_share/social_share.dart';
+import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/auth/model/inventory.dart';
 import 'package:yap/features/home/profile/enums/profile_enum.dart';
 import 'package:yap/features/home/profile/model/product.dart';
@@ -13,6 +14,7 @@ import 'package:http/http.dart' as http;
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/generics.dart';
+import 'package:yap/utils/globals.dart';
 
 class ShareServiceResponse {
   final ShareResult shareServiceResponse;
@@ -55,10 +57,11 @@ class ShareService with BaseRepository {
       );
 
       return ShareServiceResponse(
+          inventoryUpdate: logShareData,
           shareServiceResponse: ShareResult(
-        'imessage',
-        response,
-      ));
+            'imessage',
+            response,
+          ));
     }
 
     if (shareOnInstagram == true && filePath != null) {
@@ -69,16 +72,23 @@ class ShareService with BaseRepository {
         backgroundBottomColor: '#000000',
         backgroundTopColor: '#000000',
       );
-      return const ShareServiceResponse(
-          shareServiceResponse: ShareResult(
+      final logShareData = await _logShareToApi(
+        pageId,
+        resourceId,
         '',
-        ShareResultStatus.unavailable,
-      ));
+        'instagram',
+      );
+      return ShareServiceResponse(
+          inventoryUpdate: logShareData,
+          shareServiceResponse: const ShareResult(
+            '',
+            ShareResultStatus.success,
+          ));
     } else if (shareOnInstagram == true) {
       return const ShareServiceResponse(
           shareServiceResponse: ShareResult(
         '',
-        ShareResultStatus.unavailable,
+        ShareResultStatus.success,
       ));
     }
     try {
@@ -161,18 +171,19 @@ class ShareService with BaseRepository {
         },
       );
 
-      final Map<ProductMainFeaturesEnum, Inventory> funcReponse = {};
-
-      if (!isNullOrBlank(response.data)) {
+      Map<ProductMainFeaturesEnum, Inventory> funcResponse = {};
+      if (response.data != null && (response.data is Map)
+          ? (response.data as Map).isNotEmpty
+          : !isNullOrBlank(response.data)) {
         const productMainFeaturesEnumConverter =
             ProductMainFeaturesEnumConverter();
         (response.data as Map<String, dynamic>).forEach((key, value) {
-          funcReponse[productMainFeaturesEnumConverter.fromJson(key)] =
+          funcResponse[productMainFeaturesEnumConverter.fromJson(key)] =
               Inventory.fromJson(value);
         });
       }
 
-      return funcReponse;
+      return funcResponse;
     } catch (e, s) {
       handleError(e, stackTrace: s);
       rethrow;

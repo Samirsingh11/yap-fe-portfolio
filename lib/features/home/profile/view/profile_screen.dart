@@ -495,7 +495,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                         borderRadius: BorderRadius.circular(120.r),
                       ),
                       child: Text(
-                        'friends | ${user.friendCount}',
+                        'friends | ${padCoins(user.friendCount, 3)}',
                         style: context.textTheme.labelMedium?.copyWith(
                           color: context.tokens.contentTertiaryColor,
                         ),

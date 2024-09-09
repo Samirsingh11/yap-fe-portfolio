@@ -78,6 +78,11 @@ class _CustomImageHandlerState extends State<CustomImageHandler> {
   bool _imageLoadFailed = false;
   bool _initialsDisplayed = false;
 
+  double calculatedWidth = 0;
+  double calculatedHeight = 0;
+  double calculatedContentWidth = 0;
+  double calculatedContentHeight = 0;
+
   Timer? _loadTimer;
 
   void _startLoadTimeout() {
@@ -125,13 +130,12 @@ class _CustomImageHandlerState extends State<CustomImageHandler> {
 
   @override
   Widget build(BuildContext context) {
-    final double calculatedWidth =
-        widget.width ?? MediaQuery.of(context).size.width;
-    final double calculatedHeight = widget.height ??
+    calculatedWidth = widget.width ?? MediaQuery.of(context).size.width;
+    calculatedHeight = widget.height ??
         calculatedWidth / CustomImageHandler._defaultAspectRatio;
-    final double calculatedContentWidth =
+    calculatedContentWidth =
         widget.contentWidth ?? calculatedWidth * _currentContextFillRatio;
-    final double calculatedContentHeight =
+    calculatedContentHeight =
         widget.contentHeight ?? calculatedHeight * _currentContextFillRatio;
 
     return Container(
@@ -149,8 +153,8 @@ class _CustomImageHandlerState extends State<CustomImageHandler> {
               ? BorderRadius.circular(widget.borderRadius ?? 15.sp)
               : BorderRadius.circular(calculatedWidth / 2),
           child: SizedBox(
-            width: calculatedContentWidth,
-            height: calculatedContentHeight,
+            width: calculatedWidth,
+            height: calculatedHeight,
             child: _buildContent(calculatedWidth, calculatedHeight),
           ),
         ),
@@ -342,8 +346,8 @@ class _CustomImageHandlerState extends State<CustomImageHandler> {
       return _buildErrorWidget(width, height);
     }
     return Container(
-      width: width,
-      height: height,
+      width: calculatedContentWidth,
+      height: calculatedContentHeight,
       decoration: BoxDecoration(
         shape: widget.shape,
         color: widget.initialsBackgroundGradient == null

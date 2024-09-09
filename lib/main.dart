@@ -131,7 +131,7 @@ void main() async {
     await setupFlutterNotifications();
   }
 
-  final InventoryBloc purchaseBloc = InventoryBloc(ProductRepository.instance);
+  final InventoryBloc purchaseBloc = Globals.inventoryBloc;
   PurchaseService.instance.setPurchaseBloc(purchaseBloc);
   await PurchaseService.instance.initialize();
 

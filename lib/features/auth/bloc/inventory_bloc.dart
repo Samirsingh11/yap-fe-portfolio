@@ -156,8 +156,8 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
       }
     }
 
-    DateTime updatedExpiry = existingInventory.expiry ?? DateTime.now();
-    if (newValue.expiry != null) {
+    DateTime? updatedExpiry = existingInventory.expiry;
+    if (newValue.expiry != null && updatedExpiry != null) {
       if (toAdd) {
         updatedExpiry = updatedExpiry.add(
             Duration(milliseconds: newValue.expiry!.millisecondsSinceEpoch));

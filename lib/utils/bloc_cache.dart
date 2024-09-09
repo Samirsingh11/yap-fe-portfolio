@@ -31,7 +31,6 @@ class BlocCache {
 
   static final _blocReferences = <Type, Bloc Function()>{
     OnboardingBloc: () => OnboardingBloc(),
-    InventoryBloc: () => InventoryBloc(ProductRepository.instance),
     SignUpBloc: () => SignUpBloc(),
     ProfileRecommendationsBloc: () =>
         ProfileRecommendationsBloc(ProfileSuggestionRepository.instance),

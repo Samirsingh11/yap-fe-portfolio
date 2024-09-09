@@ -25,6 +25,8 @@ import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_buttom_sheet.dart';
+import 'package:yap/utils/globals.dart';
+import 'package:yap/utils/routeObserver.dart';
 import 'package:yap/utils/share_service.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
@@ -258,6 +260,9 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
             'userId': revealUserId,
           });
           if (normalButtomSheetOpened) {
+            Navigator.pop(context);
+          }
+          if (loaderButtomSheetOpened) {
             Navigator.pop(context);
           }
           return;
@@ -748,6 +753,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
     VoidCallback onComplete,
     VoidCallback onBuyClick,
   ) async {
+    context = context;
     final ScreenshotController screenshotController = ScreenshotController();
     final ProductDetailsState productState =
         (BlocProvider.of<ProductDetailsBloc>(context).state);
@@ -820,9 +826,9 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                 state.data[ProductMainFeaturesEnum.premium]
                         ?.isLoadingOrFailed ==
                     true) {
-              return Container(
+              return SizedBox(
                 height: 390.h,
-                child: Center(
+                child: const Center(
                   child: CustomLoader(),
                 ),
               );
@@ -864,7 +870,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                               builder: (context, invState) {
                             String text = 'hint is a premium feature';
                             if (invState is InventoryStateLoaded &&
-                                state.data[ProductMainFeaturesEnum.premium]
+                                invState.data[ProductMainFeaturesEnum.premium]
                                         ?.isValid ==
                                     true) {
                               text =
@@ -945,8 +951,9 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                     ),
                     BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
                         builder: (productContext, productState) {
-                      if (productState is! ProductDetailsStateLoaded)
+                      if (productState is! ProductDetailsStateLoaded) {
                         return CustomLoader();
+                      }
 
                       final revealProduct =
                           productState.products.cast<Product?>().firstWhere(
@@ -954,7 +961,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                                 orElse: () => null,
                               );
                       if (revealProduct == null) {
-                        return SizedBox.shrink();
+                        return const SizedBox.shrink();
                       }
                       return Padding(
                           padding: EdgeInsets.symmetric(horizontal: 20.w),
@@ -1003,19 +1010,20 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                                                 height: 0.8333,
                                                 color: Colors.white)),
                                       ))),
-                              if (state.data[ProductMainFeaturesEnum.premium]
-                                      ?.isValid ==
-                                  true) ...[
+                              if (state is InventoryStateLoaded &&
+                                  state.data[ProductMainFeaturesEnum.premium]
+                                          ?.isValid ==
+                                      true) ...[
                                 SizedBox(
                                   height: 8.h,
                                 ),
                                 Text(
                                   'you\'ve used all your free reveals for this week',
                                   style: TextStyle(
-                                      fontFamily: 'Visby Round CF',
-                                      fontSize: 14.sp,
-                                      fontWeight: FontWeight.w400,
-                                      height: 0.86.h),
+                                    fontFamily: 'Visby Round CF',
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w400,
+                                  ),
                                 )
                               ]
                             ],
@@ -1029,46 +1037,45 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                       height: 20.h,
                     ),
                     Padding(
-                      padding:
-                          EdgeInsets.symmetric(vertical: 8.h, horizontal: 20.w),
-                      child: InkWell(
-                          onTap: () {
-                            Navigator.pop(context);
-                            doReveal(doHintReveal: false);
-                          },
-                          child: Container(
-                              child: Column(
-                            children: [
-                              Container(
-                                  width: 320.w,
-                                  height: 48.h,
-                                  padding: const EdgeInsets.only(
-                                      top: 6, left: 43, right: 43, bottom: 8),
-                                  decoration: ShapeDecoration(
-                                    gradient: const LinearGradient(
-                                      begin: Alignment(0.00, -1.00),
-                                      end: Alignment(0, 1),
-                                      colors: [
-                                        Color(0xFF427DFF),
-                                        Color(0xFF2F1EF3)
-                                      ],
+                        padding: EdgeInsets.symmetric(
+                            vertical: 8.h, horizontal: 20.w),
+                        child: InkWell(
+                            onTap: () {
+                              Navigator.pop(context);
+                              doReveal(doHintReveal: false);
+                            },
+                            child: Column(
+                              children: [
+                                Container(
+                                    width: 320.w,
+                                    height: 48.h,
+                                    padding: const EdgeInsets.only(
+                                        top: 6, left: 43, right: 43, bottom: 8),
+                                    decoration: ShapeDecoration(
+                                      gradient: const LinearGradient(
+                                        begin: Alignment(0.00, -1.00),
+                                        end: Alignment(0, 1),
+                                        colors: [
+                                          Color(0xFF427DFF),
+                                          Color(0xFF2F1EF3)
+                                        ],
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        side: const BorderSide(
+                                            width: 1, color: Color(0xFF2A5FDF)),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
                                     ),
-                                    shape: RoundedRectangleBorder(
-                                      side: const BorderSide(
-                                          width: 1, color: Color(0xFF2A5FDF)),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                  ),
-                                  child: Center(
-                                      child: Text(
-                                    'reveal full name',
-                                    style: context.textTheme.labelLarge
-                                        ?.copyWith(
-                                            color: context.tokens.staticWhite),
-                                  )))
-                            ],
-                          ))),
-                    )
+                                    child: Center(
+                                        child: Text(
+                                      'reveal full name',
+                                      style: context.textTheme.labelLarge
+                                          ?.copyWith(
+                                              color:
+                                                  context.tokens.staticWhite),
+                                    )))
+                              ],
+                            ))),
                   ]
                 ],
                 if (state.data[ProductMainFeaturesEnum.reveal]?.isValid ==
@@ -1128,9 +1135,13 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                               ontap: () {
                                 buyProduct(premium!);
                               },
-                              width: 320.w,
-                              height: 48.h,
-                              gradientColors: [
+                              width: 97.w,
+                              height: 30.h,
+                              padding: EdgeInsets.symmetric(
+                                  vertical: 0.h, horizontal: 10.w),
+                              // padding: null,
+                              borderRadius: 52,
+                              gradientColors: const [
                                 Color(0xff222222),
                                 Color(0xff000000)
                               ],
@@ -1140,7 +1151,10 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                                   Color(0xFFF4D35E),
                                   Color(0xFFD68814)
                                 ]),
-                                style: context.textTheme.labelXLarge,
+                                style: context.textTheme.labelXLarge?.copyWith(
+                                    fontSize: 11.sp,
+                                    height: 1.2,
+                                    fontWeight: FontWeight.w500),
                               )),
                       ],
                     ),
@@ -1204,7 +1218,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                             },
                             width: 320.w,
                             height: 48.h,
-                            gradientColors: [
+                            gradientColors: const [
                               Color(0xff222222),
                               Color(0xff000000)
                             ],
@@ -1227,10 +1241,16 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                   InkWell(
                     onTap: () async {
                       userOpened = false;
+                      Navigator.of(context).pop();
                       Navigator.of(context)
                           .pushNamed(InviteScreen.id, arguments: {
                         'fromScreenId': InboxQuestionView.id,
-                        'functionOnSumbit': () {},
+                        'functionOnSumbit': () {
+                          RouteObserverService.instance
+                              .onRouteChanged(InboxQuestionView.id, () {
+                            onComplete();
+                          });
+                        },
                         'finalBtnStr': Constants.inboxScreenInviteFinalStrBtnTxt
                       });
                     },

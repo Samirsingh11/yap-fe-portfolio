@@ -84,6 +84,8 @@ class RouteGenerator {
         return routeBuilder(
           builder: (_) => SplashScreen(
             isSignupReload: args != null ? args['isSignupReload'] : null,
+            doNotLoadOnboarding:
+                args != null ? args['doNotLoadOnboarding'] : null,
             toLoadIntermidiateData:
                 args != null ? args['toLoadIntermidiateData'] : null,
             hardLogout: args != null ? args['hardLogout'] : null,

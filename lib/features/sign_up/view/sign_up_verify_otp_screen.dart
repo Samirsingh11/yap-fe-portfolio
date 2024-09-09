@@ -149,7 +149,7 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
               .add(OnboardingSuggestionLoaded(data: suggestions));
         }
 
-        _onVerify();
+        HiveStorage.remove('onBoardingData');
         BlocProvider.of<AuthBloc>(context).add(AuthSetUser(user));
         setState(() => isOverlayLoading = false);
       }
@@ -160,9 +160,7 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
     }
   }
 
-  void _onVerify() {
-    HiveStorage.remove('onBoardingData');
-  }
+  void _onVerify() {}
 
   @override
   Widget build(BuildContext context) {

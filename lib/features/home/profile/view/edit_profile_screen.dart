@@ -337,10 +337,10 @@ class _EditProfileScreen extends State<EditProfileScreen> {
   void _onChange(String fieldName, dynamic value) {
     switch (fieldName) {
       case 'first name':
-        updatedUser = updatedUser.copyWith(firstName: emptyToNull(value));
+        updatedUser = updatedUser.copyWith(firstName: value);
         break;
       case 'last name':
-        updatedUser = updatedUser.copyWith(lastName: emptyToNull(value));
+        updatedUser = updatedUser.copyWith(lastName: value);
         break;
       case 'phone number':
         updatedUser = updatedUser.copyWith(
