@@ -160,7 +160,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 userId: authState.user.id,
                 pnNumber: authState.user.phoneNumber?.number ?? '123');
             if (!data) {
-              return;
+              // return;
             }
           }
           final user = authState.user;
