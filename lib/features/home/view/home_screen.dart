@@ -110,7 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final context = Globals.getContext();
 
     if (context != null &&
-        BlocCache.getBloc<AuthBloc>().state is AuthAuthenticated &&
+        Globals.authBloc.state is AuthAuthenticated &&
         Constants.showUpdatePopup) {
       ShowUpdateButtomSheet(context);
     }
