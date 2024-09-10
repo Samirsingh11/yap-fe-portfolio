@@ -17,6 +17,7 @@ import 'dart:ui' as ui;
 
 import 'package:intl/intl.dart';
 import 'package:timeago/timeago.dart' as timeago;
+import 'package:url_launcher/url_launcher.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/data_events_bloc.dart';
@@ -301,22 +302,32 @@ void notificationDataHandler(Map<String, dynamic> data) {
   if (prevProcessed != null) {
     return;
   }
-  Constants.notifsProcessed[data['id']] = 1;
+
   String? afrdStr = data['afrd_do'];
   if (afrdStr != null) {
     Globals.redDotInboxBloc.add(
         RedDotInboxEventUpdate(addFriendScreenRedDot: afrdStr.parseBool()));
+    Constants.notifsProcessed[data['id']] = 1;
   }
 
   String? ariStr = data['air_do'];
   if (ariStr != null) {
-    BlocCache.getBloc<InboxActivityBloc>().add(const InboxActivityInitialize());
+    final authState = BlocCache.getBloc<AuthBloc>().state;
+    if (authState is AuthAuthenticated) {
+      Constants.notifsProcessed[data['id']] = 1;
+      BlocCache.getBloc<InboxActivityBloc>()
+          .add(const InboxActivityInitialize());
+    }
   }
 
   String? araStr = data['ara_do'];
   if (araStr != null) {
-    BlocCache.getBloc<InboxNotificationBloc>()
-        .add(const InboxNotificationInitialize());
+    final authState = BlocCache.getBloc<AuthBloc>().state;
+    if (authState is AuthAuthenticated) {
+      Constants.notifsProcessed[data['id']] = 1;
+      BlocCache.getBloc<InboxNotificationBloc>()
+          .add(const InboxNotificationInitialize());
+    }
   }
 }
 
@@ -667,6 +678,65 @@ void ShowNotificationButtomSheet(BuildContext context) {
                       height: 25.h,
                     ),
                   ],
+                ),
+              )
+            ],
+          ),
+        );
+      });
+}
+
+void ShowUpdateButtomSheet(BuildContext context) {
+  return CustomBottomSheet.show(
+      context: context,
+      enableDrag: Constants.showUpdatePopNotForce,
+      isDismissible: Constants.showUpdatePopNotForce,
+      builder: (builder) {
+        return Container(
+          height: 342.h,
+          child: Column(
+            children: [
+              SizedBox(
+                height: 12.h,
+              ),
+              CustomImageHandler(
+                fontSizeFor: 31,
+                imagePath: 'assets/images/duck_mobile.png',
+                shape: BoxShape.rectangle,
+                width: 127.83.w,
+                height: 160.h,
+              ),
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 20.w),
+                child: Text(
+                  Constants.showUpdateBannerPopupTitle,
+                  style: context.textTheme.labelXLarge
+                      ?.copyWith(color: context.tokens.contentPrimaryColor),
+                ),
+              ),
+              Text(
+                Constants.showUpdateBannerPopupSubTitle,
+                style: context.textTheme.labelMedium
+                    ?.copyWith(color: const Color(0xff717171)),
+              ),
+              Padding(
+                padding: EdgeInsets.only(top: 28.h, left: 20.w, right: 20.w),
+                child: CustomButton(
+                  height: 48.h,
+                  width: 320.w,
+                  ontap: () {
+                    launchUrl(
+                      Uri.parse(Constants.lateInitRateAppLink),
+                      mode: Constants.inAppWebView
+                          ? LaunchMode.platformDefault
+                          : LaunchMode.externalApplication,
+                    );
+                  },
+                  child: Text(
+                    Constants.showUpdateBannerPopupBtnTxt,
+                    style: context.textTheme.labelLarge
+                        ?.copyWith(color: context.tokens.staticWhite),
+                  ),
                 ),
               )
             ],

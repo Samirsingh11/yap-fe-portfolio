@@ -253,5 +253,19 @@ class ConstantsService {
 
     Constants.awaitForContacts =
         data['awaitForContacts'] ?? Constants.awaitForContacts;
+
+    Constants.showUpdatePopup =
+        data['showUpdatePopup'] ?? Constants.showUpdatePopup;
+    Constants.showUpdateBannerPopupTitle = data['showUpdateBannerPopupTitle'] ??
+        Constants.showUpdateBannerPopupTitle;
+    Constants.showUpdateBannerPopupSubTitle =
+        data['showUpdateBannerPopupSubTitle'] ??
+            Constants.showUpdateBannerPopupSubTitle;
+    Constants.showUpdateBannerPopupBtnTxt =
+        data['showUpdateBannerPopupBtnTxt'] ??
+            Constants.showUpdateBannerPopupBtnTxt;
+
+    Constants.showUpdatePopNotForce =
+        data['showUpdatePopNotForce'] ?? Constants.showUpdatePopNotForce;
   }
 }

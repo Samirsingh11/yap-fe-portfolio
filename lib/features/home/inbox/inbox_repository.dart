@@ -7,6 +7,7 @@ import 'package:yap/features/sign_up/enum/gender.dart';
 import 'package:yap/utils/base_repository.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/paginated_model.dart';
+import 'package:yap/utils/routeObserver.dart';
 
 abstract class InboxRepository {
   Future<InboxResponse> getInboxActivity({
@@ -116,7 +117,11 @@ class InboxRepositoryImpl extends InboxRepository with BaseRepository {
 
     final response = await dio.post(
       '/inbox/friends',
-      data: {'pagination_key': paginationKey},
+      data: {
+        'pagination_key': paginationKey,
+        'on_screen':
+            RouteObserverService.instance.currentRoute == 'homeScreen11'
+      },
       options: CustomDioOptions(showErrorSnackBar: true),
     );
 

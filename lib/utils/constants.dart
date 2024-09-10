@@ -278,4 +278,11 @@ class Constants {
   static late int notificationPopupDuration = 3;
 
   static late bool awaitForContacts = false;
+
+  static late bool showUpdatePopup = false;
+  static late String showUpdateBannerPopupTitle = 'Yap became even cooler';
+  static late String showUpdateBannerPopupSubTitle =
+      'update the app to to start yapping';
+  static late String showUpdateBannerPopupBtnTxt = 'update now';
+  static late bool showUpdatePopNotForce = true;
 }

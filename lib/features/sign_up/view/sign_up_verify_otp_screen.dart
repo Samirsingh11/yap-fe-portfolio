@@ -18,6 +18,7 @@ import 'package:yap/services/contacts_service.dart';
 import 'package:yap/services/encryption_service.dart';
 import 'package:yap/services/hive_storage.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/widgets/loading_overlay.dart';
@@ -149,6 +150,7 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
               .add(OnboardingSuggestionLoaded(data: suggestions));
         }
 
+        BlocCache.clearBlocs();
         HiveStorage.remove('onBoardingData');
         BlocProvider.of<AuthBloc>(context).add(AuthSetUser(user));
         setState(() => isOverlayLoading = false);

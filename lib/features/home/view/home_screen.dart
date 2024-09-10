@@ -106,6 +106,16 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  void updateButtomSheet(BuildContext context) {
+    final context = Globals.getContext();
+
+    if (context != null &&
+        BlocCache.getBloc<AuthBloc>().state is AuthAuthenticated &&
+        Constants.showUpdatePopup) {
+      ShowUpdateButtomSheet(context);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -123,6 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
     BlocProvider.of<RedDotInboxBloc>(context).add(RedDotInboxEventIntialise());
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       notificationButtomSheet(context);
+      updateButtomSheet(context);
     });
   }
 
