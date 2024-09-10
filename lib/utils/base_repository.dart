@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ffi';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -9,16 +10,32 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/view/auth_screen.dart';
+import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
+import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
+import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
 import 'package:yap/features/splash/view/maintenance_screen.dart';
 import 'package:yap/features/splash/view/splash_screen.dart';
 import 'package:yap/services/encryption_service.dart';
 import 'package:yap/services/token_storage.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/logger.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
+
+extension BoolParsing on String {
+  bool parseBool() {
+    if (this.toLowerCase() == 'true') {
+      return true;
+    } else if (this.toLowerCase() == 'false') {
+      return false;
+    }
+
+    return false;
+  }
+}
 
 class CustomDioOptions extends Options {
   static const _defaultShowErrorSnackBar = true;
@@ -548,6 +565,27 @@ class _AuthInterceptor extends Interceptor with BaseRepository {
   void onResponse(Response response, ResponseInterceptorHandler handler) async {
     String? accessToken;
     String? refreshToken;
+    bool? afrd;
+    bool? ari;
+    bool? ara;
+
+    String? afrdStr = response.headers.value('afrd_do');
+    if (afrdStr != null) {
+      Globals.redDotInboxBloc.add(
+          RedDotInboxEventUpdate(addFriendScreenRedDot: afrdStr.parseBool()));
+    }
+
+    String? ariStr = response.headers.value('air_do');
+    if (ariStr != null) {
+      BlocCache.getBloc<InboxActivityBloc>()
+          .add(const InboxActivityInitialize());
+    }
+
+    String? araStr = response.headers.value('ara_do');
+    if (araStr != null) {
+      BlocCache.getBloc<InboxNotificationBloc>()
+          .add(const InboxNotificationInitialize());
+    }
 
     // check header for access token
     accessToken = response.headers.value('x-at');

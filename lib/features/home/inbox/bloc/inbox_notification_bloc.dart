@@ -84,6 +84,10 @@ class InboxNotificationBloc
             activity: inboxResponse.count!, replace: true));
       }
 
+      if (oldState is InboxNotificationLoaded) {
+        inboxResponse.notifData.update(oldState.notifications);
+      }
+
       emit(InboxNotificationLoaded(inboxResponse.notifData!));
     } catch (e, s) {
       if (oldState is InboxNotificationLoaded) {

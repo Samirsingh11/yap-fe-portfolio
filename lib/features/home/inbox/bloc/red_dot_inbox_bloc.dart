@@ -23,6 +23,10 @@ class RedDotInboxBloc extends Bloc<RedDotInboxEvent, RedDotInboxState> {
       RedDotInboxEventUpdate event, Emitter<RedDotInboxState> emit) async {
     if (state is RedDotInboxStateLoaded) {
       DripCount oldState = (state as RedDotInboxStateLoaded).data;
+      if (event.addFriendScreenRedDot != null) {
+        oldState = oldState.copyWith(
+            addFriendScreenRedDot: event.addFriendScreenRedDot);
+      }
       if (event.inbox != null) {
         oldState = oldState.copyWith(
             inbox: event.replace == true

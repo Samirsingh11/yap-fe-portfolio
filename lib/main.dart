@@ -16,6 +16,8 @@ import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/data_events_bloc.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/home/add/bloc/users_bloc.dart';
+import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
+import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
 import 'package:yap/features/home/invite/bloc/invite_bloc.dart';
 import 'package:yap/features/home/profile/bloc/all_drips_bloc.dart';
@@ -35,6 +37,8 @@ import 'package:yap/services/hive_storage.dart';
 import 'package:yap/services/local_storage.dart';
 import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/app_theme.dart';
+import 'package:yap/utils/base_repository.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/utils/globals.dart';
@@ -90,6 +94,9 @@ Future<void> setupFlutterNotifications() async {
 void showFlutterNotification(RemoteMessage message) {
   RemoteNotification? notification = message.notification;
   AndroidNotification? android = message.notification?.android;
+  // print('message_recieved: ${message.data}');
+  notificationDataHandler(message.data);
+
   if (notification != null && android != null && !kIsWeb) {
     FlutterLocalNotificationsPlugin().show(
       notification.hashCode,

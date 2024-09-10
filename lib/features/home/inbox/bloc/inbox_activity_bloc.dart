@@ -40,46 +40,13 @@ class InboxActivityBloc extends Bloc<InboxActivityEvent, InboxActivityState> {
     try {
       final inboxResponse = await _repo.getInboxActivity();
 
-      // final cache = CustomCacheHandler.getFromCache(CacheKeys.inbox);
-      // if (cache is List) {
-      //   final inboxCache = cache.map((e) => Inbox.fromJson(e)).toList();
-      //
-      //   int? cacheStartIdx;
-      //
-      //   for (int inboxFromApiIdx = 0;
-      //       inboxFromApiIdx < inboxResponse.data.length;
-      //       inboxFromApiIdx++) {
-      //     final inboxFromApi = inboxResponse.data[inboxFromApiIdx];
-      //
-      //     // check if cache has this inbox
-      //     final cacheIdx = inboxCache.indexWhere(
-      //       (e) => e.id == inboxFromApi.id,
-      //     );
-      //
-      //     if (cacheIdx != -1) {
-      //       cacheStartIdx = inboxFromApiIdx;
-      //       break;
-      //     }
-      //   }
-      //
-      //   if (cacheStartIdx != null) {
-      //     inboxResponse.data.removeRange(
-      //       cacheStartIdx,
-      //       inboxResponse.data.length,
-      //     );
-      //
-      //     inboxResponse.addAll(inboxCache);
-      //   }
-      // }
-      //
-      // CustomCacheHandler.addToCache(
-      //   CacheKeys.inbox,
-      //   inboxResponse.data.map((e) => e.toJson()).toList(),
-      // );
-
       if (inboxResponse.count != null) {
         Globals.redDotInboxBloc.add(
             RedDotInboxEventUpdate(inbox: inboxResponse.count!, replace: true));
+      }
+
+      if (oldState is InboxActivityLoaded) {
+        inboxResponse.activityData.update(oldState.activities);
       }
 
       emit(InboxActivityLoaded(inboxResponse.activityData!));
@@ -109,44 +76,7 @@ class InboxActivityBloc extends Bloc<InboxActivityEvent, InboxActivityState> {
         paginationKey: event.currentInboxResponse.paginationKey,
       );
 
-      // final cache = CustomCacheHandler.getFromCache(CacheKeys.inbox);
-      // if (cache is List) {
-      //   final inboxCache = cache.map((e) => Inbox.fromJson(e)).toList();
-      //
-      //   int? cacheStartIdx;
-      //
-      //   for (int inboxFromApiIdx = 0;
-      //   inboxFromApiIdx < res.data.length;
-      //   inboxFromApiIdx++) {
-      //     final inboxFromApi = res.data[inboxFromApiIdx];
-      //
-      //     // check if cache has this inbox
-      //     final cacheIdx = inboxCache.indexWhere(
-      //           (e) => e.id == inboxFromApi.id,
-      //     );
-      //
-      //     if (cacheIdx != -1) {
-      //       cacheStartIdx = inboxFromApiIdx;
-      //       break;
-      //     }
-      //   }
-      //
-      //   if (cacheStartIdx != null) {
-      //     res.data.removeRange(
-      //       cacheStartIdx,
-      //       res.data.length,
-      //     );
-      //
-      //     res.addAll(inboxCache);
-      //   }
-      // }
-      //
       final newRes = event.currentInboxResponse.update(res.activityData!);
-      //
-      // CustomCacheHandler.addToCache(
-      //   CacheKeys.inbox,
-      //   newRes.data.map((e) => e.toJson()).toList(),
-      // );
 
       if (res.count != null) {
         Globals.redDotInboxBloc

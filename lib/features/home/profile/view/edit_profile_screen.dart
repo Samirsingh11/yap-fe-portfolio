@@ -17,6 +17,7 @@ import 'package:yap/features/onboarding/model/institution.dart';
 import 'package:yap/features/onboarding/view/enter_grade_screen.dart';
 import 'package:yap/features/onboarding/view/pick_institution_screen.dart';
 import 'package:yap/features/sign_up/enum/gender.dart';
+import 'package:yap/features/splash/view/splash_screen.dart';
 import 'package:yap/services/location_service.dart';
 import 'package:yap/services/s3_upload_handler.dart';
 import 'package:yap/theme/theme_extensions.dart';
@@ -285,8 +286,8 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                               width: 320.w,
                               height: 48.h,
                               ontap: () {
-                                onGotItCall?.call();
                                 Navigator.pop(context);
+                                onGotItCall?.call();
                               },
                               child: Text('got it',
                                   style: context.textTheme.labelXLarge
@@ -666,7 +667,6 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                                               arguments: {
                                                 'onChange': _onChange,
                                                 'fromEditScreen': true,
-                                                'showOther': true,
                                                 'latitude': location.latitude,
                                                 'longitude': location.longitude
                                               });

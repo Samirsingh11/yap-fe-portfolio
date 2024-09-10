@@ -134,7 +134,7 @@ class _PermissionSettingsScreenState extends State<PermissionSettingsScreen>
         ),
       ),
       bottomNavigationBar: Padding(
-          padding: EdgeInsets.only(bottom: 25.h),
+          padding: EdgeInsets.only(bottom: 25.h, left: 25.w, right: 25.w),
           child: CustomButton(
             height: 48.h,
             width: 320.w,

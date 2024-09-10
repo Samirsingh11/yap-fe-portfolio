@@ -10,13 +10,13 @@ import 'package:yap/utils/paginated_model.dart';
 
 abstract class InboxRepository {
   Future<InboxResponse> getInboxActivity({
-    int? paginationKey,
+    String? paginationKey,
   });
 
   Future<void> markReadActivity(int id);
 
   Future<InboxResponse> getInboxNotification({
-    int? paginationKey,
+    String? paginationKey,
   });
 
   Future<void> markReadNotification(int id);
@@ -32,7 +32,7 @@ class InboxRepositoryImpl extends InboxRepository with BaseRepository {
   static final _instance = InboxRepositoryImpl._internal();
 
   @override
-  Future<InboxResponse> getInboxActivity({int? paginationKey}) async {
+  Future<InboxResponse> getInboxActivity({String? paginationKey}) async {
     // await Future.delayed(const Duration(seconds: 2));
 
     // final data = List<InboxActivity>.generate(
@@ -61,8 +61,7 @@ class InboxRepositoryImpl extends InboxRepository with BaseRepository {
           data: resultData,
           idGetter: (e) => e.id,
           itemsPerPage: response.data['total_results'] as int,
-          paginationKeyGetter: (e) => e.id,
-          hasMoreOverride: false,
+          paginationKeyGetter: (e) => e.creationDatetime,
         ),
         count: response.data['count']);
   }
@@ -79,7 +78,7 @@ class InboxRepositoryImpl extends InboxRepository with BaseRepository {
   Future<void> markReadActivity(int id) async {}
 
   @override
-  Future<InboxResponse> getInboxNotification({int? paginationKey}) async {
+  Future<InboxResponse> getInboxNotification({String? paginationKey}) async {
     // await Future.delayed(const Duration(seconds: 2));
 
     // final activityData = List<InboxNotification>.generate(
@@ -132,8 +131,7 @@ class InboxRepositoryImpl extends InboxRepository with BaseRepository {
             data: resultData,
             idGetter: (e) => e.id,
             itemsPerPage: response.data['total_results'] as int,
-            paginationKeyGetter: (e) => e.id,
-            hasMoreOverride: false,
+            paginationKeyGetter: (e) => e.creationDatetime,
           ),
           count: response.data['count']);
     } catch (e) {

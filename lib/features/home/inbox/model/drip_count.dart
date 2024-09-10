@@ -1,5 +1,4 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:yap/features/sign_up/enum/gender.dart';
 
 part 'drip_count.freezed.dart';
 part 'drip_count.g.dart';
@@ -11,6 +10,7 @@ class DripCount with _$DripCount {
   factory DripCount({
     required int inbox,
     required int activity,
+    @Default(false) bool? addFriendScreenRedDot,
   }) = _DripCount;
 
   bool get hasData => inbox > 0 || activity > 0;

@@ -6,10 +6,10 @@ abstract class InboxActivityEvent {
 
 class InboxActivityInitialize extends InboxActivityEvent {
   final bool onlyIfInitialState;
+  final bool? firstInit;
 
-  const InboxActivityInitialize({
-    this.onlyIfInitialState = false,
-  });
+  const InboxActivityInitialize(
+      {this.onlyIfInitialState = false, this.firstInit});
 }
 
 class InboxActivityLoadMore extends InboxActivityEvent {

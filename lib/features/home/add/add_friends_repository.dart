@@ -4,9 +4,11 @@ import 'package:dio/dio.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:yap/features/home/add/model/add_friend_response.dart';
 import 'package:yap/features/home/add/model/suggested_user.dart';
+import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
 import 'package:yap/services/contacts_service.dart';
 import 'package:yap/utils/base_repository.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/paginated_model.dart';
 
 class AddFriendsRepository with BaseRepository {
@@ -31,6 +33,11 @@ class AddFriendsRepository with BaseRepository {
     );
 
     final Map<String, dynamic> responseData = res.data as Map<String, dynamic>;
+
+    if (responseData['is_red_dot'] != null) {
+      Globals.redDotInboxBloc.add(RedDotInboxEventUpdate(
+          addFriendScreenRedDot: responseData['is_red_dot']));
+    }
 
     List<String> inviteNumbers = responseData.values
         .where((value) => value['type'] == 'invite' && value['results'] != null)

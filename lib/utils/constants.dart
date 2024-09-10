@@ -27,7 +27,7 @@ class Constants {
 
   // ignore: unused_field
   // static const _devApiBaseUrl = 'https://portfolio.example.invalid/';
-  static const _devApiBaseUrl = 'http://172.20.10.2:3000/';
+  static const _devApiBaseUrl = 'http://192.168.1.7:3000/';
 
   // img
   static const profilePicErrorPngPath = 'assets/images/profilePicError.png';
@@ -107,6 +107,8 @@ class Constants {
 
   static late bool showInstagramShare = false;
   static late bool instagramInstalled = false;
+
+  static late Map<String, int> notifsProcessed = {};
 
   // colors
   static late List<Color> lateInitColorPalette = const [

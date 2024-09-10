@@ -20,6 +20,9 @@ import 'package:timeago/timeago.dart' as timeago;
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/data_events_bloc.dart';
+import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
+import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
+import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
 import 'package:yap/features/home/profile/view/edit_profile_screen.dart';
 import 'package:yap/features/home/view/home_screen.dart';
 import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
@@ -32,6 +35,7 @@ import 'package:yap/services/contacts_service.dart';
 import 'package:yap/services/hive_storage.dart';
 import 'package:yap/services/location_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/custom_buttom_sheet.dart';
 import 'package:yap/utils/globals.dart';
@@ -288,6 +292,31 @@ Future<bool> handlePermission(Permission permission,
       showSnackBar: false,
     );
     return false;
+  }
+}
+
+void notificationDataHandler(Map<String, dynamic> data) {
+  data['id'] = data['id'] ?? '';
+  final prevProcessed = Constants.notifsProcessed[data['id']];
+  if (prevProcessed != null) {
+    return;
+  }
+  Constants.notifsProcessed[data['id']] = 1;
+  String? afrdStr = data['afrd_do'];
+  if (afrdStr != null) {
+    Globals.redDotInboxBloc.add(
+        RedDotInboxEventUpdate(addFriendScreenRedDot: afrdStr.parseBool()));
+  }
+
+  String? ariStr = data['air_do'];
+  if (ariStr != null) {
+    BlocCache.getBloc<InboxActivityBloc>().add(const InboxActivityInitialize());
+  }
+
+  String? araStr = data['ara_do'];
+  if (araStr != null) {
+    BlocCache.getBloc<InboxNotificationBloc>()
+        .add(const InboxNotificationInitialize());
   }
 }
 

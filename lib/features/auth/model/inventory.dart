@@ -34,7 +34,7 @@ class Inventory with _$Inventory {
   }
 
   String? get getExpiryString {
-    return count != null
+    return count != null && count! > 0
         ? count.toString() + ' left'
         : expiry != null
             ? DateFormat('d MMM').format(expiry!)

@@ -243,14 +243,17 @@ class _CenteredTabBarState extends State<CenteredTabBar>
                                               .contentPrimaryColor
                                               .withOpacity(0.5),
                                 )),
-                    if (currChild.title == 'inbox') ...[
+                    if (currChild.title == 'inbox' ||
+                        currChild.title == 'add+') ...[
                       const SizedBox(
                         width: 4,
                       ),
                       BlocBuilder<RedDotInboxBloc, RedDotInboxState>(
                           builder: (context, state) {
                         if (state is RedDotInboxStateLoaded &&
-                            state.data.hasData) {
+                            (currChild.title == 'inbox'
+                                ? state.data.hasData
+                                : state.data.addFriendScreenRedDot == true)) {
                           return Padding(
                               padding: EdgeInsets.only(top: 5.h),
                               child: CircleAvatar(
