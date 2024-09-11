@@ -178,10 +178,11 @@ class _SplashScreenState extends State<SplashScreen> {
           if (mounted) {
             BlocProvider.of<InventoryBloc>(context).add(InventoryEventInit());
           }
-          if (user.firstName == null ||
-              user.gender == null ||
-              (user.profilePic == null && user.hasNotSeenOnboardingScreen) &&
-                  widget.doNotLoadOnboarding != true) {
+          if ((user.firstName == null ||
+                  user.gender == null ||
+                  (user.profilePic == null &&
+                      user.hasNotSeenOnboardingScreen)) &&
+              widget.doNotLoadOnboarding != true) {
             if (mounted) {
               Navigator.pushReplacementNamed(context, AddNameScreen.id);
             }

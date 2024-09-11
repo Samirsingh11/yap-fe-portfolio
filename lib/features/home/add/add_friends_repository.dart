@@ -165,7 +165,7 @@ class AddFriendsRepository with BaseRepository {
             if (contactsData.containsKey(normalizedNumber)) {
               var names = contactsData[normalizedNumber]['names'];
               if (names != null && names.isNotEmpty) {
-                e['profile_pic'] = contactsData[normalizedNumber]['photo'];
+                e['photoBuff'] = contactsData[normalizedNumber]['photo'];
                 e['first_name'] = names.first.split(' ').first;
                 e['last_name'] = names.last.split(' ').skip(1).join(' ');
 

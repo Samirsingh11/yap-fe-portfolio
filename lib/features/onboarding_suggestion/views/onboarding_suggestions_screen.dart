@@ -12,6 +12,8 @@ import 'package:yap/features/relations/models/friends_repository.dart';
 import 'package:yap/features/splash/view/splash_screen.dart';
 import 'package:yap/services/contacts_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/bloc_cache.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_loader.dart';
@@ -78,7 +80,11 @@ class _OnboardingFriendsSuggestionState
         .firstWhere((e) => e is! AuthLoading);
 
     Navigator.pushNamedAndRemoveUntil(context, SplashScreen.id, (_) => false,
-        arguments: {'toLoadIntermidiateData': true, 'isSignupReload': true});
+        arguments: {
+          'toLoadIntermidiateData': true,
+          'isSignupReload': true,
+          'doNotLoadOnboarding': true
+        });
   }
 
   Future<void> refetchContactsAndUpdateOnBoardingBloc(User user) async {

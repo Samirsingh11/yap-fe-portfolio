@@ -207,7 +207,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
       screenshotController
           .captureFromWidget(
         screenshotOptionsWidget(context),
-        delay: Duration(seconds: Constants.MilisInboxLoadTime),
+        delay: Duration(milliseconds: Constants.MilisInboxLoadTime),
         targetSize: Size(320, 454),
         pixelRatio: 3.0,
       )
