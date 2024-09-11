@@ -19,8 +19,13 @@ RichText priceBuilder(
         ),
         TextSpan(
           text: discountedPrice != null ? '\$$discountedPrice ' : '',
-          style: style ??
-              Theme.of(context).textTheme.labelMedium?.copyWith(
+          style: style != null
+              ? style.copyWith(
+                  color: style.color?.withOpacity(0.7),
+                  decoration: discountedPrice != null
+                      ? TextDecoration.lineThrough
+                      : TextDecoration.none)
+              : Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: Theme.of(context)
                         .colorScheme
                         .onBackground
