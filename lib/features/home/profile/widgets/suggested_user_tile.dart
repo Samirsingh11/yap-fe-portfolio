@@ -130,6 +130,8 @@ class SuggestedUserTile extends StatelessWidget {
                 style: context.textTheme.labelMedium?.copyWith(
                   color: context.tokens.contentPrimaryColor,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
               SizedBox(height: 2.h),
               Text(
