@@ -315,10 +315,23 @@ class _InviteScreenState extends State<InviteScreen> {
         }
       }
 
+      final Map<String, YapContact> phoneToContactMap = {};
+
+      for (var contact in alreadyInvitedLocal) {
+        for (var phone in contact.phones) {
+          if (!phoneToContactMap.containsKey(phone)) {
+            phoneToContactMap[phone] = contact;
+          }
+        }
+      }
+
+      final List<YapContact> uniqueAlreadyInvitedLocal =
+          phoneToContactMap.values.toList();
+
       setState(() {
         inviteScreenDataPage = inviteScreenData;
         allContactsMap = allContacts;
-        alreadyInvited = alreadyInvitedLocal;
+        alreadyInvited = uniqueAlreadyInvitedLocal;
         _user = user;
       });
     } catch (e, s) {
