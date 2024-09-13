@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:yap/features/home/add/view/add_friend_screen.dart';
 import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
 import 'package:yap/theme/theme_extensions.dart';
 
@@ -151,6 +152,8 @@ class _CenteredTabBarState extends State<CenteredTabBar>
   }
 
   void _onPageChanged(int index) {
+    AddFriendScreen.globalKey.currentState
+        ?.toRefreshAddFriendScreenPage(force: true);
     setState(() {
       _previousIdx = _selectedIdx;
       _selectedIdx = index;

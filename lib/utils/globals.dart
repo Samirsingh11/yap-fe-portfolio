@@ -52,4 +52,8 @@ class Globals {
   static bool locationStrict = false;
 
   static CountryDetails? countryDetails;
+
+  static DateTime? lastActivityFetchUtc;
+
+  static DateTime? svLastActivityFetchUtc;
 }

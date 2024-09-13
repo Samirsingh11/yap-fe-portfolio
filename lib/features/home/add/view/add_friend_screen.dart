@@ -23,7 +23,9 @@ import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/custom_refresh_indicator.dart';
 import 'package:yap/utils/debouncer.dart';
 import 'package:yap/utils/generics.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/paginated_model.dart';
+import 'package:yap/utils/routeObserver.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
 import 'package:yap/widgets/loading_overlay.dart';
@@ -31,7 +33,10 @@ import 'package:yap/widgets/search_field.dart';
 import 'package:yap/widgets/version_func_wrapper.dart';
 
 class AddFriendScreen extends StatefulWidget {
-  const AddFriendScreen({super.key});
+  static final GlobalKey<_AddFriendScreenState> globalKey =
+      GlobalKey<_AddFriendScreenState>();
+
+  AddFriendScreen({Key? key}) : super(key: globalKey);
 
   static const id = 'AddFriendScreen';
 
@@ -95,6 +100,28 @@ class _AddFriendScreenState extends State<AddFriendScreen>
     return [];
   }
 
+  Future<void> toRefreshAddFriendScreenPage({bool? force}) async {
+    if (force == true) {
+      if (_searchController.text.isNotEmpty) {
+        _searchController.text = '';
+        await _init();
+      }
+    }
+
+    if (RouteObserverService.instance.currentRoute == 'homeScreen0') {
+      if (_searchController.text.isEmpty &&
+          compareDates(
+              Globals.svLastActivityFetchUtc, Globals.lastActivityFetchUtc)) {
+        await _init();
+      }
+    } else {
+      if (compareDates(
+          Globals.svLastActivityFetchUtc, Globals.lastActivityFetchUtc)) {
+        await _init();
+      }
+    }
+  }
+
   Future<void> _init({String? query, bool? initialLoading}) async {
     setState(() => isLoading = true);
     Map<String, AddFriendResponse> resp = {};
@@ -107,6 +134,7 @@ class _AddFriendScreenState extends State<AddFriendScreen>
               .user
               .id;
       if (query == null || query == '') {
+        Globals.lastActivityFetchUtc = getUtcCurrTime();
         try {
           resp =
               await AddFriendsRepository.instance.fetchFriends(userId: userId);

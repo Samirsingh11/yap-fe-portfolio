@@ -21,6 +21,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/data_events_bloc.dart';
+import 'package:yap/features/home/add/view/add_friend_screen.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
@@ -297,7 +298,7 @@ Future<bool> handlePermission(Permission permission,
 }
 
 void notificationDataHandler(Map<String, dynamic> data) {
-  data['id'] = data['id'] ?? '';
+  data['id'] = data['id'] ?? '${Random().nextDouble()}';
   final prevProcessed = Constants.notifsProcessed[data['id']];
   if (prevProcessed != null) {
     return;
@@ -312,7 +313,7 @@ void notificationDataHandler(Map<String, dynamic> data) {
 
   String? ariStr = data['air_do'];
   if (ariStr != null) {
-    final authState = BlocCache.getBloc<AuthBloc>().state;
+    final authState = Globals.authBloc.state;
     if (authState is AuthAuthenticated) {
       Constants.notifsProcessed[data['id']] = 1;
       BlocCache.getBloc<InboxActivityBloc>()
@@ -322,12 +323,19 @@ void notificationDataHandler(Map<String, dynamic> data) {
 
   String? araStr = data['ara_do'];
   if (araStr != null) {
-    final authState = BlocCache.getBloc<AuthBloc>().state;
+    final authState = Globals.authBloc.state;
     if (authState is AuthAuthenticated) {
       Constants.notifsProcessed[data['id']] = 1;
       BlocCache.getBloc<InboxNotificationBloc>()
           .add(const InboxNotificationInitialize());
     }
+  }
+
+  String? afsStr = data['afs_do'];
+  if (afsStr != null) {
+    Globals.svLastActivityFetchUtc =
+        convertToLocalTime(DateTime.parse(afsStr).millisecondsSinceEpoch);
+    AddFriendScreen.globalKey.currentState?.toRefreshAddFriendScreenPage();
   }
 }
 
@@ -606,6 +614,16 @@ String getTimeStamp(String timeStamp) {
 
 DateTime getUtcCurrTime() {
   return DateTime.now().toUtc();
+}
+
+bool compareDates(DateTime? firstDate, DateTime? secondDate) {
+  if (firstDate == null) {
+    return false;
+  }
+  if (secondDate == null) {
+    return true;
+  }
+  return secondDate.isBefore(firstDate);
 }
 
 DateTime getDatetime(

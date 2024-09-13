@@ -565,27 +565,15 @@ class _AuthInterceptor extends Interceptor with BaseRepository {
   void onResponse(Response response, ResponseInterceptorHandler handler) async {
     String? accessToken;
     String? refreshToken;
-    bool? afrd;
-    bool? ari;
-    bool? ara;
 
-    String? afrdStr = response.headers.value('afrd_do');
-    if (afrdStr != null) {
-      Globals.redDotInboxBloc.add(
-          RedDotInboxEventUpdate(addFriendScreenRedDot: afrdStr.parseBool()));
-    }
+    final Map<String, dynamic> data = {};
+    data['afrd_do'] = response.headers.value('afrd_do');
+    data['afs_do'] = response.headers.value('afs_do');
+    data['air_do'] = response.headers.value('air_do');
+    data['ara_do'] = response.headers.value('ara_do');
+    data['id'] = response.headers.value('req_h_id');
 
-    String? ariStr = response.headers.value('air_do');
-    if (ariStr != null) {
-      BlocCache.getBloc<InboxActivityBloc>()
-          .add(const InboxActivityInitialize());
-    }
-
-    String? araStr = response.headers.value('ara_do');
-    if (araStr != null) {
-      BlocCache.getBloc<InboxNotificationBloc>()
-          .add(const InboxNotificationInitialize());
-    }
+    notificationDataHandler(data);
 
     // check header for access token
     accessToken = response.headers.value('x-at');

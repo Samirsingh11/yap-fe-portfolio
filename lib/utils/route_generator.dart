@@ -191,7 +191,7 @@ class RouteGenerator {
       case MaintenanceScreen.id:
         return routeBuilder(builder: (_) => const MaintenanceScreen());
       case AddFriendScreen.id:
-        return routeBuilder(builder: (_) => const AddFriendScreen());
+        return routeBuilder(builder: (_) => AddFriendScreen());
       case DetailedAddFriendsScreen.id:
         return routeBuilder(
             builder: (_) => DetailedAddFriendsScreen(

@@ -179,7 +179,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 CenteredTabBarChild(
                   title: 'add+',
-                  builder: (_) => const AddFriendScreen(),
+                  builder: (_) => AddFriendScreen(),
                 ),
                 CenteredTabBarChild(
                   title: 'inbox',
