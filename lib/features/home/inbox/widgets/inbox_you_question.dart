@@ -237,8 +237,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
           final hintString = await InboxRepositoryImpl.instance
               .hintReveal(questionId: widget.data.id);
 
-          // ignore: use_build_context_synchronously
-          BlocProvider.of<InventoryBloc>(context)
+          BlocProvider.of<InventoryBloc>(Globals.getContext() ?? context)
               .add(InventoryEventConsumer(data: ProductMainFeaturesEnum.hint));
           widget.data = widget.data.copyWith(hintRevealed: hintString);
 
@@ -252,30 +251,32 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
               .nameReveal(questionId: widget.data.id);
           widget.data = widget.data.copyWith(nameRevealed: revealUserId);
           widget.inboxDataCache[widget.data.id] = widget.data;
-          // ignore: use_build_context_synchronously
-          BlocProvider.of<InventoryBloc>(context).add(
+          BlocProvider.of<InventoryBloc>(Globals.getContext() ?? context).add(
               InventoryEventConsumer(data: ProductMainFeaturesEnum.reveal));
-          // ignore: use_build_context_synchronously
-          Navigator.pushNamed(context, ProfileScreen.id, arguments: {
-            'userId': revealUserId,
-          });
           if (normalButtomSheetOpened) {
-            Navigator.pop(context);
+            Navigator.pop(Globals.getContext() ?? context);
           }
           if (loaderButtomSheetOpened) {
-            Navigator.pop(context);
+            Navigator.pop(Globals.getContext() ?? context);
           }
+          Navigator.pushNamed(Globals.getContext() ?? context, ProfileScreen.id,
+              arguments: {
+                'userId': revealUserId,
+              });
+
           return;
         }
       }
       if (loaderButtomSheetOpened) {
-        Navigator.pop(context);
+        Navigator.pop(Globals.getContext() ?? context);
       }
       if (normalButtomSheetOpened) {
-        Navigator.pop(context);
+        Navigator.pop(Globals.getContext() ?? context);
       }
       normalButtomSheetOpened = true;
-      questionButtomSheet(context, widget.data, doReveal, userOpened, () {
+      questionButtomSheet(
+          Globals.getContext() ?? context, widget.data, doReveal, userOpened,
+          () {
         normalButtomSheetOpened = false;
       }, () {
         if (loaderButtomSheetOpened == false) {
@@ -665,67 +666,84 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
               color: Colors.black,
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
-                child: InkWell(
-                  onTap: () async {
-                    if (widget.data.nameRevealed == null) {
-                      doReveal(doHintReveal: true, userOpened: true);
-                    } else {
-                      Navigator.pushNamed(context, ProfileScreen.id,
-                          arguments: {'userId': widget.data.nameRevealed});
-                    }
-                  },
-                  borderRadius: BorderRadius.circular(200.r),
-                  child: Ink(
-                    width: 320.w,
-                    height: 54.h,
-                    decoration: BoxDecoration(
-                      color: Color(0xFF333333),
-                      borderRadius: BorderRadius.circular(200),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.asset(
-                          widget.data.hintRevealed == null
-                              ? 'assets/images/inboxLock.png'
-                              : 'assets/images/unlockedDrip.png',
-                          height: 32.h,
-                          width: 32.w,
+                child: BlocBuilder<InventoryBloc, InventoryState>(
+                  builder: (context, state) {
+                    return InkWell(
+                      onTap: () async {
+                        if (state is InventoryStateLoaded) {
+                          if (widget.data.nameRevealed == null) {
+                            doReveal(
+                                doHintReveal: state
+                                            .data[ProductMainFeaturesEnum.hint]
+                                            ?.isValid ==
+                                        true
+                                    ? true
+                                    : false,
+                                userOpened: true);
+                          } else {
+                            Navigator.pushNamed(context, ProfileScreen.id,
+                                arguments: {
+                                  'userId': widget.data.nameRevealed
+                                });
+                          }
+                        }
+                      },
+                      borderRadius: BorderRadius.circular(200.r),
+                      child: Ink(
+                        width: 320.w,
+                        height: 54.h,
+                        decoration: BoxDecoration(
+                          color: Color(0xFF333333),
+                          borderRadius: BorderRadius.circular(200),
                         ),
-                        SizedBox(
-                          width: 12.w,
-                        ),
-                        Column(
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              'see who sent it',
-                              style: context.textTheme.labelLarge
-                                  ?.copyWith(color: context.tokens.staticWhite),
+                            Image.asset(
+                              widget.data.hintRevealed == null
+                                  ? 'assets/images/inboxLock.png'
+                                  : 'assets/images/unlockedDrip.png',
+                              height: 32.h,
+                              width: 32.w,
                             ),
-                            if (widget.data.hintRevealed == null)
-                              BlocBuilder<InventoryBloc, InventoryState>(
-                                  builder: (context, state) {
-                                if (state is! InventoryStateLoaded ||
-                                    state.data[ProductMainFeaturesEnum.hint]
-                                            ?.isValid !=
-                                        true)
-                                  return SizedBox.shrink();
-                                else
-                                  return Text(
-                                    '${state.data[ProductMainFeaturesEnum.hint]?.getExpiryString} hints remaining',
-                                    style: context.textTheme.paragraphSmall
-                                        ?.copyWith(
-                                            color: context.tokens.staticWhite
-                                                .withOpacity(0.60)),
-                                  );
-                              })
+                            SizedBox(
+                              width: 12.w,
+                            ),
+                            Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'see who sent it',
+                                  style: context.textTheme.labelLarge?.copyWith(
+                                      color: context.tokens.staticWhite),
+                                ),
+                                if (widget.data.hintRevealed == null)
+                                  BlocBuilder<InventoryBloc, InventoryState>(
+                                      builder: (context, state) {
+                                    if (state is! InventoryStateLoaded ||
+                                        state.data[ProductMainFeaturesEnum.hint]
+                                                ?.isValid !=
+                                            true) {
+                                      return const SizedBox.shrink();
+                                    } else {
+                                      return Text(
+                                        '${state.data[ProductMainFeaturesEnum.hint]?.getExpiryString} hints remaining',
+                                        style: context.textTheme.paragraphSmall
+                                            ?.copyWith(
+                                                color: context
+                                                    .tokens.staticWhite
+                                                    .withOpacity(0.60)),
+                                      );
+                                    }
+                                  })
+                              ],
+                            )
                           ],
-                        )
-                      ],
-                    ),
-                  ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
             )));
