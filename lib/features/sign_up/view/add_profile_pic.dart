@@ -81,6 +81,10 @@ class _AddProfilePicState extends State<AddProfilePic> {
         gender: Gender.fromJson(meta['gender']),
         profilePic: includeProfilePic ? selectedImage : null,
       );
+
+      Navigator.pushNamedAndRemoveUntil(
+          context, OnboardingFriendsSuggestion.id, (_) => false,
+          arguments: {'toLoadIntermidiateData': true});
     } catch (e, s) {
       handleError(
         e,
@@ -89,12 +93,7 @@ class _AddProfilePicState extends State<AddProfilePic> {
         showSnackBar: false,
       );
     }
-
     setState(() => isOverlayLoading = false);
-
-    Navigator.pushNamedAndRemoveUntil(
-        context, OnboardingFriendsSuggestion.id, (_) => false,
-        arguments: {'toLoadIntermidiateData': true});
 
     // Navigator.pushNamed(context, OnboardingFriendsSuggestion.id);
   }
