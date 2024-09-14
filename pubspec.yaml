@@ -68,6 +68,7 @@ dependencies:
   flutter_libphonenumber: ^2.3.3
   dlibphonenumber: ^1.1.21
   country_codes: ^3.1.0+2
+  restart_app: ^1.2.1
 
 flutter_launcher_icons:
   android: "launcher_icon"
