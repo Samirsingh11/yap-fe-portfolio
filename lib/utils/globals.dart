@@ -23,14 +23,14 @@ class Globals {
 
   static bool isAppInForeground = true;
 
-  static final RedDotInboxBloc redDotInboxBloc = RedDotInboxBloc();
+  // static final RedDotInboxBloc redDotInboxBloc = RedDotInboxBloc();
 
-  static final InventoryBloc inventoryBloc =
-      InventoryBloc(ProductRepository.instance);
+  // static final InventoryBloc inventoryBloc =
+  // InventoryBloc(ProductRepository.instance);
 
-  static final DataEventsBloc dateEventBloc = DataEventsBloc();
+  // static final DataEventsBloc dateEventBloc = DataEventsBloc();
 
-  static final AuthBloc authBloc = AuthBloc(AuthRepository.instance);
+  // static final AuthBloc authBloc = AuthBloc(AuthRepository.instance);
 
   static final navigatorKey = GlobalKey<NavigatorState>();
 

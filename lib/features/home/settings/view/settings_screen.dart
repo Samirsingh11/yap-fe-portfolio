@@ -17,8 +17,10 @@ import 'package:yap/features/home/settings/view/manage_account_screen.dart';
 import 'package:yap/features/home/settings/widgets/transaction_users.dart';
 import 'package:yap/features/splash/view/splash_screen.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_buttom_sheet.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/share_service.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_loader.dart';
@@ -43,7 +45,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final authState = BlocProvider.of<AuthBloc>(context).state;
+    final authState = BlocCache.getBloc<AuthBloc>().state;
 
     if (authState is AuthAuthenticated) {
       setState(() {
@@ -51,381 +53,389 @@ class _SettingsScreenState extends State<SettingsScreen> {
       });
     }
 
-    return LoadingOverlay(
-        isLoading: isLoading,
-        child: Scaffold(
-            body: SingleChildScrollView(
-          padding: EdgeInsets.zero,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: Material(
-                      color: context.tokens.surfaceSecondaryColor,
-                      borderRadius: BorderRadius.circular(8),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(8),
-                        onTap: () => Navigator.pushNamed(
-                          context,
-                          ManageAccountScreen.id,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // CircleAvatar(
-                              //   backgroundColor: Colors.black.withOpacity(0.05),
-                              //   radius: 18,
-                              // ),
-                              Image.asset(
-                                'assets/images/settingsManageAcc.png',
-                                width: 36.w,
-                                height: 36.h,
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                'manage your\naccount',
-                                style: context.textTheme.labelLarge?.copyWith(
-                                  color: context.tokens.contentPrimaryColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Material(
-                      color: context.tokens.surfaceSecondaryColor,
-                      borderRadius: BorderRadius.circular(8),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(8),
-                        onTap: () {
-                          Navigator.pushNamed(context, InviteScreen.id,
-                              arguments: {
-                                'fromScreenId': SettingsScreen.id,
-                                'functionOnSumbit': () {}
-                              });
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Image.asset(
-                                'assets/images/inviteFriends.png',
-                                width: 36.w,
-                                height: 36.h,
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                'invite your\nfriends',
-                                style: context.textTheme.labelLarge?.copyWith(
-                                  color: context.tokens.contentPrimaryColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 20),
-                ],
-              ),
-              BlocBuilder<InventoryBloc, InventoryState>(
-                  builder: (context, state) {
-                return Column(
+    return BlocBuilder<InventoryBloc, InventoryState>(
+        builder: (context, state) {
+      final isLoadingProduct = state is! InventoryStateLoaded
+          ? true
+          : state.data[ProductMainFeaturesEnum.premium]?.isLoadingOrFailed ==
+              true;
+      return LoadingOverlay(
+          isLoading: isLoading || isLoadingProduct,
+          child: Scaffold(
+              body: SingleChildScrollView(
+            padding: EdgeInsets.zero,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 16),
+                Row(
                   children: [
-                    dividerWithTitle(context, 'top YAPs'),
-                    buildSettingTile(context,
-                        user: user,
-                        iconPath: 'assets/icons/hide_yaps.svg',
-                        text: 'hide top YAPs',
-                        isSwitch: true, onSwitch: (change) async {
-                      if (state is! InventoryStateLoaded) {
-                        buttomSheetOpen = true;
-                        return CustomBottomSheet.show(
-                          whenComplete: () {
-                            buttomSheetOpen = false;
+                    const SizedBox(width: 20),
+                    Expanded(
+                      child: Material(
+                        color: context.tokens.surfaceSecondaryColor,
+                        borderRadius: BorderRadius.circular(8),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: () => Navigator.pushNamed(
+                            context,
+                            ManageAccountScreen.id,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // CircleAvatar(
+                                //   backgroundColor: Colors.black.withOpacity(0.05),
+                                //   radius: 18,
+                                // ),
+                                Image.asset(
+                                  'assets/images/settingsManageAcc.png',
+                                  width: 36.w,
+                                  height: 36.h,
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'manage your\naccount',
+                                  style: context.textTheme.labelLarge?.copyWith(
+                                    color: context.tokens.contentPrimaryColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Material(
+                        color: context.tokens.surfaceSecondaryColor,
+                        borderRadius: BorderRadius.circular(8),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: () {
+                            Navigator.pushNamed(context, InviteScreen.id,
+                                arguments: {
+                                  'fromScreenId': SettingsScreen.id,
+                                  'functionOnSumbit': () {}
+                                });
                           },
-                          context: context,
-                          builder: (builder) {
-                            return Container(
-                              height: 320.h,
-                              child: Center(
-                                child: CustomLoader(),
-                              ),
-                            );
-                          },
-                        );
-                      }
-                      if (buttomSheetOpen) {
-                        Navigator.pop(context);
-                      }
-                      if (state
-                              .data[ProductMainFeaturesEnum.premium]?.isValid ==
-                          true) {
-                        setState(() {
-                          isLoading = true;
-                        });
-                        try {
-                          final UpdateUser updtUser =
-                              UpdateUser(topYaps: change);
-
-                          await ProfileRepositoryImpl.instance
-                              .updateUser(updtUser);
-                          setState(() {
-                            user = user!.copyWith(hideTopyaps: change);
-                            isLoading = false;
-                          });
-                        } catch (e) {
-                          setState(() {
-                            isLoading = false;
-                          });
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Image.asset(
+                                  'assets/images/inviteFriends.png',
+                                  width: 36.w,
+                                  height: 36.h,
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'invite your\nfriends',
+                                  style: context.textTheme.labelLarge?.copyWith(
+                                    color: context.tokens.contentPrimaryColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                  ],
+                ),
+                BlocBuilder<InventoryBloc, InventoryState>(
+                    builder: (context, state) {
+                  return Column(
+                    children: [
+                      dividerWithTitle(context, 'top YAPs'),
+                      buildSettingTile(context,
+                          user: user,
+                          iconPath: 'assets/icons/hide_yaps.svg',
+                          text: 'hide top YAPs',
+                          isSwitch: true, onSwitch: (change) async {
+                        if (state is! InventoryStateLoaded) {
+                          buttomSheetOpen = true;
+                          return CustomBottomSheet.show(
+                            whenComplete: () {
+                              buttomSheetOpen = false;
+                            },
+                            context: context,
+                            builder: (builder) {
+                              return Container(
+                                height: 320.h,
+                                child: Center(
+                                  child: CustomLoader(),
+                                ),
+                              );
+                            },
+                          );
                         }
-                      } else {
-                        hideTopYapsBuyPremium(context);
-                      }
-                    }, onTap: () {
-                      final state =
-                          BlocProvider.of<InventoryBloc>(context).state;
-                      if (state is InventoryStateLoaded) {
+                        if (buttomSheetOpen) {
+                          Navigator.pop(context);
+                        }
                         if (state.data[ProductMainFeaturesEnum.premium]
-                                ?.isValid !=
+                                ?.isValid ==
                             true) {
+                          setState(() {
+                            isLoading = true;
+                          });
+                          try {
+                            final UpdateUser updtUser =
+                                UpdateUser(topYaps: change);
+
+                            await ProfileRepositoryImpl.instance
+                                .updateUser(updtUser);
+                            setState(() {
+                              user = user!.copyWith(hideTopyaps: change);
+                              isLoading = false;
+                            });
+                          } catch (e) {
+                            setState(() {
+                              isLoading = false;
+                            });
+                          }
+                        } else {
                           hideTopYapsBuyPremium(context);
                         }
-                      }
-                    }),
-                    dividerWithTitle(context, 'your orders'),
-                    buildSettingTile(context, onTap: () {
-                      Navigator.pushNamed(context, TransactionHistory.id);
-                    },
-                        text: 'purchase history',
-                        imgPath: 'assets/images/transaction.png'),
-                  ],
-                );
-              }),
-              const SizedBox(height: 16),
-              Divider(
-                thickness: 4,
-                height: 0,
-                color: context.theme.dividerTheme.color,
-              ),
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.only(left: 20),
-                child: Text(
-                  'others',
-                  style: context.textTheme.paragraphMedium?.copyWith(
-                    color: context.tokens.contentPrimaryColor,
+                      }, onTap: () {
+                        final state = BlocCache.getBloc<InventoryBloc>().state;
+                        if (state is InventoryStateLoaded) {
+                          if (state.data[ProductMainFeaturesEnum.premium]
+                                  ?.isValid !=
+                              true) {
+                            hideTopYapsBuyPremium(context);
+                          }
+                        }
+                      }),
+                      dividerWithTitle(context, 'your orders'),
+                      buildSettingTile(context, onTap: () {
+                        Navigator.pushNamed(context, TransactionHistory.id);
+                      },
+                          text: 'purchase history',
+                          imgPath: 'assets/images/transaction.png'),
+                    ],
+                  );
+                }),
+                const SizedBox(height: 16),
+                Divider(
+                  thickness: 4,
+                  height: 0,
+                  color: context.theme.dividerTheme.color,
+                ),
+                const SizedBox(height: 12),
+                Padding(
+                  padding: const EdgeInsets.only(left: 20),
+                  child: Text(
+                    'others',
+                    style: context.textTheme.paragraphMedium?.copyWith(
+                      color: context.tokens.contentPrimaryColor,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              buildSettingTile(
-                user: user,
-                context,
-                iconPath: 'assets/icons/share-01.svg',
-                text: 'share the app',
-                onTap: () async {
-                  final shareResponse = await ShareService().share(
-                      pageId: SettingsScreen.id,
-                      resourceId: 0,
-                      text: Constants.lateInitShareAppCopy);
-                  if (shareResponse.inventoryUpdate?.isNotEmpty == true &&
-                      mounted) {
-                    BlocProvider.of<InventoryBloc>(context).add(
-                        InventoryEventUpdate(
-                            data: shareResponse.inventoryUpdate!, toAdd: true));
-                  }
-                },
-              ),
-              buildSettingTile(
-                context,
-                user: user,
-                iconPath: 'assets/icons/star.svg',
-                text: 'rate Yap on appstore',
-                onTap: () {
-                  launchUrl(Uri.parse(Constants.lateInitRateAppLink));
-                },
-              ),
-              if (Constants.showCanDonate)
+                const SizedBox(height: 8),
+                buildSettingTile(
+                  user: user,
+                  context,
+                  iconPath: 'assets/icons/share-01.svg',
+                  text: 'share the app',
+                  onTap: () async {
+                    final shareResponse = await ShareService().share(
+                        pageId: SettingsScreen.id,
+                        resourceId: 0,
+                        text: Constants.lateInitShareAppCopy);
+                    if (shareResponse.inventoryUpdate?.isNotEmpty == true &&
+                        mounted) {
+                      BlocCache.getBloc<InventoryBloc>().add(
+                          InventoryEventUpdate(
+                              data: shareResponse.inventoryUpdate!,
+                              toAdd: true));
+                    }
+                  },
+                ),
                 buildSettingTile(
                   context,
                   user: user,
-                  imgPath: 'assets/images/Buy-Me-a-Coffee1.png',
-                  text: 'buy me a coffee',
-                  subtitle: 'this is a donation to help out the developers',
+                  iconPath: 'assets/icons/star.svg',
+                  text: 'rate Yap on appstore',
                   onTap: () {
-                    launchUrl(
-                      Uri.parse(Constants.lateInitBuyMeACoffeeLink),
-                      mode: Constants.inAppWebView
-                          ? LaunchMode.platformDefault
-                          : LaunchMode.externalApplication,
-                    );
+                    launchUrl(Uri.parse(Constants.lateInitRateAppLink));
                   },
                 ),
-              SizedBox(height: 8.h),
-              Divider(
-                thickness: 4,
-                height: 0,
-                color: context.theme.dividerTheme.color,
-              ),
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.only(left: 20),
-                child: Text(
-                  'more info and support',
-                  style: context.textTheme.paragraphMedium?.copyWith(
-                    color: context.tokens.contentPrimaryColor,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              buildSettingTile(
-                context,
-                iconPath: 'assets/icons/faq.svg',
-                text: 'faq\'s',
-                onTap: () async {
-                  await launchUrl(
-                    Uri.parse(Constants.faqLink),
-                    mode: Constants.inAppWebView
-                        ? LaunchMode.platformDefault
-                        : Constants.inAppWebView
+                if (Constants.showCanDonate)
+                  buildSettingTile(
+                    context,
+                    user: user,
+                    imgPath: 'assets/images/Buy-Me-a-Coffee1.png',
+                    text: 'buy me a coffee',
+                    subtitle: 'this is a donation to help out the developers',
+                    onTap: () {
+                      launchUrl(
+                        Uri.parse(Constants.lateInitBuyMeACoffeeLink),
+                        mode: Constants.inAppWebView
                             ? LaunchMode.platformDefault
                             : LaunchMode.externalApplication,
-                  );
-                },
-                user: user,
-              ),
-              buildSettingTile(
-                context,
-                user: user,
-                iconPath: 'assets/icons/help support.svg',
-                text: 'help and support',
-                onTap: () async {
-                  try {
+                      );
+                    },
+                  ),
+                SizedBox(height: 8.h),
+                Divider(
+                  thickness: 4,
+                  height: 0,
+                  color: context.theme.dividerTheme.color,
+                ),
+                const SizedBox(height: 12),
+                Padding(
+                  padding: const EdgeInsets.only(left: 20),
+                  child: Text(
+                    'more info and support',
+                    style: context.textTheme.paragraphMedium?.copyWith(
+                      color: context.tokens.contentPrimaryColor,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                buildSettingTile(
+                  context,
+                  iconPath: 'assets/icons/faq.svg',
+                  text: 'faq\'s',
+                  onTap: () async {
+                    await launchUrl(
+                      Uri.parse(Constants.faqLink),
+                      mode: Constants.inAppWebView
+                          ? LaunchMode.platformDefault
+                          : Constants.inAppWebView
+                              ? LaunchMode.platformDefault
+                              : LaunchMode.externalApplication,
+                    );
+                  },
+                  user: user,
+                ),
+                buildSettingTile(
+                  context,
+                  user: user,
+                  iconPath: 'assets/icons/help support.svg',
+                  text: 'help and support',
+                  onTap: () async {
+                    try {
+                      launchUrl(
+                        Uri.parse(Constants.helpAndSupportLink),
+                        mode: Constants.inAppWebView
+                            ? LaunchMode.platformDefault
+                            : LaunchMode.externalApplication,
+                      );
+                      await Clipboard.setData(
+                          ClipboardData(text: 'team@portfolio.example.invalid'));
+                    } catch (e) {}
+                  },
+                ),
+                buildSettingTile(
+                  context,
+                  user: user,
+                  iconPath: 'assets/icons/terms.svg',
+                  text: 'terms of use',
+                  onTap: () {
                     launchUrl(
-                      Uri.parse(Constants.helpAndSupportLink),
+                      Uri.parse(Constants.tncLink),
                       mode: Constants.inAppWebView
                           ? LaunchMode.platformDefault
                           : LaunchMode.externalApplication,
                     );
-                    await Clipboard.setData(
-                        ClipboardData(text: 'team@portfolio.example.invalid'));
-                  } catch (e) {}
-                },
-              ),
-              buildSettingTile(
-                context,
-                user: user,
-                iconPath: 'assets/icons/terms.svg',
-                text: 'terms of use',
-                onTap: () {
-                  launchUrl(
-                    Uri.parse(Constants.tncLink),
-                    mode: Constants.inAppWebView
-                        ? LaunchMode.platformDefault
-                        : LaunchMode.externalApplication,
-                  );
-                },
-              ),
-              buildSettingTile(
-                context,
-                user: user,
-                iconPath: 'assets/icons/privacy.svg',
-                text: 'privacy policy',
-                onTap: () {
-                  launchUrl(
-                    Uri.parse(Constants.privacyPolicyLink),
-                    mode: Constants.inAppWebView
-                        ? LaunchMode.platformDefault
-                        : LaunchMode.externalApplication,
-                  );
-                },
-              ),
-              buildSettingTile(
-                context,
-                user: user,
-                iconPath: 'assets/icons/about.svg',
-                text: 'about us',
-                onTap: () {
-                  launchUrl(
-                    Uri.parse(Constants.aboutUsLink),
-                    mode: Constants.inAppWebView
-                        ? LaunchMode.platformDefault
-                        : LaunchMode.externalApplication,
-                  );
-                },
-              ),
-              const SizedBox(height: 18),
-              Divider(
-                thickness: 4,
-                height: 0,
-                color: context.theme.dividerTheme.color,
-              ),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 25.h)
-                    .copyWith(top: 8.h),
-                // child: ElevatedButton(
-                //   onPressed: () {
-                //     BlocProvider.of<AuthBloc>(context).add(AuthLogout());
-                //     Navigator.pushReplacementNamed(context, SplashScreen.id);
-                //   },
-                //   style: ElevatedButton.styleFrom(
-                //     padding: const EdgeInsets.only(top: 13, bottom: 15),
-                //     backgroundColor: const Color(0xFFDC2626),
-                //     shape: RoundedRectangleBorder(
-                //       side: const BorderSide(
-                //         width: 1,
-                //         color: Color(0xFFC21212),
-                //       ),
-                //       borderRadius: BorderRadius.circular(8),
-                //     ),
-                //   ),
-                //   child: Center(
-                //     child: Text(
-                //       'logout',
-                //       style: context.textTheme.labelLarge?.copyWith(
-                //         color: context.tokens.staticWhite,
-                //       ),
-                //     ),
-                //   ),
-                // ),
-                child: CustomButtonDanger(
-                  ontap: () {
-                    BlocProvider.of<AuthBloc>(context).add(AuthLogout());
-                    Navigator.pushReplacementNamed(context, SplashScreen.id,
-                        arguments: {'hardLogout': true});
                   },
-                  width: 320.w,
-                  height: 48.h,
-                  gradient: LinearGradient(
-                    begin: Alignment(0.00, -1.00),
-                    end: Alignment(0, 1),
-                    colors: [Color(0xffDC2626), Color(0xffDC2626)],
-                  ),
-                  borderColor: Color(0xffC21212),
-                  child: Text(
-                    'logout',
-                    style: context.textTheme.labelLarge
-                        ?.copyWith(color: context.tokens.staticWhite),
-                  ),
                 ),
-              )
-            ],
-          ),
-        )));
+                buildSettingTile(
+                  context,
+                  user: user,
+                  iconPath: 'assets/icons/privacy.svg',
+                  text: 'privacy policy',
+                  onTap: () {
+                    launchUrl(
+                      Uri.parse(Constants.privacyPolicyLink),
+                      mode: Constants.inAppWebView
+                          ? LaunchMode.platformDefault
+                          : LaunchMode.externalApplication,
+                    );
+                  },
+                ),
+                buildSettingTile(
+                  context,
+                  user: user,
+                  iconPath: 'assets/icons/about.svg',
+                  text: 'about us',
+                  onTap: () {
+                    launchUrl(
+                      Uri.parse(Constants.aboutUsLink),
+                      mode: Constants.inAppWebView
+                          ? LaunchMode.platformDefault
+                          : LaunchMode.externalApplication,
+                    );
+                  },
+                ),
+                const SizedBox(height: 18),
+                Divider(
+                  thickness: 4,
+                  height: 0,
+                  color: context.theme.dividerTheme.color,
+                ),
+                Padding(
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 20.w, vertical: 25.h)
+                          .copyWith(top: 8.h),
+                  // child: ElevatedButton(
+                  //   onPressed: () {
+                  //     BlocCache.getBloc<AuthBloc>().add(AuthLogout());
+                  //     Navigator.pushReplacementNamed(context, SplashScreen.id);
+                  //   },
+                  //   style: ElevatedButton.styleFrom(
+                  //     padding: const EdgeInsets.only(top: 13, bottom: 15),
+                  //     backgroundColor: const Color(0xFFDC2626),
+                  //     shape: RoundedRectangleBorder(
+                  //       side: const BorderSide(
+                  //         width: 1,
+                  //         color: Color(0xFFC21212),
+                  //       ),
+                  //       borderRadius: BorderRadius.circular(8),
+                  //     ),
+                  //   ),
+                  //   child: Center(
+                  //     child: Text(
+                  //       'logout',
+                  //       style: context.textTheme.labelLarge?.copyWith(
+                  //         color: context.tokens.staticWhite,
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
+                  child: CustomButtonDanger(
+                    ontap: () {
+                      BlocCache.getBloc<AuthBloc>().add(AuthLogout());
+                      Navigator.pushReplacementNamed(context, SplashScreen.id,
+                          arguments: {'hardLogout': true});
+                    },
+                    width: 320.w,
+                    height: 48.h,
+                    gradient: LinearGradient(
+                      begin: Alignment(0.00, -1.00),
+                      end: Alignment(0, 1),
+                      colors: [Color(0xffDC2626), Color(0xffDC2626)],
+                    ),
+                    borderColor: Color(0xffC21212),
+                    child: Text(
+                      'logout',
+                      style: context.textTheme.labelLarge
+                          ?.copyWith(color: context.tokens.staticWhite),
+                    ),
+                  ),
+                )
+              ],
+            ),
+          )));
+    });
   }
 }
 
@@ -587,7 +597,12 @@ void hideTopYapsBuyPremium(BuildContext context) {
                         );
 
                 if (premiumProduct != null) {
-                  return ProductCardBuilder(product: premiumProduct);
+                  return ProductCardBuilder(
+                    product: premiumProduct,
+                    onTap: () {
+                      Navigator.pop(Globals.getContext() ?? context);
+                    },
+                  );
                 }
                 return SizedBox.shrink();
               })

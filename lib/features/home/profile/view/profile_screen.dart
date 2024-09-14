@@ -2,6 +2,7 @@ import 'package:custom_refresh_indicator/custom_refresh_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
@@ -30,6 +31,7 @@ import 'package:yap/features/relations/bloc/relations_bloc.dart';
 import 'package:yap/features/relations/enum/relations_enum.dart';
 import 'package:yap/features/relations/models/user_relations.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_buttom_sheet.dart';
 import 'package:yap/utils/globals.dart';
@@ -89,27 +91,26 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   Future<void> _init({bool? forceRefresh}) async {
-    final authBloc = BlocProvider.of<AuthBloc>(context);
+    final authBloc = BlocCache.getBloc<AuthBloc>();
     if (authBloc.state is! AuthAuthenticated) {
       await authBloc.stream.firstWhere((ele) => ele is AuthAuthenticated);
     }
 
-    user = (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated).user;
-    _isSelfUser = (widget.userId ==
-        (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated)
-            .user
-            .id);
+    user = (authBloc.state as AuthAuthenticated).user;
+    _isSelfUser =
+        (widget.userId == (authBloc.state as AuthAuthenticated).user.id);
     if (_isSelfUser) {
       if (forceRefresh == true) {
-        BlocProvider.of<AuthBloc>(context).add(AuthRefetchUser());
+        authBloc.add(AuthRefetchUser());
         await authBloc.stream.firstWhere((e) => e is! AuthLoading);
         user = (authBloc.state is AuthAuthenticated)
             ? (authBloc.state as AuthAuthenticated).user
             : user;
-        BlocProvider.of<AllDripsBloc>(context)
+
+        BlocCache.getBloc<AllDripsBloc>()
             .add(GetDripsOfUserAllDripsEvent(userId: widget.userId));
-        BlocProvider.of<InventoryBloc>(context).add(InventoryEventInit());
-        BlocProvider.of<ProfileRecommendationsBloc>(context).add(
+        BlocCache.getBloc<InventoryBloc>().add(InventoryEventInit());
+        BlocCache.getBloc<ProfileRecommendationsBloc>().add(
             ProfileRecommendationsEventLoad(
                 userId: widget.userId, refresh: true));
       }
@@ -122,14 +123,15 @@ class _ProfileScreenState extends State<ProfileScreen>
       });
     } else {
       final Map<int, UserRelations> usersMap =
-          (BlocProvider.of<OtherUserMapBloc>(context).state
+          (BlocCache.getBloc<OtherUserMapBloc>().state
                   as OtherUserMapLoadedState)
               .userMap;
 
       if (usersMap[widget.userId] == null ||
-          usersMap[widget.userId]?.refreshUser == true) {
-        BlocProvider.of<OtherUserMapBloc>(context)
-            .add(OtherUserMapAddUserEvent(userId: widget.userId));
+          usersMap[widget.userId]?.refreshUser == true ||
+          forceRefresh == true) {
+        BlocCache.getBloc<OtherUserMapBloc>().add(OtherUserMapAddUserEvent(
+            userId: widget.userId, forceTrue: forceRefresh));
       } else {
         setState(() {
           _isLoading = false;
@@ -148,9 +150,9 @@ class _ProfileScreenState extends State<ProfileScreen>
   @override
   void initState() {
     _registerListener();
-    BlocProvider.of<AllDripsBloc>(context)
+    BlocCache.getBloc<AllDripsBloc>()
         .add(GetDripsOfUserAllDripsEvent(userId: widget.userId));
-    BlocProvider.of<ProfileRecommendationsBloc>(context)
+    BlocCache.getBloc<ProfileRecommendationsBloc>()
         .add(ProfileRecommendationsEventLoad(userId: widget.userId));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _init();
@@ -168,12 +170,14 @@ class _ProfileScreenState extends State<ProfileScreen>
   Widget build(BuildContext context) {
     super.build(context);
 
+    context = Globals.getContext() ?? context;
+
     return BlocListener<OtherUserMapBloc, OtherUserMapState>(
         listener: (context, state) {
           if (state is OtherUserMapLoadedState &&
               widget.userId != Constants.AuthUserId) {
             final oldRelation =
-                BlocProvider.of<RelationsBloc>(context).state as RelationLoaded;
+                BlocCache.getBloc<RelationsBloc>().state as RelationLoaded;
 
             setState(() {
               user = state.userMap[widget.userId]?.user;
@@ -184,11 +188,10 @@ class _ProfileScreenState extends State<ProfileScreen>
               Navigator.pop(context);
               return;
             }
-            BlocProvider.of<RelationsBloc>(context).add(
-                RelationUpdateOnlyStatus(
-                    id: widget.userId,
-                    status: oldRelation.data[widget.userId] ??
-                        RelationsStatusEnum.none));
+            BlocCache.getBloc<RelationsBloc>().add(RelationUpdateOnlyStatus(
+                id: widget.userId,
+                status: oldRelation.data[widget.userId] ??
+                    RelationsStatusEnum.none));
           }
         },
         child: Scaffold(
@@ -256,8 +259,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                                             RelationsStatusEnum.hasBlocked) {
                                           return GestureDetector(
                                               onTap: () {
-                                                BlocProvider.of<RelationsBloc>(
-                                                        context)
+                                                BlocCache.getBloc<
+                                                        RelationsBloc>()
                                                     .add(RelationUpdateEvent(
                                                         id: user!.id,
                                                         action:
@@ -291,8 +294,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                         }
                                         return GestureDetector(
                                             onTap: () {
-                                              BlocProvider.of<RelationsBloc>(
-                                                      context)
+                                              BlocCache.getBloc<RelationsBloc>()
                                                   .add(RelationUpdateEvent(
                                                       id: user!.id,
                                                       action:
@@ -321,7 +323,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                                               0xFFDC2626))),
                                             ]));
                                       }
-                                      return Scaffold();
+                                      return const Scaffold();
                                     })
                                   ],
                                 ),
@@ -354,7 +356,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                     title: Constants.profileScreenErrorMessageTitle,
                     subtitle: Constants.profileScreenErrorMessageSubtitle)
                 : _isLoading
-                    ? CustomLoader()
+                    ? const CustomLoader()
                     : CustomRefreshIndicator(
                         onRefresh: () async {
                           await _init(forceRefresh: true);
@@ -373,7 +375,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                   child: SizedBox(
                                       height: 30.h,
                                       width: 30.w,
-                                      child: CustomLoader()),
+                                      child: const CustomLoader()),
                                 ),
                               Transform.translate(
                                 offset: Offset(0, 100.0 * controller.value),
@@ -416,8 +418,9 @@ class _ProfileScreenState extends State<ProfileScreen>
             BlocBuilder<InventoryBloc, InventoryState>(
                 builder: (context, state) {
               if ((state is! InventoryStateLoaded ||
-                  state.data[ProductMainFeaturesEnum.premium]?.isValid !=
-                      true)) {
+                      state.data[ProductMainFeaturesEnum.premium]?.isValid !=
+                          true) ||
+                  _isSelfUser != true) {
                 return CustomImageHandler(
                   height: 64.h,
                   width: 64.w,
@@ -583,24 +586,35 @@ class _ProfileScreenState extends State<ProfileScreen>
             ),
             SizedBox(width: 8.h),
             if (user.snapId != null) ...[
-              Row(
-                children: [
-                  Padding(
-                    padding: EdgeInsets.only(top: 2.h),
-                    child: CustomSvgIcon(
-                      'assets/icons/snapchat.svg',
-                      height: 16.h,
-                      width: 16.w,
+              GestureDetector(
+                onTap: () {
+                  final url = '${Constants.snapchatDefaultUrl}${user.snapId}';
+                  launchUrl(
+                    Uri.parse(url),
+                    mode: Constants.inAppWebView
+                        ? LaunchMode.platformDefault
+                        : LaunchMode.externalApplication,
+                  );
+                },
+                child: Row(
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.only(top: 2.h),
+                      child: CustomSvgIcon(
+                        'assets/icons/snapchat.svg',
+                        height: 16.h,
+                        width: 16.w,
+                      ),
                     ),
-                  ),
-                  SizedBox(width: 6.w),
-                  Text(
-                    user.snapId!,
-                    style: context.textTheme.labelMedium?.copyWith(
-                      color: context.tokens.contentTagColor,
-                    ),
-                  )
-                ],
+                    SizedBox(width: 6.w),
+                    Text(
+                      user.snapId!,
+                      style: context.textTheme.labelMedium?.copyWith(
+                        color: context.tokens.contentTagColor,
+                      ),
+                    )
+                  ],
+                ),
               )
             ]
           ],
@@ -661,7 +675,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                       width: 134.w,
                       height: 38.h,
                       decoration: ShapeDecoration(
-                          color: Color(0xFFF7F7F7),
+                          color: const Color(0xFFF7F7F7),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(120),
                           )),
@@ -718,8 +732,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                     );
 
                     return CustomShimmer(
-                      child: contents,
                       isLoading: isCoinsLoading,
+                      child: contents,
                     );
                   }))),
                   SizedBox(width: 8.w),
@@ -732,7 +746,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                       width: 134.w,
                       height: 38.h,
                       decoration: ShapeDecoration(
-                          color: Color(0xFFF7F7F7),
+                          color: const Color(0xFFF7F7F7),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(120),
                           )),
@@ -787,7 +801,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                       );
                       if (shareResponse.inventoryUpdate?.isNotEmpty == true &&
                           mounted) {
-                        BlocProvider.of<InventoryBloc>(context).add(
+                        BlocCache.getBloc<InventoryBloc>().add(
                             InventoryEventUpdate(
                                 data: shareResponse.inventoryUpdate!,
                                 toAdd: true));
@@ -901,9 +915,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                           name: user.firstName ?? ''));
                   if (shareResponse.inventoryUpdate?.isNotEmpty == true &&
                       mounted) {
-                    BlocProvider.of<InventoryBloc>(context).add(
-                        InventoryEventUpdate(
-                            data: shareResponse.inventoryUpdate!, toAdd: true));
+                    BlocCache.getBloc<InventoryBloc>().add(InventoryEventUpdate(
+                        data: shareResponse.inventoryUpdate!, toAdd: true));
                   }
                 },
                 applyGradient: false,
@@ -928,7 +941,7 @@ class _ProfileScreenState extends State<ProfileScreen>
         builder: (context, state) {
       late ProfileSuggestionResponse? data;
       if (state is ProfileRecommendationsStateInitial) {
-        return SizedBox.shrink();
+        return const SizedBox.shrink();
       }
 
       if (state is ProfileRecommendationsStateLoaded) {
@@ -937,11 +950,11 @@ class _ProfileScreenState extends State<ProfileScreen>
         if (data == null ||
             (data.notShowingUntil != null) ||
             data.results.isEmpty) {
-          return SizedBox.shrink();
+          return const SizedBox.shrink();
         }
 
         for (var r in data.results.data) {
-          BlocProvider.of<RelationsBloc>(context).add(RelationUpdateOnlyStatus(
+          BlocCache.getBloc<RelationsBloc>().add(RelationUpdateOnlyStatus(
               id: r.id, status: r.status ?? RelationsStatusEnum.none));
         }
       }
@@ -991,9 +1004,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                                                 color: context.tokens
                                                     .contentPrimaryColor),
                                             onPressed: () {
-                                              BlocProvider.of<
-                                                          ProfileRecommendationsBloc>(
-                                                      context)
+                                              BlocCache.getBloc<
+                                                      ProfileRecommendationsBloc>()
                                                   .add(
                                                       ProfileRecommendationsEventCross(
                                                           userId:
@@ -1031,9 +1043,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                                                 DetailedSuggestedUser.id,
                                                 arguments: {
                                                   'pageTitle': 'suggestions',
-                                                  'bloc': BlocProvider.of<
-                                                          ProfileRecommendationsBloc>(
-                                                      context),
+                                                  'bloc': BlocCache.getBloc<
+                                                      ProfileRecommendationsBloc>(),
                                                   'userId': widget.userId,
                                                 });
                                           },
@@ -1071,9 +1082,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                                           context, DetailedSuggestedUser.id,
                                           arguments: {
                                             'pageTitle': 'suggestions',
-                                            'bloc': BlocProvider.of<
-                                                    ProfileRecommendationsBloc>(
-                                                context),
+                                            'bloc': BlocCache.getBloc<
+                                                ProfileRecommendationsBloc>(),
                                             'userId': widget.userId,
                                           });
                                     },
@@ -1094,7 +1104,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       late List<Product> products;
 
       if (state is! ProductDetailsStateLoaded) {
-        return SizedBox.shrink();
+        return const SizedBox.shrink();
       }
       products = state.products;
 
@@ -1155,9 +1165,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                       );
                     }
 
-                    return SizedBox.shrink();
+                    return const SizedBox.shrink();
                   }
-                  return SizedBox.shrink();
+                  return const SizedBox.shrink();
                 })
               ]
             }
@@ -1174,10 +1184,10 @@ class _ProfileScreenState extends State<ProfileScreen>
         drips = state.dripsMap[widget.userId]?.drips ?? [];
       }
       if (state is AllDripsStateLoading) {
-        return SizedBox.shrink();
+        return const SizedBox.shrink();
       }
       return _isLoading == true || _isFailed == true
-          ? SizedBox.shrink()
+          ? const SizedBox.shrink()
           : Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Column(
@@ -1299,7 +1309,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 ),
                               ),
                             ),
-                            if (entry.key != reportDict.length) Divider(),
+                            if (entry.key != reportDict.length) const Divider(),
                           ],
                         ))
                     .toList(),

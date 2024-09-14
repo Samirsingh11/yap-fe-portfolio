@@ -11,6 +11,7 @@ import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
 import 'package:yap/features/sign_up/enum/gender.dart';
 import 'package:yap/features/sign_up/sign_up_repository.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/widgets/custom_button.dart';
@@ -53,20 +54,19 @@ class _AddProfilePicState extends State<AddProfilePic> {
 
   Future<void> _updateImage(File? file) async {
     setState(() => selectedImage = file);
-    String? path;
     if (file != null) {
-      path = await storeFileInTempDirectory(file);
+      await storeFileInTempDirectory(file);
     }
-    // ignore: use_build_context_synchronously
-    // final user = AuthBloc.getCurrentUser(context);
-    final user = BlocProvider.of<AuthBloc>(context).getCurrentUser(context);
+    // // ignore: use_build_context_synchronously
+    // // final user = AuthBloc.getCurrentUser(context);
+    // final user = BlocCache.getBloc<AuthBloc>().getCurrentUser(context);
 
-    // ignore: use_build_context_synchronously
-    if (user != null) {
-      // BlocProvider.of<SignUpBloc>(context).add(
-      //   SignUpAddProfilePic(user.id, profilePic: path),
-      // );
-    }
+    // // ignore: use_build_context_synchronously
+    // if (user != null) {
+    //   // BlocProvider.of<SignUpBloc>(context).add(
+    //   //   SignUpAddProfilePic(user.id, profilePic: path),
+    //   // );
+    // }
   }
 
   Future<void> _updateDetails({bool includeProfilePic = true}) async {

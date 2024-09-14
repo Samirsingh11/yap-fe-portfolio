@@ -13,8 +13,10 @@ import 'package:yap/features/relations/models/friends_repository.dart';
 import 'package:yap/services/contacts_service.dart';
 import 'package:yap/services/custom_invite_card_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/generate_name.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/share_service.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_shimmer.dart';
@@ -78,7 +80,7 @@ class _FriendsButtonState extends State<FriendsButton> {
   void initState() {
     super.initState();
     _status = widget.status ??
-        (BlocProvider.of<RelationsBloc>(context).state as RelationLoaded)
+        (BlocCache.getBloc<RelationsBloc>().state as RelationLoaded)
             .data[widget.id] ??
         RelationsStatusEnum.none;
     _applyGradient = [
@@ -113,13 +115,13 @@ class _FriendsButtonState extends State<FriendsButton> {
 
   void _onAction(
       int id, RelationsStatusEnum newStatus, RelationActionTypeEnum action) {
-    BlocProvider.of<RelationsBloc>(context)
+    BlocCache.getBloc<RelationsBloc>()
         .add(RelationUpdateEvent(id: id, action: action, newStatus: newStatus));
   }
 
   @override
   Widget build(BuildContext context) {
-    final authBloc = BlocProvider.of<AuthBloc>(context);
+    final authBloc = BlocCache.getBloc<AuthBloc>();
     if (authBloc.state is! AuthAuthenticated) {
       () async {
         await authBloc.stream.firstWhere((ele) => ele is AuthAuthenticated);
@@ -170,11 +172,6 @@ class _FriendsButtonState extends State<FriendsButton> {
                               (contact[widget.number]?['names']?.first) ??
                                   'yap user';
 
-                          final contactInitials =
-                              InitialsGenerator.generateInitials(
-                                  contactDisplayName.split(' ').first,
-                                  contactDisplayName.split(' ').last);
-
                           final int inviteType =
                               (widget.recipient as SuggestedUserRecipient)
                                       ?.suggestedUser
@@ -187,7 +184,8 @@ class _FriendsButtonState extends State<FriendsButton> {
                                   Constants.yapInstiName);
 
                           final inviteLinkCreated = inviteLink == null
-                              ? await getInviteCardLink(context,
+                              ? await getInviteCardLink(
+                                  Globals.getContext() ?? context,
                                   toUserShareName: contactDisplayName,
                                   userSharingName: user!.name,
                                   shareText: Constants.embeddedTitleDeeplink,
@@ -216,13 +214,13 @@ class _FriendsButtonState extends State<FriendsButton> {
                           if (shareResponse.shareServiceResponse.status ==
                               ShareResultStatus.success) {
                             final shareState =
-                                BlocProvider.of<InviteBloc>(context).state;
+                                BlocCache.getBloc<InviteBloc>().state;
 
                             if (shareState is! InviteStateLoaded &&
                                 UserId != null &&
                                 widget.number != null) {
                               () async {
-                                BlocProvider.of<InviteBloc>(context).add(
+                                BlocCache.getBloc<InviteBloc>().add(
                                     InviteEventInitialize(
                                         inviteScreenData: null,
                                         toInviteScreenData: null,
@@ -249,7 +247,7 @@ class _FriendsButtonState extends State<FriendsButton> {
                                           numbers: [widget.number!],
                                           userId: UserId!);
                               if (contact[widget.number!] != null) {
-                                BlocProvider.of<InviteBloc>(context).add(
+                                BlocCache.getBloc<InviteBloc>().add(
                                     InviteEventUpdateInvite(
                                         contact: YapContact(
                                             displayName: contact[widget.number!]
@@ -265,7 +263,7 @@ class _FriendsButtonState extends State<FriendsButton> {
                           if (shareResponse.inventoryUpdate?.isNotEmpty ==
                                   true &&
                               mounted) {
-                            BlocProvider.of<InventoryBloc>(context).add(
+                            BlocCache.getBloc<InventoryBloc>().add(
                                 InventoryEventUpdate(
                                     data: shareResponse.inventoryUpdate!,
                                     toAdd: true));
@@ -299,7 +297,8 @@ class _FriendsButtonState extends State<FriendsButton> {
                     solidColor: !_applyGradient
                         ? context.tokens.surfaceSecondaryColor
                         : null,
-                    borderColor: !_applyGradient ? Color(0xffEDEDED) : null,
+                    borderColor:
+                        !_applyGradient ? const Color(0xffEDEDED) : null,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -391,7 +390,7 @@ class _FriendsButtonState extends State<FriendsButton> {
               //           if (shareResponse.shareServiceResponse.status ==
               //               ShareResultStatus.success) {
               //             final shareState =
-              //                 BlocProvider.of<InviteBloc>(context).state;
+              //                 BlocCache.getBloc<InviteBloc>().state;
 
               //             if (shareState is! InviteStateLoaded &&
               //                 UserId != null &&
@@ -401,7 +400,7 @@ class _FriendsButtonState extends State<FriendsButton> {
               //                     .getContactsDetails(
               //                         numbers: [widget.number!], userId: UserId!);
 
-              //                 BlocProvider.of<InviteBloc>(context).add(
+              //                 BlocCache.getBloc<InviteBloc>().add(
               //                     InviteEventInitialize(
               //                         inviteScreenData: null,
               //                         toInviteScreenData: null,
@@ -429,7 +428,7 @@ class _FriendsButtonState extends State<FriendsButton> {
               //                   .getContactsDetails(
               //                       numbers: [widget.number!], userId: UserId!);
               //               if (contact[widget.number!] != null) {
-              //                 BlocProvider.of<InviteBloc>(context).add(
+              //                 BlocCache.getBloc<InviteBloc>().add(
               //                     InviteEventUpdateInvite(
               //                         contact: YapContact(
               //                             displayName: contact[widget.number!]
@@ -448,7 +447,7 @@ class _FriendsButtonState extends State<FriendsButton> {
               //           }
               //           if (shareResponse.inventoryUpdate?.isNotEmpty == true &&
               //               mounted) {
-              //             BlocProvider.of<InventoryBloc>(context).add(
+              //             BlocCache.getBloc<InventoryBloc>().add(
               //                 InventoryEventUpdate(
               //                     data: shareResponse.inventoryUpdate!,
               //                     toAdd: true));

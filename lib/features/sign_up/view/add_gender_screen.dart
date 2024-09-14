@@ -6,6 +6,7 @@ import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
 import 'package:yap/features/sign_up/enum/gender.dart';
 import 'package:yap/features/sign_up/view/add_profile_pic.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/bloc_cache.dart';
 
 class AddGenderScreen extends StatefulWidget {
   const AddGenderScreen({super.key});
@@ -20,7 +21,7 @@ class _AddGenderScreenState extends State<AddGenderScreen> {
   Gender? selectedGender;
 
   void _checkDataAndNavigate() {
-    final state = BlocProvider.of<AuthBloc>(context).state;
+    final state = BlocCache.getBloc<AuthBloc>().state;
 
     if (state is AuthAuthenticated) {
       final gender = state.user.gender;
@@ -52,7 +53,7 @@ class _AddGenderScreenState extends State<AddGenderScreen> {
           InkWell(
             onTap: () {
               final user =
-                  BlocProvider.of<AuthBloc>(context).getCurrentUser(context);
+                  BlocCache.getBloc<AuthBloc>().getCurrentUser(context);
               if (user != null) {
                 BlocProvider.of<SignUpBloc>(context).add(
                   SignUpAddGender(user.id, gender: gender.apiString),

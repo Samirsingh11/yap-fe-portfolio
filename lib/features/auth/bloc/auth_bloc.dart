@@ -6,6 +6,7 @@ import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/services/encryption_service.dart';
 import 'package:yap/services/hive_storage.dart';
 import 'package:yap/services/token_storage.dart';
+import 'package:yap/utils/bloc_cache.dart';
 
 part 'auth_event.dart';
 part 'auth_state.dart';
@@ -27,6 +28,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     TokensStorage.deleteTokens();
     emit(const AuthNotAuthenticated(forceLoggedOut: true));
     await HiveStorage.initialize();
+    await BlocCache.clearBlocs();
     // await AESEncryptor.instance.refetchKeys();
   }
 
@@ -54,7 +56,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     BuildContext context, {
     bool listen = false,
   }) {
-    final authBloc = BlocProvider.of<AuthBloc>(context, listen: listen);
+    final authBloc = BlocCache.getBloc<AuthBloc>();
     final currUser = (authBloc.state is AuthAuthenticated)
         ? (authBloc.state as AuthAuthenticated).user
         : null;

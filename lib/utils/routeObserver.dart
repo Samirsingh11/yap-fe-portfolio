@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:yap/features/auth/bloc/data_events_bloc.dart';
 import 'package:yap/features/splash/view/permission_settings_screen.dart';
 import 'package:yap/features/splash/view/splash_screen.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/utils/globals.dart';
 
@@ -64,7 +65,7 @@ class RouteObserverService extends RouteObserver<PageRoute<dynamic>> {
     currentRoute = route?.settings.name ?? 'unknown';
     _currentRoute = route?.settings.name ?? 'unknown';
     _routeStreamController.add(_currentRoute);
-    Globals.dateEventBloc.add(DataEventsEventSendEvent(
+    BlocCache.getBloc<DataEventsBloc>().add(DataEventsEventSendEvent(
         currentPageKey: _currentRoute, eventOriginatedAt: getUtcCurrTime()));
   }
 

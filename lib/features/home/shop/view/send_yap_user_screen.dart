@@ -17,8 +17,11 @@ import 'package:yap/features/home/shop/shop_repository.dart';
 import 'package:yap/features/home/shop/view/shop_screen.dart';
 import 'package:yap/features/home/view/home_screen.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/debouncer.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/paginated_model.dart';
+import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/gradient_button.dart';
@@ -54,7 +57,7 @@ class _SendYapUserScreenState extends State<SendYapUserScreen> {
   }
 
   bool _loadMoreError = false;
-  int? _selectedUserId = null;
+  int? _selectedUserId;
   bool _isLoading = true;
 
   void _registerListener() {
@@ -268,41 +271,42 @@ class _SendYapUserScreenState extends State<SendYapUserScreen> {
                 bottom: MediaQuery.viewInsetsOf(context).bottom + 20,
               ),
               child: Opacity(
-                opacity: _selectedUserId != null ? 1 : 0.5,
-                child: GradientButton(
-                  text: widget.furtherScreensData!.friendsPage!.btnText!,
-                  onTap: _selectedUserId != null
-                      ? () async {
-                          setState(() {
-                            _isLoading = true;
-                          });
-                          try {
-                            await ShopRepository.instance.buyCoinTransaction(
-                                amt: widget.product.price,
-                                productId: widget.product.id,
-                                questionId: widget.questionId,
-                                userId: _selectedUserId!);
-
-                            BlocProvider.of<InventoryBloc>(context).add(
-                                InventoryEventConsumer(
-                                    data: ProductMainFeaturesEnum.coins,
-                                    consumed: widget.product.price.round()));
-
-                            final authState =
-                                BlocProvider.of<AuthBloc>(context).state;
-                            Navigator.pop(context);
-                            Navigator.pop(context);
-                            // Navigator.pushReplacementNamed(context, HomeScreen.id,
-                            // arguments: {'selectedIndex': 3});
-                          } catch (e) {
+                  opacity: _selectedUserId != null ? 1 : 0.5,
+                  child: CustomButton(
+                    width: 320.w,
+                    height: 48.h,
+                    ontap: _selectedUserId != null
+                        ? () async {
                             setState(() {
-                              _isLoading = false;
+                              _isLoading = true;
                             });
+                            try {
+                              await ShopRepository.instance.buyCoinTransaction(
+                                  amt: widget.product.price,
+                                  productId: widget.product.id,
+                                  questionId: widget.questionId,
+                                  userId: _selectedUserId!);
+
+                              BlocCache.getBloc<InventoryBloc>().add(
+                                  InventoryEventConsumer(
+                                      data: ProductMainFeaturesEnum.coins,
+                                      consumed: widget.product.price.round()));
+
+                              Navigator.pop(Globals.getContext() ?? context);
+                              Navigator.pop(Globals.getContext() ?? context);
+                            } catch (e) {
+                              setState(() {
+                                _isLoading = false;
+                              });
+                            }
                           }
-                        }
-                      : null,
-                ),
-              )),
+                        : () {},
+                    child: Text(
+                      widget.furtherScreensData!.friendsPage!.btnText!,
+                      style: context.textTheme.labelLarge
+                          ?.copyWith(color: context.tokens.staticWhite),
+                    ),
+                  ))),
         ));
   }
 }

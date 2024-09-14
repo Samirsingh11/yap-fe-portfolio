@@ -59,11 +59,11 @@ class InboxRepositoryImpl extends InboxRepository with BaseRepository {
 
     return InboxResponse(
         activityData: PaginationModel<InboxActivity>(
-          data: resultData,
-          idGetter: (e) => e.id,
-          itemsPerPage: response.data['total_results'] as int,
-          paginationKeyGetter: (e) => e.creationDatetime,
-        ),
+            data: resultData,
+            idGetter: (e) => e.id,
+            itemsPerPage: response.data['total_results'] as int,
+            paginationKeyGetter: (e) => e.creationDatetime,
+            allowMultipleItemsWithSameId: false),
         count: response.data['count']);
   }
 
@@ -133,11 +133,11 @@ class InboxRepositoryImpl extends InboxRepository with BaseRepository {
 
       return InboxResponse(
           notifData: PaginationModel<InboxNotification>(
-            data: resultData,
-            idGetter: (e) => e.id,
-            itemsPerPage: response.data['total_results'] as int,
-            paginationKeyGetter: (e) => e.creationDatetime,
-          ),
+              data: resultData,
+              idGetter: (e) => e.id,
+              itemsPerPage: response.data['total_results'] as int,
+              paginationKeyGetter: (e) => e.creationDatetime,
+              allowMultipleItemsWithSameId: false),
           count: response.data['count']);
     } catch (e) {
       rethrow;

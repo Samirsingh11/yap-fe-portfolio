@@ -125,7 +125,7 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
     if (state is InventoryStateLoaded) {
       final Map<ProductMainFeaturesEnum, Inventory> toUpdt = {};
       (state as InventoryStateLoaded).data.forEach((ele, value) {
-        value = value.copyWith(isFailed: false, isLoading: true);
+        value = value.copyWith(isFailed: false, isLoading: false);
         toUpdt[ele] = value;
       });
 

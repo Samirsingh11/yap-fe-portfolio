@@ -26,6 +26,7 @@ import 'package:yap/services/encryption_service.dart';
 import 'package:yap/services/hive_storage.dart';
 import 'package:yap/services/purchase_service.dart';
 import 'package:yap/services/token_storage.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/generics.dart';
@@ -92,7 +93,7 @@ class _SplashScreenState extends State<SplashScreen> {
       FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
         notificationDataHandler(message.data);
         if (message.data['type'] != null) {
-          Globals.dateEventBloc.add(DataEventsEventSendEvent(
+          BlocCache.getBloc<DataEventsBloc>().add(DataEventsEventSendEvent(
               meta: {'activated_from_type': message.data['type']},
               currentPageKey: RouteObserverService.instance.currentRoute,
               eventOriginatedAt: getUtcCurrTime()));
@@ -114,10 +115,8 @@ class _SplashScreenState extends State<SplashScreen> {
       }
 
       if (mounted) {
-        final authBloc = BlocProvider.of<AuthBloc>(context);
+        final authBloc = BlocCache.getBloc<AuthBloc>();
         final onBoardingBloc = BlocProvider.of<OnboardingBloc>(context);
-
-        PurchaseService.instance.restorePurchases;
 
         await ConstantsService.initialize();
 
@@ -158,6 +157,8 @@ class _SplashScreenState extends State<SplashScreen> {
 
         await AESEncryptor.instance.refetchKeys();
         if (authState is AuthAuthenticated && widget.hardLogout != true) {
+          await PurchaseService.instance.initialize();
+          // await PurchaseService.instance.restorePurchases();
           Constants.AuthUserId = authState.user.id;
           if (mounted) {
             final data = await allPermissionHandler(context,
@@ -176,7 +177,7 @@ class _SplashScreenState extends State<SplashScreen> {
           }
 
           if (mounted) {
-            BlocProvider.of<InventoryBloc>(context).add(InventoryEventInit());
+            BlocCache.getBloc<InventoryBloc>().add(InventoryEventInit());
           }
           if ((user.firstName == null ||
                   user.gender == null ||
@@ -203,7 +204,7 @@ class _SplashScreenState extends State<SplashScreen> {
           return;
         } else if (authState is AuthFailure) {
           if (mounted) {
-            BlocProvider.of<AuthBloc>(context).add(AuthLogout());
+            BlocCache.getBloc<AuthBloc>().add(AuthLogout());
           }
         }
       }

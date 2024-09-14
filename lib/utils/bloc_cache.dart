@@ -1,4 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restart_app/restart_app.dart';
+import 'package:yap/features/auth/auth_repository.dart';
+import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/data_events_bloc.dart';
 import 'package:yap/features/home/add/bloc/users_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
@@ -7,16 +11,20 @@ import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
 import 'package:yap/features/home/inbox/inbox_repository.dart';
 import 'package:yap/features/home/invite/bloc/invite_bloc.dart';
 import 'package:yap/features/home/profile/bloc/all_drips_bloc.dart';
+import 'package:yap/features/home/profile/bloc/other_user_map_bloc.dart';
 import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
 import 'package:yap/features/home/profile/bloc/profile_recommendations_bloc.dart';
 import 'package:yap/features/home/profile/profile_repository.dart';
 import 'package:yap/features/home/questions/bloc/questions_bloc.dart';
 import 'package:yap/features/home/questions/questions_repository.dart';
+import 'package:yap/features/home/view/bloc/home_screen_bloc.dart';
 import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
 import 'package:yap/features/onboarding_suggestion/bloc/onboarding_suggestions_bloc.dart';
 import 'package:yap/features/relations/bloc/relations_bloc.dart';
 import 'package:yap/features/relations/models/friends_repository.dart';
 import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
+import 'package:yap/utils/globals.dart';
+import 'package:yap/widgets/appBlocProviders.dart';
 
 import '../features/auth/bloc/inventory_bloc.dart';
 import '../features/home/profile/profile_repository.dart';
@@ -32,15 +40,19 @@ class BlocCache {
   static final _blocReferences = <Type, Bloc Function()>{
     OnboardingBloc: () => OnboardingBloc(),
     SignUpBloc: () => SignUpBloc(),
+    HomeScreenBloc: () => HomeScreenBloc(),
     ProfileRecommendationsBloc: () =>
         ProfileRecommendationsBloc(ProfileSuggestionRepository.instance),
     OnboardingSuggestionsBloc: () => OnboardingSuggestionsBloc(),
-    UsersBloc: () => UsersBloc(),
     RedDotInboxBloc: () => RedDotInboxBloc(),
+    OtherUserMapBloc: () => OtherUserMapBloc(FriendsRepository.instance),
+    InventoryBloc: () => InventoryBloc(ProductRepository.instance),
+    DataEventsBloc: () => DataEventsBloc(),
+    AuthBloc: () => AuthBloc(AuthRepository.instance),
+    UsersBloc: () => UsersBloc(),
     ProductDetailsBloc: () => ProductDetailsBloc(ProductRepository.instance),
     RelationsBloc: () => RelationsBloc(),
     InviteBloc: () => InviteBloc(),
-    DataEventsBloc: () => DataEventsBloc(),
     QuestionsBloc: () => QuestionsBloc(QuestionsRepository.instance),
     AllDripsBloc: () => AllDripsBloc(ProfileRepositoryImpl.instance),
     InboxActivityBloc: () => InboxActivityBloc(InboxRepositoryImpl.instance),
@@ -62,12 +74,18 @@ class BlocCache {
       await Future.wait(futures);
 
       _cachedBlocs.clear();
-    } catch (_) {}
+
+      // Recreate all blocs
+      for (final type in _blocReferences.keys) {
+        _cachedBlocs[type] = _blocReferences[type]!();
+      }
+
+      AppBlocProvider.reinitGlobally();
+    } catch (e) {}
   }
 
   static T getBloc<T>() {
-    final cache = _cachedBlocs[T];
-    if (cache == null) {
+    if (!_cachedBlocs.containsKey(T) || _cachedBlocs[T]!.isClosed) {
       final createdBloc = _blocReferences[T]?.call();
 
       assert(
@@ -76,9 +94,6 @@ class BlocCache {
       );
 
       _cachedBlocs[T] = createdBloc!;
-    } else if (cache.isClosed) {
-      final createdBloc = _blocReferences[T]!();
-      _cachedBlocs[T] = createdBloc;
     }
 
     return _cachedBlocs[T]! as T;

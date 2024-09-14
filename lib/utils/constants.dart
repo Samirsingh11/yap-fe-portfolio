@@ -27,7 +27,7 @@ class Constants {
 
   // ignore: unused_field
   // static const _devApiBaseUrl = 'https://portfolio.example.invalid/';
-  static const _devApiBaseUrl = 'http://192.168.1.7:3000/';
+  static const _devApiBaseUrl = 'http://192.168.1.2:3000/';
 
   // img
   static const profilePicErrorPngPath = 'assets/images/profilePicError.png';
@@ -285,4 +285,9 @@ class Constants {
       'update the app to to start yapping';
   static late String showUpdateBannerPopupBtnTxt = 'update now';
   static late bool showUpdatePopNotForce = true;
+
+  static late int otherUserObjRefresh = 20 * 1000;
+  static late String snapchatDefaultUrl = 'https://www.snapchat.com/add/';
+  static late bool showDeleteAccButtomSheetModal = false;
+  static late bool onRequestEncCheck = false;
 }

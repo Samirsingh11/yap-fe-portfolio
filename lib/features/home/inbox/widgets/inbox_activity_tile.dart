@@ -15,6 +15,7 @@ import 'package:yap/features/home/inbox/widgets/inbox_you_question.dart';
 import 'package:yap/features/home/questions/models/question.dart';
 import 'package:yap/features/home/questions/models/question_option.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/widgets/centered_tab_bar.dart';
@@ -61,10 +62,10 @@ class _InboxActivityTileState extends State<InboxActivityTile> {
       });
 
       if (widget.activity.seen != true) {
-        BlocProvider.of<InboxActivityBloc>(context)
+        BlocCache.getBloc<InboxActivityBloc>()
             .add(InboxActivityMarkRead(widget.activity.id));
 
-        BlocProvider.of<RedDotInboxBloc>(context)
+        BlocCache.getBloc<RedDotInboxBloc>()
             .add(RedDotInboxEventUpdate(inbox: -1, activity: 0));
       }
     } catch (e) {

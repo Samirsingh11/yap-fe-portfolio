@@ -33,12 +33,16 @@ class RelationsBloc extends Bloc<RelationsEvent, RelationsState> {
 
     emit(RelationLoaded(data: newRelations));
 
-    await FriendsRepository.instance
-        .relationHandler(event.id, event.action)
-        .then((_) {})
-        .catchError((error, stackTrace) {
+    try {
+      final result = await FriendsRepository.instance
+          .relationHandler(event.id, event.action);
+      if (event.newStatus != result) {
+        final newRelationsData = {...newRelations, event.id: result};
+        emit(RelationLoaded(data: newRelationsData));
+      }
+    } catch (error, stackTrace) {
       emit(RelationLoaded(data: oldRelations));
       handleError(error, stackTrace: stackTrace, showSnackBar: false);
-    });
+    }
   }
 }

@@ -42,11 +42,12 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
   void _onSelectGrade(GradeStatus grade, {bool navigate = true}) {
     _selectedGrade = grade;
 
-    if (widget.fromEditScreen != true)
+    if (widget.fromEditScreen != true) {
       BlocProvider.of<OnboardingBloc>(
         context,
         listen: false,
       ).add(OnboardingUpdate(gradeStatus: _selectedGrade));
+    }
 
     setState(() {});
 

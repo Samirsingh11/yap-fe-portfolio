@@ -1,20 +1,13 @@
 import 'dart:async';
-import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
-import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/auth/model/inventory.dart';
 import 'package:yap/features/home/profile/enums/profile_enum.dart';
-import 'package:yap/features/home/settings/enums/transaction_status.dart';
 import 'package:yap/features/home/settings/models/transaction_model.dart';
-import 'package:yap/features/home/settings/widgets/transaction_users.dart';
 import 'package:yap/services/models/payment_create.dart';
 import 'package:yap/utils/base_repository.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
-import 'package:yap/utils/generics.dart';
-import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
 
 class PurchaseService {
@@ -76,7 +69,7 @@ class PurchaseService {
     purchaseBloc.add(InventoryEventLoading(toLoad: [feature]));
     final PurchaseParam purchaseParam = PurchaseParam(productDetails: product);
     try {
-      if (loadingStates == 0) {
+      if (loadingStates <= 0) {
         await _inAppPurchase.buyConsumable(purchaseParam: purchaseParam);
         loadingStates += 1;
       }
@@ -88,14 +81,13 @@ class PurchaseService {
   }
 
   Future<void> restorePurchases() async {
-    await _inAppPurchase.restorePurchases();
+    // await _inAppPurchase.restorePurchases();
   }
 
   void _listenToPurchaseUpdated(List<PurchaseDetails> purchaseDetailsList) {
     bool valid = false;
     purchaseDetailsList.forEach((PurchaseDetails purchaseDetails) async {
-      if (purchaseDetails.status == PurchaseStatus.purchased ||
-          purchaseDetails.status == PurchaseStatus.restored) {
+      if (purchaseDetails.status == PurchaseStatus.purchased) {
         valid = await _verifyPurchase(purchaseDetails);
         if (purchaseDetails.pendingCompletePurchase && valid) {
           await _inAppPurchase.completePurchase(purchaseDetails);

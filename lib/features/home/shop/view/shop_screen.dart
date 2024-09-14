@@ -16,6 +16,7 @@ import 'package:yap/features/home/shop/shop_repository.dart';
 import 'package:yap/features/home/shop/widgets/shop_item_widget.dart';
 import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_loader.dart';
@@ -92,7 +93,7 @@ class _ShopScreenState extends State<ShopScreen> {
   @override
   Widget build(BuildContext context) {
     final User _user =
-        (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated).user;
+        (BlocCache.getBloc<AuthBloc>().state as AuthAuthenticated).user;
 
     final Product? premiumProduct = widget.products.cast<Product?>().firstWhere(
           (ele) => ele?.productMainCategory == ProductMainFeaturesEnum.premium,
@@ -164,9 +165,10 @@ class _ShopScreenState extends State<ShopScreen> {
                                       '0'
                                   : '0000'
                               : '0000';
+
                           return CustomShimmer(
-                              baseColor: Color(0xFFF4D35E),
-                              highlightColor: Color(0xFFD68814),
+                              baseColor: const Color(0xFFF4D35E),
+                              highlightColor: const Color(0xFFD68814),
                               isLoading: state is! InventoryStateLoaded ||
                                   state.data[ProductMainFeaturesEnum.coins]
                                           ?.isLoadingOrFailed ==

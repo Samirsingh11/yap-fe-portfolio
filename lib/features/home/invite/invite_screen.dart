@@ -21,6 +21,7 @@ import 'package:yap/services/contacts_service.dart';
 import 'package:yap/services/custom_invite_card_service.dart';
 import 'package:yap/theme/app_theme.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/debouncer.dart';
@@ -156,7 +157,7 @@ class _InviteScreenState extends State<InviteScreen> {
           onlyImessage: true);
 
       if (shareResponse.inventoryUpdate?.isNotEmpty == true && mounted) {
-        BlocProvider.of<InventoryBloc>(context).add(InventoryEventUpdate(
+        BlocCache.getBloc<InventoryBloc>().add(InventoryEventUpdate(
             data: shareResponse.inventoryUpdate!, toAdd: true));
       }
 
@@ -171,13 +172,14 @@ class _InviteScreenState extends State<InviteScreen> {
         });
 
         if (mounted) {
-          BlocProvider.of<InviteBloc>(context).add(InviteEventUpdateInvite(
+          BlocCache.getBloc<InviteBloc>().add(InviteEventUpdateInvite(
               contact: allContactsMap[number]!, numberId: number_id));
         }
-        if (mounted) BlocProvider.of<AuthBloc>(context).add(AuthSetUser(_user));
+        if (mounted) BlocCache.getBloc<AuthBloc>().add(AuthSetUser(_user));
         if (alreadyInvited.length == inviteScreenDataPage!.totalInvites &&
             _user.inviteCount! <= inviteScreenDataPage!.totalInvites) {
-          Navigator.pushReplacementNamed(context, InviteScreenFinal.id,
+          Navigator.pushReplacementNamed(
+              Globals.getContext() ?? context, InviteScreenFinal.id,
               arguments: {
                 'functionOnSumbit': widget.functionOnSumbit,
                 'alreadyInvited': alreadyInvited,
@@ -217,7 +219,7 @@ class _InviteScreenState extends State<InviteScreen> {
     try {
       InviteScreenData? inviteScreenData;
       ToInviteData? toInviteData;
-      final state = BlocProvider.of<InviteBloc>(context).state;
+      final state = BlocCache.getBloc<InviteBloc>().state;
       if (state is InviteStateLoaded &&
           state.lastLoadedAt != null &&
           state.lastLoadedAt!.difference(DateTime.now()) <
@@ -234,7 +236,7 @@ class _InviteScreenState extends State<InviteScreen> {
       }
 
       final User user =
-          (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated).user;
+          (BlocCache.getBloc<AuthBloc>().state as AuthAuthenticated).user;
 
       List<Future> futures = [
         ContactsService.getValidContacts(
@@ -259,7 +261,7 @@ class _InviteScreenState extends State<InviteScreen> {
         inviteScreenData ??= results[resultIndex++] as InviteScreenData;
 
         toInviteData ??= results[resultIndex] as ToInviteData;
-        BlocProvider.of<InviteBloc>(context).add(InviteEventInitialize(
+        BlocCache.getBloc<InviteBloc>().add(InviteEventInitialize(
           inviteScreenData: inviteScreenData,
           toInviteScreenData: toInviteData,
           contact: alreadyInvited,
@@ -336,7 +338,7 @@ class _InviteScreenState extends State<InviteScreen> {
       });
     } catch (e, s) {
       handleError(e, stackTrace: s);
-      Navigator.pop(context);
+      Navigator.pop(Globals.getContext() ?? context);
     }
   }
 
@@ -368,7 +370,7 @@ class _InviteScreenState extends State<InviteScreen> {
     }).toList();
 
     return inviteScreenDataPage == null
-        ? CustomLoader()
+        ? const CustomLoader()
         : Scaffold(
             backgroundColor: context.tokens.staticBlack,
             appBar: AppBar(
@@ -462,7 +464,7 @@ class _InviteScreenState extends State<InviteScreen> {
                                       MainAxisAlignment.spaceBetween,
                                   children: List.generate(
                                     inviteScreenDataPage!.totalInvites,
-                                    (index) => Container(
+                                    (index) => SizedBox(
                                         width: 76.w,
                                         height: 119.h,
                                         child: Column(
@@ -551,11 +553,11 @@ class _InviteScreenState extends State<InviteScreen> {
                             (context, index) {
                               if (((index + 1 == toRenderContacts!.length &&
                                           paginationData.hasMore) ||
-                                      toRenderContacts.length == 0 &&
+                                      toRenderContacts.isEmpty &&
                                           paginationData.hasMore) &&
                                   !_loadMoreError) {
                                 _onLoadMore();
-                                return CustomLoader();
+                                return const CustomLoader();
                               }
                               if (toRenderContacts[index] != null) {
                                 return Theme(
@@ -580,11 +582,10 @@ class _InviteScreenState extends State<InviteScreen> {
                                                   toRenderContacts[index]
                                                       .contactId!)] !=
                                               null)
-                                      : SizedBox.shrink(),
+                                      : const SizedBox.shrink(),
                                 );
                               } else {
-                                return SizedBox.shrink();
-                                ;
+                                return const SizedBox.shrink();
                               }
                             },
                             childCount: toRenderContacts.length,
@@ -643,7 +644,7 @@ class _InviteScreenState extends State<InviteScreen> {
               height: 36.h,
               decoration: selected
                   ? ShapeDecoration(
-                      color: Color(0xFF222222),
+                      color: const Color(0xFF222222),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(120),
                       ),
@@ -655,7 +656,8 @@ class _InviteScreenState extends State<InviteScreen> {
                         colors: [Color(0xFF427DFF), Color(0xFF2F1EF3)],
                       ),
                       shape: RoundedRectangleBorder(
-                        side: BorderSide(width: 1, color: Color(0xFF394BF9)),
+                        side: const BorderSide(
+                            width: 1, color: Color(0xFF394BF9)),
                         borderRadius: BorderRadius.circular(120),
                       )),
               child: selected

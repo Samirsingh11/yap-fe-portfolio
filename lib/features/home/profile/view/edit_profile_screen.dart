@@ -21,11 +21,13 @@ import 'package:yap/features/splash/view/splash_screen.dart';
 import 'package:yap/services/location_service.dart';
 import 'package:yap/services/s3_upload_handler.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/custom_buttom_sheet.dart';
 import 'package:yap/utils/generate_name.dart';
 import 'package:yap/utils/generics.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
@@ -75,14 +77,14 @@ class _EditProfileScreen extends State<EditProfileScreen> {
   //   }
   //   // ignore: use_build_context_synchronously
   //   // final user = AuthBloc.getCurrentUser(context);
-  //   final user = BlocProvider.of<AuthBloc>(context).getCurrentUser(context);
-  //   (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated)
+  //   final user = BlocCache.getBloc<AuthBloc>().getCurrentUser(context);
+  //   (BlocCache.getBloc<AuthBloc>().state as AuthAuthenticated)
   //       .user
   //       .copyWith(profilePic: path);
   // }
 
   Future<void> _updateImage(File? file) async {
-    String? path;
+    String? path = 'null';
     if (file != null) {
       path = await storeFileInTempDirectory(file);
     }
@@ -129,6 +131,11 @@ class _EditProfileScreen extends State<EditProfileScreen> {
     if (_updatedUser.profilePic != null &&
         _updatedUser.profilePic != _user!.profilePic) {
       setStateBool = true;
+    }
+
+    if (_updatedUser.firstName != null &&
+        _updatedUser.firstName?.isEmpty == true) {
+      setStateBool = false;
     }
 
     if (showSave != setStateBool) {
@@ -341,6 +348,9 @@ class _EditProfileScreen extends State<EditProfileScreen> {
         updatedUser = updatedUser.copyWith(firstName: value);
         break;
       case 'last name':
+        if (value == '' && _user?.lastName == null) {
+          value = null;
+        }
         updatedUser = updatedUser.copyWith(lastName: value);
         break;
       case 'phone number':
@@ -352,6 +362,9 @@ class _EditProfileScreen extends State<EditProfileScreen> {
         break;
 
       case 'snapId':
+        if (value == '' && _user?.snapId == null) {
+          value = null;
+        }
         updatedUser = updatedUser.copyWith(snapId: value);
         break;
 
@@ -386,10 +399,13 @@ class _EditProfileScreen extends State<EditProfileScreen> {
     });
 
     if (updatedUser.profilePic != null) {
-      final profilePicUrl =
-          await S3UploadHandler.instance.uploadFile(selectedImage!);
-
-      updatedUser = updatedUser.copyWith(profilePic: profilePicUrl);
+      if (updatedUser.profilePic != 'null') {
+        final profilePicUrl =
+            await S3UploadHandler.instance.uploadFile(selectedImage!);
+        updatedUser = updatedUser.copyWith(profilePic: profilePicUrl);
+      } else {
+        updatedUser = updatedUser.copyWith(profilePic: 'null');
+      }
     }
     final UpdateUser updtUser = UpdateUser(
         first_name: updatedUser.firstName,
@@ -403,8 +419,7 @@ class _EditProfileScreen extends State<EditProfileScreen> {
     await ProfileRepositoryImpl.instance.updateUser(updtUser);
 
     if (mounted) {
-      BlocProvider.of<AuthBloc>(context).add(AuthRefetchUser());
-      final authBloc = BlocProvider.of<AuthBloc>(context);
+      BlocCache.getBloc<AuthBloc>().add(AuthRefetchUser());
       widget.refreshFunc(forceRefresh: true);
 
       Navigator.pop(context);
@@ -489,7 +504,8 @@ class _EditProfileScreen extends State<EditProfileScreen> {
             ),
             body: LoadingOverlay(
               isLoading: screenLoading,
-              child: Column(
+              child: SingleChildScrollView(
+                  child: Column(
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -536,7 +552,8 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                             fontSizeFor: 104,
                             width: 104,
                             height: 104,
-                            imageUrl: _user?.profilePic,
+                            imageUrl:
+                                updatedUser.profilePic ?? _user?.profilePic,
                             fullName: _user?.name,
                             imageBuffer: selectedImage?.readAsBytesSync(),
                             initialsBackgroundColor:
@@ -840,7 +857,7 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                   //           ),
                   //         ]))
                 ],
-              ),
+              )),
             )));
   }
 
@@ -863,6 +880,7 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                           if (hasPermission) {
                             final imgFile = await pickImage(ImageSource.camera);
                             if (imgFile != null) _updateImage(imgFile);
+                            Navigator.pop(Globals.getContext() ?? context);
                           }
                         } catch (e, s) {
                           handleError(
@@ -909,6 +927,7 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                         if (hasPermission) {
                           final imgFile = await pickImage(ImageSource.gallery);
                           if (imgFile != null) _updateImage(imgFile);
+                          Navigator.pop(Globals.getContext() ?? context);
                         }
                       } catch (e, s) {
                         handleError(
@@ -942,15 +961,21 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                       ),
                     ),
                   ),
-                  if (_user!.profilePic != null) ...[
+                  if ((updatedUser.profilePic != null
+                          ? updatedUser.profilePic == 'null'
+                              ? null
+                              : updatedUser.profilePic
+                          : _user!.profilePic) !=
+                      null) ...[
                     Divider(
                       thickness: 2,
                       height: 0,
                       color: context.theme.dividerTheme.color,
                     ),
                     InkWell(
-                      onTap: () {
-                        _updateImage(null);
+                      onTap: () async {
+                        await _updateImage(null);
+                        Navigator.pop(Globals.getContext() ?? context);
                       },
                       child: Padding(
                         padding: EdgeInsets.symmetric(
@@ -968,7 +993,7 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                             Text(
                               'delete profile picture',
                               style: context.textTheme.paragraphLarge?.copyWith(
-                                  color: context.tokens.contentPrimaryColor),
+                                  color: context.tokens.contentDangerColor),
                             )
                           ],
                         ),

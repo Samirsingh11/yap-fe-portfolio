@@ -78,6 +78,7 @@ class _EditScreenTextFieldState extends State<EditScreenTextField> {
         ),
         contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
       ),
+      textCapitalization: TextCapitalization.words,
       style: context.textTheme.labelMedium
           ?.copyWith(color: context.tokens.contentPrimaryColor),
       maxLength: widget.limit,

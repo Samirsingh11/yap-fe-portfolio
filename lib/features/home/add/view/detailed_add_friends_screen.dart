@@ -10,6 +10,7 @@ import 'package:yap/features/home/add/model/add_friend_response.dart';
 import 'package:yap/features/home/add/widgets/suggested_user_tile.dart';
 import 'package:yap/features/home/profile/widgets/detailed_suggested_user.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/paginated_model.dart';
 import 'package:yap/widgets/custom_loader.dart';
 
@@ -43,7 +44,7 @@ class _DetailedAddFriendsScreen extends State<DetailedAddFriendsScreen> {
   }
 
   void _loadMore(int type, bool isInvite) async {
-    final state = BlocProvider.of<AuthBloc>(context).state;
+    final state = BlocCache.getBloc<AuthBloc>().state;
     if (state is! AuthAuthenticated) {
       return;
     }
@@ -63,7 +64,7 @@ class _DetailedAddFriendsScreen extends State<DetailedAddFriendsScreen> {
     // final List<SuggestedUser> suggestedUsers =
     // response!.values.expand((r) => r.results.data).toList();
     if (mounted) {
-      BlocProvider.of<UsersBloc>(context).add(UserAddEvent(data: result));
+      BlocCache.getBloc<UsersBloc>().add(UserAddEvent(data: result));
     }
 
     widget.response.results.update(paginationModelData);

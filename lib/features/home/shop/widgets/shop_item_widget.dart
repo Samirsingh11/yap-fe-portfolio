@@ -15,6 +15,7 @@ import 'package:yap/features/home/shop/view/send_yap_screen.dart';
 import 'package:yap/features/home/shop/widgets/not_enough_coins.dart';
 import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
 import 'package:yap/widgets/gradient_button.dart';
@@ -142,11 +143,11 @@ class ShopItemWidget extends StatelessWidget {
                             amt: item.price,
                             productId: item.id,
                           );
-                          BlocProvider.of<InventoryBloc>(context).add(
+                          BlocCache.getBloc<InventoryBloc>().add(
                               InventoryEventConsumer(
                                   data: ProductMainFeaturesEnum.coins,
                                   consumed: item.price.toInt()));
-                          BlocProvider.of<QuestionsBloc>(context)
+                          BlocCache.getBloc<QuestionsBloc>()
                               .add(QuestionsInitial());
                         } catch (e) {}
                         ontap?.call();

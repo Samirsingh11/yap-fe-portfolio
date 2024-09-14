@@ -150,9 +150,8 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
               .add(OnboardingSuggestionLoaded(data: suggestions));
         }
 
-        BlocCache.clearBlocs();
         HiveStorage.remove('onBoardingData');
-        BlocProvider.of<AuthBloc>(context).add(AuthSetUser(user));
+        BlocCache.getBloc<AuthBloc>().add(AuthSetUser(user));
         setState(() => isOverlayLoading = false);
       }
     } catch (error) {
@@ -265,7 +264,7 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        value == 0
+                        value <= 0
                             ? Text.rich(
                                 TextSpan(
                                   text: 'request new code ',

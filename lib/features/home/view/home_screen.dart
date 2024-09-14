@@ -62,11 +62,11 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _selectedIndex = index;
     });
-    BlocProvider.of<HomeScreenBloc>(context)
+    BlocCache.getBloc<HomeScreenBloc>()
         .add(HomeScreenNewPageEvent(pageId: index));
 
     RouteObserverService.instance.currentRoute = 'homeScreen${index}';
-    Globals.dateEventBloc.add(DataEventsEventSendEvent(
+    BlocCache.getBloc<DataEventsBloc>().add(DataEventsEventSendEvent(
         currentPageKey: 'homeScreen${index}',
         eventOriginatedAt: getUtcCurrTime()));
   }
@@ -110,7 +110,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final context = Globals.getContext();
 
     if (context != null &&
-        Globals.authBloc.state is AuthAuthenticated &&
+        BlocCache.getBloc<AuthBloc>().state is AuthAuthenticated &&
         Constants.showUpdatePopup) {
       ShowUpdateButtomSheet(context);
     }
@@ -124,12 +124,12 @@ class _HomeScreenState extends State<HomeScreen> {
         _selectedIndex = widget.selectedIndex!;
       });
     }
-    BlocProvider.of<ProductDetailsBloc>(context).add(ProductDetailsEventInit());
-    BlocProvider.of<InventoryBloc>(context).add(InventoryEventInit());
-    _selectedIndex = (BlocProvider.of<HomeScreenBloc>(context).state
-                as HomeScreenLoadedState)
-            .pageIdx ??
-        2;
+    BlocCache.getBloc<ProductDetailsBloc>().add(ProductDetailsEventInit());
+    BlocCache.getBloc<InventoryBloc>().add(InventoryEventInit());
+    _selectedIndex =
+        (BlocCache.getBloc<HomeScreenBloc>().state as HomeScreenLoadedState)
+                .pageIdx ??
+            2;
     BlocProvider.of<RedDotInboxBloc>(context).add(RedDotInboxEventIntialise());
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       notificationButtomSheet(context);
@@ -155,7 +155,7 @@ class _HomeScreenState extends State<HomeScreen> {
           listener: (context, state) {
             if (state is AuthNotAuthenticated) {
               Navigator.pushReplacementNamed(context, AuthScreen.id);
-              BlocProvider.of<HomeScreenBloc>(context)
+              BlocCache.getBloc<HomeScreenBloc>()
                   .add(HomeScreenNewPageEvent(pageId: 2));
             } else if (state is AuthAuthenticated) {
               Constants.AuthUserId = state.user.id;
@@ -220,7 +220,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                     child: ProfileScreen(
-                      userId: ((BlocProvider.of<AuthBloc>(context).state)
+                      userId: ((BlocCache.getBloc<AuthBloc>().state)
                               as AuthAuthenticated)
                           .user
                           .id,

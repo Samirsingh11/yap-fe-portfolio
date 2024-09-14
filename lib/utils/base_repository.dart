@@ -447,7 +447,9 @@ class EncryptionInterceptor extends Interceptor with BaseRepository {
         options.baseUrl != Constants.apiBaseUrl) {
       return handler.next(options);
     }
-    if (options.data != null && options.data is Map<String, dynamic>) {
+    if (options.data != null && Constants.onRequestEncCheck
+        ? options.data is Map<String, dynamic>
+        : true) {
       try {
         final time = getUtcCurrTime();
         final encryptedData = await AESEncryptor.instance
@@ -687,13 +689,7 @@ class _AuthInterceptor extends Interceptor with BaseRepository {
         _refreshTokenFuture = null;
       }
 
-      if (Globals.getContext() != null) {
-        BlocProvider.of<AuthBloc>(
-          // ignore: use_build_context_synchronously
-          Globals.getContext()!,
-          listen: false,
-        ).add(AuthLogout());
-      }
+      BlocCache.getBloc<AuthBloc>().add(AuthLogout());
 
       final loggedOutErrMsg = Constants.logoutErrorMessage;
       final customError = DioException(
@@ -717,9 +713,6 @@ class _AuthInterceptor extends Interceptor with BaseRepository {
       final cancelTokenKey = _getCancelTokenKey(err.requestOptions);
       _cancelTokens.remove(cancelTokenKey);
 
-      // TODO: logout
-      // ignore: use_build_context_synchronously
-      // logoutCommands(Globals.getContext());
       return super.onError(customError, handler);
     }
 

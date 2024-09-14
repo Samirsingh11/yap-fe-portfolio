@@ -5,6 +5,7 @@ import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/relations/enum/relations_enum.dart';
 import 'package:yap/features/relations/models/friends_repository.dart';
 import 'package:yap/features/relations/models/user_relations.dart';
+import 'package:yap/utils/constants.dart';
 
 part 'other_user_map_event.dart';
 part 'other_user_map_state.dart';
@@ -67,15 +68,17 @@ class OtherUserMapBloc extends Bloc<OtherUserMapEvent, OtherUserMapState> {
     final oldState = (state as OtherUserMapLoadedState).userMap;
 
     final oldStateData = (state as OtherUserMapLoadedState).userMap;
-    final getOldValues = (oldStateData[event.userId] != null &&
-            (DateTime.now().millisecondsSinceEpoch -
-                    oldStateData[event.userId]!
-                        .fetchedAt!
-                        .millisecondsSinceEpoch) <
-                15 * 60 * 1000)
-        ? oldStateData[event.userId]!.isFailed != true &&
-            oldStateData[event.userId]!.isLoading != true
-        : false;
+    final getOldValues = event.forceTrue == true
+        ? false
+        : (oldStateData[event.userId] != null &&
+                (DateTime.now().millisecondsSinceEpoch -
+                        oldStateData[event.userId]!
+                            .fetchedAt!
+                            .millisecondsSinceEpoch) <
+                    Constants.otherUserObjRefresh)
+            ? oldStateData[event.userId]!.isFailed != true &&
+                oldStateData[event.userId]!.isLoading != true
+            : false;
 
     if (getOldValues) {
       return;

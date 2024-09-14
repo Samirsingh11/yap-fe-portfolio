@@ -73,9 +73,9 @@ class _OnboardingFriendsSuggestionState
       ids: addFriendsMap.keys.map((r) => r).cast<int>().toList(),
     );
 
-    BlocProvider.of<AuthBloc>(context).add(AuthRefetchUser());
+    BlocCache.getBloc<AuthBloc>().add(AuthRefetchUser());
 
-    await BlocProvider.of<AuthBloc>(context)
+    await BlocCache.getBloc<AuthBloc>()
         .stream
         .firstWhere((e) => e is! AuthLoading);
 
@@ -103,7 +103,7 @@ class _OnboardingFriendsSuggestionState
         _onSuccessInitState(suggestions);
       });
     } else if (suggestions == null) {
-      onSubmit(context);
+      onSubmit(Globals.getContext() ?? context);
     }
   }
 
@@ -111,7 +111,7 @@ class _OnboardingFriendsSuggestionState
     final onBoardingScreenState =
         BlocProvider.of<OnboardingSuggestionsBloc>(context).state;
     final User user =
-        (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated).user;
+        (BlocCache.getBloc<AuthBloc>().state as AuthAuthenticated).user;
 
     if (onBoardingScreenState is! OnboardingSuggestionsLoaded) {
       try {

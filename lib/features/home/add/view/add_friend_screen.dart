@@ -18,6 +18,7 @@ import 'package:yap/features/home/profile/view/profile_screen.dart';
 import 'package:yap/features/relations/bloc/relations_bloc.dart';
 import 'package:yap/services/contacts_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/custom_refresh_indicator.dart';
@@ -63,16 +64,16 @@ class _AddFriendScreenState extends State<AddFriendScreen>
   final TextEditingController _searchController = TextEditingController();
 
   void loadSearchableContacts() async {
-    final state = BlocProvider.of<AuthBloc>(context).state;
+    final state = BlocCache.getBloc<AuthBloc>().state;
     if (state is AuthAuthenticated) {
       contactsMap ??= {};
       final contacts = await ContactsService.getValidContacts(
-          currentUserPhoneNumber: state.user.phoneNumber!.number);
+          currentUserPhoneNumber: state.user.phoneNumber?.number);
 
       if (contacts != null) {
-        contacts.forEach((ele) {
+        for (var ele in contacts) {
           contactsMap![ele.displayName.toLowerCase()] = ele.phones.first;
-        });
+        }
       }
 
       setState(() {
@@ -130,9 +131,7 @@ class _AddFriendScreenState extends State<AddFriendScreen>
         loadSearchableContacts();
       }
       final userId =
-          (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated)
-              .user
-              .id;
+          (BlocCache.getBloc<AuthBloc>().state as AuthAuthenticated).user.id;
       if (query == null || query == '') {
         Globals.lastActivityFetchUtc = getUtcCurrTime();
         try {
@@ -249,14 +248,13 @@ class _AddFriendScreenState extends State<AddFriendScreen>
         final List<SuggestedUser> suggestedUsers =
             result.values.expand((r) => r.results.data).toList();
 
-        BlocProvider.of<UsersBloc>(context)
-            .add(UserAddEvent(data: suggestedUsers));
-        suggestedUsers.forEach((ele) {
+        BlocCache.getBloc<UsersBloc>().add(UserAddEvent(data: suggestedUsers));
+        for (var ele in suggestedUsers) {
           if (ele.number == null) {
-            BlocProvider.of<RelationsBloc>(context)
+            BlocCache.getBloc<RelationsBloc>()
                 .add(RelationUpdateOnlyStatus(id: ele.id, status: ele.status!));
           }
-        });
+        }
       }
 
       if (initialLoading == true) {
@@ -302,7 +300,7 @@ class _AddFriendScreenState extends State<AddFriendScreen>
   //     // final List<SuggestedUser> suggestedUsers =
   //     // response!.values.expand((r) => r.results.data).toList();
   //     if (mounted) {
-  //       BlocProvider.of<UsersBloc>(context).add(UserAddEvent(data: result));
+  //       BlocCache.getBloc<UsersBloc>().add(UserAddEvent(data: result));
   //     }
 
   //     inviteData.results.update(paginationModelData);
@@ -323,7 +321,7 @@ class _AddFriendScreenState extends State<AddFriendScreen>
   //   // final List<SuggestedUser> suggestedUsers =
   //   // response!.values.expand((r) => r.results.data).toList();
   //   if (mounted) {
-  //     BlocProvider.of<UsersBloc>(context).add(UserAddEvent(data: result));
+  //     BlocCache.getBloc<UsersBloc>().add(UserAddEvent(data: result));
   //   }
 
   //   widget.response.results.update(paginationModelData);
@@ -333,7 +331,7 @@ class _AddFriendScreenState extends State<AddFriendScreen>
   void fetchSearchableContacts() {}
 
   void _loadMore(AddFriendResponse response) async {
-    final state = BlocProvider.of<AuthBloc>(context).state;
+    final state = BlocCache.getBloc<AuthBloc>().state;
     if (state is! AuthAuthenticated) {
       return;
     }
@@ -354,7 +352,7 @@ class _AddFriendScreenState extends State<AddFriendScreen>
     // final List<SuggestedUser> suggestedUsers =
     // response!.values.expand((r) => r.results.data).toList();
     if (mounted) {
-      BlocProvider.of<UsersBloc>(context).add(UserAddEvent(data: result));
+      BlocCache.getBloc<UsersBloc>().add(UserAddEvent(data: result));
     }
 
     response.results.update(paginationModelData);
@@ -395,7 +393,7 @@ class _AddFriendScreenState extends State<AddFriendScreen>
 
     if (!context.mounted) return;
 
-    final authBloc = BlocProvider.of<AuthBloc>(context);
+    final authBloc = BlocCache.getBloc<AuthBloc>();
     AuthState authBlocState = authBloc.state;
 
     if (_hasContactsPermission != isGranted) {

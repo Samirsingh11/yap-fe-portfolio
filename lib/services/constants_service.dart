@@ -267,5 +267,13 @@ class ConstantsService {
 
     Constants.showUpdatePopNotForce =
         data['showUpdatePopNotForce'] ?? Constants.showUpdatePopNotForce;
+
+    Constants.otherUserObjRefresh =
+        data['otherUserObjRefresh'] ?? Constants.otherUserObjRefresh;
+    Constants.snapchatDefaultUrl =
+        data['snapchatDefaultUrl'] ?? Constants.snapchatDefaultUrl;
+    Constants.showDeleteAccButtomSheetModal =
+        data['showDeleteAccButtomSheetModal'] ??
+            Constants.showDeleteAccButtomSheetModal;
   }
 }

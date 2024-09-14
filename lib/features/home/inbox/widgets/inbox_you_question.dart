@@ -23,6 +23,7 @@ import 'package:yap/features/home/profile/model/product.dart';
 import 'package:yap/features/home/profile/view/profile_screen.dart';
 import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_buttom_sheet.dart';
 import 'package:yap/utils/globals.dart';
@@ -229,7 +230,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
           loaderButtomSheetOpened = false;
         });
       }
-      final state = BlocProvider.of<InventoryBloc>(context).state;
+      final state = BlocCache.getBloc<InventoryBloc>().state;
       if (doHintReveal) {
         if (state is InventoryStateLoaded &&
             widget.data.hintRevealed == null &&
@@ -237,7 +238,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
           final hintString = await InboxRepositoryImpl.instance
               .hintReveal(questionId: widget.data.id);
 
-          BlocProvider.of<InventoryBloc>(Globals.getContext() ?? context)
+          BlocCache.getBloc<InventoryBloc>()
               .add(InventoryEventConsumer(data: ProductMainFeaturesEnum.hint));
           widget.data = widget.data.copyWith(hintRevealed: hintString);
 
@@ -251,7 +252,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
               .nameReveal(questionId: widget.data.id);
           widget.data = widget.data.copyWith(nameRevealed: revealUserId);
           widget.inboxDataCache[widget.data.id] = widget.data;
-          BlocProvider.of<InventoryBloc>(Globals.getContext() ?? context).add(
+          BlocCache.getBloc<InventoryBloc>().add(
               InventoryEventConsumer(data: ProductMainFeaturesEnum.reveal));
           if (normalButtomSheetOpened) {
             Navigator.pop(Globals.getContext() ?? context);
@@ -336,7 +337,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                             text: Constants.yapAppDeeplink);
                         if (shareResponse.inventoryUpdate?.isNotEmpty == true &&
                             mounted) {
-                          BlocProvider.of<InventoryBloc>(context).add(
+                          BlocCache.getBloc<InventoryBloc>().add(
                               InventoryEventUpdate(
                                   data: shareResponse.inventoryUpdate!,
                                   toAdd: true));
@@ -524,7 +525,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                               if (shareResponse.inventoryUpdate?.isNotEmpty ==
                                       true &&
                                   mounted) {
-                                BlocProvider.of<InventoryBloc>(context).add(
+                                BlocCache.getBloc<InventoryBloc>().add(
                                     InventoryEventUpdate(
                                         data: shareResponse.inventoryUpdate!,
                                         toAdd: true));
@@ -693,7 +694,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                         width: 320.w,
                         height: 54.h,
                         decoration: BoxDecoration(
-                          color: Color(0xFF333333),
+                          color: const Color(0xFF333333),
                           borderRadius: BorderRadius.circular(200),
                         ),
                         child: Row(
@@ -754,9 +755,9 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
         context: context,
         whenComplete: onComplete,
         builder: (builder) {
-          return Container(
+          return SizedBox(
             height: 390.h,
-            child: Center(
+            child: const Center(
               child: CustomLoader(),
             ),
           );
@@ -772,15 +773,14 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
     VoidCallback onBuyClick,
   ) async {
     context = context;
-    final ScreenshotController screenshotController = ScreenshotController();
+
     final ProductDetailsState productState =
-        (BlocProvider.of<ProductDetailsBloc>(context).state);
+        (BlocCache.getBloc<ProductDetailsBloc>().state);
 
     if (productState is! ProductDetailsStateLoaded) {
-      BlocProvider.of<ProductDetailsBloc>(context)
-          .add(ProductDetailsEventInit());
+      BlocCache.getBloc<ProductDetailsBloc>().add(ProductDetailsEventInit());
 
-      final productBloc = BlocProvider.of<ProductDetailsBloc>(context);
+      final productBloc = BlocCache.getBloc<ProductDetailsBloc>();
 
       await productBloc.stream
           .firstWhere((e) => e is ProductDetailsStateLoaded);
@@ -794,18 +794,13 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
           orElse: () => null,
         );
 
-    final Product? fiveHints = (productState as ProductDetailsStateLoaded)
-        .products
-        .cast<Product?>()
-        .firstWhere(
-          (ele) => ele?.id == 14,
-          orElse: () => null,
-        );
+    final Product? fiveHints =
+        productState.products.cast<Product?>().firstWhere(
+              (ele) => ele?.id == 14,
+              orElse: () => null,
+            );
 
-    final Product? premium = (productState as ProductDetailsStateLoaded)
-        .products
-        .cast<Product?>()
-        .firstWhere(
+    final Product? premium = productState.products.cast<Product?>().firstWhere(
           (ele) => ele?.productMainCategory == ProductMainFeaturesEnum.premium,
           orElse: () => null,
         );
@@ -821,7 +816,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
 
     final User user =
         // ignore: use_build_context_synchronously
-        (BlocProvider.of<AuthBloc>(context).state as AuthAuthenticated).user;
+        (BlocCache.getBloc<AuthBloc>().state as AuthAuthenticated).user;
     final bool shouldInvite =
         (user.inviteCount ?? 0) < Constants.lateInitTotalContactsInvite &&
             question.toInvite == true &&
@@ -829,7 +824,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
 
     CustomBottomSheet.show(
         whenComplete: onComplete,
-        context: context,
+        context: Globals.getContext() ?? context,
         builder: (context) {
           return BlocBuilder<InventoryBloc, InventoryState>(
               builder: (context, state) {
@@ -970,7 +965,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                     BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
                         builder: (productContext, productState) {
                       if (productState is! ProductDetailsStateLoaded) {
-                        return CustomLoader();
+                        return const CustomLoader();
                       }
 
                       final revealProduct =
@@ -1253,7 +1248,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                   )
                 ],
                 if (shouldInvite && question.hintRevealed != null) ...[
-                  SizedBox(
+                  const SizedBox(
                     height: 20,
                   ),
                   InkWell(

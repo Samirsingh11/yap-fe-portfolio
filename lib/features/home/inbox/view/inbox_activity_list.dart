@@ -6,6 +6,7 @@ import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
 import 'package:yap/features/home/inbox/model/inbox_question.dart';
 import 'package:yap/features/home/inbox/widgets/inbox_activity_tile.dart';
 import 'package:yap/features/home/yap_scroll_controllers.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/loading_overlay.dart';
 
@@ -83,8 +84,7 @@ class _InboxActivityListState extends State<InboxActivityList> {
                   slivers: [
                     CupertinoSliverRefreshControl(
                       onRefresh: () async {
-                        final bloc =
-                            BlocProvider.of<InboxActivityBloc>(context);
+                        final bloc = BlocCache.getBloc<InboxActivityBloc>();
                         bloc.add(const InboxActivityInitialize());
 
                         await bloc.stream
@@ -104,10 +104,8 @@ class _InboxActivityListState extends State<InboxActivityList> {
                           index ~/= 2;
 
                           if (response.hasMore && index == response.length) {
-                            BlocProvider.of<InboxActivityBloc>(
-                              context,
-                              listen: false,
-                            ).add(InboxActivityLoadMore(response));
+                            BlocCache.getBloc<InboxActivityBloc>()
+                                .add(InboxActivityLoadMore(response));
 
                             return const CustomLoader();
                           }

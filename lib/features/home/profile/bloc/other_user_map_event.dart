@@ -4,8 +4,9 @@ class OtherUserMapEvent {}
 
 class OtherUserMapAddUserEvent extends OtherUserMapEvent {
   final int userId;
+  bool? forceTrue;
 
-  OtherUserMapAddUserEvent({required this.userId});
+  OtherUserMapAddUserEvent({required this.userId, this.forceTrue});
 }
 
 class OtherUserMapEventUpdateUser extends OtherUserMapEvent {

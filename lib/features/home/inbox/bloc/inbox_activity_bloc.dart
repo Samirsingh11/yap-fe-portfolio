@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
 import 'package:yap/features/home/inbox/inbox_repository.dart';
 import 'package:yap/features/home/inbox/model/inbox_activity.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/paginated_model.dart';
 
@@ -41,7 +42,7 @@ class InboxActivityBloc extends Bloc<InboxActivityEvent, InboxActivityState> {
       final inboxResponse = await _repo.getInboxActivity();
 
       if (inboxResponse.count != null) {
-        Globals.redDotInboxBloc.add(
+        BlocCache.getBloc<RedDotInboxBloc>().add(
             RedDotInboxEventUpdate(inbox: inboxResponse.count!, replace: true));
       }
 
@@ -79,7 +80,7 @@ class InboxActivityBloc extends Bloc<InboxActivityEvent, InboxActivityState> {
       final newRes = event.currentInboxResponse.update(res.activityData!);
 
       if (res.count != null) {
-        Globals.redDotInboxBloc
+        BlocCache.getBloc<RedDotInboxBloc>()
             .add(RedDotInboxEventUpdate(inbox: res.count!, replace: true));
       }
 

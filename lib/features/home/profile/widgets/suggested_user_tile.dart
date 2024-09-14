@@ -45,7 +45,7 @@ class SuggestedUserTile extends StatelessWidget {
             //     );
             //     if (shareResponse.shareServiceResponse.status ==
             //         ShareResultStatus.success) {
-            //       final shareState = BlocProvider.of<InviteBloc>(context).state;
+            //       final shareState = BlocCache.getBloc<InviteBloc>().state;
 
             //       if (shareState is! InviteStateLoaded) {
             //         () async {
@@ -53,7 +53,7 @@ class SuggestedUserTile extends StatelessWidget {
             //               .getContactsDetails(
             //                   numbers: [user.number!], userId: selfUserId!);
 
-            //           BlocProvider.of<InviteBloc>(context).add(
+            //           BlocCache.getBloc<InviteBloc>().add(
             //               InviteEventInitialize(
             //                   inviteScreenData: null,
             //                   toInviteScreenData: null,
@@ -79,7 +79,7 @@ class SuggestedUserTile extends StatelessWidget {
             //             .getContactsDetails(
             //                 numbers: [user.number!], userId: selfUserId!);
             //         if (contact[user.number!] != null) {
-            //           BlocProvider.of<InviteBloc>(context).add(
+            //           BlocCache.getBloc<InviteBloc>().add(
             //               InviteEventUpdateInvite(
             //                   contact: YapContact(
             //                       displayName:
@@ -95,7 +95,7 @@ class SuggestedUserTile extends StatelessWidget {
             //       }
             //     }
             //     if (shareResponse.inventoryUpdate?.isNotEmpty == true) {
-            //       BlocProvider.of<InventoryBloc>(context).add(
+            //       BlocCache.getBloc<InventoryBloc>().add(
             //           InventoryEventUpdate(
             //               data: shareResponse.inventoryUpdate!, toAdd: true));
             //     }

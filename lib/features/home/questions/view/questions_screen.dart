@@ -23,6 +23,7 @@ import 'package:yap/features/home/questions/widget/coins_earned_page.dart';
 import 'package:yap/features/home/view/bloc/home_screen_bloc.dart';
 import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_buttom_sheet.dart';
 import 'package:yap/widgets/centered_tab_bar.dart';
@@ -69,7 +70,7 @@ class _QuestionsScreenState extends State<QuestionsScreen>
           _timeLeftNotifier.value =
               _timeLeftNotifier.value - const Duration(seconds: 1);
         } else {
-          BlocProvider.of<QuestionsBloc>(context).add(QuestionsInitial());
+          BlocCache.getBloc<QuestionsBloc>().add(QuestionsInitial());
           timer.cancel();
           _timer = null;
         }
@@ -156,7 +157,7 @@ class _QuestionsScreenState extends State<QuestionsScreen>
     try {
       final index = question.indexWhere((r) => r.id == activityId);
       if (question[index].setNumber == 3) {
-        final invetoryState = BlocProvider.of<InventoryBloc>(context).state;
+        final invetoryState = BlocCache.getBloc<InventoryBloc>().state;
         if (invetoryState is InventoryStateLoaded &&
             invetoryState.data[ProductMainFeaturesEnum.rewind]?.isValid !=
                 true) {
@@ -164,7 +165,7 @@ class _QuestionsScreenState extends State<QuestionsScreen>
           return;
         } else {
           if (question[index].usedRewindAlready != true) {
-            BlocProvider.of<InventoryBloc>(context).add(
+            BlocCache.getBloc<InventoryBloc>().add(
                 InventoryEventConsumer(data: ProductMainFeaturesEnum.rewind));
             question = [...question];
             final updatedQuestion =
@@ -203,14 +204,14 @@ class _QuestionsScreenState extends State<QuestionsScreen>
       final nextPage = _contentPageController.page!.round() + 1;
 
       if (((totalQuestions - question.length) + nextPage) == totalQuestions) {
-        BlocProvider.of<HomeScreenBloc>(context)
+        BlocCache.getBloc<HomeScreenBloc>()
             .add(HomeScreenQuestionAttemptedEvent(attempted: true));
         setState(() {
           _isLoading = false;
           _isFailed = false;
         });
 
-        BlocProvider.of<InventoryBloc>(context).add(InventoryEventUpdate(
+        BlocCache.getBloc<InventoryBloc>().add(InventoryEventUpdate(
             data: <ProductMainFeaturesEnum, Inventory>{
               ProductMainFeaturesEnum.coins:
                   Inventory(count: _coinsEarned, expiry: null)
@@ -218,10 +219,10 @@ class _QuestionsScreenState extends State<QuestionsScreen>
             toAdd: true));
 
         if (_nextPollTime != null) {
-          BlocProvider.of<QuestionsBloc>(context)
+          BlocCache.getBloc<QuestionsBloc>()
               .add(QuestionsCompleted(nextPollTime: _nextPollTime!));
         } else {
-          BlocProvider.of<QuestionsBloc>(context).add(QuestionsInitial());
+          BlocCache.getBloc<QuestionsBloc>().add(QuestionsInitial());
         }
 
         Navigator.pushNamed(context, CoinsEarnedPage.id,
@@ -247,7 +248,7 @@ class _QuestionsScreenState extends State<QuestionsScreen>
   void initState() {
     super.initState();
     _contentPageController = PageController();
-    BlocProvider.of<QuestionsBloc>(context).add(QuestionsInitial());
+    BlocCache.getBloc<QuestionsBloc>().add(QuestionsInitial());
   }
 
   @override
@@ -263,7 +264,7 @@ class _QuestionsScreenState extends State<QuestionsScreen>
         listener: (context, state) {
           if (state is QuestionsLoaded) {
             if (state.nextPollIn != null) {
-              BlocProvider.of<HomeScreenBloc>(context)
+              BlocCache.getBloc<HomeScreenBloc>()
                   .add(HomeScreenQuestionAttemptedEvent(attempted: true));
               setState(() {
                 question = [];
@@ -274,7 +275,7 @@ class _QuestionsScreenState extends State<QuestionsScreen>
                   DateTime.fromMillisecondsSinceEpoch(state.nextPollIn!)
                       .add(Duration(minutes: 2)));
             } else if (state.questions != null && state.questions!.isNotEmpty) {
-              BlocProvider.of<HomeScreenBloc>(context)
+              BlocCache.getBloc<HomeScreenBloc>()
                   .add(HomeScreenQuestionAttemptedEvent(attempted: false));
               setState(() {
                 question = state.questions!;
@@ -283,14 +284,14 @@ class _QuestionsScreenState extends State<QuestionsScreen>
               });
             }
           } else if (state is QuestionFailed) {
-            BlocProvider.of<HomeScreenBloc>(context)
+            BlocCache.getBloc<HomeScreenBloc>()
                 .add(HomeScreenQuestionAttemptedEvent(attempted: true));
             setState(() {
               _isFailed = true;
               _isLoading = false;
             });
           } else if (state is QuestionLoading) {
-            BlocProvider.of<HomeScreenBloc>(context)
+            BlocCache.getBloc<HomeScreenBloc>()
                 .add(HomeScreenQuestionAttemptedEvent(attempted: true));
             setState(() {
               _isFailed = false;
@@ -303,8 +304,7 @@ class _QuestionsScreenState extends State<QuestionsScreen>
                 title: 'uh oh! looks like something broke',
                 subtitle: 'try again shortly',
                 onRefresh: () {
-                  BlocProvider.of<QuestionsBloc>(context)
-                      .add(QuestionsInitial());
+                  BlocCache.getBloc<QuestionsBloc>().add(QuestionsInitial());
                 },
               )
             : _isLoading
@@ -879,7 +879,7 @@ class _CoinsEarned extends StatelessWidget {
 }
 
 void rewindButtomSheet(BuildContext context) {
-  final productState = BlocProvider.of<ProductDetailsBloc>(context).state;
+  final productState = BlocCache.getBloc<ProductDetailsBloc>().state;
   if (productState is! ProductDetailsStateLoaded) {
     return;
   }

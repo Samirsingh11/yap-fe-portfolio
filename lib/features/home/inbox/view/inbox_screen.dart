@@ -10,6 +10,7 @@ import 'package:yap/features/home/inbox/model/inbox_question.dart';
 import 'package:yap/features/home/inbox/view/inbox_activity_list.dart';
 import 'package:yap/features/home/inbox/view/inbox_notification_list.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/routeObserver.dart';
@@ -42,22 +43,18 @@ class _InboxScreenState extends State<InboxScreen>
     _tabController = TabController(length: 2, vsync: this);
     _tabController.addListener(_tabListener);
 
-    BlocProvider.of<InboxActivityBloc>(
-      context,
-      listen: false,
-    ).add(const InboxActivityInitialize(onlyIfInitialState: true));
+    BlocCache.getBloc<InboxActivityBloc>()
+        .add(const InboxActivityInitialize(onlyIfInitialState: true));
 
-    BlocProvider.of<InboxNotificationBloc>(
-      context,
-      listen: false,
-    ).add(const InboxNotificationInitialize(onlyIfInitialState: true));
+    BlocCache.getBloc<InboxNotificationBloc>()
+        .add(const InboxNotificationInitialize(onlyIfInitialState: true));
   }
 
   void _tabListener() {
     onInbox = !onInbox;
     final idx = onInbox ? 0 : 1;
     RouteObserverService.instance.currentRoute = 'homeScreen1${idx}';
-    Globals.dateEventBloc.add(DataEventsEventSendEvent(
+    BlocCache.getBloc<DataEventsBloc>().add(DataEventsEventSendEvent(
         currentPageKey: 'homeScreen1${idx}',
         eventOriginatedAt: getUtcCurrTime()));
     setState(() {});
@@ -126,9 +123,8 @@ class _InboxScreenState extends State<InboxScreen>
                         title: 'no activity',
                         subtitle: 'start yapping to get it flowing',
                         onRefresh: () {
-                          BlocProvider.of<InboxActivityBloc>(
-                            context,
-                          ).add(InboxActivityInitialize());
+                          BlocCache.getBloc<InboxActivityBloc>()
+                              .add(const InboxActivityInitialize());
                         },
                       );
                     }
@@ -145,9 +141,8 @@ class _InboxScreenState extends State<InboxScreen>
                         title: 'uh oh! looks like something broke',
                         subtitle: 'try again shortly',
                         onRefresh: () {
-                          BlocProvider.of<InboxNotificationBloc>(
-                            context,
-                          ).add(InboxNotificationInitialize());
+                          BlocCache.getBloc<InboxNotificationBloc>()
+                              .add(const InboxNotificationInitialize());
                         },
                       );
                     }
@@ -161,9 +156,8 @@ class _InboxScreenState extends State<InboxScreen>
                         title: 'no activity',
                         subtitle: 'start yapping to get it flowing',
                         onRefresh: () {
-                          BlocProvider.of<InboxNotificationBloc>(
-                            context,
-                          ).add(InboxNotificationInitialize());
+                          BlocCache.getBloc<InboxNotificationBloc>()
+                              .add(const InboxNotificationInitialize());
                         },
                       );
                     }

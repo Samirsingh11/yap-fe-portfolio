@@ -81,7 +81,7 @@ class _SuggestedUserTileState extends State<SuggestedUserTile> {
                   //     if (shareResponse.shareServiceResponse.status ==
                   //         ShareResultStatus.success) {
                   //       final shareState =
-                  //           BlocProvider.of<InviteBloc>(context).state;
+                  //           BlocCache.getBloc<InviteBloc>().state;
 
                   //       if (shareState is! InviteStateLoaded) {
                   //         () async {
@@ -90,7 +90,7 @@ class _SuggestedUserTileState extends State<SuggestedUserTile> {
                   //                   numbers: [widget.user.number!],
                   //                   userId: Constants.AuthUserId!);
 
-                  //           BlocProvider.of<InviteBloc>(context).add(
+                  //           BlocCache.getBloc<InviteBloc>().add(
                   //               InviteEventInitialize(
                   //                   inviteScreenData: null,
                   //                   toInviteScreenData: null,
@@ -119,7 +119,7 @@ class _SuggestedUserTileState extends State<SuggestedUserTile> {
                   //                 numbers: [widget.user.number!],
                   //                 userId: Constants.AuthUserId!);
                   //         if (contact[widget.user.number!] != null) {
-                  //           BlocProvider.of<InviteBloc>(context).add(
+                  //           BlocCache.getBloc<InviteBloc>().add(
                   //               InviteEventUpdateInvite(
                   //                   contact: YapContact(
                   //                       displayName:
@@ -139,7 +139,7 @@ class _SuggestedUserTileState extends State<SuggestedUserTile> {
                   //       }
                   //     }
                   //     if (shareResponse.inventoryUpdate?.isNotEmpty == true) {
-                  //       BlocProvider.of<InventoryBloc>(context).add(
+                  //       BlocCache.getBloc<InventoryBloc>().add(
                   //           InventoryEventUpdate(
                   //               data: shareResponse.inventoryUpdate!,
                   //               toAdd: true));

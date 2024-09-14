@@ -11,6 +11,7 @@ import 'package:yap/features/onboarding_suggestion/bloc/onboarding_suggestions_b
 import 'package:yap/features/onboarding_suggestion/model/onBoarding_user_model.dart';
 import 'package:yap/services/contacts_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_loader.dart';
@@ -79,7 +80,7 @@ class _GrantContactsPermissionScreenState
       widget.onPermissionGrant?.call(context, _isSelected);
 
       await Future.delayed(Constants.screenTransitionDuration * 1.05);
-      final authState = BlocProvider.of<AuthBloc>(context).state;
+      final authState = BlocCache.getBloc<AuthBloc>().state;
 
       if (authState is AuthAuthenticated) {
         final User user = authState.user;
@@ -90,7 +91,7 @@ class _GrantContactsPermissionScreenState
         );
 
         if (onBoardingSuggestions != null) {
-          BlocProvider.of<OnboardingSuggestionsBloc>(context)
+          BlocCache.getBloc<OnboardingSuggestionsBloc>()
               .add(OnboardingSuggestionLoaded(data: onBoardingSuggestions));
         }
       } else {

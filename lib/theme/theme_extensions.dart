@@ -45,6 +45,22 @@ extension TextThemeExtension on TextTheme {
         letterSpacing: -0.4,
       );
 
+  TextStyle? get headingSmall => TextStyle(
+        fontFamily: AppTheme.fontFamily,
+        height: 0.83.h,
+        fontSize: 18.sp,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.4,
+      );
+
+  TextStyle? get headingXSmall => TextStyle(
+        fontFamily: AppTheme.fontFamily,
+        height: 0.80.h,
+        fontSize: 16.sp,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.4,
+      );
+
   TextStyle? get headingLarge => TextStyle(
         fontFamily: AppTheme.fontFamily,
         height: 0.84444.h,

@@ -189,19 +189,24 @@ class InboxNotifNotificationTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            buildInboxNotificationProfile(context),
-            Flexible(
-                child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8.w),
-                    child: buildActivityNotificationWidgets(context))),
-            SizedBox(width: 8.h),
-            CircleAvatar(
-              radius: 3.r,
-              backgroundColor: notification.seen
-                  ? Colors.transparent
-                  : context.tokens.unreadInboxColor,
-            ),
-            SizedBox(width: 4.w),
+            Expanded(
+                child: Row(
+              children: [
+                buildInboxNotificationProfile(context),
+                Flexible(
+                    child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 8.w),
+                        child: buildActivityNotificationWidgets(context))),
+                SizedBox(width: 8.h),
+                CircleAvatar(
+                  radius: 3.r,
+                  backgroundColor: notification.seen
+                      ? Colors.transparent
+                      : context.tokens.unreadInboxColor,
+                ),
+                SizedBox(width: 4.w),
+              ],
+            )),
             Text(
               getTimeStamp(notification.creationDatetime),
               style: context.textTheme.labelSmall?.copyWith(
@@ -282,7 +287,8 @@ class InboxNotifNotificationTile extends StatelessWidget {
 
       pattern.allMatches(text).forEach((match) {
         if (match.start > lastIndex) {
-          spans.add(TextSpan(text: text.substring(lastIndex, match.start)));
+          spans.add(TextSpan(
+              text: text.substring(lastIndex, match.start), style: style));
         }
 
         int index = int.parse(match.group(1)!);

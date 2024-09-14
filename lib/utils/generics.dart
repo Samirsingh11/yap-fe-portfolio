@@ -60,7 +60,7 @@ class LocalEvents with BaseRepository {
     try {
       Timer.periodic(Duration(minutes: Constants.eventsGapMinutes),
           (Timer timer) {
-        Globals.dateEventBloc.add(DataEventsEventSendEvent(
+        BlocCache.getBloc<DataEventsBloc>().add(DataEventsEventSendEvent(
             currentPageKey: RouteObserverService.instance.currentRoute,
             eventOriginatedAt: getUtcCurrTime()));
       });
@@ -253,7 +253,7 @@ Future<bool> handlePermission(Permission permission,
             toOpenSettingsFor.contains(permission)) {
           if (RouteObserverService.instance.currentRoute !=
                   PermissionSettingsScreen.id &&
-              Globals.authBloc.state is AuthAuthenticated) {
+              BlocCache.getBloc<AuthBloc>().state is AuthAuthenticated) {
             Navigator.pushNamedAndRemoveUntil(Globals.getContext()!,
                 PermissionSettingsScreen.id, (_) => false,
                 arguments: {'forPermission': permission});
@@ -306,14 +306,14 @@ void notificationDataHandler(Map<String, dynamic> data) {
 
   String? afrdStr = data['afrd_do'];
   if (afrdStr != null) {
-    Globals.redDotInboxBloc.add(
+    BlocCache.getBloc<RedDotInboxBloc>().add(
         RedDotInboxEventUpdate(addFriendScreenRedDot: afrdStr.parseBool()));
     Constants.notifsProcessed[data['id']] = 1;
   }
 
   String? ariStr = data['air_do'];
   if (ariStr != null) {
-    final authState = Globals.authBloc.state;
+    final authState = BlocCache.getBloc<AuthBloc>().state;
     if (authState is AuthAuthenticated) {
       Constants.notifsProcessed[data['id']] = 1;
       BlocCache.getBloc<InboxActivityBloc>()
@@ -323,7 +323,7 @@ void notificationDataHandler(Map<String, dynamic> data) {
 
   String? araStr = data['ara_do'];
   if (araStr != null) {
-    final authState = Globals.authBloc.state;
+    final authState = BlocCache.getBloc<AuthBloc>().state;
     if (authState is AuthAuthenticated) {
       Constants.notifsProcessed[data['id']] = 1;
       BlocCache.getBloc<InboxNotificationBloc>()
@@ -403,7 +403,7 @@ Future<bool> allPermissionHandler(context,
   }
 
   // location
-  final authBloc = Globals.authBloc.state;
+  final authBloc = BlocCache.getBloc<AuthBloc>().state;
   if (authBloc is! AuthAuthenticated) {
     return true;
   }
@@ -497,29 +497,29 @@ Future<bool> allPermissionHandler(context,
 
 String validateUserAccess(BuildContext context) {
   // final user = AuthBloc.getCurrentUser(context);
-  final user = BlocProvider.of<AuthBloc>(context).getCurrentUser(context)!;
+  final user = BlocCache.getBloc<AuthBloc>().getCurrentUser(context)!;
 
   if (!user!.hasNotSeenOnboardingScreen) {
     return SplashScreen.id;
   }
   return AddNameScreen.id;
 
-  final data = BlocProvider.of<SignUpBloc>(context).getUserMeta() ?? {};
+  // final data = BlocProvider.of<SignUpBloc>(context).getUserMeta() ?? {};
 
-  final navigationMap = {
-    'first_name': AddNameScreen.id,
-    'gender': AddGenderScreen.id,
-    'profile_pic': AddProfilePic.id,
-  };
+  // final navigationMap = {
+  //   'first_name': AddNameScreen.id,
+  //   'gender': AddGenderScreen.id,
+  //   'profile_pic': AddProfilePic.id,
+  // };
 
-  final destination = navigationMap.entries
-      .firstWhere(
-        (entry) => !data.containsKey(entry.key),
-        orElse: () => const MapEntry('profile_pic', AddProfilePic.id),
-      )
-      .value;
+  // final destination = navigationMap.entries
+  //     .firstWhere(
+  //       (entry) => !data.containsKey(entry.key),
+  //       orElse: () => const MapEntry('profile_pic', AddProfilePic.id),
+  //     )
+  //     .value;
 
-  return destination;
+  // return destination;
 }
 
 String getInitials(String name) {

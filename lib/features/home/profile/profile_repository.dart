@@ -104,7 +104,8 @@ class ProfileRepositoryImpl extends ProfileRepository with BaseRepository {
     }
 
     if (updt.profile_pic != null) {
-      userDetailsData['profile_pic'] = updt.profile_pic;
+      userDetailsData['profile_pic'] =
+          updt.profile_pic == 'null' ? null : updt.profile_pic;
     }
 
     Map<String, dynamic> institutionData = {};
@@ -191,8 +192,9 @@ class ProductRepository with BaseRepository {
     return (res.data['result'] as Map<String, dynamic>).map((key, value) {
       final Inventory inventoryData = Inventory(
           count: value['count'],
-          expiry:
-              value['expiry'] != null ? getDatetime(value['expiry']) : null);
+          expiry: value['expiry'] != null ? getDatetime(value['expiry']) : null,
+          isFailed: false,
+          isLoading: false);
       final ProductMainFeaturesEnum productMainFeaturesEnum =
           ProductMainFeaturesEnum.fromName(key);
       return MapEntry(productMainFeaturesEnum, inventoryData);

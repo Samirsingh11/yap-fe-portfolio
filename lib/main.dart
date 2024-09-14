@@ -45,6 +45,7 @@ import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/logger.dart';
 import 'package:yap/utils/routeObserver.dart';
 import 'package:yap/utils/route_generator.dart';
+import 'package:yap/widgets/appBlocProviders.dart';
 import 'package:yap/widgets/bottom_sheet/bloc/bottom_sheet_bloc.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 
@@ -94,7 +95,6 @@ Future<void> setupFlutterNotifications() async {
 void showFlutterNotification(RemoteMessage message) {
   RemoteNotification? notification = message.notification;
   AndroidNotification? android = message.notification?.android;
-  // print('message_recieved: ${message.data}');
   notificationDataHandler(message.data);
 
   if (notification != null && android != null && !kIsWeb) {
@@ -138,22 +138,15 @@ void main() async {
     await setupFlutterNotifications();
   }
 
-  final InventoryBloc purchaseBloc = Globals.inventoryBloc;
-  PurchaseService.instance.setPurchaseBloc(purchaseBloc);
-  await PurchaseService.instance.initialize();
-
   await FlutterBranchSdk.init(enableLogging: false, disableTracking: false);
   WidgetsFlutterBinding.ensureInitialized();
   // FlutterBranchSdk.validateSDKIntegration();
 
-  runApp(_MainApp(
-    purchaseBloc: purchaseBloc,
-  ));
+  runApp(const AppBlocProvider(child: _MainApp()));
 }
 
 class _MainApp extends StatefulWidget {
-  final InventoryBloc purchaseBloc;
-  const _MainApp({required this.purchaseBloc});
+  const _MainApp();
 
   @override
   State<_MainApp> createState() => _MainAppState();
@@ -172,83 +165,41 @@ class _MainAppState extends State<_MainApp> {
       behavior: HitTestBehavior.opaque,
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       child: FGBGNotifier(
-        onEvent: (event) async {
-          Globals.isAppInForeground = event == FGBGType.foreground;
-          Globals.dateEventBloc.add(DataEventsEventSendEvent(
-              currentPageKey: RouteObserverService.instance.currentRoute,
-              eventOriginatedAt: getUtcCurrTime()));
-          if (event == FGBGType.foreground) {
-            if (Globals.countryDetails == null) {
-              await CountryCodes.init();
-              Globals.countryDetails = CountryCodes.detailsForLocale();
+          onEvent: (event) async {
+            Globals.isAppInForeground = event == FGBGType.foreground;
+            BlocCache.getBloc<DataEventsBloc>().add(DataEventsEventSendEvent(
+                currentPageKey: RouteObserverService.instance.currentRoute,
+                eventOriginatedAt: getUtcCurrTime()));
+            if (event == FGBGType.foreground) {
+              if (Globals.countryDetails == null) {
+                await CountryCodes.init();
+                Globals.countryDetails = CountryCodes.detailsForLocale();
+              }
+              await allPermissionHandler(context);
             }
-            await allPermissionHandler(context);
-          }
-          log<_MainApp>(msg: 'App is now in ${event.name}!');
-        },
-        child: MultiBlocProvider(
-            providers: [
-              BlocProvider<BottomSheetBloc>(
-                create: (_) => BottomSheetBloc(),
-              ),
-              BlocProvider(
-                create: (_) => Globals.authBloc,
-              ),
-              BlocProvider(
-                create: (_) => OnboardingBloc(),
-              ),
-              BlocProvider(
-                create: (_) => RelationsBloc(),
-              ),
-              BlocProvider(
-                create: (_) => UsersBloc(),
-              ),
-              BlocProvider(
-                create: (_) => InviteBloc(),
-              ),
-              BlocProvider(
-                create: (_) => OtherUserMapBloc(FriendsRepository.instance),
-              ),
-              BlocProvider(
-                create: (_) => HomeScreenBloc(),
-              ),
-              BlocProvider(
-                create: (_) => widget.purchaseBloc,
-              ),
-              BlocProvider(
-                create: (_) => Globals.redDotInboxBloc,
-              ),
-              BlocProvider(
-                create: (_) => Globals.dateEventBloc,
-              ),
-              BlocProvider(
-                  create: (_) =>
-                      ProductDetailsBloc(ProductRepository.instance)),
-              BlocProvider(
-                  create: (_) => AllDripsBloc(ProfileRepositoryImpl.instance))
-            ],
-            child: ScreenUtilInit(
-              designSize: const Size(360, 800),
-              minTextAdapt: true,
-              splitScreenMode: true,
-              ensureScreenSize: true,
-              // fontSizeResolver: (fontSize, instance) {
-              //   final scaleWidth = instance.scaleWidth.clamp(1, 1.3);
-              //   return (fontSize * scaleWidth).round().toDouble();
-              // },
-              builder: (context, _) => MaterialApp(
-                debugShowCheckedModeBanner: false,
-                initialRoute: RouteGenerator.initialRoute,
-                onGenerateRoute: RouteGenerator.onGenerateRoute,
-                themeMode: ThemeMode.light,
-                theme: AppTheme.lightTheme,
-                darkTheme: AppTheme.darkTheme,
-                navigatorKey: Globals.navigatorKey,
-                scaffoldMessengerKey: Globals.scaffoldMessengerKey,
-                navigatorObservers: [RouteObserverService.instance],
-              ),
-            )),
-      ),
+            log<_MainApp>(msg: 'App is now in ${event.name}!');
+          },
+          child: ScreenUtilInit(
+            designSize: const Size(360, 800),
+            minTextAdapt: true,
+            splitScreenMode: true,
+            ensureScreenSize: true,
+            // fontSizeResolver: (fontSize, instance) {
+            //   final scaleWidth = instance.scaleWidth.clamp(1, 1.3);
+            //   return (fontSize * scaleWidth).round().toDouble();
+            // },
+            builder: (context, _) => MaterialApp(
+              debugShowCheckedModeBanner: false,
+              initialRoute: RouteGenerator.initialRoute,
+              onGenerateRoute: RouteGenerator.onGenerateRoute,
+              themeMode: ThemeMode.light,
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              navigatorKey: Globals.navigatorKey,
+              scaffoldMessengerKey: Globals.scaffoldMessengerKey,
+              navigatorObservers: [RouteObserverService.instance],
+            ),
+          )),
     );
   }
 }

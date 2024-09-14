@@ -37,135 +37,130 @@ class _MicroProductBuilderState extends State<MicroProductBuilder> {
   Widget build(BuildContext context) {
     return BlocBuilder<InventoryBloc, InventoryState>(
         builder: (context, state) {
-      return BlocBuilder<InventoryBloc, InventoryState>(
-          builder: (context, state) {
-        final title = ((state is InventoryStateLoaded)
-                ? state.data[widget.product.productMainCategory]?.isValid ==
-                        true
-                    ? widget.product.title!.replaceAll(RegExp(r'[0-9\s]'), '')
-                    : widget.product.title
-                : widget.product.title) ??
-            'loading';
+      final title = ((state is InventoryStateLoaded)
+              ? state.data[widget.product.productMainCategory]?.isValid == true
+                  ? widget.product.title!.replaceAll(RegExp(r'[0-9\s]'), '')
+                  : widget.product.title
+              : widget.product.title) ??
+          'loading';
 
-        final subtitleText = ((state is InventoryStateLoaded)
-                ? state.data[widget.product.productMainCategory]
-                        ?.getExpiryString ??
-                    widget.product.desc
-                : widget.product.desc) ??
-            'loading';
-        final toBuy = (state is InventoryStateLoaded)
-            ? state.data[widget.product.productMainCategory]?.isValid == true
-            : true;
+      final subtitleText = ((state is InventoryStateLoaded)
+              ? state.data[widget.product.productMainCategory]
+                      ?.getExpiryString ??
+                  widget.product.desc
+              : widget.product.desc) ??
+          'loading';
+      final toBuy = (state is InventoryStateLoaded)
+          ? state.data[widget.product.productMainCategory]?.isValid == true
+          : true;
 
-        final isLoading = (state is InventoryStateLoaded)
-            ? state.data[widget.product.productMainCategory]
-                    ?.isLoadingOrFailed ==
-                true
-            : true;
+      final isLoading = (state is InventoryStateLoaded)
+          ? state.data[widget.product.productMainCategory]?.isLoadingOrFailed ==
+              true
+          : true;
 
-        return Container(
-          width: 136.w,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.r),
-            border: Border.all(color: context.tokens.borderPrimary),
-          ),
-          child: InkWell(
-              onTap: () {
-                if (state is InventoryStateLoaded &&
-                    state.data[widget.product.productMainCategory]
-                            ?.isLoadingOrFailed !=
-                        true) {
-                  if (state.data[widget.product.productMainCategory]?.isValid !=
+      return Container(
+        width: 136.w,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10.r),
+          border: Border.all(color: context.tokens.borderPrimary),
+        ),
+        child: InkWell(
+            onTap: () {
+              if (state is InventoryStateLoaded &&
+                  state.data[widget.product.productMainCategory]
+                          ?.isLoadingOrFailed !=
                       true) {
-                    PurchaseService.instance.buyProduct(
-                        PurchaseService
-                            .instance.productMap[widget.product.refProductId!]!,
-                        widget.product.productMainCategory);
-                  }
+                if (state.data[widget.product.productMainCategory]?.isValid !=
+                    true) {
+                  PurchaseService.instance.buyProduct(
+                      PurchaseService
+                          .instance.productMap[widget.product.refProductId!]!,
+                      widget.product.productMainCategory);
                 }
-              },
-              child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    children: [
-                      // GradientButton.icon(
-                      //   icon: CustomSvgIcon(
-                      //     widget.product.iconImg ?? 'assets/images/app_logo.png',
-                      //     height: 34.h,
-                      //     width: 34.w,
-                      //   ),
-                      //   onTap: () {},
-                      // ),
+              }
+            },
+            child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    // GradientButton.icon(
+                    //   icon: CustomSvgIcon(
+                    //     widget.product.iconImg ?? 'assets/images/app_logo.png',
+                    //     height: 34.h,
+                    //     width: 34.w,
+                    //   ),
+                    //   onTap: () {},
+                    // ),
 
-                      CustomShimmer(
+                    CustomShimmer(
+                        isLoading: isLoading,
+                        child: CustomImageHandler(
+                          fontSizeFor: 34,
+                          imageUrl: widget.product.iconImg,
+                          imagePath:
+                              iconMap[widget.product.productMainCategory] ??
+                                  Constants.profilePicErrorPngPath,
+                          width: 36.w,
+                          height: 36.h,
+                        )),
+
+                    SizedBox(width: 10.w),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // BlocBuilder<InventoryBloc, InventoryState>(
+                        //     builder: (context, state) {
+                        //   if (state is! InventoryStateLoaded) {
+                        //     return Text(
+                        //       widget.product.title!,
+                        //       style: context.textTheme.labelMedium?.copyWith(
+                        //         color: context.tokens.contentPrimaryColor,
+                        //       ),
+                        //     );
+                        //   }
+                        //   final title = state.data[widget.product.productMainCategory]
+                        //               ?.isValid ==
+                        //           true
+                        //       ? widget.product.title!
+                        //           .replaceAll(RegExp(r'[0-9\s]'), '')
+                        //       : widget.product.title!;
+                        //   return
+                        // }),
+                        CustomShimmer(
                           isLoading: isLoading,
-                          child: CustomImageHandler(
-                            fontSizeFor: 34,
-                            imageUrl: widget.product.iconImg,
-                            imagePath:
-                                iconMap[widget.product.productMainCategory] ??
-                                    Constants.profilePicErrorPngPath,
-                            width: 36.w,
-                            height: 36.h,
-                          )),
-
-                      SizedBox(width: 10.w),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // BlocBuilder<InventoryBloc, InventoryState>(
-                          //     builder: (context, state) {
-                          //   if (state is! InventoryStateLoaded) {
-                          //     return Text(
-                          //       widget.product.title!,
-                          //       style: context.textTheme.labelMedium?.copyWith(
-                          //         color: context.tokens.contentPrimaryColor,
-                          //       ),
-                          //     );
-                          //   }
-                          //   final title = state.data[widget.product.productMainCategory]
-                          //               ?.isValid ==
-                          //           true
-                          //       ? widget.product.title!
-                          //           .replaceAll(RegExp(r'[0-9\s]'), '')
-                          //       : widget.product.title!;
-                          //   return
-                          // }),
-                          CustomShimmer(
-                            isLoading: isLoading,
-                            child: Text(
-                              title,
-                              style: context.textTheme.labelMedium?.copyWith(
-                                color: context.tokens.contentPrimaryColor,
-                              ),
+                          child: Text(
+                            title,
+                            style: context.textTheme.labelMedium?.copyWith(
+                              color: context.tokens.contentPrimaryColor,
                             ),
                           ),
-                          SizedBox(height: 4.h),
-                          // BlocBuilder<InventoryBloc, InventoryState>(
-                          //     builder: (context, state) {
-                          //   if (state is! InventoryStateLoaded) {
-                          //     return CustomLoader();
-                          //   }
-                          //   return ;
-                          // })
-                          CustomShimmer(
-                              isLoading: isLoading,
-                              child: Text(
-                                subtitleText,
-                                style: context.textTheme.labelSmall?.copyWith(
-                                  color: !toBuy
-                                      ? context.tokens.contentTagColor
-                                      : context.tokens.contentTertiaryColor,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ))
-                        ],
-                      ),
-                    ],
-                  ))),
-        );
-      });
+                        ),
+                        SizedBox(height: 4.h),
+                        // BlocBuilder<InventoryBloc, InventoryState>(
+                        //     builder: (context, state) {
+                        //   if (state is! InventoryStateLoaded) {
+                        //     return CustomLoader();
+                        //   }
+                        //   return ;
+                        // })
+                        CustomShimmer(
+                            isLoading: isLoading,
+                            child: Text(
+                              subtitleText,
+                              style: context.textTheme.labelSmall?.copyWith(
+                                color: !toBuy
+                                    ? context.tokens.contentTagColor
+                                    : context.tokens.contentTertiaryColor,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ))
+                      ],
+                    ),
+                  ],
+                ))),
+      );
     });
   }
 }

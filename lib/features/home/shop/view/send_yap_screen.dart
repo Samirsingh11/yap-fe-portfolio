@@ -8,6 +8,7 @@ import 'package:yap/features/home/shop/models/shop_screen_product_data_page.dart
 import 'package:yap/features/home/shop/shop_repository.dart';
 import 'package:yap/features/home/shop/view/send_yap_user_screen.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/gradient_button.dart';
 
@@ -57,108 +58,112 @@ class _SendYapScreenState extends State<SendYapScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        centerTitle: false,
-        shape: UnderlineInputBorder(
-          borderSide: BorderSide(
-            width: 1,
-            color: context.tokens.borderSecondary,
+        appBar: AppBar(
+          centerTitle: false,
+          shape: UnderlineInputBorder(
+            borderSide: BorderSide(
+              width: 1,
+              color: context.tokens.borderSecondary,
+            ),
           ),
         ),
-      ),
-      body: questions.length == 0
-          ? CustomLoader()
-          : SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  SizedBox(height: 24.h),
-                  SizedBox(
-                    width: 269.w,
-                    child: Text(
-                      widget.furtherScreensData!.quePage!.title!,
-                      style: context.textTheme.headlineLarge?.copyWith(
+        body: questions.length == 0
+            ? CustomLoader()
+            : SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    SizedBox(height: 24.h),
+                    SizedBox(
+                      width: 269.w,
+                      child: Text(
+                        widget.furtherScreensData!.quePage!.title!,
+                        style: context.textTheme.headlineLarge?.copyWith(
+                          color: context.tokens.contentPrimaryColor,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    SizedBox(height: 8.h),
+                    Text(
+                      widget.furtherScreensData!.quePage!.subtitle!,
+                      style: context.textTheme.labelLarge?.copyWith(
                         color: context.tokens.contentPrimaryColor,
                       ),
-                      textAlign: TextAlign.center,
                     ),
-                  ),
-                  SizedBox(height: 8.h),
-                  Text(
-                    widget.furtherScreensData!.quePage!.subtitle!,
-                    style: context.textTheme.labelLarge?.copyWith(
-                      color: context.tokens.contentPrimaryColor,
-                    ),
-                  ),
-                  SizedBox(height: 24.h),
-                  Padding(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-                    child: Column(
-                      children: [
-                        for (final question in questions) ...{
-                          CheckboxListTile(
-                            value: question.id == selectedId,
-                            selected: question.id == selectedId,
-                            checkboxShape: const CircleBorder(),
-                            fillColor: WidgetStateProperty.resolveWith(
-                              (states) {
-                                if (states.contains(WidgetState.selected)) {
-                                  return context.tokens.contentPrimaryColor;
-                                }
-                                return null;
+                    SizedBox(height: 24.h),
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 20.w, vertical: 12.h),
+                      child: Column(
+                        children: [
+                          for (final question in questions) ...{
+                            CheckboxListTile(
+                              value: question.id == selectedId,
+                              selected: question.id == selectedId,
+                              checkboxShape: const CircleBorder(),
+                              fillColor: WidgetStateProperty.resolveWith(
+                                (states) {
+                                  if (states.contains(WidgetState.selected)) {
+                                    return context.tokens.contentPrimaryColor;
+                                  }
+                                  return null;
+                                },
+                              ),
+                              selectedTileColor:
+                                  context.tokens.surfaceSecondaryColor,
+                              shape: RoundedRectangleBorder(
+                                side: BorderSide(
+                                  color: Colors.black.withOpacity(0.05),
+                                ),
+                                borderRadius: BorderRadius.circular(8.0.r),
+                              ),
+                              title: Text(
+                                question.text,
+                                style: context.textTheme.labelMedium?.copyWith(
+                                  color: context.tokens.contentPrimaryColor,
+                                ),
+                              ),
+                              onChanged: (_) {
+                                setState(
+                                  () {
+                                    selectedId = question.id;
+                                  },
+                                );
                               },
                             ),
-                            selectedTileColor:
-                                context.tokens.surfaceSecondaryColor,
-                            shape: RoundedRectangleBorder(
-                              side: BorderSide(
-                                color: Colors.black.withOpacity(0.05),
-                              ),
-                              borderRadius: BorderRadius.circular(8.0.r),
-                            ),
-                            title: Text(
-                              question.text,
-                              style: context.textTheme.labelMedium?.copyWith(
-                                color: context.tokens.contentPrimaryColor,
-                              ),
-                            ),
-                            onChanged: (_) {
-                              setState(
-                                () {
-                                  selectedId = question.id;
-                                },
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 8),
-                        },
-                      ],
+                            const SizedBox(height: 8),
+                          },
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-      bottomNavigationBar: Padding(
+        bottomNavigationBar: Padding(
           padding: const EdgeInsets.all(20),
           child: Opacity(
-            opacity: selectedId == null ? 0.50 : 1,
-            child: GradientButton(
-              text: widget.furtherScreensData!.quePage!.btnText!,
-              size: Size(320.w, 48.h),
-              onTap: selectedId == null
-                  ? null
-                  : () {
-                      Navigator.pushNamed(context, SendYapUserScreen.id,
-                          arguments: {
-                            'productType': widget.type,
-                            'questionId': selectedId,
-                            'furtherScreensData': widget.furtherScreensData,
-                            'product': widget.item,
-                          });
-                    },
-            ),
-          )),
-    );
+              opacity: selectedId == null ? 0.50 : 1,
+              child: CustomButton(
+                width: 320.w,
+                height: 48.h,
+                ontap: selectedId == null
+                    ? () {}
+                    : () {
+                        Navigator.pushNamed(context, SendYapUserScreen.id,
+                            arguments: {
+                              'productType': widget.type,
+                              'questionId': selectedId,
+                              'furtherScreensData': widget.furtherScreensData,
+                              'product': widget.item,
+                            });
+                      },
+                child: Text(
+                  widget.furtherScreensData!.quePage!.btnText!,
+                  style: context.textTheme.labelLarge
+                      ?.copyWith(color: context.tokens.staticWhite),
+                ),
+              )),
+        ));
   }
 }

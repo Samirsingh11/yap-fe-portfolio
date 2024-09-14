@@ -26,12 +26,14 @@ class AuthRepository with BaseRepository {
     }
   }
 
-  Future deleteAccount() async {
-    await dio.get('/user/delete_acc');
+  Future deleteAccount(int? reason) async {
+    await dio.get('/user/delete_acc',
+        queryParameters: {'reason': reason.toString()});
   }
 
-  Future deactivateAccount() async {
-    await dio.get('/user/deactivate_acc');
+  Future deactivateAccount(int? reason) async {
+    await dio.get('/user/deactivate_acc',
+        queryParameters: {'reason': reason.toString()});
   }
 
   Future<void> updateFcmToken({
