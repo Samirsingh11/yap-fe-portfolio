@@ -290,4 +290,7 @@ class Constants {
   static late String snapchatDefaultUrl = 'https://www.snapchat.com/add/';
   static late bool showDeleteAccButtomSheetModal = false;
   static late bool onRequestEncCheck = false;
+
+  static late bool showPremiumPopUpOnPayButton = true;
+  static late bool showPremiumPopupTos = true;
 }

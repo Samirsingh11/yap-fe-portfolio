@@ -47,7 +47,7 @@ class InboxActivityBloc extends Bloc<InboxActivityEvent, InboxActivityState> {
       }
 
       if (oldState is InboxActivityLoaded) {
-        inboxResponse.activityData.update(oldState.activities);
+        oldState.activities.update(inboxResponse.activityData!);
       }
 
       emit(InboxActivityLoaded(inboxResponse.activityData!));

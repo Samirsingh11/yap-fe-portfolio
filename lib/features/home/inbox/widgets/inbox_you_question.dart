@@ -21,6 +21,7 @@ import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
 import 'package:yap/features/home/profile/enums/profile_enum.dart';
 import 'package:yap/features/home/profile/model/product.dart';
 import 'package:yap/features/home/profile/view/profile_screen.dart';
+import 'package:yap/features/home/profile/widgets/product_card_builder.dart';
 import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/bloc_cache.dart';
@@ -1146,7 +1147,11 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
 
                           CustomButton(
                               ontap: () {
-                                buyProduct(premium!);
+                                // buyProduct(premium!);
+                                premiumExplanerPopup(context, premium!, false,
+                                    func: () async {
+                                  buyProduct(premium);
+                                });
                               },
                               width: 97.w,
                               height: 30.h,
@@ -1227,7 +1232,10 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                         //         )))),
                         CustomButton(
                             ontap: () {
-                              buyProduct(premium!);
+                              premiumExplanerPopup(context, premium!, false,
+                                  func: () async {
+                                buyProduct(premium);
+                              });
                             },
                             width: 320.w,
                             height: 48.h,

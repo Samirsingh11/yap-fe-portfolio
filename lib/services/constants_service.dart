@@ -275,5 +275,11 @@ class ConstantsService {
     Constants.showDeleteAccButtomSheetModal =
         data['showDeleteAccButtomSheetModal'] ??
             Constants.showDeleteAccButtomSheetModal;
+
+    Constants.showPremiumPopUpOnPayButton =
+        data['showPremiumPopUpOnPayButton'] ??
+            Constants.showPremiumPopUpOnPayButton;
+    Constants.showPremiumPopupTos =
+        data['showPremiumPopupTos'] ?? Constants.showPremiumPopupTos;
   }
 }

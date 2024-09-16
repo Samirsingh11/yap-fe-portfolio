@@ -190,7 +190,8 @@ class _ProfileScreenState extends State<ProfileScreen>
             }
             BlocCache.getBloc<RelationsBloc>().add(RelationUpdateOnlyStatus(
                 id: widget.userId,
-                status: oldRelation.data[widget.userId] ??
+                status: state.userMap[widget.userId]?.status ??
+                    oldRelation.data[widget.userId] ??
                     RelationsStatusEnum.none));
           }
         },

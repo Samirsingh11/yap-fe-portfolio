@@ -1,15 +1,18 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_carousel_widget/flutter_carousel_widget.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/home/profile/enums/profile_enum.dart';
 import 'package:yap/features/home/profile/model/product.dart';
 import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
+import 'package:yap/utils/generics.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_popup_widget.dart';
 import 'package:yap/widgets/custom_shimmer.dart';
@@ -68,8 +71,9 @@ class _ProductCardBuilderState extends State<ProductCardBuilder> {
     return GestureDetector(
         onTap: () {
           if (widget.product.productMainCategory ==
-              ProductMainFeaturesEnum.premium)
-            premiumExplanerPopup(context, widget.product);
+              ProductMainFeaturesEnum.premium) {
+            premiumExplanerPopup(context, widget.product, true);
+          }
         },
         child: Container(
           width: 320.w,
@@ -90,8 +94,8 @@ class _ProductCardBuilderState extends State<ProductCardBuilder> {
                   url: widget.product.titleImg,
                   errorIconPath: widget.product.productMainCategory ==
                           ProductMainFeaturesEnum.coins
-                      ? 'assets/images/coins_card.png'
-                      : 'assets/images/premium_title.png',
+                      ? 'assets/images/product_card_yap_coins.png'
+                      : 'assets/images/yap_premium_new_icon.png',
                   height: 20.h,
                 ),
               ],
@@ -99,8 +103,8 @@ class _ProductCardBuilderState extends State<ProductCardBuilder> {
                 Image.asset(
                   widget.product.productMainCategory ==
                           ProductMainFeaturesEnum.coins
-                      ? 'assets/images/coins_card.png'
-                      : 'assets/images/premium_title.png',
+                      ? 'assets/images/product_card_yap_coins.png'
+                      : 'assets/images/yap_premium_new_icon.png',
                   height: 20.h,
                 )
               ],
@@ -120,11 +124,14 @@ class _ProductCardBuilderState extends State<ProductCardBuilder> {
                 height: 12.h,
               ),
               InkWell(onTap: () async {
-                await PurchaseService.instance.buyProduct(
-                    PurchaseService
-                        .instance.productMap[widget.product.refProductId!]!,
-                    widget.product.productMainCategory);
-                widget.onTap?.call();
+                premiumExplanerPopup(context, widget.product, false,
+                    func: () async {
+                  await PurchaseService.instance.buyProduct(
+                      PurchaseService
+                          .instance.productMap[widget.product.refProductId!]!,
+                      widget.product.productMainCategory);
+                  widget.onTap?.call();
+                });
               }, child: BlocBuilder<InventoryBloc, InventoryState>(
                 builder: (context, state) {
                   final isLoading = state is! InventoryStateLoaded
@@ -167,12 +174,19 @@ class _ProductCardBuilderState extends State<ProductCardBuilder> {
   }
 }
 
-void premiumExplanerPopup(BuildContext context, Product product) {
-  return customPopupWidget(
+void premiumExplanerPopup(
+    BuildContext context, Product product, bool requiredHere,
+    {Function? func}) async {
+  if (!requiredHere && Constants.showPremiumPopUpOnPayButton != true) {
+    await func?.call();
+    return;
+  }
+  customPopupWidget(
     context,
     builder: (context) => Container(
         width: 321.w,
-        height: 415.81.h,
+        height: (Constants.showPremiumPopupTos ? 446.81.h : 415.81.h) +
+            (Constants.showPremiumPopupTos ? 18.h : 0.h),
         decoration: ShapeDecoration(
           gradient: const LinearGradient(
             begin: Alignment(0.00, -0.8),
@@ -190,7 +204,8 @@ void premiumExplanerPopup(BuildContext context, Product product) {
         child: Center(
             child: Container(
           width: 320.w,
-          height: 414.81.h,
+          height: (Constants.showPremiumPopupTos ? 445.81.h : 414.81.h) +
+              (Constants.showPremiumPopupTos ? 18.h : 0.h),
           decoration: ShapeDecoration(
             gradient: const LinearGradient(
               begin: Alignment(0.00, -1.00),
@@ -290,12 +305,15 @@ void premiumExplanerPopup(BuildContext context, Product product) {
                       height: 32.h,
                     ),
                     GestureDetector(
-                        onTap: () {
+                        onTap: () async {
                           Navigator.pop(context);
-                          PurchaseService.instance.buyProduct(
-                              PurchaseService
-                                  .instance.productMap[product.refProductId]!,
-                              product.productMainCategory);
+                          await func?.call();
+                          if (requiredHere) {
+                            PurchaseService.instance.buyProduct(
+                                PurchaseService
+                                    .instance.productMap[product.refProductId]!,
+                                product.productMainCategory);
+                          }
                         },
                         child: Container(
                           width: 280.w,
@@ -322,7 +340,108 @@ void premiumExplanerPopup(BuildContext context, Product product) {
                                   product.sufficPriceText,
                                   context.textTheme.labelMedium?.copyWith(
                                       color: context.tokens.staticBlack))),
-                        ))
+                        )),
+                    if (Constants.showPremiumPopupTos) ...[
+                      SizedBox(
+                        height: 12.h,
+                      ),
+                      Expanded(
+                          child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                            Material(
+                                color: Colors.transparent,
+                                child: Text.rich(
+                                  TextSpan(
+                                    children: [
+                                      TextSpan(
+                                        text: 'to manage subscription see\n',
+                                        style: context.textTheme.paragraphMedium
+                                            ?.copyWith(
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 14.sp,
+                                          height: 1.5.h,
+                                          color: context
+                                              .tokens.contentTertiaryColor,
+                                          decoration: TextDecoration.none,
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text: 'privacy policy',
+                                        recognizer: isNullOrBlank(
+                                                Constants.privacyPolicyLink)
+                                            ? null
+                                            : (TapGestureRecognizer()
+                                              ..onTap = () => launchUrl(
+                                                    Uri.parse(Constants
+                                                        .privacyPolicyLink),
+                                                    mode: Constants.inAppWebView
+                                                        ? LaunchMode
+                                                            .platformDefault
+                                                        : LaunchMode
+                                                            .externalApplication,
+                                                  )),
+                                        style: context.textTheme.paragraphMedium
+                                            ?.copyWith(
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 14.sp,
+                                          height: 0.77.h,
+                                          color: context
+                                              .tokens.contentTertiaryColor,
+                                          decoration: TextDecoration.underline,
+                                          decorationColor: context
+                                              .tokens.contentTertiaryColor,
+                                          decorationThickness: 1,
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text: ' & ',
+                                        style: context.textTheme.paragraphMedium
+                                            ?.copyWith(
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 14.sp,
+                                          height: 0.77.h,
+                                          color: context
+                                              .tokens.contentTertiaryColor,
+                                          decoration: TextDecoration.none,
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text: 'TOS',
+                                        recognizer:
+                                            isNullOrBlank(Constants.tncLink)
+                                                ? null
+                                                : (TapGestureRecognizer()
+                                                  ..onTap = () => launchUrl(
+                                                        Uri.parse(
+                                                            Constants.tncLink),
+                                                        mode: Constants
+                                                                .inAppWebView
+                                                            ? LaunchMode
+                                                                .platformDefault
+                                                            : LaunchMode
+                                                                .externalApplication,
+                                                      )),
+                                        style: context.textTheme.paragraphMedium
+                                            ?.copyWith(
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: 14.sp,
+                                                height: 0.77.h,
+                                                color: context.tokens
+                                                    .contentTertiaryColor,
+                                                decoration:
+                                                    TextDecoration.underline,
+                                                decorationColor: context.tokens
+                                                    .contentTertiaryColor,
+                                                decorationThickness: 1),
+                                      ),
+                                    ],
+                                  ),
+                                  textAlign: TextAlign.center,
+                                )),
+                          ]))
+                    ]
                   ],
                 )),
               )

@@ -86,7 +86,7 @@ class InboxNotificationBloc
       }
 
       if (oldState is InboxNotificationLoaded) {
-        inboxResponse.notifData.update(oldState.notifications);
+        oldState.notifications.update(inboxResponse.notifData!);
       }
 
       emit(InboxNotificationLoaded(inboxResponse.notifData!));
@@ -153,7 +153,8 @@ class InboxNotificationBloc
             .add(RedDotInboxEventUpdate(activity: res.count!, replace: true));
       }
 
-      final newRes = res.notifData.update(event.currentInboxResponse);
+      final newRes = event.currentInboxResponse.update(res.notifData!);
+      // final newRes = .update(event.currentInboxResponse);
       //
       // CustomCacheHandler.addToCache(
       //   CacheKeys.inbox,
