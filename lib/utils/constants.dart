@@ -27,7 +27,7 @@ class Constants {
 
   // ignore: unused_field
   // static const _devApiBaseUrl = 'https://portfolio.example.invalid/';
-  static const _devApiBaseUrl = 'http://192.168.1.2:3000/';
+  static const _devApiBaseUrl = 'http://192.168.1.3:3000/';
 
   // img
   static const profilePicErrorPngPath = 'assets/images/profilePicError.png';
@@ -293,4 +293,5 @@ class Constants {
 
   static late bool showPremiumPopUpOnPayButton = true;
   static late bool showPremiumPopupTos = true;
+  static late String premiumExplainerCardPopupTitle = 'get premium';
 }

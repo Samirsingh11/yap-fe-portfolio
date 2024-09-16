@@ -281,5 +281,9 @@ class ConstantsService {
             Constants.showPremiumPopUpOnPayButton;
     Constants.showPremiumPopupTos =
         data['showPremiumPopupTos'] ?? Constants.showPremiumPopupTos;
+
+    Constants.premiumExplainerCardPopupTitle =
+        data['premiumExplainerCardPopupTitle'] ??
+            Constants.premiumExplainerCardPopupTitle;
   }
 }

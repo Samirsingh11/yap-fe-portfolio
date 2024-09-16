@@ -239,7 +239,7 @@ void premiumExplanerPopup(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     GradientText(
-                      'YAP premium',
+                      Constants.premiumExplainerCardPopupTitle,
                       style: GoogleFonts.instrumentSerif().copyWith(
                         fontSize: 36.sp,
                         fontWeight: FontWeight.w400,
