@@ -114,7 +114,8 @@ class _PremiumProductDetailPageState extends State<PremiumProductDetailPage> {
               height: 16.h,
             ),
             Padding(
-              padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 20.w),
+              padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 20.w)
+                  .copyWith(bottom: 10.h),
               child: Column(
                 children: [
                   GestureDetector(
