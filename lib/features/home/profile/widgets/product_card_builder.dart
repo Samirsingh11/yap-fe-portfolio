@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/home/profile/enums/profile_enum.dart';
 import 'package:yap/features/home/profile/model/product.dart';
+import 'package:yap/features/home/profile/widgets/subscription_product_page.dart';
 import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
@@ -177,6 +178,14 @@ class _ProductCardBuilderState extends State<ProductCardBuilder> {
 void premiumExplanerPopup(
     BuildContext context, Product product, bool requiredHere,
     {Function? func}) async {
+  if (Constants.showPremiumPage == true) {
+    Navigator.pushNamed(context, PremiumProductDetailPage.id, arguments: {
+      'product': product,
+      'requiredHere': requiredHere,
+      'func': func,
+    });
+    return;
+  }
   if (!requiredHere && Constants.showPremiumPopUpOnPayButton != true) {
     await func?.call();
     return;

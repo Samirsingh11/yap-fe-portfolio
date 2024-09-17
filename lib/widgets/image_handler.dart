@@ -38,6 +38,7 @@ class CustomImageHandler extends StatefulWidget {
   final int boxShadowNo;
   final double? initialsUpPaddingMultiplier;
   final int? imageLoadTimeMilis;
+  final bool? toFitImage;
 
   static const double _defaultAspectRatio = Constants.minImageAspectRatio;
   static const String _errorPngPath = Constants.profilePicErrorPngPath;
@@ -54,6 +55,7 @@ class CustomImageHandler extends StatefulWidget {
     this.height,
     this.contentWidth,
     this.contentHeight,
+    this.toFitImage,
     this.gradientNum = 1,
     this.initialsUpPaddingMultiplier,
     this.useBoxShadow = true,
@@ -182,7 +184,7 @@ class _CustomImageHandlerState extends State<CustomImageHandler> {
       widget.imageBuffer!,
       width: width,
       height: height,
-      fit: BoxFit.cover,
+      fit: widget.toFitImage == true ? BoxFit.contain : BoxFit.cover,
       errorBuilder: (context, error, stackTrace) {
         setState(() {
           _imageLoadFailed = true;
@@ -200,7 +202,7 @@ class _CustomImageHandlerState extends State<CustomImageHandler> {
       imageUrl: widget.imageUrl!,
       width: width,
       height: height,
-      fit: BoxFit.cover,
+      fit: widget.toFitImage == true ? BoxFit.contain : BoxFit.cover,
       fadeInDuration: const Duration(milliseconds: 300),
       fadeOutDuration: const Duration(milliseconds: 300),
       placeholderFadeInDuration: const Duration(milliseconds: 300),
@@ -219,7 +221,9 @@ class _CustomImageHandlerState extends State<CustomImageHandler> {
       },
       imageBuilder: (context, imageProvider) {
         _cancelTimeout();
-        return Image(image: imageProvider, fit: BoxFit.cover);
+        return Image(
+            image: imageProvider,
+            fit: widget.toFitImage == true ? BoxFit.contain : BoxFit.cover);
       },
     );
   }
@@ -245,14 +249,18 @@ class _CustomImageHandlerState extends State<CustomImageHandler> {
         widget.imagePath!,
         width: width,
         height: height,
-        fit: BoxFit.cover,
+        fit: widget.toFitImage == true
+            ? BoxFit.contain
+            : widget.toFitImage == true
+                ? BoxFit.contain
+                : BoxFit.cover,
       );
     } else {
       return Image.asset(
         widget.imagePath!,
         width: width,
         height: height,
-        fit: BoxFit.cover,
+        fit: widget.toFitImage == true ? BoxFit.contain : BoxFit.cover,
         errorBuilder: (context, error, stackTrace) {
           setState(() {
             _imageLoadFailed = true;

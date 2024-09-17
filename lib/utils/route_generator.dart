@@ -13,6 +13,7 @@ import 'package:yap/features/home/profile/bloc/profile_recommendations_bloc.dart
 import 'package:yap/features/home/profile/profile_repository.dart';
 import 'package:yap/features/home/profile/view/edit_profile_screen.dart';
 import 'package:yap/features/home/profile/widgets/detailed_suggested_user.dart';
+import 'package:yap/features/home/profile/widgets/subscription_product_page.dart';
 import 'package:yap/features/home/questions/bloc/questions_bloc.dart';
 import 'package:yap/features/home/questions/models/question.dart';
 import 'package:yap/features/home/questions/view/questions_screen.dart';
@@ -334,6 +335,13 @@ class RouteGenerator {
         return routeBuilder(
           builder: (_) => const TransactionHistory(),
         );
+      case PremiumProductDetailPage.id:
+        return routeBuilder(
+            builder: (_) => PremiumProductDetailPage(
+                  requiredHere: args['requiredHere'],
+                  product: args['product'],
+                  func: args['func'],
+                ));
       default:
         return routeBuilder(
           builder: (context) => Scaffold(

@@ -294,4 +294,6 @@ class Constants {
   static late bool showPremiumPopUpOnPayButton = true;
   static late bool showPremiumPopupTos = true;
   static late String premiumExplainerCardPopupTitle = 'get premium';
+
+  static late bool showPremiumPage = true;
 }

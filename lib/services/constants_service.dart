@@ -285,5 +285,8 @@ class ConstantsService {
     Constants.premiumExplainerCardPopupTitle =
         data['premiumExplainerCardPopupTitle'] ??
             Constants.premiumExplainerCardPopupTitle;
+
+    Constants.showPremiumPage =
+        data['showPremiumPage'] ?? Constants.showPremiumPage;
   }
 }
