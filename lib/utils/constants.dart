@@ -195,10 +195,10 @@ class Constants {
 
   static late List<String> premiumSubtitles = [
     'reveal 3 names per week',
-    'get 2x coin on polls',
+    'double your coins on polls',
     'get 5 hints per week',
-    'get 350 coins',
-    'get 2 rewinds'
+    'get 350 coins per week',
+    'get 2 rewinds per week'
   ];
 
   static late List<String> premiumIconsUrls = [];

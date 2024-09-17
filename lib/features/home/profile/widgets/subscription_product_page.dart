@@ -111,7 +111,7 @@ class _PremiumProductDetailPageState extends State<PremiumProductDetailPage> {
               ),
             ),
             SizedBox(
-              height: 19.h,
+              height: 16.h,
             ),
             Padding(
               padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 20.w),
