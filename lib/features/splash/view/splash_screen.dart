@@ -166,7 +166,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 await allPermissionHandler(context, functionToExec: () {
               Navigator.pushNamed(context, SplashScreen.id,
                   arguments: {'toLoadIntermidiateData': true});
-            });
+            }, runIfPermissionPage: true);
             if (!data) {
               return;
             }
