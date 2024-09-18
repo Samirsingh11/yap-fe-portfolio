@@ -14,6 +14,7 @@ import 'package:yap/features/home/invite/invite_screen.dart';
 import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
 import 'package:yap/features/home/profile/enums/profile_enum.dart';
 import 'package:yap/features/home/profile/model/product.dart';
+import 'package:yap/features/home/profile/widgets/product_card_builder.dart';
 import 'package:yap/features/home/questions/bloc/questions_bloc.dart';
 import 'package:yap/features/home/questions/models/question.dart';
 import 'package:yap/features/home/questions/models/question_more_options.dart';
@@ -1002,11 +1003,15 @@ void rewindButtomSheet(BuildContext context) {
 
                               CustomButton(
                                   ontap: () {
-                                    PurchaseService.instance.buyProduct(
-                                        PurchaseService.instance
-                                            .productMap[premium!.refProductId]!,
-                                        premium.productMainCategory);
-                                    Navigator.pop(context);
+                                    premiumExplanerPopup(
+                                        context, premium!, false,
+                                        func: () async {
+                                      PurchaseService.instance.buyProduct(
+                                          PurchaseService.instance.productMap[
+                                              premium!.refProductId]!,
+                                          premium.productMainCategory);
+                                      Navigator.pop(context);
+                                    });
                                   },
                                   width: 320.w,
                                   height: 48.h,

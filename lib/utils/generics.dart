@@ -474,7 +474,9 @@ Future<bool> allPermissionHandlerOld(context,
 }
 
 Future<bool> allPermissionHandler(BuildContext context,
-    {required Function functionToExec, bool locationStrict = false}) async {
+    {required Function functionToExec,
+    bool locationStrict = false,
+    bool runIfPermissionPage = false}) async {
   if (Globals.countryDetails == null) {
     await CountryCodes.init();
     Globals.countryDetails = CountryCodes.detailsForLocale();
@@ -514,9 +516,13 @@ Future<bool> allPermissionHandler(BuildContext context,
     return false;
   }
 
-  await functionToExec.call();
+  if (runIfPermissionPage != true) {
+    await functionToExec.call();
+  }
 
-  LocationService.updateCurrentLocation();
+  if (hasGivenLocationAccess) {
+    LocationService.updateCurrentLocation();
+  }
 
   ContactsService.computeDifferenceAndUpdate(
       currentUserId: authBloc.user.id,

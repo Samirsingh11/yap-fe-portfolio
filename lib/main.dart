@@ -179,7 +179,7 @@ class _MainAppState extends State<_MainApp> {
               await allPermissionHandler(Globals.getContext() ?? context,
                   functionToExec: () {
                 Navigator.pushNamed(context, SplashScreen.id);
-              });
+              }, runIfPermissionPage: true);
             }
             log<_MainApp>(msg: 'App is now in ${event.name}!');
           },

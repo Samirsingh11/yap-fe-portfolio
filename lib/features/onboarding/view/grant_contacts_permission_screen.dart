@@ -239,7 +239,11 @@ class _GrantContactsPermissionScreenState
                             ),
                           ],
                         ),
+                        SizedBox(
+                          height: 20.h,
+                        ),
                         Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Material(
                               color: Colors.transparent,

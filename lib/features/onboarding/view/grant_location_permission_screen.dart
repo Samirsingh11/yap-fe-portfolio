@@ -230,7 +230,11 @@ class _GrantLocationPermissionScreenState
                             ),
                           ],
                         ),
+                        SizedBox(
+                          height: 20.h,
+                        ),
                         Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Material(
                               color: Colors.transparent,
@@ -288,9 +292,9 @@ class _GrantLocationPermissionScreenState
                                                 )),
                                       style: context.textTheme.paragraphSmall
                                           ?.copyWith(
-                                              color: const Color(0xff404040),
-                                              decoration:
-                                                  TextDecoration.underline),
+                                        color: const Color(0xff404040),
+                                        decoration: TextDecoration.underline,
+                                      ),
                                     ),
                                     TextSpan(
                                       text: ' for details',

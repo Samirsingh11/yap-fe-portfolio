@@ -213,7 +213,7 @@ class _PermissionSettingsScreenState extends State<PermissionSettingsScreen>
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: 'check',
+                        text: 'check ',
                         style: context.textTheme.paragraphMedium?.copyWith(
                             color: context.tokens.contentPrimaryColor),
                       ),
