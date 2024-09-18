@@ -56,17 +56,17 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Camera access is needed to upload your profile picture.</string>
+	<string>camera access is needed to upload your profile picture, and it is stored on our server.</string>
 	<key>NSContactsUsageDescription</key>
-	<string>Allow us to access your contacts to suggest friends already using the app. We will use your contacts’ information for only this purpose and not share it with third parties.</string>
+	<string>access your contacts to suggest friends on app. we will upload your contacts’ information to our server and never share it with third parties.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Granting access to your location helps us suggest friends from nearby institutions on the app. Your location will be used only for this and won’t be shared with third parties.</string>
+	<string>access to your location helps us suggest friends from nearby institutions. your location is uploaded to our server and used solely for this purpose and will not shared with any third parties.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Granting access to your location helps us suggest friends from nearby institutions on the app. Your location will be used only for this and won’t be shared with third parties.</string>
+	<string>access to your location helps us suggest friends from nearby institutions. your location is uploaded to our server and used solely for this purpose and will not shared with any third parties.</string>
 	<key>NSLocationUsageDescription</key>
-	<string>Granting access to your location helps us suggest friends from nearby institutions on the app. Your location will be used only for this and won’t be shared with third parties.</string>
+	<string>access to your location helps us suggest friends from nearby institutions. your location is uploaded to our server and used solely for this purpose and will not shared with any third parties.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Granting access to your location helps us suggest friends from nearby institutions on the app. Your location will be used only for this and won’t be shared with third parties.</string>
+	<string>access to your location helps us suggest friends from nearby institutions. your location is uploaded to our server and used solely for this purpose and will not shared with any third parties.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Gallery access is needed to upload your profile picture.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
