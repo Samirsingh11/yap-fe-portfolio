@@ -671,24 +671,29 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                                   setState(() {
                                     screenLoading = true;
                                   });
-                                  await LocationService.updateCurrentLocation(
+
+                                  await allPermissionHandler(context,
                                       locationStrict: true,
-                                      updateLocation: (location) {
-                                        setState(() {
-                                          screenLoading = false;
-                                        });
-                                        _checkCanChange('instiGrade',
-                                            onGotItCall: () {
-                                          Navigator.pushNamed(
-                                              context, EnterGradeScreen.id,
-                                              arguments: {
-                                                'onChange': _onChange,
-                                                'fromEditScreen': true,
-                                                'latitude': location.latitude,
-                                                'longitude': location.longitude
-                                              });
-                                        });
+                                      functionToExec: () async {
+                                    await LocationService.updateCurrentLocation(
+                                        updateLocation: (location) {
+                                      setState(() {
+                                        screenLoading = false;
                                       });
+                                      _checkCanChange('instiGrade',
+                                          onGotItCall: () {
+                                        Navigator.pushNamed(
+                                            Globals.getContext() ?? context,
+                                            EnterGradeScreen.id,
+                                            arguments: {
+                                              'onChange': _onChange,
+                                              'fromEditScreen': true,
+                                              'latitude': location.latitude,
+                                              'longitude': location.longitude
+                                            });
+                                      });
+                                    });
+                                  });
                                 } catch (e) {
                                   setState(() {
                                     screenLoading = false;

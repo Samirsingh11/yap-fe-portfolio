@@ -138,7 +138,8 @@ class RouteGenerator {
       case PermissionSettingsScreen.id:
         return routeBuilder(
           builder: (_) => PermissionSettingsScreen(
-            forPermission: args['forPermission'],
+            funcToExec: args['funcToExec'],
+            locationStrict: args['locationStrict'],
           ),
         );
 

@@ -30,6 +30,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/onboarding/onboarding_repository.dart';
 import 'package:yap/features/relations/bloc/relations_bloc.dart';
 import 'package:yap/features/relations/models/friends_repository.dart';
+import 'package:yap/features/splash/view/splash_screen.dart';
 import 'package:yap/firebase_options.dart';
 import 'package:yap/main.reflectable.dart';
 import 'package:yap/services/encryption_service.dart';
@@ -175,7 +176,10 @@ class _MainAppState extends State<_MainApp> {
                 await CountryCodes.init();
                 Globals.countryDetails = CountryCodes.detailsForLocale();
               }
-              await allPermissionHandler(context);
+              await allPermissionHandler(Globals.getContext() ?? context,
+                  functionToExec: () {
+                Navigator.pushNamed(context, SplashScreen.id);
+              });
             }
             log<_MainApp>(msg: 'App is now in ${event.name}!');
           },

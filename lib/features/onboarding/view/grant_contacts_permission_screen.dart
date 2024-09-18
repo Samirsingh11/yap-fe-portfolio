@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_fgbg/flutter_fgbg.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/onboarding_suggestion/bloc/onboarding_suggestions_bloc.dart';
@@ -13,6 +15,7 @@ import 'package:yap/services/contacts_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/constants.dart';
+import 'package:yap/utils/generics.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
@@ -205,33 +208,113 @@ class _GrantContactsPermissionScreenState
                     padding: const EdgeInsets.all(20).copyWith(
                       bottom: MediaQuery.viewPaddingOf(context).bottom,
                     ),
-                    child: Row(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        // Image.asset(
-                        //   'assets/images/lock.png',
-                        //   height: 28,
-                        //   width: 28,
-                        // ),
-                        Checkbox(
-                            value: _isSelected,
-                            activeColor: context.tokens.contentPrimaryColor,
-                            onChanged: (val) {
-                              setState(() {
-                                _isSelected = val ?? false;
-                              });
-                            }),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            Constants.contactAccessInviteFromBehalfStr,
-                            style: context.textTheme.paragraphMedium?.copyWith(
-                              color: context.tokens.contentPrimaryColor,
+                        Row(
+                          children: [
+                            // Image.asset(
+                            //   'assets/images/lock.png',
+                            //   height: 28,
+                            //   width: 28,
+                            // ),
+                            Checkbox(
+                                value: _isSelected,
+                                activeColor: context.tokens.contentPrimaryColor,
+                                onChanged: (val) {
+                                  setState(() {
+                                    _isSelected = val ?? false;
+                                  });
+                                }),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                Constants.contactAccessInviteFromBehalfStr,
+                                style:
+                                    context.textTheme.paragraphMedium?.copyWith(
+                                  color: context.tokens.contentPrimaryColor,
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
+                        Row(
+                          children: [
+                            Material(
+                              color: Colors.transparent,
+                              child: Text.rich(
+                                TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: 'check ',
+                                      style: context.textTheme.paragraphMedium
+                                          ?.copyWith(
+                                              color: context
+                                                  .tokens.contentPrimaryColor),
+                                    ),
+                                    TextSpan(
+                                      text: 'privacy policy',
+                                      recognizer: isNullOrBlank(
+                                              Constants.privacyPolicyLink)
+                                          ? null
+                                          : (TapGestureRecognizer()
+                                            ..onTap = () => launchUrl(
+                                                  Uri.parse(Constants
+                                                      .privacyPolicyLink),
+                                                  mode: Constants.inAppWebView
+                                                      ? LaunchMode
+                                                          .platformDefault
+                                                      : LaunchMode
+                                                          .externalApplication,
+                                                )),
+                                      style: context.textTheme.paragraphSmall
+                                          ?.copyWith(
+                                              color: const Color(0xff404040),
+                                              decoration:
+                                                  TextDecoration.underline),
+                                    ),
+                                    TextSpan(
+                                      text: ' & ',
+                                      style: context.textTheme.paragraphSmall
+                                          ?.copyWith(
+                                              color: const Color(0xff404040)),
+                                    ),
+                                    TextSpan(
+                                      text: 'TOS',
+                                      recognizer: isNullOrBlank(
+                                              Constants.privacyPolicyLink)
+                                          ? null
+                                          : (TapGestureRecognizer()
+                                            ..onTap = () => launchUrl(
+                                                  Uri.parse(Constants
+                                                      .privacyPolicyLink),
+                                                  mode: Constants.inAppWebView
+                                                      ? LaunchMode
+                                                          .platformDefault
+                                                      : LaunchMode
+                                                          .externalApplication,
+                                                )),
+                                      style: context.textTheme.paragraphSmall
+                                          ?.copyWith(
+                                              color: const Color(0xff404040),
+                                              decoration:
+                                                  TextDecoration.underline),
+                                    ),
+                                    TextSpan(
+                                      text: ' for details',
+                                      style: context.textTheme.paragraphSmall
+                                          ?.copyWith(
+                                              color: const Color(0xff404040)),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          ],
+                        )
                       ],
-                    ),
-                  ),
+                    )),
           ),
         ),
       ),

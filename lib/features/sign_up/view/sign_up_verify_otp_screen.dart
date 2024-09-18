@@ -132,16 +132,18 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
       );
       Map<String, OnBoardingUserResponse>? suggestions;
 
-      if (widget.type == OtpType.SIGNUP) {
-        suggestions = await ContactsService.computeDifferenceAndUpdate(
-            currentUserId: user.id,
-            currentUserPhoneNumber: user.phoneNumber!.number,
-            forceUpdateOverride: true);
-      } else {
-        ContactsService.computeDifferenceAndUpdate(
-            currentUserId: user.id,
-            currentUserPhoneNumber: user.phoneNumber!.number,
-            forceUpdateOverride: true);
+      if (await ContactsService.isContactsPermissionGranted()) {
+        if (widget.type == OtpType.SIGNUP) {
+          suggestions = await ContactsService.computeDifferenceAndUpdate(
+              currentUserId: user.id,
+              currentUserPhoneNumber: user.phoneNumber!.number,
+              forceUpdateOverride: true);
+        } else {
+          ContactsService.computeDifferenceAndUpdate(
+              currentUserId: user.id,
+              currentUserPhoneNumber: user.phoneNumber!.number,
+              forceUpdateOverride: true);
+        }
       }
 
       if (mounted) {

@@ -86,8 +86,7 @@ class LocationService {
   static Future<bool> requestPermission({bool? locationStrict}) async {
     // final isServiceEnabled = await Geolocator.isLocationServiceEnabled();
     // if (!isServiceEnabled) return false;
-
-    return await handlePermission(_permission, locationStrict: locationStrict);
+    return await handlePermission(_permission);
   }
 
   static Future<Position> _getCurrentLocation() async {
@@ -132,31 +131,9 @@ class LocationService {
     return true;
   }
 
-  static Future<void> updateCurrentLocation(
-      {ValueChanged<Position>? updateLocation, bool? locationStrict}) async {
-    final data = await updateCurrentLocationCompleteHandler(
-        locationStrict: locationStrict);
-    if (data == false && locationStrict == true) {
-      Globals.locationStrict = true;
-      Globals.editProductLocationCallBack = () async {
-        final data = await updateCurrentLocationCompleteHandler(
-            locationStrict: locationStrict);
-        final currLocationData = await _getCurrentLocation();
-        if (data == true) {
-          Globals.locationStrict = false;
-        }
-
-        await AuthRepository.instance.updateCoordinates(
-          latitude: currLocationData.latitude,
-          longitude: currLocationData.longitude,
-        );
-
-        updateLocation?.call(currLocationData);
-      };
-      return;
-    } else if (data == false && locationStrict != true) {
-      return;
-    }
+  static Future<void> updateCurrentLocation({
+    ValueChanged<Position>? updateLocation,
+  }) async {
     final currLocationData = await _getCurrentLocation();
 
     await AuthRepository.instance.updateCoordinates(

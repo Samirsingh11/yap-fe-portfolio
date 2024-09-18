@@ -236,33 +236,14 @@ Future<String?> initializeFcmToken() async {
 }
 
 Future<bool> handlePermission(Permission permission,
-    {bool openAppSettingsIfRequired = true, bool? locationStrict}) async {
-  final List<Permission> toOpenSettingsFor = [
-    Permission.locationWhenInUse,
-    Permission.contacts
-  ];
+    {bool openAppSettingsIfRequired = true}) async {
   try {
     if (Platform.isIOS) {
       final currStatus = await permission.status;
 
-      if (currStatus.isPermanentlyDenied &&
-          (permission == Permission.locationWhenInUse
-              ? locationStrict == true
-              : true)) {
-        if (openAppSettingsIfRequired &&
-            toOpenSettingsFor.contains(permission)) {
-          if (RouteObserverService.instance.currentRoute !=
-                  PermissionSettingsScreen.id &&
-              BlocCache.getBloc<AuthBloc>().state is AuthAuthenticated) {
-            Navigator.pushNamedAndRemoveUntil(Globals.getContext()!,
-                PermissionSettingsScreen.id, (_) => false,
-                arguments: {'forPermission': permission});
-          } else {
-            if (RouteObserverService.instance.currentRoute !=
-                PermissionSettingsScreen.id) {
-              openAppSettings();
-            }
-          }
+      if (currStatus.isPermanentlyDenied) {
+        if (openAppSettingsIfRequired) {
+          openAppSettings();
         }
         return false;
       } else {
@@ -395,19 +376,30 @@ Future<File?> pickImage(
   }
 }
 
-Future<bool> allPermissionHandler(context,
+Future<bool> allPermissionHandlerOld(context,
     {int? userId, String? pnNumber, bool? locationStrict}) async {
   if (Globals.countryDetails == null) {
     await CountryCodes.init();
     Globals.countryDetails = CountryCodes.detailsForLocale();
   }
 
-  // location
+  String? fcmToken;
+
+  // notification
+  final handledPermission = await handlePermission(Permission.notification,
+      openAppSettingsIfRequired: true);
+
+  if (handledPermission) {
+    fcmToken = await initializeFcmToken();
+    await AuthRepository.instance.updateFcmToken(fcmToken: fcmToken);
+  }
+
   final authBloc = BlocCache.getBloc<AuthBloc>().state;
   if (authBloc is! AuthAuthenticated) {
     return true;
   }
 
+  // location
   if (Globals.permissionHelperRunning == false) {
     final isOpenedPermissionPage = RouteObserverService.instance.currentRoute ==
         PermissionSettingsScreen.id;
@@ -417,53 +409,42 @@ Future<bool> allPermissionHandler(context,
 
     Globals.permissionHelperRunning = true;
     try {
-      String? fcmToken;
-      if (authBloc is AuthAuthenticated) {
-        final _isLocationPermissionGranted =
-            await LocationService.hasLocationAccess();
-        if (!_isLocationPermissionGranted) {
-          final _isGpsEnabled = await LocationService.isGpsEnabled();
-          if (!_isGpsEnabled) {
-            await LocationService.openLocationSettings();
-          } else {
-            final hasLocationPermission =
-                await LocationService.requestPermission(
-                    locationStrict: locationStrict);
+      final isLocationPermissionGranted =
+          await LocationService.hasLocationAccess();
+      if (!isLocationPermissionGranted) {
+        final isGpsEnabled = await LocationService.isGpsEnabled();
+        if (!isGpsEnabled) {
+          await LocationService.openLocationSettings();
+        } else {
+          final hasLocationPermission = await LocationService.requestPermission(
+              locationStrict: locationStrict);
 
-            if (!hasLocationPermission) {
-              if (locationStrict == true) {
-                Globals.permissionHelperRunning = false;
-                return false;
-              }
+          if (!hasLocationPermission) {
+            if (locationStrict == true) {
+              Globals.permissionHelperRunning = false;
+              return false;
             }
           }
         }
       }
-      // notification
-      final handledPermission = await handlePermission(Permission.notification,
-          openAppSettingsIfRequired: true);
 
-      if (handledPermission) {
-        fcmToken = await initializeFcmToken();
-      }
       // contact
-      if (authBloc is AuthAuthenticated) {
-        final _isContactPermissionGranted =
-            await ContactsService.isContactsPermissionGranted();
 
-        if (!_isContactPermissionGranted) {
-          final hasContactPermission =
-              await ContactsService.requestPermission();
+      final isContactPermissionGranted =
+          await ContactsService.isContactsPermissionGranted();
 
-          if (!hasContactPermission) {
-            showErrorSnackBar(
-              Constants.contactsRejectMessage,
-            );
-            Globals.permissionHelperRunning = false;
-            return false;
-          }
+      if (!isContactPermissionGranted) {
+        final hasContactPermission = await ContactsService.requestPermission();
+
+        if (!hasContactPermission) {
+          showErrorSnackBar(
+            Constants.contactsRejectMessage,
+          );
+          Globals.permissionHelperRunning = false;
+          return false;
         }
       }
+
       if (isOpenedPermissionPage == true) {
         Globals.navigatorKey.currentState!
             .pushNamedAndRemoveUntil(SplashScreen.id, (_) => false, arguments: {
@@ -477,21 +458,70 @@ Future<bool> allPermissionHandler(context,
         });
       }
 
-      if (authBloc is AuthAuthenticated) {
-        LocationService.updateCurrentLocation();
-        if (Constants.awaitForContacts) {
-          await ContactsService.computeDifferenceAndUpdate(
-              currentUserId: userId, currentUserPhoneNumber: pnNumber);
-        } else {
-          ContactsService.computeDifferenceAndUpdate(
-              currentUserId: userId, currentUserPhoneNumber: pnNumber);
-        }
+      LocationService.updateCurrentLocation();
+      if (Constants.awaitForContacts) {
+        await ContactsService.computeDifferenceAndUpdate(
+            currentUserId: userId, currentUserPhoneNumber: pnNumber);
+      } else {
+        ContactsService.computeDifferenceAndUpdate(
+            currentUserId: userId, currentUserPhoneNumber: pnNumber);
       }
-      await AuthRepository.instance.updateFcmToken(fcmToken: fcmToken);
-    } catch (e) {}
+    } catch (_) {}
 
     Globals.permissionHelperRunning = false;
   }
+  return true;
+}
+
+Future<bool> allPermissionHandler(BuildContext context,
+    {required Function functionToExec, bool locationStrict = false}) async {
+  if (Globals.countryDetails == null) {
+    await CountryCodes.init();
+    Globals.countryDetails = CountryCodes.detailsForLocale();
+  }
+
+  String? fcmToken;
+
+  // notification
+  final handledPermission = await handlePermission(Permission.notification,
+      openAppSettingsIfRequired: true);
+
+  if (handledPermission) {
+    fcmToken = await initializeFcmToken();
+    await AuthRepository.instance.updateFcmToken(fcmToken: fcmToken);
+  }
+
+  final authBloc = BlocCache.getBloc<AuthBloc>().state;
+  if (authBloc is! AuthAuthenticated) {
+    return true;
+  }
+
+  bool hasGivenLocationAccess = await LocationService.hasLocationAccess();
+  bool hasGivenContactAccess =
+      await ContactsService.isContactsPermissionGranted();
+
+  if (!(locationStrict ? hasGivenLocationAccess : true) ||
+      !hasGivenContactAccess) {
+    if (RouteObserverService.instance.currentRoute !=
+        PermissionSettingsScreen.id) {
+      Navigator.pushNamed(
+          Globals.getContext() ?? context, PermissionSettingsScreen.id,
+          arguments: {
+            'locationStrict': locationStrict,
+            'funcToExec': functionToExec,
+          });
+    }
+    return false;
+  }
+
+  await functionToExec.call();
+
+  LocationService.updateCurrentLocation();
+
+  ContactsService.computeDifferenceAndUpdate(
+      currentUserId: authBloc.user.id,
+      currentUserPhoneNumber: authBloc.user.phoneNumber?.number);
+
   return true;
 }
 

@@ -165,7 +165,8 @@ class ContactsService {
   static Future<bool> requestPermission({
     bool openAppSettingsIfRequired = true,
   }) async {
-    return handlePermission(_permission);
+    final response = await handlePermission(_permission);
+    return response;
   }
 
   static Map<String, YapContact>? _contactsRaw;

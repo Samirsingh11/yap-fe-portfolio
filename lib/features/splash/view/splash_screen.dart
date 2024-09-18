@@ -103,7 +103,8 @@ class _SplashScreenState extends State<SplashScreen> {
       });
 
       if (mounted) {
-        await allPermissionHandler(context);
+        await allPermissionHandler(context,
+            functionToExec: () {}, locationStrict: false);
       }
 
       // basic init
@@ -161,11 +162,13 @@ class _SplashScreenState extends State<SplashScreen> {
           // await PurchaseService.instance.restorePurchases();
           Constants.AuthUserId = authState.user.id;
           if (mounted) {
-            final data = await allPermissionHandler(context,
-                userId: authState.user.id,
-                pnNumber: authState.user.phoneNumber?.number ?? '123');
+            final data =
+                await allPermissionHandler(context, functionToExec: () {
+              Navigator.pushNamed(context, SplashScreen.id,
+                  arguments: {'toLoadIntermidiateData': true});
+            });
             if (!data) {
-              // return;
+              return;
             }
           }
           final user = authState.user;
