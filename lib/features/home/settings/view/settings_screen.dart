@@ -273,7 +273,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     user: user,
                     imgPath: 'assets/images/Buy-Me-a-Coffee1.png',
                     text: 'buy me a coffee',
-                    subtitle: 'this is a donation to help out the developers',
+                    subtitle: Constants.donationSubtitle,
                     onTap: () {
                       launchUrl(
                         Uri.parse(Constants.lateInitBuyMeACoffeeLink),

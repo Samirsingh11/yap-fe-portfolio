@@ -296,4 +296,7 @@ class Constants {
   static late String premiumExplainerCardPopupTitle = 'get premium';
 
   static late bool showPremiumPage = true;
+
+  static late String donationSubtitle =
+      'your kind donation supports our developers.\nno app content included.';
 }

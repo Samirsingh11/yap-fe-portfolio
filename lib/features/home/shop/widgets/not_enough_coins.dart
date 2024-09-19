@@ -66,11 +66,14 @@ void NotEnoughCoinsButtomSheet(BuildContext context, Product premiumProduct,
                     ),
                     CustomButton(
                         ontap: () {
-                          PurchaseService.instance.buyProduct(
-                              PurchaseService.instance
-                                  .productMap[premiumProduct.refProductId]!,
-                              premiumProduct.productMainCategory);
-                          Navigator.pop(context);
+                          premiumExplanerPopup(context, premiumProduct!, false,
+                              func: () async {
+                            PurchaseService.instance.buyProduct(
+                                PurchaseService.instance
+                                    .productMap[premiumProduct.refProductId]!,
+                                premiumProduct.productMainCategory);
+                            Navigator.pop(context);
+                          });
                         },
                         width: 320.w,
                         height: 48.h,

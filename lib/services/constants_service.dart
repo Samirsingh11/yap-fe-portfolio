@@ -288,5 +288,8 @@ class ConstantsService {
 
     Constants.showPremiumPage =
         data['showPremiumPage'] ?? Constants.showPremiumPage;
+
+    Constants.donationSubtitle =
+        data['donationSubtitle'] ?? Constants.donationSubtitle;
   }
 }
