@@ -178,6 +178,11 @@ class _ProductCardBuilderState extends State<ProductCardBuilder> {
 void premiumExplanerPopup(
     BuildContext context, Product product, bool requiredHere,
     {Function? func}) async {
+  if (product.productMainCategory != ProductMainFeaturesEnum.premium) {
+    await func?.call();
+    return;
+  }
+
   if (Constants.showPremiumPage == true) {
     Navigator.pushNamed(context, PremiumProductDetailPage.id, arguments: {
       'product': product,
