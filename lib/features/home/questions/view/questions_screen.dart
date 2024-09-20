@@ -649,7 +649,7 @@ class _QuestionView extends StatelessWidget {
                 if (question.emoji != null)
                   Text(
                     question.emoji!,
-                    style: TextStyle(fontSize: 100.h),
+                    style: const TextStyle(fontSize: 100),
                   ),
 
                 // CustomCachedNetworkImage(url: url)

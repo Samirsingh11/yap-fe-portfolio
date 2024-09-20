@@ -484,7 +484,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                   if (widget.data.emoji != null)
                     Text(
                       widget.data.emoji!,
-                      style: TextStyle(fontSize: 94.h),
+                      style: const TextStyle(fontSize: 94),
                     ),
 
                   // CustomCachedNetworkImage(url: url)
@@ -1564,7 +1564,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
               if (widget.data.emoji != null)
                 Text(
                   widget.data.emoji!,
-                  style: TextStyle(fontSize: 54.h),
+                  style: const TextStyle(fontSize: 54),
                 ),
 
               // CustomCachedNetworkImage(url: url)

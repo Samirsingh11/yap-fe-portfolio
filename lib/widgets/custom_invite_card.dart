@@ -305,7 +305,7 @@ Widget DripScreenShareCard(BuildContext context,
           if (emoji != null)
             Text(
               emoji,
-              style: TextStyle(fontSize: 54.h),
+              style: const TextStyle(fontSize: 54),
             ),
 
           // CustomCachedNetworkImage(url: url)
