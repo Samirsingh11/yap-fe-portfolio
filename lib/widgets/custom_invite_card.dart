@@ -264,120 +264,107 @@ Widget DripScreenShareCard(BuildContext context,
     required List<InboxQuestionOption> options,
     int imageLoadTime = 200,
     required int selectedIdx}) {
-  return MediaQuery(
-    data: const MediaQueryData(),
-    child: MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        body: Center(
-          child: Container(
-            color: Colors.black,
-            child: Container(
-              width: 360,
-              decoration: BoxDecoration(
-                color: Constants.lateInitShareDripColors[
-                    Random().nextInt(Constants.lateInitShareDripColors.length)],
-                borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(24),
-                    topRight: Radius.circular(24)),
-              ),
-              constraints: const BoxConstraints(
-                minHeight: 406,
-                maxWidth: 360,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 20,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    const SizedBox(height: 20),
-                    // CustomCachedNetworkImage(
-                    //   url: widget.data.imageUrl,
-                    //   width: 80,
-                    //   height: 80,
-                    // ),
-                    CustomImageHandler(
-                      fontSizeFor: 80,
-                      width: 80,
-                      imageLoadTimeMilis: imageLoadTime,
-                      height: 80,
-                      imageUrl: imageUrl,
-                    ),
-                    const SizedBox(height: 20),
-                    Text(
-                      questionPrompt,
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            color: Color(0xffFFFFFF),
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            height: 1.25,
-                            decoration: TextDecoration.none,
-                          ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 28),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildOptionWithoutScale(
-                            context,
-                            option: options[0],
-                            selectedOpt: selectedIdx == 0,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _buildOptionWithoutScale(
-                            context,
-                            option: options[1],
-                            selectedOpt: selectedIdx == 1,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildOptionWithoutScale(
-                            context,
-                            option: options[2],
-                            selectedOpt: selectedIdx == 2,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _buildOptionWithoutScale(
-                            context,
-                            option: options[3],
-                            selectedOpt: selectedIdx == 3,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 28),
-                    Text(
-                      'portfolio.example.invalid',
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: Color(0xffFFFFFF),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            height: 1.287,
-                            letterSpacing: 0,
-                          ),
-                    )
-                  ],
-                ),
-              ),
-            ),
+  return Center(
+      child: Container(
+    width: 360,
+    decoration: BoxDecoration(
+      color: Constants.lateInitShareDripColors[
+          Random().nextInt(Constants.lateInitShareDripColors.length)],
+      borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(24), topRight: Radius.circular(24)),
+    ),
+    constraints: const BoxConstraints(
+      minHeight: 406,
+      maxWidth: 360,
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 20,
+        vertical: 20,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const SizedBox(height: 20),
+          // CustomCachedNetworkImage(
+          //   url: widget.data.imageUrl,
+          //   width: 80,
+          //   height: 80,
+          // ),
+          CustomImageHandler(
+            fontSizeFor: 80,
+            width: 80,
+            imageLoadTimeMilis: imageLoadTime,
+            height: 80,
+            imageUrl: imageUrl,
           ),
-        ),
+          const SizedBox(height: 20),
+          Text(
+            questionPrompt,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: const Color(0xffFFFFFF),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  height: 1.25,
+                  decoration: TextDecoration.none,
+                ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 28),
+          Row(
+            children: [
+              Expanded(
+                child: _buildOptionWithoutScale(
+                  context,
+                  option: options[0],
+                  selectedOpt: selectedIdx == 0,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildOptionWithoutScale(
+                  context,
+                  option: options[1],
+                  selectedOpt: selectedIdx == 1,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _buildOptionWithoutScale(
+                  context,
+                  option: options[2],
+                  selectedOpt: selectedIdx == 2,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildOptionWithoutScale(
+                  context,
+                  option: options[3],
+                  selectedOpt: selectedIdx == 3,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 28),
+          Text(
+            'portfolio.example.invalid',
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: const Color(0xffFFFFFF),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  height: 1.287,
+                  letterSpacing: 0,
+                ),
+          )
+        ],
       ),
     ),
-  );
+  ));
 }

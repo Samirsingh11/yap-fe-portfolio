@@ -1,5 +1,6 @@
 import 'package:country_codes/country_codes.dart';
 import 'package:flutter/material.dart';
+import 'package:snapkit/snapkit.dart';
 import 'package:version/version.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
@@ -56,4 +57,6 @@ class Globals {
   static DateTime? lastActivityFetchUtc;
 
   static DateTime? svLastActivityFetchUtc;
+
+  static Snapkit? snapkit;
 }

@@ -1,7 +1,9 @@
+import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:dio/dio.dart';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
+import 'package:snapkit/snapkit.dart';
 import 'package:social_share/social_share.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/auth/model/inventory.dart';
@@ -36,6 +38,7 @@ class ShareService with BaseRepository {
       List<XFile>? files,
       String? filePath,
       bool? shareOnInstagram,
+      bool? shareOnSnapchat,
       String? link,
       List<String>? allowedTargets,
       String? toNumber,
@@ -91,6 +94,29 @@ class ShareService with BaseRepository {
         ShareResultStatus.success,
       ));
     }
+
+    if (shareOnSnapchat == true) {
+      Globals.snapkit ??= Snapkit();
+
+      await Globals.snapkit!.share(SnapchatMediaType.NONE,
+          sticker: SnapchatSticker(image: FileImage(File(filePath!))),
+          caption: Constants.snapchatShareText,
+          attachmentUrl: Constants.lateInitInstagramAttributionURL);
+
+      final logShareData = await _logShareToApi(
+        pageId,
+        resourceId,
+        '',
+        'snapchat',
+      );
+      return ShareServiceResponse(
+          inventoryUpdate: logShareData,
+          shareServiceResponse: const ShareResult(
+            '',
+            ShareResultStatus.success,
+          ));
+    }
+
     try {
       String? shareText = text;
 

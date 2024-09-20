@@ -9,6 +9,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:snapkit/snapkit.dart';
 import 'package:social_share/social_share.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
@@ -37,6 +38,7 @@ import 'package:yap/widgets/gradient_text.dart';
 import 'package:yap/widgets/image_handler.dart';
 import 'package:yap/widgets/loading_overlay.dart';
 import 'package:yap/widgets/price_builder.dart';
+import 'package:yap/widgets/screenshot_helper.dart';
 
 class InboxQuestionView extends StatefulWidget {
   InboxQuestion data;
@@ -61,6 +63,15 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
   bool isLoading = false;
 
   bool buttomSheetOpened = false;
+  bool isSnapchatInstalledBool = false;
+
+  Future<bool> isSnapchatInstalled() async {
+    Globals.snapkit ??= new Snapkit();
+
+    isSnapchatInstalledBool = Constants.snapchatShareEnabled &&
+        (await Globals.snapkit!.isSnapchatInstalled);
+    return isSnapchatInstalledBool;
+  }
 
   Widget _buildOption(BuildContext context,
       {required InboxQuestionOption option, required bool? selectedOpt}) {
@@ -196,31 +207,62 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
 
   @override
   Widget build(BuildContext context) {
-    final ScreenshotController screenshotController = ScreenshotController();
-
     bool loaderButtomSheetOpened = false;
     bool normalButtomSheetOpened = false;
 
-    late Uint8List? photoData = null;
+    Uint8List? photoData;
 
     Future<void> getScreenShotData() async {
+      await isSnapchatInstalled();
       Completer<void> completer = Completer<void>();
 
-      screenshotController
-          .captureFromWidget(
-        screenshotOptionsWidget(context),
-        delay: Duration(milliseconds: Constants.MilisInboxLoadTime),
-        targetSize: Size(320, 454),
-        pixelRatio: 3.0,
-      )
-          .then((data) {
-        photoData = data;
-        completer.complete();
-      }).catchError((error) {
-        completer.completeError(error);
-      });
+      // screenshotController
+      //     .captureFromWidget(
+      //   ,
+      //   delay: Duration(milliseconds: Constants.MilisInboxLoadTime),
+      //   targetSize: ,
+      //   pixelRatio: 3.0,
+      // )
+      //     .then((data) {
+      //   photoData = data;
+      //   completer.complete();
+      // }).catchError((error) {
+      //   completer.completeError(error);
+      // });
 
-      await completer.future;
+      // await completer.future;
+
+      OverlayEntry? overlayEntry;
+      overlayEntry = OverlayEntry(
+        builder: (BuildContext context) => Opacity(
+          opacity: 0.0,
+          child: ScreenshotWidget(
+            quality: Constants.shareType3ImageQuality,
+            size: const Size(320, 454),
+            imageLoadTimeMin: Constants.imgLoadTimeMilis,
+            onScreenshotTaken: (Uint8List screenShotData) async {
+              try {
+                photoData = screenShotData;
+                completer.complete();
+              } catch (e) {
+                completer.completeError(e);
+              } finally {
+                overlayEntry!.remove();
+              }
+            },
+            child: screenshotOptionsWidget(Globals.getContext() ?? context),
+          ),
+        ),
+      );
+
+      final overlay = Globals.navigatorKey.currentState?.overlay;
+      if (overlay != null) {
+        overlay.insert(overlayEntry);
+      } else {
+        completer.completeError(Exception('No root overlay found'));
+      }
+
+      return await completer.future;
     }
 
     Future<void> doReveal(
@@ -493,58 +535,76 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                     SizedBox(
                       height: 50.h,
                     ),
-                    InkWell(
-                        onTap: () async {
-                          try {
-                            if (photoData == null) {
-                              setState(() {
-                                isLoading = true;
-                              });
-                              await getScreenShotData();
-                            }
-                            final Uint8List arr = photoData!;
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        InkWell(
+                            onTap: () async {
+                              try {
+                                if (photoData == null) {
+                                  setState(() {
+                                    isLoading = true;
+                                  });
+                                  await getScreenShotData();
+                                }
+                                final Uint8List arr = photoData!;
 
-                            if (arr.isNotEmpty) {
-                              setState(() {
-                                isLoading = true;
-                              });
-                              final tempDir = await getTemporaryDirectory();
-                              final file =
-                                  await File('${tempDir.path}/screenshot.png')
+                                if (arr.isNotEmpty) {
+                                  setState(() {
+                                    isLoading = true;
+                                  });
+                                  final tempDir = await getTemporaryDirectory();
+                                  final file = await File(
+                                          '${tempDir.path}/screenshot.png')
                                       .create();
-                              await file.writeAsBytes(arr);
 
-                              XFile xFile =
-                                  XFile(file.path, mimeType: 'image/png');
-                              final shareResponse = await ShareService().share(
-                                pageId: InboxQuestionView.id,
-                                resourceId: widget.data.id,
-                                filePath: '${tempDir.path}/screenshot.png',
-                                shareOnInstagram: true,
-                              );
+                                  await Future.wait([
+                                    file.writeAsBytes(arr),
+                                    isSnapchatInstalled()
+                                  ]);
 
-                              if (shareResponse.inventoryUpdate?.isNotEmpty ==
-                                      true &&
-                                  mounted) {
-                                BlocCache.getBloc<InventoryBloc>().add(
-                                    InventoryEventUpdate(
-                                        data: shareResponse.inventoryUpdate!,
-                                        toAdd: true));
+                                  XFile xFile =
+                                      XFile(file.path, mimeType: 'image/png');
+                                  final shareResponse = await ShareService()
+                                      .share(
+                                          pageId: InboxQuestionView.id,
+                                          resourceId: widget.data.id,
+                                          files: [xFile],
+                                          filePath:
+                                              '${tempDir.path}/screenshot.png',
+                                          shareOnInstagram:
+                                              isSnapchatInstalledBool ==
+                                                      true
+                                                  ? false
+                                                  : Constants
+                                                      .instagramInstalled,
+                                          shareOnSnapchat:
+                                              isSnapchatInstalledBool == true
+                                                  ? true
+                                                  : false);
+
+                                  if (shareResponse
+                                              .inventoryUpdate?.isNotEmpty ==
+                                          true &&
+                                      mounted) {
+                                    BlocCache.getBloc<InventoryBloc>().add(
+                                        InventoryEventUpdate(
+                                            data:
+                                                shareResponse.inventoryUpdate!,
+                                            toAdd: true));
+                                  }
+                                }
+                                setState(() {
+                                  isLoading = false;
+                                });
+                              } catch (e) {
+                                print('error: ${e}');
+                                setState(() {
+                                  isLoading = false;
+                                });
                               }
-                            }
-                            setState(() {
-                              isLoading = false;
-                            });
-                          } catch (e) {
-                            setState(() {
-                              isLoading = false;
-                            });
-                          }
-                        },
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(
+                            },
+                            child: Container(
                               width: 270.w,
                               height: 52.h,
                               padding: const EdgeInsets.only(
@@ -562,26 +622,108 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                                 ),
                               ),
                               child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
                                     'reply on...',
                                     style: context.textTheme.labelMedium
                                         ?.copyWith(
                                             color: context.tokens.staticWhite),
+                                  ),
+                                  FutureBuilder<bool>(
+                                    future: isSnapchatInstalled(),
+                                    builder: (context, snapshot) {
+                                      if (snapshot.connectionState ==
+                                          ConnectionState.waiting) {
+                                        return const SizedBox.shrink();
+                                      }
+
+                                      if (snapshot.hasData &&
+                                          snapshot.data == true) {
+                                        return CustomImageHandler(
+                                          fontSizeFor: 31,
+                                          height: 40.h,
+                                          width: 80.h,
+                                          imagePath:
+                                              'assets/images/snapchat_reply_on.png',
+                                        );
+                                      } else {
+                                        return const SizedBox.shrink();
+                                      }
+                                    },
                                   )
                                 ],
                               ),
-                            ),
-                            SizedBox(
-                              width: 4.w,
-                            ),
-                            Image.asset(
-                              'assets/images/instaLogo.png',
-                              width: 44.h,
-                              height: 44.w,
-                            )
-                          ],
-                        ))
+                            )),
+                        SizedBox(
+                          width: 4.w,
+                        ),
+                        if (Constants.instagramInstalled)
+                          InkWell(
+                              onTap: () async {
+                                try {
+                                  if (photoData == null) {
+                                    setState(() {
+                                      isLoading = true;
+                                    });
+                                    await getScreenShotData();
+                                  }
+                                  final Uint8List arr = photoData!;
+
+                                  if (arr.isNotEmpty) {
+                                    setState(() {
+                                      isLoading = true;
+                                    });
+                                    final tempDir =
+                                        await getTemporaryDirectory();
+                                    final file = await File(
+                                            '${tempDir.path}/screenshot.png')
+                                        .create();
+
+                                    await Future.wait([
+                                      file.writeAsBytes(arr),
+                                      isSnapchatInstalled()
+                                    ]);
+
+                                    XFile xFile =
+                                        XFile(file.path, mimeType: 'image/png');
+                                    final shareResponse = await ShareService()
+                                        .share(
+                                            pageId: InboxQuestionView.id,
+                                            files: [xFile],
+                                            resourceId: widget.data.id,
+                                            filePath:
+                                                '${tempDir.path}/screenshot.png',
+                                            shareOnInstagram: true);
+
+                                    if (shareResponse
+                                                .inventoryUpdate?.isNotEmpty ==
+                                            true &&
+                                        mounted) {
+                                      BlocCache.getBloc<InventoryBloc>().add(
+                                          InventoryEventUpdate(
+                                              data: shareResponse
+                                                  .inventoryUpdate!,
+                                              toAdd: true));
+                                    }
+                                  }
+                                  setState(() {
+                                    isLoading = false;
+                                  });
+                                } catch (e) {
+                                  setState(() {
+                                    isLoading = false;
+                                  });
+                                }
+                              },
+                              child: Image.asset(
+                                'assets/images/instaLogo.png',
+                                width: 44.h,
+                                height: 44.w,
+                              ))
+                      ],
+                    )
                   ]
 
                   // if (selectedOpt == null) ...[
@@ -1332,153 +1474,141 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
   Widget screenshotOptionsWidget(
     BuildContext context,
   ) {
-    return MediaQuery(
-      data: const MediaQueryData(),
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        home: Scaffold(
-          body: Center(
-            child: Container(
-              color: Colors.black,
-              child: Container(
-                width: 360,
-                decoration: BoxDecoration(
-                  color: Constants.lateInitShareDripColors[Random()
-                      .nextInt(Constants.lateInitShareDripColors.length)],
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                constraints: const BoxConstraints(
-                  minHeight: 454,
-                  maxWidth: 360,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 20,
+    return Center(
+      child: Container(
+        width: 360,
+        decoration: BoxDecoration(
+          color: Constants.lateInitShareDripColors[
+              Random().nextInt(Constants.lateInitShareDripColors.length)],
+          borderRadius: BorderRadius.circular(24),
+        ),
+        constraints: const BoxConstraints(
+          minHeight: 454,
+          maxWidth: 360,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 20,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                width: 320,
+                height: 48,
+                clipBehavior: Clip.antiAlias,
+                decoration: ShapeDecoration(
+                  color: Colors.black,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(88),
                   ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 320,
-                        height: 48,
-                        clipBehavior: Clip.antiAlias,
-                        decoration: ShapeDecoration(
-                          color: Colors.black,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(88),
-                          ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Image.asset(
+                      widget.data.attempterGender.inboxAssetPath,
+                      height: 30,
+                      width: 30,
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        widget.data.title!,
+                        style: const TextStyle(
+                          fontFamily: 'Visby Round CF',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          height: 0.777777,
+                          color: Color(0xffFFFFFF),
+                          decoration: TextDecoration.none,
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              widget.data.attempterGender.inboxAssetPath,
-                              height: 30,
-                              width: 30,
-                            ),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(
-                                widget.data.title!,
-                                style: const TextStyle(
-                                  fontFamily: 'Visby Round CF',
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  height: 0.777777,
-                                  color: Color(0xffFFFFFF),
-                                  decoration: TextDecoration.none,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 20),
-                      // CustomCachedNetworkImage(
-                      //   url: widget.data.imageUrl,
-                      //   width: 80,
-                      //   height: 80,
-                      // ),
-                      CustomImageHandler(
-                        fontSizeFor: 80,
-                        width: 80,
-                        height: 80,
-                        imageUrl: widget.data.imageUrl,
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        widget.data.prompt,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              color: Color(0xffFFFFFF),
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              height: 1.25,
-                              decoration: TextDecoration.none,
-                            ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 28),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildOptionWithoutScale(
-                              context,
-                              option: widget.data.options[0],
-                              selectedOpt: widget.data.selectedIdx == 0,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _buildOptionWithoutScale(
-                              context,
-                              option: widget.data.options[1],
-                              selectedOpt: widget.data.selectedIdx == 1,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildOptionWithoutScale(
-                              context,
-                              option: widget.data.options[2],
-                              selectedOpt: widget.data.selectedIdx == 2,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _buildOptionWithoutScale(
-                              context,
-                              option: widget.data.options[3],
-                              selectedOpt: widget.data.selectedIdx == 3,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 28),
-                      Text(
-                        'portfolio.example.invalid',
-                        style:
-                            Theme.of(context).textTheme.labelMedium?.copyWith(
-                                  color: Color(0xffFFFFFF),
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.287,
-                                  letterSpacing: 0,
-                                ),
-                      )
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-            ),
+              const SizedBox(height: 20),
+              // CustomCachedNetworkImage(
+              //   url: widget.data.imageUrl,
+              //   width: 80,
+              //   height: 80,
+              // ),
+              CustomImageHandler(
+                fontSizeFor: 80,
+                width: 80,
+                height: 80,
+                imageUrl: widget.data.imageUrl,
+              ),
+              const SizedBox(height: 20),
+              Text(
+                widget.data.prompt,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Color(0xffFFFFFF),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      height: 1.25,
+                      decoration: TextDecoration.none,
+                    ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 28),
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildOptionWithoutScale(
+                      context,
+                      option: widget.data.options[0],
+                      selectedOpt: widget.data.selectedIdx == 0,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _buildOptionWithoutScale(
+                      context,
+                      option: widget.data.options[1],
+                      selectedOpt: widget.data.selectedIdx == 1,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildOptionWithoutScale(
+                      context,
+                      option: widget.data.options[2],
+                      selectedOpt: widget.data.selectedIdx == 2,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _buildOptionWithoutScale(
+                      context,
+                      option: widget.data.options[3],
+                      selectedOpt: widget.data.selectedIdx == 3,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 28),
+              Text(
+                'portfolio.example.invalid',
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: Color(0xffFFFFFF),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      height: 1.287,
+                      letterSpacing: 0,
+                    ),
+              )
+            ],
           ),
         ),
       ),

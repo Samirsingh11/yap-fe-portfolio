@@ -210,9 +210,6 @@ class _EditProfileScreen extends State<EditProfileScreen> {
         customText = 'you can ';
         bool hasGrade = false;
 
-        // instiDiff = 1;
-        gradeDiff = 1;
-
         if (instiDiff == 1 && gradeDiff == 1) {
           customText += 'only change your grade and institution 1 time';
         } else {
@@ -231,7 +228,6 @@ class _EditProfileScreen extends State<EditProfileScreen> {
             }
           }
         }
-        // customText = 'you can ${diff }'
         break;
       default:
         canChange = true;
@@ -242,11 +238,6 @@ class _EditProfileScreen extends State<EditProfileScreen> {
 
     if (canChange) {
       if (showedWarning[fieldName] == null) {
-        //   showSnackBar(
-        //       'you can ${diff == 1 ? 'only ' : ''}edit ${fieldName} ${diff} ${diff > 1 ? 'times' : 'time'}',
-        //       snackBarType: SnackBarType.info);
-        // }
-        // onDismiss?.call();
         CustomBottomSheet.show(
             context: context,
             shouldInvokeDismissCallbackOnInternalDismiss: false,
@@ -398,31 +389,37 @@ class _EditProfileScreen extends State<EditProfileScreen> {
       screenLoading = true;
     });
 
-    if (updatedUser.profilePic != null) {
-      if (updatedUser.profilePic != 'null') {
-        final profilePicUrl =
-            await S3UploadHandler.instance.uploadFile(selectedImage!);
-        updatedUser = updatedUser.copyWith(profilePic: profilePicUrl);
-      } else {
-        updatedUser = updatedUser.copyWith(profilePic: 'null');
+    try {
+      if (updatedUser.profilePic != null) {
+        if (updatedUser.profilePic != 'null') {
+          final profilePicUrl =
+              await S3UploadHandler.instance.uploadFile(selectedImage!);
+          updatedUser = updatedUser.copyWith(profilePic: profilePicUrl);
+        } else {
+          updatedUser = updatedUser.copyWith(profilePic: 'null');
+        }
       }
-    }
-    final UpdateUser updtUser = UpdateUser(
-        first_name: updatedUser.firstName,
-        gender: updatedUser.gender,
-        grade_status: updatedUser.phaseOfLife?.gradeStatus,
-        snapchat: updatedUser.snapId,
-        insti_id: updatedUser.phaseOfLife?.institution?.id,
-        last_name: updatedUser.lastName,
-        profile_pic: updatedUser.profilePic);
+      final UpdateUser updtUser = UpdateUser(
+          first_name: updatedUser.firstName,
+          gender: updatedUser.gender,
+          grade_status: updatedUser.phaseOfLife?.gradeStatus,
+          snapchat: updatedUser.snapId,
+          insti_id: updatedUser.phaseOfLife?.institution?.id,
+          last_name: updatedUser.lastName,
+          profile_pic: updatedUser.profilePic);
 
-    await ProfileRepositoryImpl.instance.updateUser(updtUser);
+      await ProfileRepositoryImpl.instance.updateUser(updtUser);
 
-    if (mounted) {
-      BlocCache.getBloc<AuthBloc>().add(AuthRefetchUser());
-      widget.refreshFunc(forceRefresh: true);
+      if (mounted) {
+        BlocCache.getBloc<AuthBloc>().add(AuthRefetchUser());
+        widget.refreshFunc(forceRefresh: true);
 
-      Navigator.pop(context);
+        Navigator.pop(context);
+      }
+    } catch (e) {
+      setState(() {
+        screenLoading = false;
+      });
     }
   }
 
@@ -677,9 +674,6 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                                       functionToExec: () async {
                                     await LocationService.updateCurrentLocation(
                                         updateLocation: (location) {
-                                      setState(() {
-                                        screenLoading = false;
-                                      });
                                       _checkCanChange('instiGrade',
                                           onGotItCall: () {
                                         Navigator.pushNamed(
@@ -694,11 +688,10 @@ class _EditProfileScreen extends State<EditProfileScreen> {
                                       });
                                     });
                                   });
-                                } catch (e) {
-                                  setState(() {
-                                    screenLoading = false;
-                                  });
-                                }
+                                } catch (_) {}
+                                setState(() {
+                                  screenLoading = false;
+                                });
                               },
                               child: Container(
                                   width: 320.h,

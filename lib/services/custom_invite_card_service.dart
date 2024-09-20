@@ -12,6 +12,7 @@ import 'package:yap/services/models/share_drip.dart';
 import 'package:yap/services/s3_upload_handler.dart';
 import 'package:yap/utils/base_repository.dart';
 import 'package:yap/utils/constants.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_invite_card.dart';
 import 'package:yap/widgets/screenshot_helper.dart';
 
@@ -84,9 +85,14 @@ Future<String> createBranchLinkHandler(
     ),
   );
 
-  Overlay.of(context).insert(overlayEntry);
+  final overlay = Globals.navigatorKey.currentState?.overlay;
+  if (overlay != null) {
+    overlay.insert(overlayEntry);
+  } else {
+    completer.completeError(Exception('No root overlay found'));
+  }
 
-  return completer.future;
+  return await completer.future;
 }
 
 Future<String> getPersonalCard(
@@ -196,14 +202,14 @@ Future<String> getDripCard(
     int selectedIdx =
         options.indexWhere((ele) => ele.id == 1 && ele.type == 'incontact');
 
-    final widget = DripScreenShareCard(context,
+    final widget = DripScreenShareCard(Globals.getContext() ?? context,
         options: options,
         imageUrl: extraData?.imgUrl ?? Constants.shareQuestionImgUrl,
         questionPrompt: extraData?.prompt ?? Constants.shareQuestionPrompt,
         selectedIdx: selectedIdx,
         imageLoadTime: Constants.inviteQueEmojiImgTimeoutMilis);
     return await createBranchLinkHandler(
-        context,
+        Globals.getContext() ?? context,
         widget,
         {'num': forNumberId, 'type': 3},
         shareText,

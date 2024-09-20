@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mixpanel_flutter/mixpanel_flutter.dart';
+import 'package:snapkit/snapkit.dart';
 import 'package:social_share/social_share.dart';
 import 'package:uuid/uuid.dart';
 import 'package:yap/features/auth/auth_repository.dart';
@@ -103,8 +104,10 @@ class _SplashScreenState extends State<SplashScreen> {
       });
 
       if (mounted) {
-        await allPermissionHandler(context,
-            functionToExec: () {}, locationStrict: false);
+        await allPermissionHandler(context, functionToExec: () {
+          Navigator.pushNamed(context, SplashScreen.id,
+              arguments: {'toLoadIntermidiateData': true});
+        }, runIfPermissionPage: true);
       }
 
       // basic init

@@ -299,4 +299,8 @@ class Constants {
 
   static late String donationSubtitle =
       'your kind donation supports our developers.\nno app content included.';
+
+  static late String snapchatShareText = '';
+
+  static late bool snapchatShareEnabled = false;
 }

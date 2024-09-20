@@ -1,6 +1,7 @@
 import Flutter
 import UIKit
 import Firebase
+import SCSDKLoginKit 
 
 @UIApplicationMain
 @objc class AppDelegate: FlutterAppDelegate {

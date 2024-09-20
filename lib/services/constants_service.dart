@@ -291,5 +291,11 @@ class ConstantsService {
 
     Constants.donationSubtitle =
         data['donationSubtitle'] ?? Constants.donationSubtitle;
+
+    Constants.snapchatShareText =
+        data['snapchatShareText'] ?? Constants.snapchatShareText;
+
+    Constants.snapchatShareEnabled =
+        data['snapchatShareEnabled'] ?? Constants.snapchatShareEnabled;
   }
 }
