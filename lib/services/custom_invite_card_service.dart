@@ -204,6 +204,7 @@ Future<String> getDripCard(
 
     final widget = DripScreenShareCard(Globals.getContext() ?? context,
         options: options,
+        emoji: extraData?.emoji ?? Constants.shareQuestionEmoji,
         imageUrl: extraData?.imgUrl ?? Constants.shareQuestionImgUrl,
         questionPrompt: extraData?.prompt ?? Constants.shareQuestionPrompt,
         selectedIdx: selectedIdx,

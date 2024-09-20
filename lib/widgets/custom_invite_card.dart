@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 import 'dart:ui';
 
@@ -259,7 +260,8 @@ Widget _buildOptionWithoutScale(BuildContext context,
 }
 
 Widget DripScreenShareCard(BuildContext context,
-    {required String imageUrl,
+    {String? imageUrl,
+    String? emoji,
     required String questionPrompt,
     required List<InboxQuestionOption> options,
     int imageLoadTime = 200,
@@ -293,13 +295,28 @@ Widget DripScreenShareCard(BuildContext context,
           //   width: 80,
           //   height: 80,
           // ),
-          CustomImageHandler(
-            fontSizeFor: 80,
-            width: 80,
-            imageLoadTimeMilis: imageLoadTime,
-            height: 80,
-            imageUrl: imageUrl,
-          ),
+          // CustomImageHandler(
+          //   fontSizeFor: 80,
+          //   width: 80,
+          //   imageLoadTimeMilis: imageLoadTime,
+          //   height: 80,
+          //   imageUrl: imageUrl,
+          // ),
+          if (emoji != null)
+            Text(
+              emoji,
+              style: TextStyle(fontSize: 54.h),
+            ),
+
+          // CustomCachedNetworkImage(url: url)
+          if (imageUrl != null)
+            CustomImageHandler(
+              fontSizeFor: 74,
+              imageUrl: imageUrl,
+              width: 74,
+              height: 74,
+              shape: BoxShape.rectangle,
+            ),
           const SizedBox(height: 20),
           Text(
             questionPrompt,

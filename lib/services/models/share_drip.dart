@@ -13,7 +13,8 @@ class ShareDripData with _$ShareDripData {
   factory ShareDripData(
       {required List<InboxQuestionOption> options,
       required String prompt,
-      required String imgUrl}) = _ShareDripData;
+      String? emoji,
+      String? imgUrl}) = _ShareDripData;
 
   factory ShareDripData.fromJson(Map<String, dynamic> json) =>
       _$ShareDripDataFromJson(json);

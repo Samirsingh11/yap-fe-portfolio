@@ -212,8 +212,9 @@ class Constants {
   static late String shareQuestionPrompt =
       'count on them to always ask only the important questions';
 
-  static late String shareQuestionImgUrl =
-      '${inviteImgBaseUrl}winking-face_1f609.png';
+  static late String? shareQuestionImgUrl;
+
+  static late String shareQuestionEmoji = '🤌';
 
   static late String InviteType3ShareText =
       'someone from <Sender Institute> is yapping about you';

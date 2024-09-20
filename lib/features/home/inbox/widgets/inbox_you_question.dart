@@ -473,13 +473,29 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                   //   width: 120.w,
                   //   height: 120.h,
                   // ),
-                  CustomImageHandler(
-                    fontSizeFor: 120,
-                    width: 120,
-                    height: 120,
-                    shape: BoxShape.rectangle,
-                    imageUrl: widget.data.imageUrl,
-                  ),
+                  // CustomImageHandler(
+                  //   fontSizeFor: 120,
+                  //   width: 120,
+                  //   height: 120,
+                  //   shape: BoxShape.rectangle,
+                  //   imageUrl: widget.data.imageUrl,
+                  // ),
+
+                  if (widget.data.emoji != null)
+                    Text(
+                      widget.data.emoji!,
+                      style: TextStyle(fontSize: 94.h),
+                    ),
+
+                  // CustomCachedNetworkImage(url: url)
+                  if (widget.data.imageUrl != null)
+                    CustomImageHandler(
+                      fontSizeFor: 114,
+                      imageUrl: widget.data.imageUrl,
+                      width: 114,
+                      height: 114,
+                      shape: BoxShape.rectangle,
+                    ),
                   SizedBox(height: 32.h),
                   SizedBox(
                     height: 125.h,
@@ -1539,12 +1555,27 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
               //   width: 80,
               //   height: 80,
               // ),
-              CustomImageHandler(
-                fontSizeFor: 80,
-                width: 80,
-                height: 80,
-                imageUrl: widget.data.imageUrl,
-              ),
+              // CustomImageHandler(
+              //   fontSizeFor: 80,
+              //   width: 80,
+              //   height: 80,
+              //   imageUrl: widget.data.imageUrl,
+              // ),
+              if (widget.data.emoji != null)
+                Text(
+                  widget.data.emoji!,
+                  style: TextStyle(fontSize: 54.h),
+                ),
+
+              // CustomCachedNetworkImage(url: url)
+              if (widget.data.imageUrl != null)
+                CustomImageHandler(
+                  fontSizeFor: 74,
+                  imageUrl: widget.data.imageUrl,
+                  width: 74,
+                  height: 74,
+                  shape: BoxShape.rectangle,
+                ),
               const SizedBox(height: 20),
               Text(
                 widget.data.prompt,

@@ -297,5 +297,8 @@ class ConstantsService {
 
     Constants.snapchatShareEnabled =
         data['snapchatShareEnabled'] ?? Constants.snapchatShareEnabled;
+
+    Constants.shareQuestionEmoji =
+        data['shareQuestionEmoji'] ?? Constants.shareQuestionEmoji;
   }
 }

@@ -646,18 +646,21 @@ class _QuestionView extends StatelessWidget {
                 //   width: 120,
                 //   color: Colors.black,
                 // ),
-                // EmojiBuilder(
-                //   emoji: question.emoji!,
-                //   height: (Platform.isIOS ? 120 : 100).r,
-                // ),
+                if (question.emoji != null)
+                  Text(
+                    question.emoji!,
+                    style: TextStyle(fontSize: 100.h),
+                  ),
+
                 // CustomCachedNetworkImage(url: url)
-                CustomImageHandler(
-                  fontSizeFor: 120,
-                  imageUrl: question.imgUrl,
-                  width: 120,
-                  height: 120,
-                  shape: BoxShape.rectangle,
-                ),
+                if (question.imgUrl != null)
+                  CustomImageHandler(
+                    fontSizeFor: 120,
+                    imageUrl: question.imgUrl,
+                    width: 120,
+                    height: 120,
+                    shape: BoxShape.rectangle,
+                  ),
                 // CustomCachedNetworkImage(
                 //   url: question.imgUrl,
                 //   isCircle: false,
