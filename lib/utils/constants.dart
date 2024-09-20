@@ -212,7 +212,7 @@ class Constants {
   static late String shareQuestionPrompt =
       'count on them to always ask only the important questions';
 
-  static late String? shareQuestionImgUrl;
+  static late String? shareQuestionImgUrl = null;
 
   static late String shareQuestionEmoji = '🤌';
 
