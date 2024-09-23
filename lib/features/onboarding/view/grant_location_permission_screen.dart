@@ -145,6 +145,7 @@ class _GrantLocationPermissionScreenState
           child: Scaffold(
             appBar: AppBar(
               automaticallyImplyLeading: !_isLoading,
+              toolbarHeight: 52.h,
             ),
             extendBodyBehindAppBar: true,
             body: _isLoading
@@ -152,9 +153,12 @@ class _GrantLocationPermissionScreenState
                 : Padding(
                     padding: const EdgeInsets.all(20),
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      // mainAxisAlignment: MainAxisAlignment.center,
+                      // crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        SizedBox(
+                          height: 155.h,
+                        ),
                         Image.asset(
                           'assets/images/location.png',
                           height: 120,

@@ -124,6 +124,7 @@ class _GrantContactsPermissionScreenState
           child: Scaffold(
             appBar: AppBar(
               automaticallyImplyLeading: !_isLoading,
+              toolbarHeight: 52.h,
             ),
             extendBodyBehindAppBar: true,
             body: _isLoading
@@ -131,13 +132,16 @@ class _GrantContactsPermissionScreenState
                 : Padding(
                     padding: const EdgeInsets.all(20),
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      // mainAxisAlignment: MainAxisAlignment.center,
+                      // crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        SizedBox(
+                          height: 155.h,
+                        ),
                         Image.asset(
-                          'assets/images/location.png',
-                          height: 120,
-                          width: 120,
+                          'assets/images/contact_permission_page_icon.png',
+                          height: 92,
+                          width: 92,
                         ),
                         const SizedBox(height: 16),
                         Padding(
