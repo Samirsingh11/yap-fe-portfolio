@@ -145,7 +145,9 @@ class RouteGenerator {
 
       case EnterAgeScreen.id:
         return routeBuilder(
-          builder: (_) => const EnterAgeScreen(),
+          builder: (_) => EnterAgeScreen(
+            fromInit: args['fromInit'],
+          ),
         );
       case GrantLocationPermissionScreen.id:
         return routeBuilder(
@@ -161,6 +163,7 @@ class RouteGenerator {
             longitude: args['longitude'],
             fromEditScreen: args['fromEditScreen'],
             onChange: args['onChange'],
+            fromInit: args['fromInit'],
           ),
         );
       case PickInstitutionScreen.id:
@@ -172,6 +175,7 @@ class RouteGenerator {
             inCollege: args['inCollege'],
             fromEditScreen: args['fromEditScreen'],
             onChange: args['onChange'],
+            fromInit: args['fromInit'],
           ),
         );
       case GrantContactsPermissionScreen.id:

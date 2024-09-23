@@ -26,11 +26,13 @@ class PickInstitutionScreen extends StatefulWidget {
       required this.gradeStatus,
       required this.inCollege,
       this.onChange,
-      this.fromEditScreen});
+      this.fromEditScreen,
+      this.fromInit});
 
   final Function(String fieldName, dynamic change)? onChange;
   final bool? fromEditScreen;
 
+  final bool? fromInit;
   final double latitude;
   final double longitude;
   final GradeStatus gradeStatus;
@@ -70,26 +72,27 @@ class _PickInstitutionScreenState extends State<PickInstitutionScreen> {
     bool isFromInit = false,
     String? query,
   }) async {
-    // final onBoardingBlocState =
-    //     BlocProvider.of<OnboardingBloc>(context, listen: false).state;
+    final onBoardingBlocState =
+        BlocProvider.of<OnboardingBloc>(context, listen: false).state;
 
-    // if (onBoardingBlocState is OnboardingLoaded) {
-    //   final int? initialData = onBoardingBlocState.data['institution'];
-
-    //   if (initialData != null) {
-    //     Navigator.pushNamed(
-    //       context,
-    //       GrantContactsPermissionScreen.id,
-    //       arguments: {
-    //         'onPermissionGrant': (context) {
-    //           Navigator.pushReplacementNamed(
-    //               context, SignUpPhoneNumberScreen.id,
-    //               arguments: {'type': OtpType.SIGNUP});
-    //         },
-    //       },
-    //     );
-    //   }
-    // }
+    if (onBoardingBlocState is OnboardingLoaded) {
+      final int? initialData = onBoardingBlocState.data['institution_id'];
+      if (initialData != null && widget.fromInit == true) {
+        Navigator.pushNamed(
+          context,
+          GrantContactsPermissionScreen.id,
+          arguments: {
+            'onPermissionGrant': (context, concent) {
+              Navigator.pushReplacementNamed(
+                  context, SignUpPhoneNumberScreen.id,
+                  arguments: {'type': OtpType.SIGNUP, 'concent': concent});
+            },
+            'instiName': onBoardingBlocState.data['institution_name'] ??
+                'your institution'
+          },
+        );
+      }
+    }
 
     try {
       final res = await OnboardingRepository.instance.getInstitutions(

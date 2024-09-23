@@ -11,16 +11,17 @@ import 'package:yap/widgets/gradient_button.dart';
 class EnterGradeScreen extends StatefulWidget {
   static const id = 'EnterGradeScreen';
 
-  const EnterGradeScreen({
-    super.key,
-    this.latitude,
-    this.longitude,
-    this.onChange,
-    this.fromEditScreen,
-  });
+  const EnterGradeScreen(
+      {super.key,
+      this.latitude,
+      this.longitude,
+      this.onChange,
+      this.fromEditScreen,
+      this.fromInit});
 
   final Function(String fieldName, dynamic change)? onChange;
 
+  final bool? fromInit;
   final bool? fromEditScreen;
   final double? latitude;
   final double? longitude;
@@ -39,7 +40,8 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
 
   GradeStatus? _selectedGrade;
 
-  void _onSelectGrade(GradeStatus grade, {bool navigate = true}) {
+  void _onSelectGrade(GradeStatus grade,
+      {bool navigate = true, bool? fromInit}) {
     _selectedGrade = grade;
 
     if (widget.fromEditScreen != true) {
@@ -61,7 +63,8 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
           'gradeStatus': _selectedGrade,
           'inCollege': _showYears,
           'fromEditScreen': widget.fromEditScreen,
-          'onChange': widget.onChange
+          'onChange': widget.onChange,
+          'fromInit': fromInit
         },
       );
     }
@@ -94,7 +97,9 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
             : false;
 
         _showYears = show_year;
-        _onSelectGrade(gradeStatus, navigate: false);
+        _onSelectGrade(gradeStatus,
+            navigate: widget.fromInit == true,
+            fromInit: widget.fromInit == true);
       }
     }
   }

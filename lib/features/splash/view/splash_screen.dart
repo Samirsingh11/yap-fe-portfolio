@@ -149,7 +149,8 @@ class _SplashScreenState extends State<SplashScreen> {
             widget.isSignupReload != true &&
             widget.doNotLoadOnboarding != true) {
           Navigator.pushReplacementNamed(context, AuthScreen.id);
-          Navigator.pushNamed(context, EnterAgeScreen.id);
+          Navigator.pushNamed(context, EnterAgeScreen.id,
+              arguments: {'fromInit': true});
           return;
         }
 

@@ -63,6 +63,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     }
     if (event.institution != null) {
       data['institution_id'] = event.institution!.id;
+      data['institution_name'] = event.institution!.fullName;
     }
     if (event.latitude != null) data['lat'] = event.latitude;
     if (event.longitude != null) data['long'] = event.longitude;

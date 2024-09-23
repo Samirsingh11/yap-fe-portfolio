@@ -117,7 +117,8 @@ class AuthScreen extends StatelessWidget {
                   width: 320.w,
                   height: 48.h,
                   ontap: () {
-                    Navigator.pushNamed(context, EnterAgeScreen.id);
+                    Navigator.pushNamed(context, EnterAgeScreen.id,
+                        arguments: {'fromInit': false});
                   },
                   child: Text(
                     'continue',
