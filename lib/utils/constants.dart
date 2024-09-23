@@ -311,4 +311,6 @@ class Constants {
   static late double inboxScreenshotQuality = 0.0;
 
   static late bool notificationPermissionDeniedBannerShow = true;
+
+  static late String signupPhoneNumberScreenHintText = '0000000000';
 }

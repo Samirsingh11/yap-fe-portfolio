@@ -312,5 +312,9 @@ class ConstantsService {
     Constants.notificationPermissionDeniedBannerShow =
         data['notificationPermissionDeniedBannerShow'] ??
             Constants.notificationPermissionDeniedBannerShow;
+
+    Constants.signupPhoneNumberScreenHintText =
+        data['signupPhoneNumberScreenHintText'] ??
+            Constants.signupPhoneNumberScreenHintText;
   }
 }

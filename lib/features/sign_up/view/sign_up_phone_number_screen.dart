@@ -5,6 +5,7 @@ import 'package:yap/features/auth/enum/otp_verify.dart';
 import 'package:yap/features/sign_up/view/sign_up_verify_otp_screen.dart';
 import 'package:yap/features/sign_up/widgets/phone_number_text_field.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/constants.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/gradient_button.dart';
 
@@ -62,7 +63,7 @@ class _SignUpPhoneNumberScreenState extends State<SignUpPhoneNumberScreen> {
                   builder: (context, child) => PhoneNumberTextField(
                     autofocus: true,
                     hintText: _phoneNumberController.text.isEmpty
-                        ? '0000000000'
+                        ? Constants.signupPhoneNumberScreenHintText
                         : null,
                     controller: _phoneNumberController,
                     inputFormatters: [
