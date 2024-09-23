@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/data_events_bloc.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
@@ -84,24 +85,32 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void notificationButtomSheet(BuildContext context) {
+  void notificationButtomSheet(BuildContext context) async {
     final context = Globals.getContext();
-    if (context != null) {
-      final canShow = HiveStorage.read<int>('notification_pop_up');
-      if (canShow == null ||
+    final hasNotificationAccess = await Permission.notification.isGranted;
+    if (context != null &&
+        !hasNotificationAccess &&
+        Constants.notificationPermissionDeniedBannerShow) {
+      String suffix = '';
+      final authBlocState = BlocCache.getBloc<AuthBloc>().state;
+      if (authBlocState is AuthAuthenticated) {
+        suffix = authBlocState.user.id.toString();
+      }
+      final canShow = HiveStorage.read<int>('notification_pop_up_$suffix');
+
+      if (canShow != null &&
           DateTime.fromMillisecondsSinceEpoch(canShow)
                   .difference(getUtcCurrTime())
-                  .inHours <
+                  .inMilliseconds <
               Constants.notificationPopupDuration) {
-        if (canShow == null) {
-          HiveStorage.write(
-              'notification_pop_up', getUtcCurrTime().millisecondsSinceEpoch);
-        }
-      } else {
-        if (Globals.notificationButomSheetOn == false) {
-          Globals.notificationButomSheetOn == true;
-          ShowNotificationButtomSheet(context);
-        }
+        return;
+      }
+
+      if (Globals.notificationButomSheetOn == false) {
+        Globals.notificationButomSheetOn == true;
+        showNotificationButtomSheet(Globals.getContext() ?? context);
+        HiveStorage.write(
+            'notification_pop_up', getUtcCurrTime().millisecondsSinceEpoch);
       }
     }
   }

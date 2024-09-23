@@ -308,5 +308,9 @@ class ConstantsService {
 
     Constants.inboxScreenshotQuality =
         data['inboxScreenshotQuality'] ?? Constants.inboxScreenshotQuality;
+
+    Constants.notificationPermissionDeniedBannerShow =
+        data['notificationPermissionDeniedBannerShow'] ??
+            Constants.notificationPermissionDeniedBannerShow;
   }
 }

@@ -177,7 +177,8 @@ class _SplashScreenState extends State<SplashScreen> {
           final user = authState.user;
           if (user.fromWaitlist == true) {
             if (mounted) {
-              Navigator.pushReplacementNamed(context, WaitlistScreen.id);
+              Navigator.pushNamedAndRemoveUntil(
+                  context, WaitlistScreen.id, (_) => false);
               return;
             }
           }
@@ -195,7 +196,8 @@ class _SplashScreenState extends State<SplashScreen> {
             }
             return;
           } else if (user.fromWaitlist == true) {
-            Navigator.pushReplacementNamed(context, WaitlistScreen.id);
+            Navigator.pushNamedAndRemoveUntil(Globals.getContext() ?? context,
+                WaitlistScreen.id, (_) => false);
           } else {
             if (mounted) {
               Navigator.pushReplacementNamed(context, HomeScreen.id);
@@ -215,7 +217,7 @@ class _SplashScreenState extends State<SplashScreen> {
         }
       }
       widget.callback?.call();
-    } catch (e) {}
+    } catch (_) {}
     isLoading = false;
     setState(() {});
   }

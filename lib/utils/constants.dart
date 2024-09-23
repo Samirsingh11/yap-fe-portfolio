@@ -276,7 +276,7 @@ class Constants {
   static late String permissionSettingsScreenContactTitle =
       'we take contact access to make your suggestions better';
 
-  static late int notificationPopupDuration = 3;
+  static late int notificationPopupDuration = 60 * 60 * 1000;
 
   static late bool awaitForContacts = false;
 
@@ -309,4 +309,6 @@ class Constants {
   static late double inboxScreenShotWidth = 320;
 
   static late double inboxScreenshotQuality = 0.0;
+
+  static late bool notificationPermissionDeniedBannerShow = true;
 }

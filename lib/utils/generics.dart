@@ -679,11 +679,11 @@ String generateRandomString(int len) {
   return List.generate(len, (index) => chars[r.nextInt(chars.length)]).join();
 }
 
-void ShowNotificationButtomSheet(BuildContext context) {
+void showNotificationButtomSheet(BuildContext context) {
   return CustomBottomSheet.show(
       context: context,
       builder: (builder) {
-        return Container(
+        return SizedBox(
           child: Column(
             children: [
               CustomImageHandler(
