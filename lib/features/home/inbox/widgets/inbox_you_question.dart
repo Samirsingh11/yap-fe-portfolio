@@ -210,7 +210,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
     bool loaderButtomSheetOpened = false;
     bool normalButtomSheetOpened = false;
 
-    Uint8List? photoData;
+    Uint8List? photoData = Globals.inboxScreenShotcache[widget.data.id];
 
     Future<void> getScreenShotData() async {
       await isSnapchatInstalled();
@@ -237,12 +237,16 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
         builder: (BuildContext context) => Opacity(
           opacity: 0.0,
           child: ScreenshotWidget(
-            quality: Constants.shareType3ImageQuality,
-            size: const Size(320, 454),
+            quality: Constants.inboxScreenshotQuality,
+            size: Size(Constants.inboxScreenShotWidth,
+                Constants.inboxScreenShotHeight),
             imageLoadTimeMin: Constants.imgLoadTimeMilis,
             onScreenshotTaken: (Uint8List screenShotData) async {
               try {
                 photoData = screenShotData;
+                if (photoData != null) {
+                  Globals.inboxScreenShotcache[widget.data.id] = photoData!;
+                }
                 completer.complete();
               } catch (e) {
                 completer.completeError(e);
@@ -614,7 +618,6 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                                   isLoading = false;
                                 });
                               } catch (e) {
-                                print('error: ${e}');
                                 setState(() {
                                   isLoading = false;
                                 });

@@ -304,4 +304,9 @@ class Constants {
   static late String snapchatShareText = '';
 
   static late bool snapchatShareEnabled = false;
+
+  static late double inboxScreenShotHeight = 454;
+  static late double inboxScreenShotWidth = 320;
+
+  static late double inboxScreenshotQuality = 0.0;
 }

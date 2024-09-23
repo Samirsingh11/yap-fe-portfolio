@@ -58,13 +58,17 @@ class LocalEvents with BaseRepository {
   static const instance = LocalEvents._();
   void callRouteEveryMinute() {
     try {
-      Timer.periodic(Duration(minutes: Constants.eventsGapMinutes),
-          (Timer timer) {
-        BlocCache.getBloc<DataEventsBloc>().add(DataEventsEventSendEvent(
-            currentPageKey: RouteObserverService.instance.currentRoute,
-            eventOriginatedAt: getUtcCurrTime()));
-      });
-    } catch (e) {}
+      if (!Globals.localEventOn) {
+        Globals.localEventOn = true;
+        Timer.periodic(Duration(minutes: Constants.eventsGapMinutes),
+            (Timer timer) {
+          Globals.localEventOn = true;
+          BlocCache.getBloc<DataEventsBloc>().add(DataEventsEventSendEvent(
+              currentPageKey: RouteObserverService.instance.currentRoute,
+              eventOriginatedAt: getUtcCurrTime()));
+        });
+      }
+    } catch (_) {}
   }
 }
 
@@ -387,7 +391,7 @@ Future<bool> allPermissionHandlerOld(context,
 
   // notification
   final handledPermission = await handlePermission(Permission.notification,
-      openAppSettingsIfRequired: true);
+      openAppSettingsIfRequired: false);
 
   if (handledPermission) {
     fcmToken = await initializeFcmToken();
@@ -486,7 +490,7 @@ Future<bool> allPermissionHandler(BuildContext context,
 
   // notification
   final handledPermission = await handlePermission(Permission.notification,
-      openAppSettingsIfRequired: true);
+      openAppSettingsIfRequired: false);
 
   if (handledPermission) {
     fcmToken = await initializeFcmToken();

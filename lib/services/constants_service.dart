@@ -300,5 +300,13 @@ class ConstantsService {
 
     Constants.shareQuestionEmoji =
         data['shareQuestionEmoji'] ?? Constants.shareQuestionEmoji;
+
+    Constants.inboxScreenShotHeight =
+        data['inboxScreenShotHeight'] ?? Constants.inboxScreenShotHeight;
+    Constants.inboxScreenShotWidth =
+        data['inboxScreenShotWidth'] ?? Constants.inboxScreenShotWidth;
+
+    Constants.inboxScreenshotQuality =
+        data['inboxScreenshotQuality'] ?? Constants.inboxScreenshotQuality;
   }
 }

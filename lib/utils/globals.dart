@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:country_codes/country_codes.dart';
 import 'package:flutter/material.dart';
 import 'package:snapkit/snapkit.dart';
@@ -59,4 +61,8 @@ class Globals {
   static DateTime? svLastActivityFetchUtc;
 
   static Snapkit? snapkit;
+
+  static Map<int, Uint8List> inboxScreenShotcache = {};
+
+  static bool localEventOn = false;
 }
