@@ -195,6 +195,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               user = user!.copyWith(hideTopyaps: change);
                               isLoading = false;
                             });
+                            Globals.mixpannel?.track('hide top yaps toggle',
+                                properties: {'value': change});
                           } catch (e) {
                             setState(() {
                               isLoading = false;
@@ -256,6 +258,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               data: shareResponse.inventoryUpdate!,
                               toAdd: true));
                     }
+
+                    Globals.mixpannel?.track('share app clicked', properties: {
+                      'medium': shareResponse.shareServiceResponse.raw,
+                      'status':
+                          shareResponse.shareServiceResponse.status.toString()
+                    });
                   },
                 ),
                 buildSettingTile(
@@ -265,6 +273,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   text: 'rate Yap on appstore',
                   onTap: () {
                     launchUrl(Uri.parse(Constants.lateInitRateAppLink));
+
+                    Globals.mixpannel
+                        ?.track('rate on appstore clicked', properties: {});
                   },
                 ),
                 if (Constants.showCanDonate)
@@ -281,6 +292,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ? LaunchMode.platformDefault
                             : LaunchMode.externalApplication,
                       );
+                      Globals.mixpannel
+                          ?.track('buy me a coffee clicked', properties: {});
                     },
                   ),
                 SizedBox(height: 8.h),
@@ -313,6 +326,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ? LaunchMode.platformDefault
                               : LaunchMode.externalApplication,
                     );
+
+                    Globals.mixpannel?.track('faq clicked', properties: {});
                   },
                   user: user,
                 ),
@@ -330,8 +345,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             : LaunchMode.externalApplication,
                       );
                       await Clipboard.setData(
-                          ClipboardData(text: 'team@portfolio.example.invalid'));
-                    } catch (e) {}
+                          const ClipboardData(text: 'team@portfolio.example.invalid'));
+
+                      Globals.mixpannel
+                          ?.track('help and support clicked', properties: {});
+                    } catch (_) {}
                   },
                 ),
                 buildSettingTile(
@@ -346,6 +364,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ? LaunchMode.platformDefault
                           : LaunchMode.externalApplication,
                     );
+                    Globals.mixpannel
+                        ?.track('terms of use clicked', properties: {});
                   },
                 ),
                 buildSettingTile(
@@ -360,6 +380,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ? LaunchMode.platformDefault
                           : LaunchMode.externalApplication,
                     );
+
+                    Globals.mixpannel
+                        ?.track('privacy policy clicked', properties: {});
                   },
                 ),
                 buildSettingTile(
@@ -374,6 +397,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ? LaunchMode.platformDefault
                           : LaunchMode.externalApplication,
                     );
+
+                    Globals.mixpannel
+                        ?.track('about us clicked', properties: {});
                   },
                 ),
                 const SizedBox(height: 18),
@@ -416,6 +442,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       BlocCache.getBloc<AuthBloc>().add(AuthLogout());
                       Navigator.pushReplacementNamed(context, SplashScreen.id,
                           arguments: {'hardLogout': true});
+                      Globals.mixpannel
+                          ?.track('logout clicked', properties: {});
                     },
                     width: 320.w,
                     height: 48.h,
@@ -560,6 +588,9 @@ Widget dividerWithTitle(BuildContext context, String? title,
 }
 
 void hideTopYapsBuyPremium(BuildContext context) {
+  Globals.mixpannel?.track(
+    'hide top yaps popup',
+  );
   return CustomBottomSheet.show(
       context: context,
       builder: (context) {

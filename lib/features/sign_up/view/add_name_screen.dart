@@ -9,6 +9,7 @@ import 'package:yap/features/sign_up/view/add_gender_screen.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/generics.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/text_input_formatters.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
 
@@ -59,6 +60,10 @@ class _AddNameScreenState extends State<AddNameScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkDataAndNavigate();
     });
+
+    Globals.mixpannel?.track(
+      'add name page landed',
+    );
   }
 
   @override

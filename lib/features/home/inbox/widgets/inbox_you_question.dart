@@ -206,6 +206,13 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
   }
 
   @override
+  void initState() {
+    Globals.mixpannel?.track('inbox detailed page landed', properties: {});
+
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
     bool loaderButtomSheetOpened = false;
     bool normalButtomSheetOpened = false;
@@ -389,6 +396,14 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                                   data: shareResponse.inventoryUpdate!,
                                   toAdd: true));
                         }
+
+                        Globals.mixpannel
+                            ?.track('share action taken', properties: {
+                          'inbox_top_share_btn': true,
+                          'medium': shareResponse.shareServiceResponse.raw,
+                          'status': shareResponse.shareServiceResponse.status
+                              .toString(),
+                        });
                       }
                       setState(() {
                         isLoading = false;
@@ -613,6 +628,16 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                                                 shareResponse.inventoryUpdate!,
                                             toAdd: true));
                                   }
+
+                                  Globals.mixpannel?.track('share action taken',
+                                      properties: {
+                                        'inbox_top_share_btn': false,
+                                        'medium': shareResponse
+                                            .shareServiceResponse.raw,
+                                        'status': shareResponse
+                                            .shareServiceResponse.status
+                                            .toString(),
+                                      });
                                 }
                                 setState(() {
                                   isLoading = false;
@@ -726,6 +751,16 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                                                   .inventoryUpdate!,
                                               toAdd: true));
                                     }
+                                    Globals.mixpannel?.track(
+                                        'share action taken',
+                                        properties: {
+                                          'inbox_top_share_btn': false,
+                                          'medium': shareResponse
+                                              .shareServiceResponse.raw,
+                                          'status': shareResponse
+                                              .shareServiceResponse.status
+                                              .toString(),
+                                        });
                                   }
                                   setState(() {
                                     isLoading = false;
@@ -835,6 +870,18 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                       onTap: () async {
                         if (state is InventoryStateLoaded) {
                           if (widget.data.nameRevealed == null) {
+                            Globals.mixpannel?.track('inbox reveal/hint action',
+                                properties: {
+                                  'already_name_revealed': false,
+                                  'already_hint_revealed':
+                                      widget.data.nameRevealed,
+                                  'is_hint_reveal':
+                                      state.data[ProductMainFeaturesEnum.hint]
+                                                  ?.isValid ==
+                                              true
+                                          ? true
+                                          : false
+                                });
                             doReveal(
                                 doHintReveal: state
                                             .data[ProductMainFeaturesEnum.hint]
@@ -844,6 +891,12 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                                     : false,
                                 userOpened: true);
                           } else {
+                            Globals.mixpannel?.track('inbox reveal/hint action',
+                                properties: {
+                                  'already_name_revealed': true,
+                                  'already_hint_revealed':
+                                      widget.data.hintRevealed,
+                                });
                             Navigator.pushNamed(context, ProfileScreen.id,
                                 arguments: {
                                   'userId': widget.data.nameRevealed

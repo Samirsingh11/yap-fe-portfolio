@@ -117,6 +117,10 @@ class _PermissionSettingsScreenState extends State<PermissionSettingsScreen>
     });
 
     WidgetsBinding.instance.addObserver(this);
+
+    Globals.mixpannel?.track(
+      'permission setting page landed',
+    );
   }
 
   @override

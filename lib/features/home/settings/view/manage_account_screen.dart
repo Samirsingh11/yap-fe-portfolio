@@ -13,6 +13,8 @@ import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_button.dart';
 
 Future accountAction(int type, int? reason) async {
+  Globals.mixpannel?.track('account delete/deactivate action',
+      properties: {'action': type, 'reason': reason});
   if (type == 1) {
     await AuthRepository.instance.deactivateAccount(reason);
   } else if (type == 2) {
@@ -27,6 +29,9 @@ class ManageAccountScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Globals.mixpannel?.track(
+      'manage account page landed',
+    );
     return Scaffold(
         appBar: AppBar(
           toolbarHeight: 52.h,
@@ -125,6 +130,9 @@ class ManageAccountScreen extends StatelessWidget {
 }
 
 void deactivateAccountPopUp(BuildContext context) {
+  Globals.mixpannel?.track(
+    'deactivate account popup',
+  );
   deleteDeactivateAccountBottomSheet(
       context,
       'deactivate account?',
@@ -147,6 +155,9 @@ void deactivateAccountPopUp(BuildContext context) {
         ButtonConfig(
             title: 'not now',
             onTap: () async {
+              Globals.mixpannel?.track(
+                'deactivate account popup not now clicked',
+              );
               Navigator.pop(Globals.getContext() ?? context);
             },
             backgroundColor: context.tokens.surfaceSecondaryColor,
@@ -164,6 +175,9 @@ final Map<int, String> deleteAccDict = {
 };
 
 buildDeleteAccList(BuildContext context) {
+  Globals.mixpannel?.track(
+    'delete acc list popup',
+  );
   CustomBottomSheet.show(
     context: context,
     builder: (context) {
@@ -191,6 +205,9 @@ buildDeleteAccList(BuildContext context) {
                         children: [
                           GestureDetector(
                             onTap: () {
+                              Globals.mixpannel?.track(
+                                  'delete acc list selected reason popup',
+                                  properties: {'reason': entry.key});
                               Navigator.pop(Globals.getContext() ?? context);
                               deleteAccFirstPopUp(
                                   Globals.getContext() ?? context, entry.key);
@@ -222,6 +239,8 @@ buildDeleteAccList(BuildContext context) {
 }
 
 void deleteAccFirstPopUp(BuildContext context, int reason) {
+  Globals.mixpannel
+      ?.track('delete acc first popup', properties: {'reason': reason});
   deleteDeactivateAccountBottomSheet(
       context, 'are you sure?', 'you can deactivate your account instead', [
     ButtonConfig(
@@ -247,6 +266,8 @@ void deleteAccFirstPopUp(BuildContext context, int reason) {
 }
 
 void deleteAccFinalPopUp(BuildContext context, int reason) {
+  Globals.mixpannel
+      ?.track('delete acc final popup', properties: {'reason': reason});
   deleteDeactivateAccountBottomSheet(
       context,
       'are you sure you want to delete your account?',
@@ -269,6 +290,8 @@ void deleteAccFinalPopUp(BuildContext context, int reason) {
         ButtonConfig(
             title: 'not now',
             onTap: () async {
+              Globals.mixpannel?.track('delete acc final popup not now clicked',
+                  properties: {'reason': reason});
               Navigator.pop(Globals.getContext() ?? context);
             },
             backgroundColor: context.tokens.surfaceSecondaryColor,

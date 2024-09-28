@@ -27,6 +27,7 @@ import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_buttom_sheet.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/centered_tab_bar.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
@@ -111,7 +112,8 @@ class _QuestionsScreenState extends State<QuestionsScreen>
   void questionAttempt(
       {int? optionId,
       required int activityId,
-      bool callNextQuestion = false}) async {
+      bool callNextQuestion = false,
+      int shuffleCount = 0}) async {
     if (attempted) {
       return;
     }
@@ -136,6 +138,9 @@ class _QuestionsScreenState extends State<QuestionsScreen>
           _nextQuestion();
         }
       }
+      Globals.mixpannel?.track('Question Attempted', properties: {
+        'attempt': optionId != null,
+      });
     } catch (e) {
       setState(() {
         _questionLoading = false;
@@ -180,6 +185,10 @@ class _QuestionsScreenState extends State<QuestionsScreen>
       });
       final QuestionMoreOptions newOptions = await QuestionsRepository.instance
           .moreOptions(activityId: activityId);
+
+      Globals.mixpannel?.track(
+        'Question Shuffled',
+      );
 
       if (index != -1) {
         question = [...question];
@@ -265,6 +274,7 @@ class _QuestionsScreenState extends State<QuestionsScreen>
         listener: (context, state) {
           if (state is QuestionsLoaded) {
             if (state.nextPollIn != null) {
+              _coinsEarned = state.coinsEarned ?? 24;
               BlocCache.getBloc<HomeScreenBloc>()
                   .add(HomeScreenQuestionAttemptedEvent(attempted: true));
               setState(() {
@@ -304,6 +314,8 @@ class _QuestionsScreenState extends State<QuestionsScreen>
             ? EmptyStateScreen(
                 title: 'uh oh! looks like something broke',
                 subtitle: 'try again shortly',
+                type: 'error',
+                refPageId: QuestionsScreen.id,
                 onRefresh: () {
                   BlocCache.getBloc<QuestionsBloc>().add(QuestionsInitial());
                 },
@@ -312,7 +324,8 @@ class _QuestionsScreenState extends State<QuestionsScreen>
                 ? const CustomLoader()
                 : _showCoinsEarnedScreen
                     ? _CoinsEarned(
-                        closeCoinsEarned: _closeCoinsEarned, coins: 24)
+                        closeCoinsEarned: _closeCoinsEarned,
+                        coins: _coinsEarned)
                     : question.isEmpty
                         ? _questionAllAttempted(context)
                         : BlocBuilder<InventoryBloc, InventoryState>(
@@ -591,6 +604,7 @@ class _QuestionView extends StatelessWidget {
     return GestureDetector(
         onVerticalDragEnd: (details) {
           if (details.velocity.pixelsPerSecond.dy < 0) {
+            Globals.mixpannel?.track('question screen swiped up');
             nextQuestion();
           }
         },
@@ -883,6 +897,9 @@ class _CoinsEarned extends StatelessWidget {
 }
 
 void rewindButtomSheet(BuildContext context) {
+  Globals.mixpannel?.track(
+    'rewind buttom sheet opened',
+  );
   final productState = BlocCache.getBloc<ProductDetailsBloc>().state;
   if (productState is! ProductDetailsStateLoaded) {
     return;

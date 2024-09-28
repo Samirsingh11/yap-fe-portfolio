@@ -7,6 +7,7 @@ import 'package:yap/features/sign_up/enum/gender.dart';
 import 'package:yap/features/sign_up/view/add_profile_pic.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/bloc_cache.dart';
+import 'package:yap/utils/globals.dart';
 
 class AddGenderScreen extends StatefulWidget {
   const AddGenderScreen({super.key});
@@ -44,6 +45,10 @@ class _AddGenderScreenState extends State<AddGenderScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkDataAndNavigate();
     });
+
+    Globals.mixpannel?.track(
+      'add gender page landed',
+    );
   }
 
   Widget _buildItem(Gender gender) {

@@ -4,12 +4,8 @@ import 'package:country_codes/country_codes.dart';
 import 'package:flutter/material.dart';
 import 'package:snapkit/snapkit.dart';
 import 'package:version/version.dart';
-import 'package:yap/features/auth/auth_repository.dart';
-import 'package:yap/features/auth/bloc/auth_bloc.dart';
-import 'package:yap/features/auth/bloc/data_events_bloc.dart';
-import 'package:yap/features/auth/bloc/inventory_bloc.dart';
-import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
-import 'package:yap/features/home/profile/profile_repository.dart';
+
+import 'package:mixpanel_flutter/mixpanel_flutter.dart';
 
 class Globals {
   const Globals._();
@@ -44,8 +40,6 @@ class Globals {
   static DateTime? lastLocationFetchTime =
       DateTime.now().add(Duration(minutes: 5));
 
-  static bool isMixPannelInitialized = false;
-
   static bool permissionHelperRunning = false;
 
   static bool notificationButomSheetOn = false;
@@ -65,4 +59,6 @@ class Globals {
   static Map<int, Uint8List> inboxScreenShotcache = {};
 
   static bool localEventOn = false;
+
+  static Mixpanel? mixpannel;
 }

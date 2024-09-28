@@ -18,7 +18,9 @@ class QuestionsRepository with BaseRepository {
       );
 
       if (response.data['next_poll'] != null) {
-        return QuestionMain(nextPoll: response.data['next_poll']);
+        return QuestionMain(
+            nextPoll: response.data['next_poll'],
+            coinsEarned: response.data['coins_earned'] ?? 24);
       }
 
       final questions = (response.data['result'] as List).map((r) {

@@ -410,6 +410,8 @@ class _EditProfileScreen extends State<EditProfileScreen> {
 
       await ProfileRepositoryImpl.instance.updateUser(updtUser);
 
+      Globals.mixpannel?.track('edit profile screen save btn clicked');
+
       if (mounted) {
         BlocCache.getBloc<AuthBloc>().add(AuthRefetchUser());
         widget.refreshFunc(forceRefresh: true);
@@ -430,6 +432,10 @@ class _EditProfileScreen extends State<EditProfileScreen> {
   @override
   void initState() {
     _init();
+
+    Globals.mixpannel?.track(
+      'edit profile page landed',
+    );
     super.initState();
   }
 

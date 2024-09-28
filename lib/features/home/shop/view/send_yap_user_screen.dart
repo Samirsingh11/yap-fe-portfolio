@@ -124,6 +124,9 @@ class _SendYapUserScreenState extends State<SendYapUserScreen> {
     _registerListener();
     _init(null, false);
     super.initState();
+
+    Globals.mixpannel?.track('send yap/poll user select screen',
+        properties: {'product_id': widget.product.id});
   }
 
   @override

@@ -50,7 +50,13 @@ class _TransactionHistoryState extends State<TransactionHistory> {
   @override
   void initState() {
     super.initState();
-    _init();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _init();
+    });
+
+    Globals.mixpannel?.track(
+      'transaction history page landed',
+    );
   }
 
   @override
@@ -83,9 +89,11 @@ class _TransactionHistoryState extends State<TransactionHistory> {
               : transaction.isEmpty && !isLoading
                   ? Flexible(
                       child: EmptyStateScreen(
-                          title: Constants.transcationScreenEmptyStateTitle,
-                          subtitle:
-                              Constants.transcationScreenEmptyStateSubTitle))
+                      title: Constants.transcationScreenEmptyStateTitle,
+                      subtitle: Constants.transcationScreenEmptyStateSubTitle,
+                      type: 'empty',
+                      refPageId: TransactionHistory.id,
+                    ))
                   : CustomScrollView(
                       slivers: [
                         SliverList(

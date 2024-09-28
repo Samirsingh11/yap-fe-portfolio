@@ -12,6 +12,7 @@ import 'package:yap/features/sign_up/view/sign_up_phone_number_screen.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/debouncer.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/paginated_model.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/search_field.dart';
@@ -92,6 +93,15 @@ class _PickInstitutionScreenState extends State<PickInstitutionScreen> {
           },
         );
       }
+
+      if (!(widget.fromInit == true && initialData != null) && query == null) {
+        Globals.mixpannel?.track('pick institution page landed');
+      }
+    }
+
+    if (query != null) {
+      Globals.mixpannel
+          ?.track('search institution', properties: {query: query});
     }
 
     try {

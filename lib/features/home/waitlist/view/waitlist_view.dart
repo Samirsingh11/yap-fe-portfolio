@@ -7,6 +7,7 @@ import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/home/invite/invite_screen.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/gradient_button.dart';
@@ -21,6 +22,15 @@ class WaitlistScreen extends StatefulWidget {
 }
 
 class _WaitlistScreeState extends State<WaitlistScreen> {
+  @override
+  void initState() {
+    super.initState();
+
+    Globals.mixpannel?.track(
+      'waitlist page landed',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(

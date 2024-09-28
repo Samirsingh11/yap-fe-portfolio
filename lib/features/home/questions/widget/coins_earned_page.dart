@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
 import 'package:yap/widgets/gradient_button.dart';
 
@@ -13,6 +14,9 @@ class CoinsEarnedPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Globals.mixpannel?.track(
+      'coins earned page landed',
+    );
     return Scaffold(
       appBar: AppBar(
         actions: [

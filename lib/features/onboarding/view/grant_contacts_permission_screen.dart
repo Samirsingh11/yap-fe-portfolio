@@ -16,6 +16,7 @@ import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/generics.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
@@ -68,6 +69,8 @@ class _GrantContactsPermissionScreenState
         setState(() {});
       }
     })();
+
+    Globals.mixpannel?.track('contact permission page landed');
 
     super.initState();
   }

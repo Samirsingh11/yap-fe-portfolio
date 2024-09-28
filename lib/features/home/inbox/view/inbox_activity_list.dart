@@ -7,6 +7,7 @@ import 'package:yap/features/home/inbox/model/inbox_question.dart';
 import 'package:yap/features/home/inbox/widgets/inbox_activity_tile.dart';
 import 'package:yap/features/home/yap_scroll_controllers.dart';
 import 'package:yap/utils/bloc_cache.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/loading_overlay.dart';
 
@@ -104,6 +105,12 @@ class _InboxActivityListState extends State<InboxActivityList> {
                           index ~/= 2;
 
                           if (response.hasMore && index == response.length) {
+                            final times =
+                                (response.length / response.itemsPerPage)
+                                    .floor()
+                                    .toString();
+                            Globals.mixpannel?.track('loading more inbox',
+                                properties: {'times': times});
                             BlocCache.getBloc<InboxActivityBloc>()
                                 .add(InboxActivityLoadMore(response));
 

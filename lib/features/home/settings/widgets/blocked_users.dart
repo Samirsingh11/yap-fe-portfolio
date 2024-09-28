@@ -7,6 +7,7 @@ import 'package:yap/features/home/add/widgets/suggested_user_tile.dart';
 import 'package:yap/features/home/default_screens/view/empty_state_screen.dart';
 import 'package:yap/features/home/profile/profile_repository.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/paginated_model.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/loading_overlay.dart';
@@ -54,6 +55,9 @@ class BlockedUsersListViewState extends State<BlockedUsersListView> {
   void initState() {
     super.initState();
     _init();
+    Globals.mixpannel?.track(
+      'blocked user page landed',
+    );
   }
 
   @override
@@ -83,10 +87,17 @@ class BlockedUsersListViewState extends State<BlockedUsersListView> {
           body: isError
               ? const EmptyStateScreen(
                   title: 'uh oh! looks like something broke',
-                  subtitle: 'try again shortly')
+                  subtitle: 'try again shortly',
+                  refPageId: BlockedUsersListView.id,
+                  type: 'error',
+                )
               : users.length == 0 && !isLoading && !isError
                   ? const EmptyStateScreen(
-                      title: 'no activity here', subtitle: null)
+                      title: 'no activity here',
+                      subtitle: null,
+                      refPageId: BlockedUsersListView.id,
+                      type: 'empty',
+                    )
                   : CustomScrollView(
                       slivers: [
                         SliverList(

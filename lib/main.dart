@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:country_codes/country_codes.dart';
 import 'package:dlibphonenumber/dlibphonenumber.dart';
+import 'package:dlibphonenumber/phone_number_util.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_notifications_handler/firebase_notifications_handler.dart';
 import 'package:flutter/foundation.dart';
@@ -180,6 +181,12 @@ class _MainAppState extends State<_MainApp> {
                   functionToExec: () {
                 Navigator.pushNamed(context, SplashScreen.id);
               }, runIfPermissionPage: true);
+
+              Globals.mixpannel?.track(
+                'app foreground: ${event == FGBGType.foreground}',
+              );
+
+              await Globals.mixpannel?.flush();
             }
             log<_MainApp>(msg: 'App is now in ${event.name}!');
           },

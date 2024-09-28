@@ -161,6 +161,12 @@ class _InviteScreenState extends State<InviteScreen> {
             data: shareResponse.inventoryUpdate!, toAdd: true));
       }
 
+      Globals.mixpannel?.track('invite action taken', properties: {
+        'from_screen': 'invite screen',
+        'medium': shareResponse.shareServiceResponse.raw,
+        'status': shareResponse.shareServiceResponse.status.toString(),
+      });
+
       if (shareResponse.shareServiceResponse.status ==
           ShareResultStatus.success) {
         _user = _user.copyWith(inviteCount: (_user.inviteCount ?? 0) + 1);
@@ -347,6 +353,9 @@ class _InviteScreenState extends State<InviteScreen> {
     _init();
     _registerListener();
     super.initState();
+
+    Globals.mixpannel?.track('invite page landed',
+        properties: {'from_screen': widget.fromScreenId});
   }
 
   @override

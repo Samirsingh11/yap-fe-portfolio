@@ -54,12 +54,14 @@ class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 2;
   bool _questionAttempted = true;
 
+  int? lastPageProcessed;
+
   @override
   void setState(VoidCallback fn) {
     if (mounted) super.setState(fn);
   }
 
-  void onSwitch(int index) {
+  void onSwitch(int index) async {
     setState(() {
       _selectedIndex = index;
     });
@@ -70,6 +72,48 @@ class _HomeScreenState extends State<HomeScreen> {
     BlocCache.getBloc<DataEventsBloc>().add(DataEventsEventSendEvent(
         currentPageKey: 'homeScreen${index}',
         eventOriginatedAt: getUtcCurrTime()));
+
+    await mixPannelHandler(index);
+  }
+
+  mixPannelHandler(index) async {
+    if (lastPageProcessed == index) {
+      return;
+    }
+    lastPageProcessed = index;
+    final shopBlocState = BlocCache.getBloc<RedDotInboxBloc>().state;
+    final inboxActivityRedDot = (shopBlocState is RedDotInboxStateLoaded)
+        ? shopBlocState.data.hasData
+        : false;
+    final addFriendsScreenRedDot = (shopBlocState is RedDotInboxStateLoaded)
+        ? shopBlocState.data.addFriendScreenRedDot
+        : false;
+
+    const list = [
+      'add friend page landed',
+      'inbox page landed',
+      'polls page landed',
+      'profile page landed',
+      'settings page landed'
+    ];
+
+    try {
+      final currChild = list[index];
+
+      if (currChild == 'profile') {
+        final authState = BlocCache.getBloc<AuthBloc>().state;
+        Globals.mixpannel?.track('profile page landed', properties: {
+          'own_profile': true,
+          'profile_id':
+              (authState is AuthAuthenticated) ? authState.user.id : null,
+        });
+      } else {
+        Globals.mixpannel?.track('$currChild page landed', properties: {
+          'inbox_red_dot': inboxActivityRedDot,
+          'add_friend_red_dot': addFriendsScreenRedDot
+        });
+      }
+    } catch (_) {}
   }
 
   SystemUiOverlayStyle _getStatusBarStyle() {
@@ -144,6 +188,8 @@ class _HomeScreenState extends State<HomeScreen> {
       notificationButtomSheet(context);
       updateButtomSheet(context);
     });
+
+    mixPannelHandler(_selectedIndex);
   }
 
   @override

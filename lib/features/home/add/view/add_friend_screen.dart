@@ -240,6 +240,8 @@ class _AddFriendScreenState extends State<AddFriendScreen>
               stackTrace: s, id: AddFriendScreen.id, showSnackBar: false);
           rethrow;
         }
+
+        Globals.mixpannel?.track('search user event');
       }
 
       return resp!;
@@ -369,8 +371,8 @@ class _AddFriendScreenState extends State<AddFriendScreen>
 
   @override
   void initState() {
-    _init(initialLoading: true);
     super.initState();
+    _init(initialLoading: true);
   }
 
   @override
@@ -463,6 +465,8 @@ class _AddFriendScreenState extends State<AddFriendScreen>
                     child: EmptyStateScreen(
                     title: 'uh oh! looks like something broke',
                     subtitle: 'try again shortly',
+                    type: 'error',
+                    refPageId: AddFriendScreen.id,
                     onRefresh: () {
                       _init(initialLoading: true);
                     },
@@ -511,6 +515,8 @@ class _AddFriendScreenState extends State<AddFriendScreen>
             EmptyStateScreen(
               title: 'uh oh! looks like something broke',
               subtitle: 'try again shortly',
+              refPageId: AddFriendScreen.id,
+              type: 'error',
               onRefresh: () {
                 _init(initialLoading: true);
               },

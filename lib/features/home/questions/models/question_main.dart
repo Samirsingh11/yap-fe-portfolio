@@ -10,6 +10,7 @@ class QuestionMain with _$QuestionMain {
     int? totalQ,
     List<Question>? result,
     int? nextPoll,
+    int? coinsEarned,
   }) = _QuestionMain;
 
   factory QuestionMain.fromJson(Map<String, dynamic> json) =>

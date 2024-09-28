@@ -15,6 +15,7 @@ import 'package:yap/features/home/profile/widgets/detailed_suggested_user.dart';
 import 'package:yap/services/contacts_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/share_service.dart';
 import 'package:yap/widgets/image_handler.dart';
 
@@ -67,9 +68,12 @@ class _SuggestedUserTileState extends State<SuggestedUserTile> {
           InkWell(
               onTap: () async {
                 if (widget.user.number == null) {
+                  Globals.mixpannel?.track('clicked on suggested profile');
                   Navigator.pushNamed(context, ProfileScreen.id,
                       arguments: {'userId': widget.user.id});
                 } else {
+                  Globals.mixpannel?.track('clicked on suggested number',
+                      properties: {'no_use': true});
                   return;
                   // try {
                   //   if (true) {

@@ -36,6 +36,7 @@ class RelationsBloc extends Bloc<RelationsEvent, RelationsState> {
     try {
       final result = await FriendsRepository.instance
           .relationHandler(event.id, event.action);
+
       if (event.newStatus != result) {
         final newRelationsData = {...newRelations, event.id: result};
         emit(RelationLoaded(data: newRelationsData));

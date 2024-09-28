@@ -7,6 +7,7 @@ import 'package:yap/services/encryption_service.dart';
 import 'package:yap/services/hive_storage.dart';
 import 'package:yap/services/token_storage.dart';
 import 'package:yap/utils/bloc_cache.dart';
+import 'package:yap/utils/globals.dart';
 
 part 'auth_event.dart';
 part 'auth_state.dart';
@@ -29,6 +30,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(const AuthNotAuthenticated(forceLoggedOut: true));
     await HiveStorage.initialize();
     await BlocCache.clearBlocs();
+    Globals.mixpannel?.clearSuperProperties();
+    Globals.mixpannel?.reset();
+
     // await AESEncryptor.instance.refetchKeys();
   }
 
@@ -42,6 +46,22 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       if (user != null) {
         await HiveStorage.initialize(boxSuffix: user.id.toString());
         emit(AuthAuthenticated(user, fromInitialize: true));
+
+        Globals.mixpannel?.registerSuperProperties({
+          'user_id': user.id,
+          'grade': user.phaseOfLife?.gradeStatus.toString(),
+          'ge': user.gender,
+          'insti_id': user.phaseOfLife?.institution?.name
+        });
+        Globals.mixpannel?.identify(user.id.toString());
+        Globals.mixpannel?.getPeople().set('id', user.id);
+        Globals.mixpannel
+            ?.getPeople()
+            .set('grade', user.phaseOfLife?.gradeStatus.toString());
+        Globals.mixpannel?.getPeople().set('ge', user.gender);
+        Globals.mixpannel
+            ?.getPeople()
+            .set('insti_id', user.phaseOfLife?.institution?.id);
       } else {
         await HiveStorage.initialize();
         emit(const AuthNotAuthenticated(forceLoggedOut: false));
@@ -81,8 +101,22 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     try {
       final user = currUser ?? await _repo.getUser();
       if (user != null) {
-        emit(AuthAuthenticated(user,
-            fromInitialize: true)); // Use 'user' instead of 'currUser'
+        emit(AuthAuthenticated(user, fromInitialize: true));
+        Globals.mixpannel?.registerSuperProperties({
+          'user_id': user.id,
+          'grade': user.phaseOfLife?.gradeStatus.toString(),
+          'ge': user.gender,
+          'insti_id': user.phaseOfLife?.institution?.name
+        });
+        Globals.mixpannel?.identify(user.id.toString());
+        Globals.mixpannel?.getPeople().set('id', user.id);
+        Globals.mixpannel
+            ?.getPeople()
+            .set('grade', user.phaseOfLife?.gradeStatus.toString());
+        Globals.mixpannel?.getPeople().set('ge', user.gender);
+        Globals.mixpannel
+            ?.getPeople()
+            .set('insti_id', user.phaseOfLife?.institution?.id);
         await HiveStorage.initialize(boxSuffix: user.id.toString());
       } else {
         await HiveStorage.initialize();

@@ -5,6 +5,7 @@ import 'package:yap/features/home/add/model/add_friend_response.dart';
 import 'package:yap/features/home/add/widgets/suggested_user_tile.dart';
 import 'package:yap/features/home/profile/bloc/profile_recommendations_bloc.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/paginated_model.dart';
 import 'package:yap/widgets/custom_loader.dart';
 
@@ -29,6 +30,14 @@ class DetailedSuggestedUser extends StatefulWidget {
 class _DetailedSuggestedUserState extends State<DetailedSuggestedUser> {
   final ScrollController _scrollController = ScrollController();
   bool _isLoading = false;
+
+  @override
+  void initState() {
+    Globals.mixpannel?.track(
+      'profile screen suggested user detailed page landed',
+    );
+    super.initState();
+  }
 
   @override
   void dispose() {

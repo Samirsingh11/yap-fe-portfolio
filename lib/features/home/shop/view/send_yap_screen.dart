@@ -8,6 +8,7 @@ import 'package:yap/features/home/shop/models/shop_screen_product_data_page.dart
 import 'package:yap/features/home/shop/shop_repository.dart';
 import 'package:yap/features/home/shop/view/send_yap_user_screen.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_loader.dart';
 import 'package:yap/widgets/gradient_button.dart';
@@ -53,6 +54,8 @@ class _SendYapScreenState extends State<SendYapScreen> {
     _init();
     WidgetsBinding.instance.addPostFrameCallback((_) {});
     super.initState();
+    Globals.mixpannel?.track('send yap/poll screen',
+        properties: {'product_id': widget.item.id});
   }
 
   @override

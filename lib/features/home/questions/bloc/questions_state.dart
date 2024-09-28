@@ -16,8 +16,10 @@ class QuestionsLoaded extends QuestionsState {
   final List<Question>? questions;
   final int? totalQ;
   final int? nextPollIn;
+  final int? coinsEarned;
 
-  const QuestionsLoaded({this.questions, this.totalQ, this.nextPollIn});
+  const QuestionsLoaded(
+      {this.questions, this.totalQ, this.nextPollIn, this.coinsEarned});
 }
 
 class QuestionFailed extends QuestionsState {

@@ -49,6 +49,15 @@ class _InviteScreenFinalState extends State<InviteScreenFinal> {
   }
 
   @override
+  void initState() {
+    super.initState();
+
+    Globals.mixpannel?.track(
+      'invite final page landed',
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
         backgroundColor: context.tokens.staticBlack,

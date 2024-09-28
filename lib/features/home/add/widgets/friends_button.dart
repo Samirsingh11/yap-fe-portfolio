@@ -268,6 +268,22 @@ class _FriendsButtonState extends State<FriendsButton> {
                                     data: shareResponse.inventoryUpdate!,
                                     toAdd: true));
                           }
+
+                          final eventSubtitle =
+                              (widget.recipient is SuggestedUserRecipient)
+                                  ? (widget.recipient as SuggestedUserRecipient)
+                                      .suggestedUser
+                                      .subtitle
+                                  : null;
+
+                          Globals.mixpannel
+                              ?.track('invite action taken', properties: {
+                            'from_screen': widget.pageId,
+                            'medium': shareResponse.shareServiceResponse.raw,
+                            'status': shareResponse.shareServiceResponse.status
+                                .toString(),
+                            'sub_title': eventSubtitle
+                          });
                         } else {
                           _onAction(
                             widget.id,
@@ -278,6 +294,32 @@ class _FriendsButtonState extends State<FriendsButton> {
                             ),
                             relationActionButtonData[_status]!.keys.first,
                           );
+
+                          SuggestedUser? optSuggUser =
+                              (widget.recipient is SuggestedUserRecipient)
+                                  ? (widget.recipient as SuggestedUserRecipient)
+                                      .suggestedUser
+                                  : null;
+                          User? optUser = (widget.recipient is UserRecipient)
+                              ? (widget.recipient as UserRecipient).user
+                              : null;
+
+                          final newStatus = RelationsStatusEnum.fromString(
+                              relationActionButtonData[_status]!
+                                  .values
+                                  .first['new_status']);
+
+                          Globals.mixpannel
+                              ?.track('friend action taken', properties: {
+                            'from_screen': widget.pageId,
+                            'original_status': _status?.toString(),
+                            'new_status': newStatus?.toString(),
+                            'user_gender': optUser?.gender,
+                            'user_grade_status':
+                                optUser?.gradeStatus.toString(),
+                            'insti': optUser?.phaseOfLife?.institution?.name,
+                            'sub_title': optSuggUser?.subtitle
+                          });
                         }
                       } catch (e) {
                         setState(() {

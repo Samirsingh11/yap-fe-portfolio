@@ -2,19 +2,23 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_loader.dart';
 
 class EmptyStateScreen extends StatefulWidget {
-  const EmptyStateScreen({
-    super.key,
-    required this.title,
-    required this.subtitle,
-    this.enablePullDownToRefresh = true,
-    this.onRefresh,
-  });
+  const EmptyStateScreen(
+      {super.key,
+      required this.title,
+      required this.subtitle,
+      this.enablePullDownToRefresh = true,
+      this.onRefresh,
+      required this.type,
+      required this.refPageId});
 
   static const id = 'EmptyStateScreen';
 
+  final String refPageId;
+  final String type;
   final String title;
   final String? subtitle;
   final bool enablePullDownToRefresh;
@@ -37,6 +41,14 @@ class _EmptyStateScreenState extends State<EmptyStateScreen> {
     setState(() {
       _isLoading = false;
     });
+  }
+
+  @override
+  void initState() {
+    Globals.mixpannel?.track('empty state screen',
+        properties: {'type': widget.type, 'from_page_id': widget.refPageId});
+
+    super.initState();
   }
 
   @override

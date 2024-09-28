@@ -123,15 +123,13 @@ class _SplashScreenState extends State<SplashScreen> {
         final onBoardingBloc = BlocProvider.of<OnboardingBloc>(context);
 
         await ConstantsService.initialize();
-
         if (Constants.InitializeMixPannel && Constants.mixPannelToken != null) {
-          if (!Globals.isMixPannelInitialized) {
+          if (Globals.mixpannel == null) {
             Future(() async {
-              final mixpannel = await Mixpanel.init(
+              Globals.mixpannel = await Mixpanel.init(
                 Constants.mixPannelToken!,
                 trackAutomaticEvents: true,
               );
-              Globals.isMixPannelInitialized = true;
             });
           }
         }
@@ -163,7 +161,6 @@ class _SplashScreenState extends State<SplashScreen> {
         await AESEncryptor.instance.refetchKeys();
         if (authState is AuthAuthenticated && widget.hardLogout != true) {
           await PurchaseService.instance.initialize();
-          // await PurchaseService.instance.restorePurchases();
           Constants.AuthUserId = authState.user.id;
           if (mounted) {
             final data =

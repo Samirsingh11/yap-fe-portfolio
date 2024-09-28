@@ -90,7 +90,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     });
   }
 
-  Future<void> _init({bool? forceRefresh}) async {
+  Future<void> _init({bool? forceRefresh, bool? fromInit}) async {
     final authBloc = BlocCache.getBloc<AuthBloc>();
     if (authBloc.state is! AuthAuthenticated) {
       await authBloc.stream.firstWhere((ele) => ele is AuthAuthenticated);
@@ -141,10 +141,18 @@ class _ProfileScreenState extends State<ProfileScreen>
         });
       }
     }
+
+    if (!_isSelfUser && fromInit == true) {
+      Globals.mixpannel?.track('profile page landed', properties: {
+        'own_profile': _isSelfUser,
+        'profile_id': widget.userId,
+      });
+    }
   }
 
   void reportUser(int reportId) async {
     await AuthRepository.instance.reportUser(reportId, _reportReason ?? '');
+    Globals.mixpannel?.track('has reported profile');
   }
 
   @override
@@ -155,8 +163,9 @@ class _ProfileScreenState extends State<ProfileScreen>
     BlocCache.getBloc<ProfileRecommendationsBloc>()
         .add(ProfileRecommendationsEventLoad(userId: widget.userId));
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _init();
+      _init(fromInit: true);
     });
+
     super.initState();
   }
 
@@ -212,6 +221,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                         icon: const Icon(Icons.more_vert),
                         iconSize: 24.h,
                         onPressed: () {
+                          Globals.mixpannel?.track('profile screen three dot');
                           CustomBottomSheet.show(
                             context: context,
                             builder: (context) {
@@ -224,7 +234,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                     SizedBox(
                                       height: 8.h,
                                     ),
-                                    GestureDetector(
+                                    InkWell(
                                       onTap: () {
                                         Navigator.of(context).pop();
                                         buildReport(context, user!);
@@ -258,7 +268,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                       if (state is RelationLoaded) {
                                         if (state.data[user!.id] ==
                                             RelationsStatusEnum.hasBlocked) {
-                                          return GestureDetector(
+                                          return InkWell(
                                               onTap: () {
                                                 BlocCache.getBloc<
                                                         RelationsBloc>()
@@ -355,7 +365,10 @@ class _ProfileScreenState extends State<ProfileScreen>
             body: _isFailed
                 ? EmptyStateScreen(
                     title: Constants.profileScreenErrorMessageTitle,
-                    subtitle: Constants.profileScreenErrorMessageSubtitle)
+                    subtitle: Constants.profileScreenErrorMessageSubtitle,
+                    type: 'error',
+                    refPageId: ProfileScreen.id,
+                  )
                 : _isLoading
                     ? const CustomLoader()
                     : CustomRefreshIndicator(
@@ -807,6 +820,13 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 data: shareResponse.inventoryUpdate!,
                                 toAdd: true));
                       }
+
+                      Globals.mixpannel
+                          ?.track('share action taken', properties: {
+                        'medium': shareResponse.shareServiceResponse.raw,
+                        'status': shareResponse.shareServiceResponse.status
+                            .toString(),
+                      });
                     },
                     style: IconButton.styleFrom(
                       backgroundColor: context.tokens.surfaceSecondaryColor,
@@ -919,6 +939,12 @@ class _ProfileScreenState extends State<ProfileScreen>
                     BlocCache.getBloc<InventoryBloc>().add(InventoryEventUpdate(
                         data: shareResponse.inventoryUpdate!, toAdd: true));
                   }
+
+                  Globals.mixpannel?.track('share action taken', properties: {
+                    'medium': shareResponse.shareServiceResponse.raw,
+                    'status':
+                        shareResponse.shareServiceResponse.status.toString(),
+                  });
                 },
                 applyGradient: false,
               ),
@@ -1269,6 +1295,7 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   buildReport(BuildContext context, User user) {
+    Globals.mixpannel?.track('report sheet opened');
     CustomBottomSheet.show(
       context: context,
       builder: (context) {
@@ -1323,6 +1350,7 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   reportFinalBuilder(BuildContext context, User user, int reportId) {
+    Globals.mixpannel?.track('final report text field opened');
     CustomBottomSheet.show(
         context: context,
         builder: (context) {

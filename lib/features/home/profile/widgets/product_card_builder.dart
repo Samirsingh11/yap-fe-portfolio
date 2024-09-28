@@ -14,6 +14,7 @@ import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/generics.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_popup_widget.dart';
 import 'package:yap/widgets/custom_shimmer.dart';
@@ -71,6 +72,8 @@ class _ProductCardBuilderState extends State<ProductCardBuilder> {
   ) {
     return GestureDetector(
         onTap: () {
+          Globals.mixpannel?.track('product card clicked',
+              properties: {'product_id': widget.product.refProductId});
           if (widget.product.productMainCategory ==
               ProductMainFeaturesEnum.premium) {
             premiumExplanerPopup(context, widget.product, true);
@@ -125,6 +128,8 @@ class _ProductCardBuilderState extends State<ProductCardBuilder> {
                 height: 12.h,
               ),
               InkWell(onTap: () async {
+                Globals.mixpannel?.track('product card button clicked',
+                    properties: {'product_id': widget.product.refProductId});
                 premiumExplanerPopup(context, widget.product, false,
                     func: () async {
                   await PurchaseService.instance.buyProduct(
@@ -184,6 +189,8 @@ void premiumExplanerPopup(
   }
 
   if (Constants.showPremiumPage == true) {
+    Globals.mixpannel?.track('product explainer',
+        properties: {'product_id': product.id, 'premium_page': true});
     Navigator.pushNamed(context, PremiumProductDetailPage.id, arguments: {
       'product': product,
       'requiredHere': requiredHere,
@@ -195,6 +202,9 @@ void premiumExplanerPopup(
     await func?.call();
     return;
   }
+
+  Globals.mixpannel?.track('product explainer',
+      properties: {'product_id': product.id, 'premium_pop_up': true});
   customPopupWidget(
     context,
     builder: (context) => Container(

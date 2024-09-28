@@ -133,6 +133,8 @@ class _OnboardingFriendsSuggestionState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _init();
     });
+
+    Globals.mixpannel?.track('onboarding suggestion page landed');
   }
 
   @override

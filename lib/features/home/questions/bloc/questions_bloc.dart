@@ -26,7 +26,9 @@ class QuestionsBloc extends Bloc<QuestionsEvent, QuestionsState> {
         emit(QuestionsLoaded(
             questions: questions.result!, totalQ: questions.totalQ!));
       } else {
-        emit(QuestionsLoaded(nextPollIn: questions.nextPoll));
+        emit(QuestionsLoaded(
+            nextPollIn: questions.nextPoll,
+            coinsEarned: questions.coinsEarned));
       }
     } catch (e, s) {
       handleError(e, stackTrace: s);

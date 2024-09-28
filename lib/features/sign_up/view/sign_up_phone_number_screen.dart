@@ -6,6 +6,7 @@ import 'package:yap/features/sign_up/view/sign_up_verify_otp_screen.dart';
 import 'package:yap/features/sign_up/widgets/phone_number_text_field.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/gradient_button.dart';
 
@@ -27,6 +28,10 @@ class _SignUpPhoneNumberScreenState extends State<SignUpPhoneNumberScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Globals.mixpannel?.track('input phone number page landed', properties: {
+      'type': widget.type.toString(),
+      'concent': widget.concent
+    });
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 52.h,

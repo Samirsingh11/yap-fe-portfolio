@@ -10,6 +10,7 @@ import 'package:yap/features/home/profile/view/profile_screen.dart';
 import 'package:yap/services/contacts_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/share_service.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
@@ -33,9 +34,12 @@ class SuggestedUserTile extends StatelessWidget {
     return GestureDetector(
         onTap: () async {
           if (user.number == null) {
+            Globals.mixpannel?.track('clicked on suggested profile');
             Navigator.pushNamed(context, ProfileScreen.id,
                 arguments: {'userId': user.id});
           } else {
+            Globals.mixpannel?.track('clicked on suggested number',
+                properties: {'no_use': true});
             // try {
             //   if (true) {
             //     final shareResponse = await ShareService().share(

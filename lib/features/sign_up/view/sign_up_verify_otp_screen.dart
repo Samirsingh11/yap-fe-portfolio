@@ -21,6 +21,7 @@ import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/generics.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/loading_overlay.dart';
 
 class SignUpVerifyOtpScreen extends StatefulWidget {
@@ -60,6 +61,11 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
     ).add(OnboardingSuggestionInitialize());
 
     _sendOtp();
+
+    Globals.mixpannel?.track('send otp screen landed', properties: {
+      'type': widget.type.toString(),
+      'concent': widget.concent,
+    });
   }
 
   @override
@@ -72,6 +78,11 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
   }
 
   Future<void> _sendOtp({bool resend = false}) async {
+    if (resend == true) {
+      Globals.mixpannel?.track(
+        'resent otp',
+      );
+    }
     if (resend) isOverlayLoading = true;
     setState(() => _otpSent = false);
 

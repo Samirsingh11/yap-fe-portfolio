@@ -6,12 +6,14 @@ import 'package:yap/features/home/profile/widgets/product_card_builder.dart';
 import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/custom_buttom_sheet.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/gradient_text.dart';
 
 void NotEnoughCoinsButtomSheet(BuildContext context, Product premiumProduct,
     Product coinProduct, VoidCallback onTap,
     {int? width, int? height}) {
+  Globals.mixpannel?.track('not enough coins buttom sheet', properties: {});
   CustomBottomSheet.show(
       context: context,
       builder: (context) {

@@ -14,6 +14,7 @@ import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/generics.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/gradient_button.dart';
 import 'package:yap/widgets/image_handler.dart';
@@ -41,6 +42,9 @@ class _AddProfilePicState extends State<AddProfilePic> {
   void initState() {
     super.initState();
     _init();
+    Globals.mixpannel?.track(
+      'add profile pic page landed',
+    );
   }
 
   void _init() {
@@ -55,6 +59,9 @@ class _AddProfilePicState extends State<AddProfilePic> {
   Future<void> _updateImage(File? file) async {
     setState(() => selectedImage = file);
     if (file != null) {
+      Globals.mixpannel?.track(
+        'profile pic uploaded onboarding',
+      );
       await storeFileInTempDirectory(file);
     }
     // // ignore: use_build_context_synchronously

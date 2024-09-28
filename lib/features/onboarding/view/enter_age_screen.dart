@@ -7,6 +7,7 @@ import 'package:yap/features/onboarding/view/enter_grade_screen.dart';
 import 'package:yap/features/onboarding/view/grant_location_permission_screen.dart';
 import 'package:yap/features/onboarding/widgets/onboarding_text_field.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
 
@@ -84,6 +85,8 @@ class _EnterAgeScreen extends State<EnterAgeScreen> {
 
         _onChangeAction(context,
             navigate: widget.fromInit, fromInit: widget.fromInit);
+      } else {
+        Globals.mixpannel?.track('enter age page landed');
       }
     }
   }

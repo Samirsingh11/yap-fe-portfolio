@@ -125,6 +125,8 @@ class RouteGenerator {
           builder: (_) => EmptyStateScreen(
             title: args['title'],
             subtitle: args['subtitle'],
+            refPageId: args['refPageId'],
+            type: args['type'],
           ),
         );
       case QuestionsScreen.id:

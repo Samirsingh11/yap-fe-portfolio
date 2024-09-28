@@ -8,6 +8,7 @@ import 'package:yap/services/models/payment_create.dart';
 import 'package:yap/utils/base_repository.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
 
 class PurchaseService {
@@ -70,6 +71,12 @@ class PurchaseService {
     final PurchaseParam purchaseParam = PurchaseParam(productDetails: product);
     try {
       if (loadingStates <= 0) {
+        Globals.mixpannel?.track('buy product action', properties: {
+          'inbox_top_share_btn': false,
+          'product_id': product.id,
+          'product_title': product.title,
+          'status': 'initiate'
+        });
         await _inAppPurchase.buyConsumable(purchaseParam: purchaseParam);
         loadingStates += 1;
       }
@@ -91,6 +98,12 @@ class PurchaseService {
         valid = await _verifyPurchase(purchaseDetails);
         if (purchaseDetails.pendingCompletePurchase && valid) {
           await _inAppPurchase.completePurchase(purchaseDetails);
+          Globals.mixpannel?.track('buy product action', properties: {
+            'inbox_top_share_btn': false,
+            'product_id': purchaseDetails.productID,
+            'product_title': null,
+            'status': purchaseDetails.status.toString()
+          });
         }
       } else {
         if (purchaseDetails.status == PurchaseStatus.error) {
@@ -102,6 +115,12 @@ class PurchaseService {
             purchaseBloc.add(InventoryEventInit());
           }
           await _inAppPurchase.completePurchase(purchaseDetails);
+          Globals.mixpannel?.track('buy product action', properties: {
+            'inbox_top_share_btn': false,
+            'product_id': purchaseDetails.productID,
+            'product_title': null,
+            'status': purchaseDetails.status.toString()
+          });
         }
       }
       // if (purchaseDetails.status == PurchaseStatus.pending) {

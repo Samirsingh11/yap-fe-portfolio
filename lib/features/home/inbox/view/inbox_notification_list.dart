@@ -8,6 +8,7 @@ import 'package:yap/features/home/inbox/widgets/inbox_notification_tile.dart';
 import 'package:yap/features/home/view/home_screen.dart';
 import 'package:yap/features/home/yap_scroll_controllers.dart';
 import 'package:yap/utils/bloc_cache.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_loader.dart';
 
 class InboxNotificationList extends StatefulWidget {
@@ -85,6 +86,11 @@ class _InboxNotificationListState extends State<InboxNotificationList> {
                       index ~/= 2;
 
                       if (response.hasMore && index == response.length) {
+                        final times = (response.length / response.itemsPerPage)
+                            .floor()
+                            .toString();
+                        Globals.mixpannel?.track('loading more activity',
+                            properties: {'times': times});
                         BlocCache.getBloc<InboxNotificationBloc>()
                             .add(InboxNotificationLoadMore(response));
 

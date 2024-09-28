@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/home/profile/enums/profile_enum.dart';
 import 'package:yap/features/home/profile/model/product.dart';
+import 'package:yap/features/home/profile/widgets/product_card_builder.dart';
 import 'package:yap/features/home/questions/bloc/questions_bloc.dart';
 import 'package:yap/features/home/shop/models/shop_item.dart';
 import 'package:yap/features/home/shop/models/shop_screen_product_data_detail.dart';
@@ -16,6 +17,7 @@ import 'package:yap/features/home/shop/widgets/not_enough_coins.dart';
 import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/bloc_cache.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
 import 'package:yap/widgets/gradient_button.dart';
@@ -130,6 +132,8 @@ class ShopItemWidget extends StatelessWidget {
                     //  ignore: curly_braces_in_flow_control_structures
                     if (coins >= item.price) {
                       if (furtherScreensData != null && item.id != 6) {
+                        Globals.mixpannel?.track('shop screen interaction',
+                            properties: {'product_id': item.id});
                         Navigator.pushNamed(context, SendYapScreen.id,
                             arguments: {
                               'furtherScreensData': furtherScreensData,
@@ -149,7 +153,10 @@ class ShopItemWidget extends StatelessWidget {
                                   consumed: item.price.toInt()));
                           BlocCache.getBloc<QuestionsBloc>()
                               .add(QuestionsInitial());
-                        } catch (e) {}
+
+                          Globals.mixpannel?.track('shop screen interaction',
+                              properties: {'product_id': item.id});
+                        } catch (_) {}
                         ontap?.call();
                       }
                     } else {

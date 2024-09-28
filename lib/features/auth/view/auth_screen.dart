@@ -8,6 +8,7 @@ import 'package:yap/features/sign_up/view/sign_up_phone_number_screen.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/generics.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/gradient_button.dart';
 import 'package:yap/widgets/test_snackbar.dart';
@@ -19,6 +20,9 @@ class AuthScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // stateless screen
+    Globals.mixpannel?.track('landing page landed');
+
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 60.h,

@@ -73,6 +73,8 @@ class _ShopScreenState extends State<ShopScreen> {
   void initState() {
     _init();
     super.initState();
+
+    Globals.mixpannel?.track('shop screen landed', properties: {});
   }
 
   @override

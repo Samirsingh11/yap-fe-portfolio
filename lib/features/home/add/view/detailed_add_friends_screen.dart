@@ -11,6 +11,7 @@ import 'package:yap/features/home/add/widgets/suggested_user_tile.dart';
 import 'package:yap/features/home/profile/widgets/detailed_suggested_user.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/bloc_cache.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/paginated_model.dart';
 import 'package:yap/widgets/custom_loader.dart';
 
@@ -75,6 +76,8 @@ class _DetailedAddFriendsScreen extends State<DetailedAddFriendsScreen> {
   void initState() {
     _registerListener();
     super.initState();
+
+    Globals.mixpannel?.track('detailed add friend page landed');
   }
 
   @override

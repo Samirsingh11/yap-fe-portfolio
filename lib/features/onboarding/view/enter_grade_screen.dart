@@ -5,6 +5,7 @@ import 'package:yap/features/auth/enum/grade_status.dart';
 import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
 import 'package:yap/features/onboarding/view/pick_institution_screen.dart';
 import 'package:yap/theme/theme_extensions.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/gradient_button.dart';
 
@@ -100,6 +101,9 @@ class _EnterGradeScreenState extends State<EnterGradeScreen> {
         _onSelectGrade(gradeStatus,
             navigate: widget.fromInit == true,
             fromInit: widget.fromInit == true);
+      }
+      if (!(widget.fromInit == true && gradeStatusStr != null)) {
+        Globals.mixpannel?.track('enter grade page landed');
       }
     }
   }

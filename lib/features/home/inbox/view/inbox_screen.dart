@@ -57,6 +57,17 @@ class _InboxScreenState extends State<InboxScreen>
     BlocCache.getBloc<DataEventsBloc>().add(DataEventsEventSendEvent(
         currentPageKey: 'homeScreen1${idx}',
         eventOriginatedAt: getUtcCurrTime()));
+
+    const list = [
+      'add friend page landed',
+      'inbox page landed',
+      'polls page landed',
+      'profile page landed',
+      'settings page landed'
+    ];
+
+    final page = onInbox ? list[1] : 'activity page landed';
+    Globals.mixpannel?.track(page);
     setState(() {});
   }
 
@@ -110,8 +121,11 @@ class _InboxScreenState extends State<InboxScreen>
                   builder: (context, state) {
                     if (state is InboxActivityFailure) {
                       return const EmptyStateScreen(
-                          title: 'uh oh! looks like something broke',
-                          subtitle: 'try again shortly');
+                        title: 'uh oh! looks like something broke',
+                        subtitle: 'try again shortly',
+                        type: 'error',
+                        refPageId: 'inboxYouScreen',
+                      );
                     }
 
                     if (state is! InboxActivityLoaded) {
@@ -122,6 +136,8 @@ class _InboxScreenState extends State<InboxScreen>
                       return EmptyStateScreen(
                         title: 'no activity',
                         subtitle: 'start yapping to get it flowing',
+                        type: 'empty',
+                        refPageId: 'inboxYouScreen',
                         onRefresh: () {
                           BlocCache.getBloc<InboxActivityBloc>()
                               .add(const InboxActivityInitialize());
@@ -140,6 +156,8 @@ class _InboxScreenState extends State<InboxScreen>
                       return EmptyStateScreen(
                         title: 'uh oh! looks like something broke',
                         subtitle: 'try again shortly',
+                        type: 'error',
+                        refPageId: 'inboxFriendsScreen',
                         onRefresh: () {
                           BlocCache.getBloc<InboxNotificationBloc>()
                               .add(const InboxNotificationInitialize());
@@ -155,6 +173,8 @@ class _InboxScreenState extends State<InboxScreen>
                       return EmptyStateScreen(
                         title: 'no activity',
                         subtitle: 'start yapping to get it flowing',
+                        type: 'empty',
+                        refPageId: 'inboxFriendsScreen',
                         onRefresh: () {
                           BlocCache.getBloc<InboxNotificationBloc>()
                               .add(const InboxNotificationInitialize());

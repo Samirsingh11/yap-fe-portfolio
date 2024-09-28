@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/home/default_screens/view/empty_state_screen.dart';
 import 'package:yap/features/splash/view/splash_screen.dart';
+import 'package:yap/utils/base_repository.dart';
 import 'package:yap/widgets/custom_loader.dart';
 
 class MaintenanceScreen extends StatelessWidget {
@@ -30,6 +31,7 @@ class MaintenanceScreen extends StatelessWidget {
       extendBodyBehindAppBar: true,
       body: CustomRefreshIndicator(
         onRefresh: () async {
+          BaseRepository.cancelAllCalls();
           Navigator.pushNamed(context, SplashScreen.id);
         },
         child: SingleChildScrollView(
@@ -37,8 +39,11 @@ class MaintenanceScreen extends StatelessWidget {
           child: SizedBox(
             height: MediaQuery.of(context).size.height,
             child: const EmptyStateScreen(
-                title: 'currently under maintenance',
-                subtitle: 'other YAPstars will start yapping shortly'),
+              title: 'currently under maintenance',
+              subtitle: 'other YAPstars will start yapping shortly',
+              type: 'maintenance',
+              refPageId: MaintenanceScreen.id,
+            ),
           ),
         ),
         builder: (

@@ -18,6 +18,7 @@ import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/generics.dart';
+import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/centered_tab_bar.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
@@ -54,12 +55,13 @@ class _InboxActivityTileState extends State<InboxActivityTile> {
       }
 
       widget.onClick(false);
-      Navigator.pushNamed(context, InboxQuestionView.id, arguments: {
-        'data': data,
-        'bgColor': Constants.lateInitColorPalette[
-            Random().nextInt(Constants.lateInitColorPalette.length)],
-        'inboxDataCache': widget.inboxDataCache,
-      });
+      Navigator.pushNamed(Globals.getContext() ?? context, InboxQuestionView.id,
+          arguments: {
+            'data': data,
+            'bgColor': Constants.lateInitColorPalette[
+                Random().nextInt(Constants.lateInitColorPalette.length)],
+            'inboxDataCache': widget.inboxDataCache,
+          });
 
       if (widget.activity.seen != true) {
         BlocCache.getBloc<InboxActivityBloc>()
@@ -75,9 +77,11 @@ class _InboxActivityTileState extends State<InboxActivityTile> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-        onTap: () {
-          _questionDetailScreen(context, widget.activity.id);
+    return InkWell(
+        onTap: () async {
+          Globals.mixpannel?.track('clicked inbox',
+              properties: {'new_inbox': widget.activity.seen == false});
+          await _questionDetailScreen(context, widget.activity.id);
         },
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 16.h),
