@@ -261,15 +261,18 @@ class _GrantLocationPermissionScreenState
                                               Constants.privacyPolicyLink)
                                           ? null
                                           : (TapGestureRecognizer()
-                                            ..onTap = () => launchUrl(
-                                                  Uri.parse(Constants
-                                                      .privacyPolicyLink),
-                                                  mode: Constants.inAppWebView
-                                                      ? LaunchMode
-                                                          .platformDefault
-                                                      : LaunchMode
-                                                          .externalApplication,
-                                                )),
+                                            ..onTap = () {
+                                              launchUrl(
+                                                Uri.parse(Constants
+                                                    .privacyPolicyLink),
+                                                mode: Constants.inAppWebView
+                                                    ? LaunchMode.platformDefault
+                                                    : LaunchMode
+                                                        .externalApplication,
+                                              );
+                                              Globals.mixpannel?.track(
+                                                  'location access page privacy policy clicked');
+                                            }),
                                       style: context.textTheme.paragraphSmall
                                           ?.copyWith(
                                               color: const Color(0xff404040),
@@ -288,20 +291,23 @@ class _GrantLocationPermissionScreenState
                                               Constants.privacyPolicyLink)
                                           ? null
                                           : (TapGestureRecognizer()
-                                            ..onTap = () => launchUrl(
-                                                  Uri.parse(Constants
-                                                      .privacyPolicyLink),
-                                                  mode: Constants.inAppWebView
-                                                      ? LaunchMode
-                                                          .platformDefault
-                                                      : LaunchMode
-                                                          .externalApplication,
-                                                )),
+                                            ..onTap = () {
+                                              launchUrl(
+                                                Uri.parse(Constants
+                                                    .privacyPolicyLink),
+                                                mode: Constants.inAppWebView
+                                                    ? LaunchMode.platformDefault
+                                                    : LaunchMode
+                                                        .externalApplication,
+                                              );
+                                              Globals.mixpannel?.track(
+                                                  'location access page tos clicked');
+                                            }),
                                       style: context.textTheme.paragraphSmall
                                           ?.copyWith(
-                                        color: const Color(0xff404040),
-                                        decoration: TextDecoration.underline,
-                                      ),
+                                              color: const Color(0xff404040),
+                                              decoration:
+                                                  TextDecoration.underline),
                                     ),
                                     TextSpan(
                                       text: ' for details',

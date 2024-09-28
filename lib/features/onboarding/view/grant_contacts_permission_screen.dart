@@ -233,6 +233,9 @@ class _GrantContactsPermissionScreenState
                                   setState(() {
                                     _isSelected = val ?? false;
                                   });
+                                  Globals.mixpannel?.track(
+                                      'contact page invite on your behalf',
+                                      properties: {'val': _isSelected});
                                 }),
                             const SizedBox(width: 12),
                             Expanded(
@@ -270,15 +273,18 @@ class _GrantContactsPermissionScreenState
                                               Constants.privacyPolicyLink)
                                           ? null
                                           : (TapGestureRecognizer()
-                                            ..onTap = () => launchUrl(
-                                                  Uri.parse(Constants
-                                                      .privacyPolicyLink),
-                                                  mode: Constants.inAppWebView
-                                                      ? LaunchMode
-                                                          .platformDefault
-                                                      : LaunchMode
-                                                          .externalApplication,
-                                                )),
+                                            ..onTap = () {
+                                              launchUrl(
+                                                Uri.parse(Constants
+                                                    .privacyPolicyLink),
+                                                mode: Constants.inAppWebView
+                                                    ? LaunchMode.platformDefault
+                                                    : LaunchMode
+                                                        .externalApplication,
+                                              );
+                                              Globals.mixpannel?.track(
+                                                  'contact access page privacy policy clicked');
+                                            }),
                                       style: context.textTheme.paragraphSmall
                                           ?.copyWith(
                                               color: const Color(0xff404040),
@@ -297,15 +303,18 @@ class _GrantContactsPermissionScreenState
                                               Constants.privacyPolicyLink)
                                           ? null
                                           : (TapGestureRecognizer()
-                                            ..onTap = () => launchUrl(
-                                                  Uri.parse(Constants
-                                                      .privacyPolicyLink),
-                                                  mode: Constants.inAppWebView
-                                                      ? LaunchMode
-                                                          .platformDefault
-                                                      : LaunchMode
-                                                          .externalApplication,
-                                                )),
+                                            ..onTap = () {
+                                              launchUrl(
+                                                Uri.parse(Constants
+                                                    .privacyPolicyLink),
+                                                mode: Constants.inAppWebView
+                                                    ? LaunchMode.platformDefault
+                                                    : LaunchMode
+                                                        .externalApplication,
+                                              );
+                                              Globals.mixpannel?.track(
+                                                  'contact access page tos clicked');
+                                            }),
                                       style: context.textTheme.paragraphSmall
                                           ?.copyWith(
                                               color: const Color(0xff404040),

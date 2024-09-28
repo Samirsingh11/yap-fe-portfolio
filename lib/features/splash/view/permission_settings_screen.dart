@@ -226,12 +226,17 @@ class _PermissionSettingsScreenState extends State<PermissionSettingsScreen>
                         recognizer: isNullOrBlank(Constants.privacyPolicyLink)
                             ? null
                             : (TapGestureRecognizer()
-                              ..onTap = () => launchUrl(
-                                    Uri.parse(Constants.privacyPolicyLink),
-                                    mode: Constants.inAppWebView
-                                        ? LaunchMode.platformDefault
-                                        : LaunchMode.externalApplication,
-                                  )),
+                              ..onTap = () {
+                                launchUrl(
+                                  Uri.parse(Constants.privacyPolicyLink),
+                                  mode: Constants.inAppWebView
+                                      ? LaunchMode.platformDefault
+                                      : LaunchMode.externalApplication,
+                                );
+
+                                Globals.mixpannel?.track(
+                                    'permission page privacy policy clicked');
+                              }),
                         style: context.textTheme.paragraphSmall?.copyWith(
                             color: const Color(0xff404040),
                             decoration: TextDecoration.underline),
@@ -246,12 +251,16 @@ class _PermissionSettingsScreenState extends State<PermissionSettingsScreen>
                         recognizer: isNullOrBlank(Constants.privacyPolicyLink)
                             ? null
                             : (TapGestureRecognizer()
-                              ..onTap = () => launchUrl(
-                                    Uri.parse(Constants.privacyPolicyLink),
-                                    mode: Constants.inAppWebView
-                                        ? LaunchMode.platformDefault
-                                        : LaunchMode.externalApplication,
-                                  )),
+                              ..onTap = () {
+                                launchUrl(
+                                  Uri.parse(Constants.privacyPolicyLink),
+                                  mode: Constants.inAppWebView
+                                      ? LaunchMode.platformDefault
+                                      : LaunchMode.externalApplication,
+                                );
+                                Globals.mixpannel
+                                    ?.track('permission page TOS clicked');
+                              }),
                         style: context.textTheme.paragraphSmall?.copyWith(
                             color: const Color(0xff404040),
                             decoration: TextDecoration.underline),
@@ -275,6 +284,8 @@ class _PermissionSettingsScreenState extends State<PermissionSettingsScreen>
     return GestureDetector(
         onTap: () {
           if (!value) {
+            Globals.mixpannel?.track(
+                'permission page toggle clicked ${permission?.toString()}');
             permissionHandler(permission);
           }
         },
@@ -332,6 +343,8 @@ class _PermissionSettingsScreenState extends State<PermissionSettingsScreen>
                           onChanged: (data) {
                             if (!value) {
                               permissionHandler(permission);
+                              Globals.mixpannel?.track(
+                                  'permission page toggle clicked ${permission?.toString()}');
                             }
                           },
                           thumbColor: WidgetStateProperty.resolveWith<Color>(
