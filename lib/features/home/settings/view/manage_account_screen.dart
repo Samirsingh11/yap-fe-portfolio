@@ -133,37 +133,34 @@ void deactivateAccountPopUp(BuildContext context) {
   Globals.mixpannel?.track(
     'deactivate account popup',
   );
-  deleteDeactivateAccountBottomSheet(
-      context,
-      'deactivate account?',
-      'your friends will not be able to see your account. you can reactivate your account by logging in again.',
-      [
-        ButtonConfig(
-            title: 'deactivate account',
-            onTap: () async {
-              await accountAction(1, null);
-              Navigator.pop(Globals.getContext() ?? context);
-              BlocCache.getBloc<AuthBloc>().add(AuthLogout());
-              // Navigator.pushReplacementNamed(
-              //     Globals.getContext() ?? context, SplashScreen.id,
-              //     arguments: {'hardLogout': true});
-            },
-            backgroundColor: const Color(0xffDC2626),
-            useDangerShadow: true,
-            textStyle: context.textTheme.labelLarge
-                ?.copyWith(color: context.tokens.staticWhite)),
-        ButtonConfig(
-            title: 'not now',
-            onTap: () async {
-              Globals.mixpannel?.track(
-                'deactivate account popup not now clicked',
-              );
-              Navigator.pop(Globals.getContext() ?? context);
-            },
-            backgroundColor: context.tokens.surfaceSecondaryColor,
-            textStyle: context.textTheme.labelLarge
-                ?.copyWith(color: context.tokens.contentPrimaryColor))
-      ]);
+  deleteDeactivateAccountBottomSheet(context, Constants.deactivateAccPopupTitle,
+      Constants.deactivateAccPopup, [
+    ButtonConfig(
+        title: 'deactivate account',
+        onTap: () async {
+          await accountAction(1, null);
+          Navigator.pop(Globals.getContext() ?? context);
+          BlocCache.getBloc<AuthBloc>().add(AuthLogout());
+          // Navigator.pushReplacementNamed(
+          //     Globals.getContext() ?? context, SplashScreen.id,
+          //     arguments: {'hardLogout': true});
+        },
+        backgroundColor: const Color(0xffDC2626),
+        useDangerShadow: true,
+        textStyle: context.textTheme.labelLarge
+            ?.copyWith(color: context.tokens.staticWhite)),
+    ButtonConfig(
+        title: 'not now',
+        onTap: () async {
+          Globals.mixpannel?.track(
+            'deactivate account popup not now clicked',
+          );
+          Navigator.pop(Globals.getContext() ?? context);
+        },
+        backgroundColor: context.tokens.surfaceSecondaryColor,
+        textStyle: context.textTheme.labelLarge
+            ?.copyWith(color: context.tokens.contentPrimaryColor))
+  ]);
 }
 
 final Map<int, String> deleteAccDict = {
@@ -188,13 +185,13 @@ buildDeleteAccList(BuildContext context) {
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Text(
-                'delete your account?',
+                Constants.delAccListtitle,
                 style: context.textTheme.headingXSmall
                     ?.copyWith(color: context.tokens.contentPrimaryColor),
               ),
               SizedBox(height: 12.h),
               Text(
-                'all account information will be deleted, this cannot be undone or recovered',
+                Constants.delAccListSubtitle,
                 textAlign: TextAlign.center,
                 style: context.textTheme.labelMedium
                     ?.copyWith(color: const Color(0xff717171)),
@@ -242,7 +239,7 @@ void deleteAccFirstPopUp(BuildContext context, int reason) {
   Globals.mixpannel
       ?.track('delete acc first popup', properties: {'reason': reason});
   deleteDeactivateAccountBottomSheet(
-      context, 'are you sure?', 'you can deactivate your account instead', [
+      context, Constants.delAccSecondTitle, Constants.delAccSecondSubTitle, [
     ButtonConfig(
         title: 'deactivate account',
         onTap: () async {
@@ -268,36 +265,33 @@ void deleteAccFirstPopUp(BuildContext context, int reason) {
 void deleteAccFinalPopUp(BuildContext context, int reason) {
   Globals.mixpannel
       ?.track('delete acc final popup', properties: {'reason': reason});
-  deleteDeactivateAccountBottomSheet(
-      context,
-      'are you sure you want to delete your account?',
-      'your friends will not be able to see your account. you can reactivate your account by logging in again.',
-      [
-        ButtonConfig(
-            title: 'proceed with deletion',
-            onTap: () async {
-              await accountAction(2, reason);
-              Navigator.pop(Globals.getContext() ?? context);
-              BlocCache.getBloc<AuthBloc>().add(AuthLogout());
-              // Navigator.pushReplacementNamed(
-              //     Globals.getContext() ?? context, SplashScreen.id,
-              //     arguments: {'hardLogout': true});
-            },
-            backgroundColor: const Color(0xffDC2626),
-            useDangerShadow: true,
-            textStyle: context.textTheme.labelLarge
-                ?.copyWith(color: context.tokens.staticWhite)),
-        ButtonConfig(
-            title: 'not now',
-            onTap: () async {
-              Globals.mixpannel?.track('delete acc final popup not now clicked',
-                  properties: {'reason': reason});
-              Navigator.pop(Globals.getContext() ?? context);
-            },
-            backgroundColor: context.tokens.surfaceSecondaryColor,
-            textStyle: context.textTheme.labelLarge
-                ?.copyWith(color: context.tokens.contentPrimaryColor))
-      ]);
+  deleteDeactivateAccountBottomSheet(context, Constants.delAccFinalPopupTitle,
+      Constants.delAccFinalPopupSubtitle, [
+    ButtonConfig(
+        title: 'proceed with deletion',
+        onTap: () async {
+          await accountAction(2, reason);
+          Navigator.pop(Globals.getContext() ?? context);
+          BlocCache.getBloc<AuthBloc>().add(AuthLogout());
+          // Navigator.pushReplacementNamed(
+          //     Globals.getContext() ?? context, SplashScreen.id,
+          //     arguments: {'hardLogout': true});
+        },
+        backgroundColor: const Color(0xffDC2626),
+        useDangerShadow: true,
+        textStyle: context.textTheme.labelLarge
+            ?.copyWith(color: context.tokens.staticWhite)),
+    ButtonConfig(
+        title: 'not now',
+        onTap: () async {
+          Globals.mixpannel?.track('delete acc final popup not now clicked',
+              properties: {'reason': reason});
+          Navigator.pop(Globals.getContext() ?? context);
+        },
+        backgroundColor: context.tokens.surfaceSecondaryColor,
+        textStyle: context.textTheme.labelLarge
+            ?.copyWith(color: context.tokens.contentPrimaryColor))
+  ]);
 }
 
 class ButtonConfig {

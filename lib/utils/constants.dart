@@ -350,4 +350,18 @@ class Constants {
   ];
 
   static late bool friendsSearch = false;
+  static late String deactivateAccPopupTitle = 'deactivate account?';
+  static late String deactivateAccPopup =
+      'your friends will not be able to see your account. you can reactivate your account by logging in again.';
+  static late String delAccListtitle = 'delete your account?';
+  static late String delAccListSubtitle =
+      'all account information will be deleted, this cannot be undone or recovered';
+  static late String delAccSecondTitle = 'are you sure?';
+  static late String delAccSecondSubTitle =
+      'you can deactivate your account instead';
+
+  static late String delAccFinalPopupTitle =
+      'are you sure you want to delete your account?';
+  static late String delAccFinalPopupSubtitle =
+      'your friends will not be able to see your account. you can reactivate your account by logging in again.';
 }

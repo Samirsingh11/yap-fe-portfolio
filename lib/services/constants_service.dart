@@ -374,5 +374,23 @@ class ConstantsService {
         }
       }
     }
+
+    Constants.deactivateAccPopup =
+        data['deactivateAccPopup'] ?? Constants.deactivateAccPopup;
+    Constants.delAccListtitle =
+        data['delAccListtitle'] ?? Constants.delAccListtitle;
+    Constants.delAccListSubtitle =
+        data['delAccListSubtitle'] ?? Constants.delAccListSubtitle;
+    Constants.delAccSecondTitle =
+        data['delAccSecondTitle'] ?? Constants.delAccSecondTitle;
+    Constants.delAccSecondSubTitle =
+        data['delAccSecondSubTitle'] ?? Constants.delAccSecondSubTitle;
+    Constants.delAccFinalPopupTitle =
+        data['delAccFinalPopupTitle'] ?? Constants.delAccFinalPopupTitle;
+    Constants.delAccFinalPopupSubtitle =
+        data['delAccFinalPopupSubtitle'] ?? Constants.delAccFinalPopupSubtitle;
+
+    Constants.deactivateAccPopupTitle =
+        data['deactivateAccPopupTitle'] ?? Constants.deactivateAccPopupTitle;
   }
 }
