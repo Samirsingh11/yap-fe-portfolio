@@ -12,6 +12,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_branch_sdk/flutter_branch_sdk.dart';
 import 'package:flutter_fgbg/flutter_fgbg.dart';
 import 'package:flutter_libphonenumber/flutter_libphonenumber.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/data_events_bloc.dart';
@@ -97,7 +98,7 @@ Future<void> setupFlutterNotifications() async {
 void showFlutterNotification(RemoteMessage message) {
   RemoteNotification? notification = message.notification;
   AndroidNotification? android = message.notification?.android;
-  notificationDataHandler(message.data);
+  notificationDataHandler(message.data, notifClicked: true);
 
   if (notification != null && android != null && !kIsWeb) {
     FlutterLocalNotificationsPlugin().show(
