@@ -205,7 +205,7 @@ class _ShopScreenState extends State<ShopScreen> {
                                 children: [
                                   ShopItemWidget(
                                     item: item,
-                                    toShowPriceButtomSheet: true,
+                                    toShowPricebottomSheet: true,
                                     ontap: () {
                                       isLoading = !isLoading;
                                       setState(() {});
@@ -229,7 +229,7 @@ class _ShopScreenState extends State<ShopScreen> {
                                     isLoading = !isLoading;
                                     setState(() {});
                                   },
-                                  toShowPriceButtomSheet: true,
+                                  toShowPricebottomSheet: true,
                                   furtherScreensData:
                                       shopScreenData.productsData[
                                           item.productMainCategory.toJson()],

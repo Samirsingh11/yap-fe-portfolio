@@ -121,7 +121,7 @@ class CustomBottomSheet {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 CustomSvgIcon(
-                                  'assets/icons/buttom_nav_bar_top.svg',
+                                  'assets/icons/bottom_nav_bar_top.svg',
                                   width: 36.w,
                                   height: 4.h,
                                 ),

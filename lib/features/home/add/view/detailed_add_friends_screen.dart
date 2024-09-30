@@ -99,7 +99,7 @@ class _DetailedAddFriendsScreen extends State<DetailedAddFriendsScreen> {
                 .copyWith(color: context.tokens.contentPrimaryColor),
           ),
         ),
-        bottom: appBarButtomBorder(context),
+        bottom: appBarbottomBorder(context),
       ),
       body: CustomScrollView(
         controller: _scrollController,

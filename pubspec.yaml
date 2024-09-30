@@ -70,6 +70,9 @@ dependencies:
   country_codes: ^3.1.0+2
   restart_app: ^1.2.1
   snapkit: ^1.1.0
+  snapchat_share:
+    path: ./snapchat_share
+  facebook_app_events: ^0.19.3
 
 flutter_launcher_icons:
   android: "launcher_icon"

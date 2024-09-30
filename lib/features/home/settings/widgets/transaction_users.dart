@@ -82,7 +82,7 @@ class _TransactionHistoryState extends State<TransactionHistory> {
               ),
             ),
             titleSpacing: 4.w,
-            bottom: appBarButtomBorder(context),
+            bottom: appBarbottomBorder(context),
           ),
           body: isLoading
               ? const Center(child: CustomLoader())

@@ -190,28 +190,34 @@ class InboxNotifNotificationTile extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-                child: Row(
+              child: Row(
+                children: [
+                  buildInboxNotificationProfile(context),
+                  SizedBox(width: 8.w),
+                  Flexible(
+                    child: buildActivityNotificationWidgets(context),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(width: 8.w),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                buildInboxNotificationProfile(context),
-                Flexible(
-                    child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 8.w),
-                        child: buildActivityNotificationWidgets(context))),
-                SizedBox(width: 8.h),
                 CircleAvatar(
                   radius: 3.r,
                   backgroundColor: notification.seen
                       ? Colors.transparent
                       : context.tokens.unreadInboxColor,
                 ),
-                SizedBox(width: 4.w),
+                SizedBox(height: 4.h),
+                Text(
+                  getTimeStamp(notification.creationDatetime),
+                  style: context.textTheme.labelSmall?.copyWith(
+                    color: context.tokens.contentTertiaryColor,
+                  ),
+                ),
               ],
-            )),
-            Text(
-              getTimeStamp(notification.creationDatetime),
-              style: context.textTheme.labelSmall?.copyWith(
-                color: context.tokens.contentTertiaryColor,
-              ),
             ),
           ],
         ),

@@ -22,6 +22,7 @@ import 'package:yap/features/home/profile/model/profile_suggestion.dart';
 import 'package:yap/features/home/profile/view/constants/profile_screen_constant.dart';
 import 'package:yap/features/home/profile/view/edit_profile_screen.dart';
 import 'package:yap/features/home/profile/widgets/detailed_suggested_user.dart';
+import 'package:yap/features/home/profile/widgets/friends_list_page.dart';
 import 'package:yap/features/home/profile/widgets/micro_product_builder.dart';
 import 'package:yap/features/home/profile/widgets/product_card_builder.dart';
 import 'package:yap/features/home/profile/widgets/suggested_user_tile.dart';
@@ -501,23 +502,43 @@ class _ProfileScreenState extends State<ProfileScreen>
                 SizedBox(height: 8.h),
                 Row(
                   children: [
-                    Container(
-                      width: 105.w,
-                      height: 33.h,
-                      alignment: Alignment.center,
-                      // padding:
-                      // EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-                      decoration: BoxDecoration(
-                        color: context.tokens.surfaceSecondaryColor,
-                        borderRadius: BorderRadius.circular(120.r),
-                      ),
-                      child: Text(
-                        'friends | ${padCoins(user.friendCount, 3)}',
-                        style: context.textTheme.labelMedium?.copyWith(
-                          color: context.tokens.contentTertiaryColor,
-                        ),
-                      ),
-                    ),
+                    BlocBuilder<RelationsBloc, RelationsState>(
+                        builder: (relContext, relState) {
+                      return GestureDetector(
+                          onTap: () {
+                            if (relState is RelationLoaded) {
+                              if (Constants.friendsPageVisible &&
+                                  (_isSelfUser
+                                      ? true
+                                      : (Constants.relationCheck
+                                          ? Constants.relationsStatusChecks
+                                              .contains(
+                                                  relState.data[widget.userId])
+                                          : true))) {
+                                Navigator.pushNamed(
+                                    context, FriendsListProfilePage.id,
+                                    arguments: {'userId': widget.userId});
+                              }
+                            }
+                          },
+                          child: Container(
+                            width: 105.w,
+                            height: 33.h,
+                            alignment: Alignment.center,
+                            // padding:
+                            // EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                            decoration: BoxDecoration(
+                              color: context.tokens.surfaceSecondaryColor,
+                              borderRadius: BorderRadius.circular(120.r),
+                            ),
+                            child: Text(
+                              'friends | ${padCoins(user.friendCount, 3)}',
+                              style: context.textTheme.labelMedium?.copyWith(
+                                color: context.tokens.contentTertiaryColor,
+                              ),
+                            ),
+                          ));
+                    }),
                     SizedBox(width: 8.w),
                     Container(
                       width: 105.w,
@@ -1213,7 +1234,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       if (state is AllDripsStateLoading) {
         return const SizedBox.shrink();
       }
-      return _isLoading == true || _isFailed == true
+      return _isLoading == true || _isFailed == true || drips.isEmpty
           ? const SizedBox.shrink()
           : Padding(
               padding: const EdgeInsets.only(top: 8),

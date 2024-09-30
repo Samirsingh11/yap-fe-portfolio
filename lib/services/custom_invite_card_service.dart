@@ -75,7 +75,6 @@ Future<String> createBranchLinkHandler(
 
             completer.complete(dynamicLink);
           } catch (e) {
-            print('error: ${e}');
             completer.completeError(e);
           } finally {
             overlayEntry!.remove();

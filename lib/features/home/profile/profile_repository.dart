@@ -275,4 +275,32 @@ class ProfileSuggestionRepository with BaseRepository {
       rethrow;
     }
   }
+
+  Future<PaginationModel<SuggestedUser>> friendsList(
+      {int? paginationKey, required int id, String? query}) async {
+    try {
+      final res = await dio.post('/suggestions/friends', data: {
+        'pagination_key': paginationKey,
+        'user_id': id,
+        'query': query
+      });
+
+      final int paginationResult = res.data['total_result'];
+      final List<SuggestedUser> results = res.data['results'] == null
+          ? <SuggestedUser>[]
+          : (res.data['results'] as List)
+              .map((e) => SuggestedUser.fromJson(e))
+              .toList()
+              .cast<SuggestedUser>();
+
+      return PaginationModel<SuggestedUser>(
+          data: results,
+          itemsPerPage: paginationResult,
+          paginationKeyGetter: (e) => e.id,
+          idGetter: (e) => e.id);
+    } catch (e, s) {
+      handleError(e, stackTrace: s);
+      rethrow;
+    }
+  }
 }

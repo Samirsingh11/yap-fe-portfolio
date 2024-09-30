@@ -14,34 +14,37 @@ import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/routeObserver.dart';
+import 'package:yap/widgets/centered_tab_bar.dart';
 import 'package:yap/widgets/custom_loader.dart';
 
 class InboxScreen extends StatefulWidget {
-  const InboxScreen({super.key});
+  static final GlobalKey<_InboxScreenState> globalKey =
+      GlobalKey<_InboxScreenState>();
+  InboxScreen({Key? key}) : super(key: globalKey);
+
+  static const id = 'InboxScreen';
 
   @override
   State<InboxScreen> createState() => _InboxScreenState();
 }
 
 class _InboxScreenState extends State<InboxScreen>
-    with AutomaticKeepAliveClientMixin<InboxScreen>, TickerProviderStateMixin {
+    with AutomaticKeepAliveClientMixin<InboxScreen> {
   Map<int, InboxQuestion> inboxDataCache = {};
 
   bool onInbox = true;
 
-  @override
-  void setState(VoidCallback fn) {
-    if (mounted) super.setState(fn);
-  }
+  late final PageController _pageController;
+  int _currentPage = Globals.inboxInitPage ?? 0;
 
-  late final TabController _tabController;
+  final CenteredTabBarGetter _centeredTabBarKey = CenteredTabBar.globalKey;
 
   @override
   void initState() {
     super.initState();
 
-    _tabController = TabController(length: 2, vsync: this);
-    _tabController.addListener(_tabListener);
+    _pageController = PageController();
+    _pageController.addListener(_pageListener);
 
     BlocCache.getBloc<InboxActivityBloc>()
         .add(const InboxActivityInitialize(onlyIfInitialState: true));
@@ -50,12 +53,38 @@ class _InboxScreenState extends State<InboxScreen>
         .add(const InboxNotificationInitialize(onlyIfInitialState: true));
   }
 
-  void _tabListener() {
-    onInbox = !onInbox;
-    final idx = onInbox ? 0 : 1;
-    RouteObserverService.instance.currentRoute = 'homeScreen1${idx}';
+  void _pageListener() {
+    final newPage = _pageController.page?.round() ?? 0;
+    if (_pageController.page == 0 && _pageController.offset < 0 ||
+        _pageController.page == 1 && _pageController.offset > 393) {
+      _centeredTabBarKey.currentState?.goToPage(
+          _pageController.offset < 0 ? 0 : 2,
+          duration: const Duration(milliseconds: 50));
+    }
+
+    if (newPage != _currentPage) {
+      setState(() {
+        _currentPage = newPage;
+        onInbox = _currentPage == 0;
+      });
+      _handlePageChange();
+    }
+  }
+
+  void changePage(int pageIndex) {
+    if (pageIndex != _currentPage && (pageIndex == 0 || pageIndex == 1)) {
+      _pageController.animateToPage(
+        pageIndex,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
+  void _handlePageChange() {
+    RouteObserverService.instance.currentRoute = 'homeScreen1$_currentPage';
     BlocCache.getBloc<DataEventsBloc>().add(DataEventsEventSendEvent(
-        currentPageKey: 'homeScreen1${idx}',
+        currentPageKey: 'homeScreen1$_currentPage',
         eventOriginatedAt: getUtcCurrTime()));
 
     const list = [
@@ -68,13 +97,20 @@ class _InboxScreenState extends State<InboxScreen>
 
     final page = onInbox ? list[1] : 'activity page landed';
     Globals.mixpannel?.track(page);
-    setState(() {});
+
+    if (_currentPage == 0 && _pageController.page! < 0) {
+      _centeredTabBarKey.currentState
+          ?.goToPage(_centeredTabBarKey.currentState!.selectedIdx - 1);
+    } else if (_currentPage == 1 && _pageController.page! > 1) {
+      _centeredTabBarKey.currentState
+          ?.goToPage(_centeredTabBarKey.currentState!.selectedIdx + 1);
+    }
   }
 
   @override
   void dispose() {
-    _tabController.removeListener(_tabListener);
-    _tabController.dispose();
+    _pageController.removeListener(_pageListener);
+    _pageController.dispose();
     super.dispose();
   }
 
@@ -87,104 +123,14 @@ class _InboxScreenState extends State<InboxScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TabBar(
-            controller: _tabController,
-            tabAlignment: TabAlignment.start,
-            isScrollable: true,
-            dividerHeight: 0,
-            indicator: const BoxDecoration(),
-            splashFactory: NoSplash.splashFactory,
-            overlayColor: WidgetStateProperty.all(Colors.transparent),
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
-            labelPadding: EdgeInsets.only(left: 0.w, right: 8.w),
-            tabs: [
-              buildTab(
-                context,
-                'you',
-                selected: _tabController.index == 0,
-                onTap: () => _tabController.index = 0,
-              ),
-              buildTab(
-                context,
-                'friends',
-                selected: _tabController.index == 1,
-                onTap: () => _tabController.index = 1,
-              ),
-            ],
-          ),
+          _buildTabs(context),
           SizedBox(height: 20.h),
           Expanded(
-            child: TabBarView(
-              controller: _tabController,
+            child: PageView(
+              controller: _pageController,
               children: [
-                BlocBuilder<InboxActivityBloc, InboxActivityState>(
-                  builder: (context, state) {
-                    if (state is InboxActivityFailure) {
-                      return const EmptyStateScreen(
-                        title: 'uh oh! looks like something broke',
-                        subtitle: 'try again shortly',
-                        type: 'error',
-                        refPageId: 'inboxYouScreen',
-                      );
-                    }
-
-                    if (state is! InboxActivityLoaded) {
-                      return const CustomLoader();
-                    }
-
-                    if (state.activities.data.isEmpty) {
-                      return EmptyStateScreen(
-                        title: 'no activity',
-                        subtitle: 'start yapping to get it flowing',
-                        type: 'empty',
-                        refPageId: 'inboxYouScreen',
-                        onRefresh: () {
-                          BlocCache.getBloc<InboxActivityBloc>()
-                              .add(const InboxActivityInitialize());
-                        },
-                      );
-                    }
-
-                    return InboxActivityList(
-                      inboxDataCache: inboxDataCache,
-                    );
-                  },
-                ),
-                BlocBuilder<InboxNotificationBloc, InboxNotificationState>(
-                  builder: (context, state) {
-                    if (state is InboxNotificationFailure) {
-                      return EmptyStateScreen(
-                        title: 'uh oh! looks like something broke',
-                        subtitle: 'try again shortly',
-                        type: 'error',
-                        refPageId: 'inboxFriendsScreen',
-                        onRefresh: () {
-                          BlocCache.getBloc<InboxNotificationBloc>()
-                              .add(const InboxNotificationInitialize());
-                        },
-                      );
-                    }
-
-                    if (state is! InboxNotificationLoaded) {
-                      return const CustomLoader();
-                    }
-
-                    if (state.notifications.data.isEmpty) {
-                      return EmptyStateScreen(
-                        title: 'no activity',
-                        subtitle: 'start yapping to get it flowing',
-                        type: 'empty',
-                        refPageId: 'inboxFriendsScreen',
-                        onRefresh: () {
-                          BlocCache.getBloc<InboxNotificationBloc>()
-                              .add(const InboxNotificationInitialize());
-                        },
-                      );
-                    }
-
-                    return const InboxNotificationList();
-                  },
-                ),
+                _buildActivityTab(),
+                _buildNotificationTab(),
               ],
             ),
           ),
@@ -193,7 +139,28 @@ class _InboxScreenState extends State<InboxScreen>
     );
   }
 
-  Widget buildTab(
+  Widget _buildTabs(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 20.w),
+      child: Row(
+        children: [
+          _buildTab(context, 'you',
+              selected: _currentPage == 0,
+              onTap: () => _pageController.animateToPage(0,
+                  duration: Duration(milliseconds: 300),
+                  curve: Curves.easeInOut)),
+          SizedBox(width: 8.w),
+          _buildTab(context, 'friends',
+              selected: _currentPage == 1,
+              onTap: () => _pageController.animateToPage(1,
+                  duration: Duration(milliseconds: 300),
+                  curve: Curves.easeInOut)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTab(
     BuildContext context,
     String text, {
     bool selected = false,
@@ -225,51 +192,117 @@ class _InboxScreenState extends State<InboxScreen>
             ),
             BlocBuilder<RedDotInboxBloc, RedDotInboxState>(
                 builder: (context, state) {
-              final isInbox = text == 'you' ? true : false;
+              final isInbox = text == 'you';
               if (state is RedDotInboxStateLoaded &&
                   (isInbox ? state.data.inbox > 0 : state.data.activity > 0)) {
                 final count = isInbox ? state.data.inbox : state.data.activity;
-                final cointStr = count > 9 ? '9+' : count.toString();
+                final countStr = count > 9 ? '9+' : count.toString();
 
                 return Padding(
-                    padding: EdgeInsets.only(top: 3.h),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        SizedBox(
-                          width: 4.h,
+                  padding: EdgeInsets.only(top: 3.h, left: 4.w),
+                  child: Container(
+                    width: 17.w,
+                    height: 15.h,
+                    decoration: ShapeDecoration(
+                      color: selected
+                          ? Colors.white
+                          : context.tokens.surfaceTertiaryColor,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(200),
+                      ),
+                    ),
+                    child: Center(
+                      child: Text(
+                        countStr,
+                        style: context.textTheme.labelXSmall?.copyWith(
+                          color: selected
+                              ? context.tokens.contentPrimaryColor
+                              : context.tokens.contentTertiaryColor,
                         ),
-                        Container(
-                          width: 17.w,
-                          height: 15.h,
-                          // padding: const EdgeInsets.symmetric(
-                          //     horizontal: 3, vertical: 8),
-                          clipBehavior: Clip.antiAlias,
-                          decoration: ShapeDecoration(
-                            color: selected
-                                ? Colors.white
-                                : context.tokens.surfaceTertiaryColor,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(200),
-                            ),
-                          ),
-                          child: Center(
-                              child: Text(
-                            cointStr,
-                            style: context.textTheme.labelXSmall?.copyWith(
-                                color: selected
-                                    ? context.tokens.contentPrimaryColor
-                                    : context.tokens.contentTertiaryColor),
-                          )),
-                        )
-                      ],
-                    ));
+                      ),
+                    ),
+                  ),
+                );
               }
               return SizedBox.shrink();
             })
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildActivityTab() {
+    return BlocBuilder<InboxActivityBloc, InboxActivityState>(
+      builder: (context, state) {
+        if (state is InboxActivityFailure) {
+          return const EmptyStateScreen(
+            title: 'uh oh! looks like something broke',
+            subtitle: 'try again shortly',
+            type: 'error',
+            refPageId: 'inboxYouScreen',
+          );
+        }
+
+        if (state is! InboxActivityLoaded) {
+          return const CustomLoader();
+        }
+
+        if (state.activities.data.isEmpty) {
+          return EmptyStateScreen(
+            title: 'no activity',
+            subtitle: 'start yapping to get it flowing',
+            type: 'empty',
+            refPageId: 'inboxYouScreen',
+            onRefresh: () {
+              BlocCache.getBloc<InboxActivityBloc>()
+                  .add(const InboxActivityInitialize());
+            },
+          );
+        }
+
+        return InboxActivityList(
+          inboxDataCache: inboxDataCache,
+        );
+      },
+    );
+  }
+
+  Widget _buildNotificationTab() {
+    return BlocBuilder<InboxNotificationBloc, InboxNotificationState>(
+      builder: (context, state) {
+        if (state is InboxNotificationFailure) {
+          return EmptyStateScreen(
+            title: 'uh oh! looks like something broke',
+            subtitle: 'try again shortly',
+            type: 'error',
+            refPageId: 'inboxFriendsScreen',
+            onRefresh: () {
+              BlocCache.getBloc<InboxNotificationBloc>()
+                  .add(const InboxNotificationInitialize());
+            },
+          );
+        }
+
+        if (state is! InboxNotificationLoaded) {
+          return const CustomLoader();
+        }
+
+        if (state.notifications.data.isEmpty) {
+          return EmptyStateScreen(
+            title: 'no activity',
+            subtitle: 'start yapping to get it flowing',
+            type: 'empty',
+            refPageId: 'inboxFriendsScreen',
+            onRefresh: () {
+              BlocCache.getBloc<InboxNotificationBloc>()
+                  .add(const InboxNotificationInitialize());
+            },
+          );
+        }
+
+        return const InboxNotificationList();
+      },
     );
   }
 

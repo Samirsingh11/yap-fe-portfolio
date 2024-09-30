@@ -17,6 +17,8 @@ class Question with _$Question {
     bool? usedRewindAlready,
     @JsonKey(name: 'set_no') required int setNumber,
     @JsonKey(fromJson: colorFromHex, toJson: colorToHex) required Color color,
+    @JsonKey(fromJson: colorFromHexOrNull, toJson: colorToHexOrNull)
+    required Color? colorTitle,
     required List<QuestionOption> options,
   }) = _Question;
 

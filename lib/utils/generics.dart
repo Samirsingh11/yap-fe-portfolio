@@ -25,7 +25,14 @@ import 'package:yap/features/home/add/view/add_friend_screen.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/red_dot_inbox_bloc.dart';
+import 'package:yap/features/home/inbox/inbox_repository.dart';
+import 'package:yap/features/home/inbox/view/inbox_screen.dart';
+import 'package:yap/features/home/inbox/widgets/inbox_you_question.dart';
+import 'package:yap/features/home/invite/invite_screen.dart';
 import 'package:yap/features/home/profile/view/edit_profile_screen.dart';
+import 'package:yap/features/home/profile/view/profile_screen.dart';
+import 'package:yap/features/home/questions/view/questions_screen.dart';
+import 'package:yap/features/home/settings/view/settings_screen.dart';
 import 'package:yap/features/home/view/home_screen.dart';
 import 'package:yap/features/sign_up/bloc/sign_up_bloc.dart';
 import 'package:yap/features/sign_up/view/add_gender_screen.dart';
@@ -40,10 +47,12 @@ import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/bloc_cache.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/custom_buttom_sheet.dart';
+import 'package:yap/utils/enums/notif_page_name_enum.dart';
 import 'package:yap/utils/globals.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:yap/utils/routeObserver.dart';
+import 'package:yap/widgets/centered_tab_bar.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_snack_bar.dart';
 import 'package:yap/utils/base_repository.dart';
@@ -155,7 +164,20 @@ Color colorFromHex(String hexString) {
   return Color(int.parse(buffer.toString(), radix: 16));
 }
 
+Color? colorFromHexOrNull(String? hexString) {
+  if (hexString == null) {
+    return null;
+  }
+  final buffer = StringBuffer();
+  if (hexString.length == 6 || hexString.length == 7) buffer.write('ff');
+  buffer.write(hexString.replaceFirst('#', ''));
+  return Color(int.parse(buffer.toString(), radix: 16));
+}
+
 String colorToHex(Color color) => '#${color.value.toRadixString(16)}';
+
+String? colorToHexOrNull(Color? color) =>
+    color != null ? '#${color!.value.toRadixString(16)}' : null;
 
 String convertCamelCaseToSnakeCase(String data) {
   final res = data.replaceAllMapped(
@@ -282,7 +304,7 @@ Future<bool> handlePermission(Permission permission,
   }
 }
 
-void notificationDataHandler(Map<String, dynamic> data) {
+void notificationDataHandler(Map<String, dynamic> data, {bool? notifClicked}) {
   data['id'] = data['id'] ?? '${Random().nextDouble()}';
   final prevProcessed = Constants.notifsProcessed[data['id']];
   if (prevProcessed != null) {
@@ -321,6 +343,18 @@ void notificationDataHandler(Map<String, dynamic> data) {
     Globals.svLastActivityFetchUtc =
         convertToLocalTime(DateTime.parse(afsStr).millisecondsSinceEpoch);
     AddFriendScreen.globalKey.currentState?.toRefreshAddFriendScreenPage();
+  }
+
+  if (notifClicked == true) {
+    String? switchPage = data['s_p'];
+    String? switchPageId = data['s_p_id'];
+
+    if (switchPage != null) {
+      try {
+        toPageSwitchHandler(
+            switchPage, switchPageId != null ? int.parse(switchPageId) : null);
+      } catch (_) {}
+    }
   }
 }
 
@@ -596,6 +630,84 @@ bool checkListEquals<T>(
   return true;
 }
 
+void toPageSwitchHandler(String pageName, int? id) async {
+  if (!Globals.homeScreenInit) {
+    Globals.notifsPageDataPending =
+        NotifiPageData(pageName: pageName, pageId: id);
+    return;
+  }
+  try {
+    final globalsContext = Globals.getContext();
+    if (globalsContext != null) {
+      final parsedEnum = NotifNameChangeEnum.fromName(pageName);
+      const mainPages = [
+        'homeScreen0', // add friend screeen
+        'homeScreen1', // inbox screen
+        'homeScreen10', // inbox screen
+        'homeScreen11', // add friend screen
+        'homeScreen2', // question screen
+        'homeScreen3', // profile screen
+        'homeScreen4', // setting screen
+      ];
+
+      if (mainPages.contains(pageName)) {
+        if (!mainPages.contains(RouteObserverService.instance.currentRoute)) {
+          Globals.notifsPageDataPending =
+              NotifiPageData(pageName: pageName, pageId: id);
+          Navigator.pushNamedAndRemoveUntil(
+              globalsContext, HomeScreen.id, (_) => false,
+              arguments: {'selectedIndex': parsedEnum.intValue[0]});
+
+          return;
+        }
+
+        CenteredTabBar.globalKey.currentState?.goToPage(parsedEnum.intValue[0]);
+        if (parsedEnum.intValue.elementAtOrNull(1) != null) {
+          if (InboxScreen.globalKey.currentState == null) {
+            Globals.inboxInitPage = parsedEnum.intValue.elementAt(1);
+          }
+          InboxScreen.globalKey.currentState
+              ?.changePage(parsedEnum.intValue.elementAt(1));
+        }
+        return;
+      } else {
+        if (pageName == ProfileScreen.id && id != null) {
+          Navigator.pushNamed(globalsContext, ProfileScreen.id,
+              arguments: {'userId': id});
+          return;
+        }
+
+        if (pageName == InboxQuestionView.id && id != null) {
+          final inboxData =
+              await InboxRepositoryImpl.instance.getInboxData(activityId: id);
+
+          Navigator.pushNamed(
+              Globals.getContext() ?? globalsContext, InboxQuestionView.id,
+              arguments: {
+                'data': inboxData,
+                'bgColor': Constants.lateInitColorPalette[
+                    Random().nextInt(Constants.lateInitColorPalette.length)],
+                'inboxDataCache': {},
+              });
+          return;
+        }
+
+        if (pageName == InviteScreen.id) {
+          Navigator.pushNamed(
+              Globals.getContext() ?? globalsContext, InviteScreen.id,
+              arguments: {
+                'fromScreenId': 'notif',
+                'functionOnSumbit': () {},
+                'finalBtnStr': 'continue'
+              });
+
+          return;
+        }
+      }
+    }
+  } catch (_) {}
+}
+
 Duration getScrollDuration(ScrollController controller) {
   const minScrollDuration = Duration(milliseconds: 250);
   const defaultScrollDuration = Duration(milliseconds: 500);
@@ -679,7 +791,8 @@ String generateRandomString(int len) {
   return List.generate(len, (index) => chars[r.nextInt(chars.length)]).join();
 }
 
-void showNotificationButtomSheet(BuildContext context) {
+void showNotificationbottomSheet(BuildContext context) {
+  Globals.mixpannel?.track('turn on notification bottom sheet');
   return CustomBottomSheet.show(
       context: context,
       builder: (builder) {
@@ -701,7 +814,7 @@ void showNotificationButtomSheet(BuildContext context) {
                 child: Column(
                   children: [
                     Text(
-                      Constants.notificationButtomSheetTitle,
+                      Constants.notificationbottomSheetTitle,
                       style: context.textTheme.headingLarge
                           ?.copyWith(color: context.tokens.contentPrimaryColor),
                       textAlign: TextAlign.center,
@@ -710,7 +823,7 @@ void showNotificationButtomSheet(BuildContext context) {
                       height: 4.h,
                     ),
                     Text(
-                      Constants.notificationButtomSheetSubtitle,
+                      Constants.notificationbottomSheetSubtitle,
                       style: context.textTheme.labelMedium
                           ?.copyWith(color: Color(0xff717171)),
                       textAlign: TextAlign.center,
@@ -744,7 +857,8 @@ void showNotificationButtomSheet(BuildContext context) {
       });
 }
 
-void ShowUpdateButtomSheet(BuildContext context) {
+void ShowUpdatebottomSheet(BuildContext context) {
+  Globals.mixpannel?.track('update buttom sheet opened');
   return CustomBottomSheet.show(
       context: context,
       enableDrag: Constants.showUpdatePopNotForce,

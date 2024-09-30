@@ -31,13 +31,13 @@ class ShopItemWidget extends StatelessWidget {
       required this.premiumProduct,
       required this.coinProduct,
       this.ontap,
-      required this.toShowPriceButtomSheet});
+      required this.toShowPricebottomSheet});
 
   final Product premiumProduct;
   final Product coinProduct;
   VoidCallback? ontap;
   final Product item;
-  final bool toShowPriceButtomSheet;
+  final bool toShowPricebottomSheet;
   final ShopScreenProductDataPage? furtherScreensData;
 
   @override
@@ -109,8 +109,8 @@ class ShopItemWidget extends StatelessWidget {
               //         'item': item,
               //       });
               //     } else {
-              //       if (toShowPriceButtomSheet) {
-              //         NotEnoughCoinsButtomSheet(
+              //       if (toShowPricebottomSheet) {
+              //         NotEnoughCoinsbottomSheet(
               //             context, premiumProduct, coinProduct, () async {
               //           PurchaseService.instance.buyProduct(
               //               PurchaseService.instance
@@ -160,8 +160,8 @@ class ShopItemWidget extends StatelessWidget {
                         ontap?.call();
                       }
                     } else {
-                      if (toShowPriceButtomSheet) {
-                        NotEnoughCoinsButtomSheet(
+                      if (toShowPricebottomSheet) {
+                        NotEnoughCoinsbottomSheet(
                             context, premiumProduct, coinProduct, () async {
                           PurchaseService.instance.buyProduct(
                               PurchaseService.instance

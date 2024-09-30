@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:yap/features/auth/model/user.dart';
+import 'package:yap/features/relations/enum/relations_enum.dart';
 
 class Constants {
   static Duration otpExpirationDuration = const Duration(seconds: 30);
@@ -27,7 +28,7 @@ class Constants {
 
   // ignore: unused_field
   // static const _devApiBaseUrl = 'https://portfolio.example.invalid/';
-  static const _devApiBaseUrl = 'http://192.168.1.3:3000/';
+  static const _devApiBaseUrl = 'http://192.168.1.6:3000/';
 
   // img
   static const profilePicErrorPngPath = 'assets/images/profilePicError.png';
@@ -187,7 +188,7 @@ class Constants {
       'uh oh! looks like something broke';
   static late String profileScreenErrorMessageSubtitle = 'try again shortly';
 
-  static late int imgLoadTimeMilis = 5 * 1000;
+  static late int imgLoadTimeMilis = 5 * 1000; // make this less
 
   static late String inviteImgBaseUrl = 'http://portfolio.example.invalid/';
 
@@ -264,9 +265,9 @@ class Constants {
   static late String permissionSettingsScreenSubTitle =
       'your privacy is our top priority. we use these access to improve your experience on the app and do not share it with any third parties';
 
-  static late String notificationButtomSheetTitle =
+  static late String notificationbottomSheetTitle =
       'stay in the loop on everything';
-  static late String notificationButtomSheetSubtitle =
+  static late String notificationbottomSheetSubtitle =
       'turn on notifications, so you don\'t miss what your friends are yapping about';
   static late String notificationBtnText = 'turn on notifications';
 
@@ -289,7 +290,7 @@ class Constants {
 
   static late int otherUserObjRefresh = 20 * 1000;
   static late String snapchatDefaultUrl = 'https://www.snapchat.com/add/';
-  static late bool showDeleteAccButtomSheetModal = false;
+  static late bool showDeleteAccbottomSheetModal = false;
   static late bool onRequestEncCheck = false;
 
   static late bool showPremiumPopUpOnPayButton = true;
@@ -303,7 +304,7 @@ class Constants {
 
   static late String snapchatShareText = '';
 
-  static late bool snapchatShareEnabled = false;
+  static late bool snapchatShareEnabled = true;
 
   static late double inboxScreenShotHeight = 454;
   static late double inboxScreenShotWidth = 320;
@@ -313,4 +314,40 @@ class Constants {
   static late bool notificationPermissionDeniedBannerShow = true;
 
   static late String signupPhoneNumberScreenHintText = '0000000000';
+
+  static late int MultipleSwitchAnimationSetStateDebouncerMilis = 500;
+  static late int MultipleSwitchAnimationSetStateDebouncerFallBackMilis = 1000;
+
+  static late int SingleSwitchAnimationSetStateDebouncerMilis = 500;
+  static late int SingleSwitchAnimationSetStateDebouncerFallBackMilis = 650;
+  static late int SingleSwitchAnimationSetStateDebouncerFinalWaitMilis = 1000;
+
+  static late bool questionColorShow = true;
+
+  static late String friendsPageTitle = 'friends';
+
+  static late String friendsPageEmptyStateTitle = 'no activity here';
+  static late String? friendsPageEmptyStateSubtitle = null;
+
+  static late int sendYapDirectlyProductId = 4;
+
+  static late String? questionScreenToSendYapBtnText = 'send yap';
+  static late String? questionScreenToSendYapsearchFieldPage = 'search friends';
+  static late String? questionScreenToSendYapsubtitle =
+      'select someone to send a YAP';
+  static late String? questionScreenToSendYaptitle =
+      'send a YAP to someone directly';
+
+  static late bool sendYapToSomeoneQuestionScreen = true;
+
+  static late bool friendsPageVisible = true;
+
+  static late bool relationCheck = false;
+
+  static late List<RelationsStatusEnum> relationsStatusChecks = [
+    RelationsStatusEnum.approved,
+    RelationsStatusEnum.sent
+  ];
+
+  static late bool friendsSearch = false;
 }

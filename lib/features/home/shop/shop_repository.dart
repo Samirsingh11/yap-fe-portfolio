@@ -44,14 +44,18 @@ class ShopRepository with BaseRepository {
   Future<void> buyCoinTransaction(
       {required int productId,
       int? questionId,
+      int? activityId,
+      bool? selectecContact,
       int? userId,
       required double amt}) async {
     try {
       await dio.post('/transactions/pay', data: {
         'transaction_plan_id': productId,
         'amount': amt,
+        'selected_contact': selectecContact,
         'target_user_id': userId,
-        'question_id': questionId
+        'question_id': questionId,
+        'activity_id': activityId
       });
     } catch (e, s) {
       handleError(e, stackTrace: s);

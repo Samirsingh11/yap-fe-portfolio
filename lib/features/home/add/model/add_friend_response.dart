@@ -18,10 +18,12 @@ class AddFriendResponse {
       required this.results,
       this.type = AddFriendResponseButtonType.add,
       this.continious = false,
+      this.mainTitleSubtitle,
       required this.pageType});
 
   final int maxResults;
   final int? paginationResults;
+  final String? mainTitleSubtitle;
   final int pageType;
   final PaginationModel<SuggestedUser> results;
   final AddFriendResponseButtonType type;

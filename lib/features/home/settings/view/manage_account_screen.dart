@@ -79,7 +79,7 @@ class ManageAccountScreen extends StatelessWidget {
                   width: 320.h,
                   height: 48.h,
                   ontap: () async {
-                    if (Constants.showDeleteAccButtomSheetModal) {
+                    if (Constants.showDeleteAccbottomSheetModal) {
                       deactivateAccountPopUp(context);
                     } else {
                       await accountAction(1, null);
@@ -102,7 +102,7 @@ class ManageAccountScreen extends StatelessWidget {
                   width: 320.h,
                   height: 48.h,
                   ontap: () async {
-                    if (Constants.showDeleteAccButtomSheetModal) {
+                    if (Constants.showDeleteAccbottomSheetModal) {
                       buildDeleteAccList(context);
                     } else {
                       await accountAction(2, null);

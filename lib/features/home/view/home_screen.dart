@@ -51,26 +51,65 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _selectedIndex = 2;
+  int? _selectedIndex = 2;
   bool _questionAttempted = true;
 
   int? lastPageProcessed;
 
   @override
   void setState(VoidCallback fn) {
-    if (mounted) super.setState(fn);
+    if (!mounted) return;
+
+    final multipleSwitchCheck = ((Globals.multipleSwitchesTimeCheck != null
+                ? DateTime.now().difference(Globals.multipleSwitchesTimeCheck!)
+                : null) ??
+            Duration(
+                milliseconds: Constants
+                    .MultipleSwitchAnimationSetStateDebouncerFallBackMilis)) <
+        Duration(
+            milliseconds:
+                Constants.MultipleSwitchAnimationSetStateDebouncerMilis);
+
+    if (multipleSwitchCheck) {
+      final now = DateTime.now();
+      final animationStartTime = Globals.switchPageAnimationStart;
+      final timeSinceAnimationStart = animationStartTime != null
+          ? now.difference(animationStartTime)
+          : Duration(
+              milliseconds: Constants
+                  .SingleSwitchAnimationSetStateDebouncerFallBackMilis);
+
+      if (timeSinceAnimationStart >
+          Duration(
+              milliseconds:
+                  Constants.SingleSwitchAnimationSetStateDebouncerMilis)) {
+        super.setState(fn);
+      } else {
+        Future.delayed(
+            Duration(
+                milliseconds: Constants
+                    .SingleSwitchAnimationSetStateDebouncerFinalWaitMilis), () {
+          if (mounted) setState(fn);
+        });
+      }
+    } else {
+      if (!multipleSwitchCheck) {
+        super.setState(fn);
+      }
+    }
   }
 
-  void onSwitch(int index) async {
-    setState(() {
-      _selectedIndex = index;
-    });
+  void onSwitch(
+    int index,
+  ) async {
+    _selectedIndex = index;
+    setState(() {});
     BlocCache.getBloc<HomeScreenBloc>()
         .add(HomeScreenNewPageEvent(pageId: index));
 
-    RouteObserverService.instance.currentRoute = 'homeScreen${index}';
+    RouteObserverService.instance.currentRoute = 'homeScreen$index';
     BlocCache.getBloc<DataEventsBloc>().add(DataEventsEventSendEvent(
-        currentPageKey: 'homeScreen${index}',
+        currentPageKey: 'homeScreen$index',
         eventOriginatedAt: getUtcCurrTime()));
 
     await mixPannelHandler(index);
@@ -118,18 +157,22 @@ class _HomeScreenState extends State<HomeScreen> {
 
   SystemUiOverlayStyle _getStatusBarStyle() {
     return SystemUiOverlayStyle(
-      statusBarBrightness:
-          _selectedIndex == 2 ? Brightness.dark : Brightness.light,
+      statusBarBrightness: _selectedIndex == 2 && !_questionAttempted
+          ? Brightness.dark
+          : Brightness.light,
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness:
-          _selectedIndex == 2 ? Brightness.light : Brightness.dark,
+      statusBarIconBrightness: _selectedIndex == 2 && !_questionAttempted
+          ? Brightness.light
+          : Brightness.dark,
       systemNavigationBarIconBrightness:
-          _selectedIndex == 2 ? Brightness.dark : Brightness.light,
+          _selectedIndex == 2 && !_questionAttempted
+              ? Brightness.dark
+              : Brightness.light,
       systemNavigationBarDividerColor: Colors.transparent,
     );
   }
 
-  void notificationButtomSheet(BuildContext context) async {
+  void notificationbottomSheet(BuildContext context) async {
     final context = Globals.getContext();
     final hasNotificationAccess = await Permission.notification.isGranted;
     if (context != null &&
@@ -152,31 +195,27 @@ class _HomeScreenState extends State<HomeScreen> {
 
       if (Globals.notificationButomSheetOn == false) {
         Globals.notificationButomSheetOn == true;
-        showNotificationButtomSheet(Globals.getContext() ?? context);
+        showNotificationbottomSheet(Globals.getContext() ?? context);
         HiveStorage.write(
             'notification_pop_up', getUtcCurrTime().millisecondsSinceEpoch);
       }
     }
   }
 
-  void updateButtomSheet(BuildContext context) {
+  void updatebottomSheet(BuildContext context) {
     final context = Globals.getContext();
 
     if (context != null &&
         BlocCache.getBloc<AuthBloc>().state is AuthAuthenticated &&
         Constants.showUpdatePopup) {
-      ShowUpdateButtomSheet(context);
+      ShowUpdatebottomSheet(context);
     }
   }
 
   @override
   void initState() {
     super.initState();
-    if (widget.selectedIndex != null) {
-      setState(() {
-        _selectedIndex = widget.selectedIndex!;
-      });
-    }
+    RouteObserverService.instance.currentRoute = 'homeScreen2';
     BlocCache.getBloc<ProductDetailsBloc>().add(ProductDetailsEventInit());
     BlocCache.getBloc<InventoryBloc>().add(InventoryEventInit());
     _selectedIndex =
@@ -185,8 +224,14 @@ class _HomeScreenState extends State<HomeScreen> {
             2;
     BlocProvider.of<RedDotInboxBloc>(context).add(RedDotInboxEventIntialise());
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      notificationButtomSheet(context);
-      updateButtomSheet(context);
+      Globals.homeScreenInit = true;
+      if (Globals.notifsPageDataPending != null) {
+        toPageSwitchHandler(Globals.notifsPageDataPending!.pageName,
+            Globals.notifsPageDataPending!.pageId);
+        Globals.notifsPageDataPending = null;
+      }
+      notificationbottomSheet(context);
+      updatebottomSheet(context);
     });
 
     mixPannelHandler(_selectedIndex);
@@ -200,7 +245,7 @@ class _HomeScreenState extends State<HomeScreen> {
           listener: (context, state) {
             if (state is HomeScreenLoadedState) {
               setState(() {
-                _selectedIndex = state.pageIdx ?? _selectedIndex;
+                _selectedIndex = _selectedIndex ?? state.pageIdx;
                 _questionAttempted = state.questionsAttempted ?? false;
               });
             }
@@ -247,7 +292,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         value: BlocCache.getBloc<InboxNotificationBloc>(),
                       ),
                     ],
-                    child: const InboxScreen(),
+                    child: InboxScreen(),
                   ),
                 ),
                 CenteredTabBarChild(

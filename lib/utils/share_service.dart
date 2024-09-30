@@ -17,6 +17,8 @@ import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/utils/globals.dart';
+import 'dart:async';
+import 'package:flutter/services.dart';
 
 class ShareServiceResponse {
   final ShareResult shareServiceResponse;
@@ -49,6 +51,9 @@ class ShareService with BaseRepository {
       files = await getImagesAsXFiles(imageLinks);
     }
     if (onlyImessage == true && toNumber != null && text != null) {
+      if (toNumber.length > 10) {
+        toNumber = '+${toNumber}';
+      }
       final response =
           await NativeIMessageService.sendMessage(toNumber, text, files: files);
 
@@ -98,10 +103,12 @@ class ShareService with BaseRepository {
     if (shareOnSnapchat == true) {
       Globals.snapkit ??= Snapkit();
 
-      await Globals.snapkit!.share(SnapchatMediaType.NONE,
-          sticker: SnapchatSticker(image: FileImage(File(filePath!))),
-          caption: Constants.snapchatShareText,
-          attachmentUrl: Constants.lateInitInstagramAttributionURL);
+      // await Globals.snapkit!.share(SnapchatMediaType.NONE,
+      //     sticker: SnapchatSticker(image: FileImage(File(filePath!))),
+      //     caption: Constants.snapchatShareText,
+      //     attachmentUrl: Constants.lateInitInstagramAttributionURL);
+
+      await SnapchatShare.shareImageToSnapchat(filePath!);
 
       final logShareData = await _logShareToApi(
         pageId,
@@ -214,5 +221,16 @@ class ShareService with BaseRepository {
       handleError(e, stackTrace: s);
       rethrow;
     }
+  }
+}
+
+class SnapchatShare {
+  static const MethodChannel _channel = MethodChannel('snapchat_share');
+
+  static Future<void> shareImageToSnapchat(String imagePath) async {
+    try {
+      await _channel
+          .invokeMethod('shareImageToSnapchat', {'imagePath': imagePath});
+    } on PlatformException catch (_) {}
   }
 }

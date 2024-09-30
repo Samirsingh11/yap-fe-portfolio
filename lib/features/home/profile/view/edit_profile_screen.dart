@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:mixpanel_flutter/mixpanel_flutter.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/enum/grade_status.dart';
@@ -238,6 +239,7 @@ class _EditProfileScreen extends State<EditProfileScreen> {
 
     if (canChange) {
       if (showedWarning[fieldName] == null) {
+        Globals.mixpannel?.track('edit profile warning bottom sheet opened');
         CustomBottomSheet.show(
             context: context,
             shouldInvokeDismissCallbackOnInternalDismiss: false,
@@ -866,6 +868,7 @@ class _EditProfileScreen extends State<EditProfileScreen> {
   }
 
   void selecteImage(BuildContext context) {
+    Mixpanel('select image buttom sheet opened');
     CustomBottomSheet.show(
         context: context,
         builder: (context) {

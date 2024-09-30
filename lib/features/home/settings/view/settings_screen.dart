@@ -41,7 +41,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   User? user;
 
   bool isLoading = false;
-  bool buttomSheetOpen = false;
+  bool bottomSheetOpen = false;
 
   @override
   Widget build(BuildContext context) {
@@ -160,23 +160,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           text: 'hide top YAPs',
                           isSwitch: true, onSwitch: (change) async {
                         if (state is! InventoryStateLoaded) {
-                          buttomSheetOpen = true;
+                          bottomSheetOpen = true;
                           return CustomBottomSheet.show(
                             whenComplete: () {
-                              buttomSheetOpen = false;
+                              bottomSheetOpen = false;
                             },
                             context: context,
                             builder: (builder) {
                               return Container(
                                 height: 320.h,
-                                child: Center(
+                                child: const Center(
                                   child: CustomLoader(),
                                 ),
                               );
                             },
                           );
                         }
-                        if (buttomSheetOpen) {
+                        if (bottomSheetOpen) {
                           Navigator.pop(context);
                         }
                         if (state.data[ProductMainFeaturesEnum.premium]

@@ -62,7 +62,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
 
   bool isLoading = false;
 
-  bool buttomSheetOpened = false;
+  bool bottomSheetOpened = false;
   bool isSnapchatInstalledBool = false;
 
   Future<bool> isSnapchatInstalled() async {
@@ -214,8 +214,8 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
 
   @override
   Widget build(BuildContext context) {
-    bool loaderButtomSheetOpened = false;
-    bool normalButtomSheetOpened = false;
+    bool loaderbottomSheetOpened = false;
+    bool normalbottomSheetOpened = false;
 
     Uint8List? photoData = Globals.inboxScreenShotcache[widget.data.id];
 
@@ -278,10 +278,10 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
 
     Future<void> doReveal(
         {required bool doHintReveal, bool userOpened = false}) async {
-      if (loaderButtomSheetOpened == false) {
-        loaderButtomSheetOpened = true;
-        loaderButtomSheet(() {
-          loaderButtomSheetOpened = false;
+      if (loaderbottomSheetOpened == false) {
+        loaderbottomSheetOpened = true;
+        loaderbottomSheet(() {
+          loaderbottomSheetOpened = false;
         });
       }
       final state = BlocCache.getBloc<InventoryBloc>().state;
@@ -308,10 +308,10 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
           widget.inboxDataCache[widget.data.id] = widget.data;
           BlocCache.getBloc<InventoryBloc>().add(
               InventoryEventConsumer(data: ProductMainFeaturesEnum.reveal));
-          if (normalButtomSheetOpened) {
+          if (normalbottomSheetOpened) {
             Navigator.pop(Globals.getContext() ?? context);
           }
-          if (loaderButtomSheetOpened) {
+          if (loaderbottomSheetOpened) {
             Navigator.pop(Globals.getContext() ?? context);
           }
           Navigator.pushNamed(Globals.getContext() ?? context, ProfileScreen.id,
@@ -322,23 +322,23 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
           return;
         }
       }
-      if (loaderButtomSheetOpened) {
+      if (loaderbottomSheetOpened) {
         Navigator.pop(Globals.getContext() ?? context);
       }
-      if (normalButtomSheetOpened) {
+      if (normalbottomSheetOpened) {
         Navigator.pop(Globals.getContext() ?? context);
       }
-      normalButtomSheetOpened = true;
-      questionButtomSheet(
+      normalbottomSheetOpened = true;
+      questionbottomSheet(
           Globals.getContext() ?? context, widget.data, doReveal, userOpened,
           () {
-        normalButtomSheetOpened = false;
+        normalbottomSheetOpened = false;
       }, () {
-        if (loaderButtomSheetOpened == false) {
-          loaderButtomSheetOpened = true;
+        if (loaderbottomSheetOpened == false) {
+          loaderbottomSheetOpened = true;
           Navigator.pop(context);
-          loaderButtomSheet(() {
-            loaderButtomSheetOpened = false;
+          loaderbottomSheet(() {
+            loaderbottomSheetOpened = false;
           });
         }
       });
@@ -965,7 +965,8 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
             )));
   }
 
-  void loaderButtomSheet(VoidCallback onComplete) {
+  void loaderbottomSheet(VoidCallback onComplete) {
+    Globals.mixpannel?.track('reveal/hint loading bottom sheet');
     CustomBottomSheet.show(
         context: context,
         whenComplete: onComplete,
@@ -979,7 +980,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
         });
   }
 
-  void questionButtomSheet(
+  void questionbottomSheet(
     BuildContext context,
     InboxQuestion question,
     void Function({required bool doHintReveal}) doReveal,
@@ -987,6 +988,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
     VoidCallback onComplete,
     VoidCallback onBuyClick,
   ) async {
+    Globals.mixpannel?.track('hint/reveal bottom sheet opened');
     context = context;
 
     final ProductDetailsState productState =

@@ -7,6 +7,16 @@ import 'package:version/version.dart';
 
 import 'package:mixpanel_flutter/mixpanel_flutter.dart';
 
+class NotifiPageData {
+  final String pageName;
+  final int? pageId;
+
+  const NotifiPageData({
+    required this.pageName,
+    this.pageId,
+  });
+}
+
 class Globals {
   const Globals._();
 
@@ -61,4 +71,16 @@ class Globals {
   static bool localEventOn = false;
 
   static Mixpanel? mixpannel;
+
+  static bool homeScreenInit = false;
+
+  static NotifiPageData? notifsPageDataPending;
+
+  static DateTime? switchPageAnimationStart;
+
+  static DateTime? multipleSwitchesTimeCheck;
+
+  static int? currQuestionIndex;
+
+  static int? inboxInitPage = 0;
 }

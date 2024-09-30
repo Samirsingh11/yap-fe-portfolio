@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:reflectable/reflectable.dart';
 import 'package:yap/features/auth/auth_repository.dart';
+import 'package:yap/features/relations/enum/relations_enum.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/utils/parse_color_from_hex.dart';
@@ -231,12 +232,12 @@ class ConstantsService {
     Constants.permissionSettingsScreenSubTitle =
         data['permissionSettingsScreenSubTitle'] ??
             Constants.permissionSettingsScreenSubTitle;
-    Constants.notificationButtomSheetTitle =
-        data['notificationButtomSheetTitle'] ??
-            Constants.notificationButtomSheetTitle;
-    Constants.notificationButtomSheetSubtitle =
-        data['notificationButtomSheetSubtitle'] ??
-            Constants.notificationButtomSheetSubtitle;
+    Constants.notificationbottomSheetTitle =
+        data['notificationbottomSheetTitle'] ??
+            Constants.notificationbottomSheetTitle;
+    Constants.notificationbottomSheetSubtitle =
+        data['notificationbottomSheetSubtitle'] ??
+            Constants.notificationbottomSheetSubtitle;
     Constants.notificationBtnText =
         data['notificationBtnText'] ?? Constants.notificationBtnText;
     Constants.permissionSettingsScreenBtnText =
@@ -272,9 +273,9 @@ class ConstantsService {
         data['otherUserObjRefresh'] ?? Constants.otherUserObjRefresh;
     Constants.snapchatDefaultUrl =
         data['snapchatDefaultUrl'] ?? Constants.snapchatDefaultUrl;
-    Constants.showDeleteAccButtomSheetModal =
-        data['showDeleteAccButtomSheetModal'] ??
-            Constants.showDeleteAccButtomSheetModal;
+    Constants.showDeleteAccbottomSheetModal =
+        data['showDeleteAccbottomSheetModal'] ??
+            Constants.showDeleteAccbottomSheetModal;
 
     Constants.showPremiumPopUpOnPayButton =
         data['showPremiumPopUpOnPayButton'] ??
@@ -316,5 +317,62 @@ class ConstantsService {
     Constants.signupPhoneNumberScreenHintText =
         data['signupPhoneNumberScreenHintText'] ??
             Constants.signupPhoneNumberScreenHintText;
+
+    Constants.MultipleSwitchAnimationSetStateDebouncerMilis =
+        data['MultipleSwitchAnimationSetStateDebouncerMilis'] ??
+            Constants.MultipleSwitchAnimationSetStateDebouncerMilis;
+    Constants.MultipleSwitchAnimationSetStateDebouncerFallBackMilis =
+        data['MultipleSwitchAnimationSetStateDebouncerFallBackMilis'] ??
+            Constants.MultipleSwitchAnimationSetStateDebouncerFallBackMilis;
+    Constants.SingleSwitchAnimationSetStateDebouncerMilis =
+        data['SingleSwitchAnimationSetStateDebouncerMilis'] ??
+            Constants.SingleSwitchAnimationSetStateDebouncerMilis;
+    Constants.SingleSwitchAnimationSetStateDebouncerFallBackMilis =
+        data['SingleSwitchAnimationSetStateDebouncerFallBackMilis'] ??
+            Constants.SingleSwitchAnimationSetStateDebouncerFallBackMilis;
+    Constants.SingleSwitchAnimationSetStateDebouncerFinalWaitMilis =
+        data['SingleSwitchAnimationSetStateDebouncerFinalWaitMilis'] ??
+            Constants.SingleSwitchAnimationSetStateDebouncerFinalWaitMilis;
+    Constants.questionColorShow =
+        data['questionColorShow'] ?? Constants.questionColorShow;
+    Constants.friendsPageTitle =
+        data['friendsPageTitle'] ?? Constants.friendsPageTitle;
+    Constants.friendsPageEmptyStateTitle = data['friendsPageEmptyStateTitle'] ??
+        Constants.friendsPageEmptyStateTitle;
+    Constants.friendsPageEmptyStateSubtitle =
+        data['friendsPageEmptyStateSubtitle'] ??
+            Constants.friendsPageEmptyStateSubtitle;
+    Constants.sendYapDirectlyProductId =
+        data['sendYapDirectlyProductId'] ?? Constants.sendYapDirectlyProductId;
+    Constants.questionScreenToSendYapBtnText =
+        data['questionScreenToSendYapBtnText'] ??
+            Constants.questionScreenToSendYapBtnText;
+    Constants.questionScreenToSendYapsearchFieldPage =
+        data['questionScreenToSendYapsearchFieldPage'] ??
+            Constants.questionScreenToSendYapsearchFieldPage;
+    Constants.questionScreenToSendYapsubtitle =
+        data['questionScreenToSendYapsubtitle'] ??
+            Constants.questionScreenToSendYapsubtitle;
+    Constants.questionScreenToSendYaptitle =
+        data['questionScreenToSendYaptitle'] ??
+            Constants.questionScreenToSendYaptitle;
+    Constants.sendYapToSomeoneQuestionScreen =
+        data['sendYapToSomeoneQuestionScreen'] ??
+            Constants.sendYapToSomeoneQuestionScreen;
+    Constants.friendsPageVisible =
+        data['friendsPageVisible'] ?? Constants.friendsPageVisible;
+    Constants.relationCheck = data['relationCheck'] ?? Constants.relationCheck;
+    Constants.friendsSearch = data['friendsSearch'] ?? Constants.friendsSearch;
+
+    if (data['relationsStatusChecks'] != null &&
+        (data['relationsStatusChecks'] as List).isNotEmpty) {
+      final relationsStatusChecks = [];
+      for (var ele in (data['relationsStatusChecks'] as List)) {
+        final str = RelationsStatusEnum.fromString(ele);
+        if (str != RelationsStatusEnum.none) {
+          relationsStatusChecks.add(str);
+        }
+      }
+    }
   }
 }

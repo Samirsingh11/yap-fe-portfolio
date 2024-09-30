@@ -23,9 +23,13 @@ class AddFriendsRepository with BaseRepository {
   Future<Map<String, AddFriendResponse>> fetchFriends({
     int? type,
     int? pagination_key,
+    bool? fromYapScreen,
     required int userId,
   }) async {
-    Map<String, int> data = {};
+    Map<String, dynamic> data = {};
+    if (fromYapScreen == true) {
+      data['from_yap_screen'] = fromYapScreen;
+    }
 
     final res = await dio.post(
       '/suggestions/add_friends',
@@ -65,9 +69,10 @@ class AddFriendsRepository with BaseRepository {
 
       if (value['type'] == 'invite' && value['results'] != null) {
         for (var result in value['results'] as List) {
-          String phoneNumber =
-              ContactsService.normalizePhoneNumber(result['number'])
-                  .phoneNumber;
+          String phoneNumber = ContactsService.normalizePhoneNumber(
+                  result['number'],
+                  from: 'add friend')
+              .phoneNumber;
           if (contactsData.containsKey(phoneNumber)) {
             result['photoBuff'] = contactsData[phoneNumber]['photo'];
             result['first_name'] =
@@ -96,6 +101,7 @@ class AddFriendsRepository with BaseRepository {
 
       processedResponse[key] = AddFriendResponse(
         maxResults: value['max_results'],
+        mainTitleSubtitle: value['main_title_subtitle'],
         pageType: value['page_type'],
         continious: value['continuous'] ?? false,
         paginationResults: value['pagination_result'],
@@ -113,10 +119,13 @@ class AddFriendsRepository with BaseRepository {
     return processedResponse;
   }
 
-  Future<List<Map<String, String>>> numberSearch(List<String> numbers) async {
+  Future<List<Map<String, String>>> numberSearch(List<String> numbers,
+      {bool? fromSendYapScreen}) async {
     try {
-      final response =
-          await dio.post('/search/p_data', data: {'numbers': numbers});
+      final response = await dio.post('/search/p_data', data: {
+        'numbers': numbers,
+        'from_send_yap_screen': fromSendYapScreen
+      });
 
       final List<Map<String, String>> result = [];
 
@@ -135,8 +144,13 @@ class AddFriendsRepository with BaseRepository {
       {required int type,
       required int pagination_key,
       required int userId,
-      required bool isInvite}) async {
-    Map<String, int> data = {'type': type, 'pagination_key': pagination_key};
+      required bool isInvite,
+      bool? fromSendYap}) async {
+    Map<String, dynamic> data = {
+      'type': type,
+      'pagination_key': pagination_key,
+      'from_send_yap_screen': fromSendYap
+    };
 
     final res = await dio.post(
       '/suggestions/add_friends/pagination',
@@ -160,8 +174,10 @@ class AddFriendsRepository with BaseRepository {
     final resultData = res.data
         .map((e) {
           if (isInvite) {
-            String normalizedNumber =
-                ContactsService.normalizePhoneNumber(e['number']).phoneNumber;
+            String normalizedNumber = ContactsService.normalizePhoneNumber(
+                    e['number'],
+                    from: 'add friend')
+                .phoneNumber;
 
             if (contactsData.containsKey(normalizedNumber)) {
               var names = contactsData[normalizedNumber]['names'];
@@ -191,13 +207,13 @@ class AddFriendsRepository with BaseRepository {
     return resultData;
   }
 
-  Future<Map<String, AddFriendResponse>> searchFriends({
-    String? query,
-  }) async {
+  Future<Map<String, AddFriendResponse>> searchFriends(
+      {String? query, bool? fromSendYapScreen}) async {
     final res = await dio.post(
       '/search/users',
       data: {
         if (query != null) 'query': query,
+        'from_send_yap_screen': fromSendYapScreen
       },
       options: CustomDioOptions(showErrorSnackBar: true),
     );

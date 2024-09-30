@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
@@ -21,6 +22,9 @@ import 'package:yap/features/home/questions/models/question_more_options.dart';
 import 'package:yap/features/home/questions/models/question_option.dart';
 import 'package:yap/features/home/questions/questions_repository.dart';
 import 'package:yap/features/home/questions/widget/coins_earned_page.dart';
+import 'package:yap/features/home/shop/models/shop_screen_product_data_detail.dart';
+import 'package:yap/features/home/shop/models/shop_screen_product_data_page.dart';
+import 'package:yap/features/home/shop/view/send_yap_user_screen.dart';
 import 'package:yap/features/home/view/bloc/home_screen_bloc.dart';
 import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
@@ -167,7 +171,7 @@ class _QuestionsScreenState extends State<QuestionsScreen>
         if (invetoryState is InventoryStateLoaded &&
             invetoryState.data[ProductMainFeaturesEnum.rewind]?.isValid !=
                 true) {
-          rewindButtomSheet(context);
+          rewindbottomSheet(context);
           return;
         } else {
           if (question[index].usedRewindAlready != true) {
@@ -238,6 +242,8 @@ class _QuestionsScreenState extends State<QuestionsScreen>
         Navigator.pushNamed(context, CoinsEarnedPage.id,
             arguments: {'coins': _coinsEarned});
 
+        Globals.currQuestionIndex = null;
+
         return;
       }
 
@@ -246,6 +252,8 @@ class _QuestionsScreenState extends State<QuestionsScreen>
         duration: _switchDuration,
         curve: _curve,
       );
+
+      Globals.currQuestionIndex = (Globals.currQuestionIndex ?? 0) + 1;
 
       setState(() {
         attempted = false;
@@ -266,6 +274,12 @@ class _QuestionsScreenState extends State<QuestionsScreen>
     _timeLeftNotifier.dispose();
     _contentPageController.dispose();
     super.dispose();
+  }
+
+  void toggleLoading(bool val) {
+    setState(() {
+      _questionLoading = val;
+    });
   }
 
   @override
@@ -355,6 +369,7 @@ class _QuestionsScreenState extends State<QuestionsScreen>
                                     scrollDirection: Axis.vertical,
                                     itemBuilder: (context, index) =>
                                         _QuestionView(
+                                            loadingToggle: toggleLoading,
                                             question: question[index],
                                             switchDuration: _switchDuration,
                                             curve: _curve,
@@ -516,10 +531,12 @@ class _QuestionView extends StatelessWidget {
       required this.nextQuestion,
       required this.selectedOpt,
       required this.questionAttempted,
+      required this.loadingToggle,
       required this.shuffleOptions,
       required this.isLastQuestion});
 
   final Question question;
+  final Function(bool val) loadingToggle;
   final Duration switchDuration;
   final Curve curve;
   final int currQuestionNumber;
@@ -601,6 +618,29 @@ class _QuestionView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final productDetailsBloc = BlocCache.getBloc<ProductDetailsBloc>().state;
+    Product? sendYapToSomeoneProduct;
+
+    if (productDetailsBloc is! ProductDetailsStateLoaded) {
+      (() async {
+        final bloc = BlocCache.getBloc<ProductDetailsBloc>();
+        await bloc.stream.firstWhere((ele) => ele is ProductDetailsStateLoaded);
+
+        sendYapToSomeoneProduct ??= (bloc.state as ProductDetailsStateLoaded)
+            .products
+            .cast<Product?>()
+            .firstWhere(
+              (ele) => ele?.id == Constants.sendYapDirectlyProductId,
+              orElse: () => null,
+            );
+      })();
+    } else {
+      sendYapToSomeoneProduct ??=
+          productDetailsBloc.products.cast<Product?>().firstWhere(
+                (ele) => ele?.id == Constants.sendYapDirectlyProductId,
+                orElse: () => null,
+              );
+    }
     return GestureDetector(
         onVerticalDragEnd: (details) {
           if (details.velocity.pixelsPerSecond.dy < 0) {
@@ -610,219 +650,298 @@ class _QuestionView extends StatelessWidget {
         },
         child: Scaffold(
           backgroundColor: question.color,
-          body: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: 20.w,
-            ).copyWith(
-              top: CenteredTabBar.getTopPadding(context),
-            ),
-            child: Column(
-              children: [
-                LinearProgressIndicator(
-                  backgroundColor: context.tokens.staticWhite.withOpacity(0.15),
-                  valueColor: AlwaysStoppedAnimation(
-                    context.tokens.staticWhite,
-                  ),
-                  value: currQuestionNumber / totalQuestionsCount,
-                  borderRadius: BorderRadius.circular(99.r),
+          body: Stack(
+            children: [
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 20.w,
+                ).copyWith(
+                  top: CenteredTabBar.getTopPadding(context),
                 ),
-                SizedBox(height: 12.h),
-                Container(
-                  decoration: BoxDecoration(
-                    color: context.tokens.staticWhite,
-                    borderRadius: BorderRadius.circular(8.r),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0xFFDADADA),
-                        offset: Offset(0, 2),
-                        blurRadius: 0,
-                        spreadRadius: 0,
-                        blurStyle: BlurStyle.inner,
-                      ),
-                    ],
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 8.w,
-                    ).copyWith(top: 2.h, bottom: 4.h),
-                    child: Text(
-                      '${currQuestionNumber.toString().padLeft(2, '0')}/${totalQuestionsCount.toString().padLeft(2, '0')}',
-                      textAlign: TextAlign.center,
-                      style: context.textTheme.labelMedium?.copyWith(
-                        color: context.tokens.staticBlack,
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(height: 56.h),
-                // Container(
-                //   height: 120,
-                //   width: 120,
-                //   color: Colors.black,
-                // ),
-                if (question.emoji != null)
-                  Text(
-                    question.emoji!,
-                    style: const TextStyle(fontSize: 100),
-                  ),
-
-                // CustomCachedNetworkImage(url: url)
-                if (question.imgUrl != null)
-                  CustomImageHandler(
-                    fontSizeFor: 120,
-                    imageUrl: question.imgUrl,
-                    width: 120,
-                    height: 120,
-                    shape: BoxShape.rectangle,
-                  ),
-                // CustomCachedNetworkImage(
-                //   url: question.imgUrl,
-                //   isCircle: false,
-                //   width: 120,
-                //   height: 120,
-                // ),
-                SizedBox(height: 32.h),
-                SizedBox(
-                  height: 125.h,
-                  child: Text(
-                    question.text,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: context.textTheme.headlineLarge?.copyWith(
-                      color: context.tokens.staticWhite,
-                    ),
-                  ),
-                ),
-
-                // add padding until 420 px diff current screen size
-                // SizedBox(height: question.text.length > 32 ? 36.h : 68.h),
-                // SizedBox(
-                //   height: (420 - MediaQuery.of(context).size.height.h)
-                //       .clamp(0, 100), // Adjust 100 to your needs
-                // ),
-
-                Row(
+                child: Column(
                   children: [
-                    Expanded(
-                      child: _buildOption(context,
-                          option: question.options[0],
-                          selectedOpt: selectedOpt),
+                    LinearProgressIndicator(
+                      backgroundColor:
+                          context.tokens.staticWhite.withOpacity(0.15),
+                      valueColor: AlwaysStoppedAnimation(
+                        context.tokens.staticWhite,
+                      ),
+                      value: currQuestionNumber / totalQuestionsCount,
+                      borderRadius: BorderRadius.circular(99.r),
                     ),
-                    SizedBox(width: 12.w),
-                    Expanded(
-                      child: _buildOption(context,
-                          option: question.options[1],
-                          selectedOpt: selectedOpt),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 12.h),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildOption(context,
-                          option: question.options[2],
-                          selectedOpt: selectedOpt),
-                    ),
-                    SizedBox(width: 12.w),
-                    Expanded(
-                      child: _buildOption(context,
-                          option: question.options[3],
-                          selectedOpt: selectedOpt),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 40.h),
-                if (selectedOpt == null) ...[
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20.w),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        GestureDetector(
-                          onTap: () =>
-                              {shuffleOptions(activityId: question.id)},
-                          child: question.setNumber == 3
-                              ? SizedBox(
-                                  height: 41.h,
-                                  width: 97.w,
-                                  child: Image.asset(
-                                      'assets/images/yap_rewind_btn.png'),
-                                )
-                              : SizedBox(
-                                  height: 41.h,
-                                  width: 97.w,
-                                  child: Image.asset(
-                                      'assets/images/shuffle_img.png'),
-                                ),
-                        ),
-                        SizedBox(width: 48.w),
-                        GestureDetector(
-                          onTap: () => {
-                            questionAttempted(
-                                activityId: question.id,
-                                callNextQuestion: true,
-                                optionId: null)
-                          },
-                          child: SizedBox(
-                            height: 41.h,
-                            width: 97.w,
-                            child: Image.asset('assets/images/yapRewind.png'),
+                    SizedBox(height: 12.h),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: context.tokens.staticWhite,
+                        borderRadius: BorderRadius.circular(8.r),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0xFFDADADA),
+                            offset: Offset(0, 2),
+                            blurRadius: 0,
+                            spreadRadius: 0,
+                            blurStyle: BlurStyle.inner,
                           ),
-                        )
-                      ],
+                        ],
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8.w,
+                        ).copyWith(top: 2.h, bottom: 4.h),
+                        child: Text(
+                          '${currQuestionNumber.toString().padLeft(2, '0')}/${totalQuestionsCount.toString().padLeft(2, '0')}',
+                          textAlign: TextAlign.center,
+                          style: context.textTheme.labelMedium?.copyWith(
+                            color: context.tokens.staticBlack,
+                          ),
+                        ),
+                      ),
                     ),
-                  )
-                ],
-                if (selectedOpt != null && !isLastQuestion) ...[
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20.w),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+
+                    SizedBox(height: 56.h),
+                    // Container(
+                    //   height: 120,
+                    //   width: 120,
+                    //   color: Colors.black,
+                    // ),
+                    if (question.emoji != null)
+                      Text(
+                        question.emoji!,
+                        style: const TextStyle(fontSize: 100),
+                      ),
+
+                    // CustomCachedNetworkImage(url: url)
+                    if (question.imgUrl != null)
+                      CustomImageHandler(
+                        fontSizeFor: 120,
+                        imageUrl: question.imgUrl,
+                        width: 120,
+                        height: 120,
+                        shape: BoxShape.rectangle,
+                      ),
+                    // CustomCachedNetworkImage(
+                    //   url: question.imgUrl,
+                    //   isCircle: false,
+                    //   width: 120,
+                    //   height: 120,
+                    // ),
+                    SizedBox(height: 32.h),
+                    SizedBox(
+                      height: 125.h,
+                      child: Text(
+                        question.text,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: context.textTheme.headlineLarge?.copyWith(
+                          color: context.tokens.staticWhite,
+                        ),
+                      ),
+                    ),
+
+                    // add padding until 420 px diff current screen size
+                    // SizedBox(height: question.text.length > 32 ? 36.h : 68.h),
+                    // SizedBox(
+                    //   height: (420 - MediaQuery.of(context).size.height.h)
+                    //       .clamp(0, 100), // Adjust 100 to your needs
+                    // ),
+
+                    Row(
                       children: [
-                        Opacity(
-                            opacity: 0.80,
-                            child: Column(
-                              children: [
-                                CustomSvgIcon(
-                                  'assets/icons/chevron-up-double.svg',
-                                  width: 20.w,
-                                  height: 20.h,
-                                ),
-                                Text(
-                                  'swipe up to continue',
-                                  style: context.textTheme.labelMedium
-                                      ?.copyWith(
-                                          color: context.tokens.staticWhite),
-                                ),
-                              ],
-                            ))
+                        Expanded(
+                          child: _buildOption(context,
+                              option: question.options[0],
+                              selectedOpt: selectedOpt),
+                        ),
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          child: _buildOption(context,
+                              option: question.options[1],
+                              selectedOpt: selectedOpt),
+                        ),
                       ],
                     ),
-                  )
-                ],
-                if (selectedOpt != null && isLastQuestion) ...[
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20.w),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    SizedBox(height: 12.h),
+                    Row(
                       children: [
-                        GestureDetector(
-                            onTap: () {
-                              nextQuestion();
-                            },
-                            child: Image.asset(
-                              'assets/images/tap_to_continue.png',
-                              width: 130.w,
-                              height: 41.h,
-                            ))
+                        Expanded(
+                          child: _buildOption(context,
+                              option: question.options[2],
+                              selectedOpt: selectedOpt),
+                        ),
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          child: _buildOption(context,
+                              option: question.options[3],
+                              selectedOpt: selectedOpt),
+                        ),
                       ],
                     ),
-                  )
-                ]
-              ],
-            ),
+                    SizedBox(height: 40.h),
+                    if (selectedOpt == null) ...[
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20.w),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            GestureDetector(
+                              onTap: () =>
+                                  {shuffleOptions(activityId: question.id)},
+                              child: question.setNumber == 3
+                                  ? SizedBox(
+                                      height: 41.h,
+                                      width: 97.w,
+                                      child: Image.asset(
+                                          'assets/images/yap_rewind_btn.png'),
+                                    )
+                                  : SizedBox(
+                                      height: 41.h,
+                                      width: 97.w,
+                                      child: Image.asset(
+                                          'assets/images/shuffle_img.png'),
+                                    ),
+                            ),
+                            SizedBox(width: 48.w),
+                            GestureDetector(
+                              onTap: () => {
+                                questionAttempted(
+                                    activityId: question.id,
+                                    callNextQuestion: true,
+                                    optionId: null)
+                              },
+                              child: SizedBox(
+                                height: 41.h,
+                                width: 97.w,
+                                child:
+                                    Image.asset('assets/images/yapRewind.png'),
+                              ),
+                            )
+                          ],
+                        ),
+                      )
+                    ],
+                    if (selectedOpt != null && !isLastQuestion) ...[
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20.w),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Opacity(
+                                opacity: 0.80,
+                                child: Column(
+                                  children: [
+                                    CustomSvgIcon(
+                                      'assets/icons/chevron-up-double.svg',
+                                      width: 20.w,
+                                      height: 20.h,
+                                    ),
+                                    Text(
+                                      'swipe up to continue',
+                                      style: context.textTheme.labelMedium
+                                          ?.copyWith(
+                                              color:
+                                                  context.tokens.staticWhite),
+                                    ),
+                                  ],
+                                ))
+                          ],
+                        ),
+                      )
+                    ],
+                    if (selectedOpt != null && isLastQuestion) ...[
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20.w),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            GestureDetector(
+                                onTap: () {
+                                  nextQuestion();
+                                },
+                                child: Image.asset(
+                                  'assets/images/tap_to_continue.png',
+                                  width: 130.w,
+                                  height: 41.h,
+                                ))
+                          ],
+                        ),
+                      )
+                    ]
+                  ],
+                ),
+              ),
+              if (Constants.sendYapToSomeoneQuestionScreen)
+                Positioned(
+                  top: 130,
+                  right: 30,
+                  child: GestureDetector(
+                    onTap: () async {
+                      if (sendYapToSomeoneProduct == null) {
+                        loadingToggle.call(true);
+                        final bloc = BlocCache.getBloc<ProductDetailsBloc>();
+                        await bloc.stream.firstWhere(
+                            (ele) => ele is ProductDetailsStateLoaded);
+
+                        sendYapToSomeoneProduct ??= (bloc.state
+                                as ProductDetailsStateLoaded)
+                            .products
+                            .cast<Product?>()
+                            .firstWhere(
+                              (ele) =>
+                                  ele?.id == Constants.sendYapDirectlyProductId,
+                              orElse: () => null,
+                            );
+
+                        loadingToggle.call(false);
+                      }
+                      if (sendYapToSomeoneProduct != null) {
+                        Navigator.pushNamed(Globals.getContext() ?? context,
+                            SendYapUserScreen.id,
+                            arguments: {
+                              'activityId': question.id,
+                              'funcToExec': () {
+                                questionAttempted(
+                                    activityId: question.id,
+                                    callNextQuestion: true,
+                                    optionId: null);
+                              },
+                              'fromPage': QuestionsScreen.id,
+                              'productType':
+                                  ProductTypeEnum.coinTransaction.toString(),
+                              'product': sendYapToSomeoneProduct,
+                              'furtherScreensData': ShopScreenProductDataPage(
+                                  quePage: ShopScreenProductDataDetails(
+                                    btnText: Constants
+                                        .questionScreenToSendYapBtnText,
+                                    searchFieldPage: Constants
+                                        .questionScreenToSendYapsearchFieldPage,
+                                    subtitle: Constants
+                                        .questionScreenToSendYapsubtitle,
+                                    title:
+                                        Constants.questionScreenToSendYaptitle,
+                                  ),
+                                  friendsPage: ShopScreenProductDataDetails(
+                                    btnText: Constants
+                                        .questionScreenToSendYapBtnText,
+                                    searchFieldPage: Constants
+                                        .questionScreenToSendYapsearchFieldPage,
+                                    subtitle: Constants
+                                        .questionScreenToSendYapsubtitle,
+                                    title:
+                                        Constants.questionScreenToSendYaptitle,
+                                  )),
+                            });
+                      }
+                    },
+                    child: CustomImageHandler(
+                      fontSizeFor: 31,
+                      imagePath: 'assets/images/send_drip_to_someone.png',
+                      width: 40.w,
+                      height: 40.h,
+                    ),
+                  ),
+                ),
+            ],
           ),
         ));
   }
@@ -896,9 +1015,9 @@ class _CoinsEarned extends StatelessWidget {
   }
 }
 
-void rewindButtomSheet(BuildContext context) {
+void rewindbottomSheet(BuildContext context) {
   Globals.mixpannel?.track(
-    'rewind buttom sheet opened',
+    'rewind bottom sheet opened',
   );
   final productState = BlocCache.getBloc<ProductDetailsBloc>().state;
   if (productState is! ProductDetailsStateLoaded) {
@@ -922,7 +1041,7 @@ void rewindButtomSheet(BuildContext context) {
   return CustomBottomSheet.show(
       context: context,
       builder: (context) {
-        return Container(
+        return SizedBox(
           height: 362.81.h,
           child: Center(
             child: Column(

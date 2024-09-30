@@ -10,10 +10,10 @@ import 'package:yap/utils/globals.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/gradient_text.dart';
 
-void NotEnoughCoinsButtomSheet(BuildContext context, Product premiumProduct,
+void NotEnoughCoinsbottomSheet(BuildContext context, Product premiumProduct,
     Product coinProduct, VoidCallback onTap,
     {int? width, int? height}) {
-  Globals.mixpannel?.track('not enough coins buttom sheet', properties: {});
+  Globals.mixpannel?.track('not enough coins bottom sheet', properties: {});
   CustomBottomSheet.show(
       context: context,
       builder: (context) {

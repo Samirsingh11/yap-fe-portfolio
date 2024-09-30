@@ -13,6 +13,7 @@ import 'package:yap/features/home/profile/bloc/profile_recommendations_bloc.dart
 import 'package:yap/features/home/profile/profile_repository.dart';
 import 'package:yap/features/home/profile/view/edit_profile_screen.dart';
 import 'package:yap/features/home/profile/widgets/detailed_suggested_user.dart';
+import 'package:yap/features/home/profile/widgets/friends_list_page.dart';
 import 'package:yap/features/home/profile/widgets/subscription_product_page.dart';
 import 'package:yap/features/home/questions/bloc/questions_bloc.dart';
 import 'package:yap/features/home/questions/models/question.dart';
@@ -225,8 +226,8 @@ class RouteGenerator {
       case HomeScreen.id:
         return routeBuilder(
           builder: (_) => HomeScreen(
-            key: HomeScreen.updateScreenKey(),
-          ),
+              key: HomeScreen.updateScreenKey(),
+              selectedIndex: args != null ? args['selectedIndex'] : null),
         );
       case AddNameScreen.id:
         return routeBuilder(
@@ -298,6 +299,9 @@ class RouteGenerator {
             questionId: args['questionId'],
             furtherScreensData: args['furtherScreensData'],
             product: args['product'],
+            activityId: args['activityId'],
+            funcToExec: args['funcToExec'],
+            fromPage: args['fromPage'],
           ),
         );
 
@@ -342,6 +346,9 @@ class RouteGenerator {
         return routeBuilder(
           builder: (_) => const TransactionHistory(),
         );
+      case FriendsListProfilePage.id:
+        return routeBuilder(
+            builder: (_) => FriendsListProfilePage(userId: args['userId']));
       case PremiumProductDetailPage.id:
         return routeBuilder(
             builder: (_) => PremiumProductDetailPage(

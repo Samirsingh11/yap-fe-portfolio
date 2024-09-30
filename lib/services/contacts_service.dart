@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:country_codes/country_codes.dart';
 import 'package:dlibphonenumber/dlibphonenumber.dart' as dlibphonenumber;
+import 'package:dlibphonenumber/generated/classes/phone_number/phonenumber.pb.dart';
 import 'package:fast_contacts/fast_contacts.dart' as fast_contacts;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -171,6 +172,62 @@ class ContactsService {
 
   static Map<String, YapContact>? _contactsRaw;
 
+  static ({String phoneNumber, bool isValid, String countryCode})
+      normalizePhoneNumber(String input,
+          {String? countryCode, required String from}) {
+    try {
+      final utilInstance = dlibphonenumber.PhoneNumberUtil.instance;
+
+      String? dialCode;
+      String formattedNumber = input;
+      bool isValid = false;
+
+      // print('frommm: ${from}');
+
+      String? finalCountryCode =
+          Globals.countryDetails?.countryCode?.replaceAll('hi_', '') ?? '';
+
+      try {
+        final phoneNumber = utilInstance.parse(
+            countryCode != null ? '+$countryCode$input' : input, null);
+        formattedNumber = phoneNumber.nationalNumber.toString();
+        dialCode = phoneNumber.countryCode.toString();
+        isValid = true;
+      } catch (e) {
+        final phoneNumber = utilInstance.parse(input, finalCountryCode);
+        formattedNumber = phoneNumber.nationalNumber.toString();
+        dialCode = phoneNumber.countryCode.toString();
+        isValid = true;
+      }
+
+      return (
+        phoneNumber: formattedNumber,
+        isValid: isValid,
+        countryCode: dialCode,
+      );
+    } catch (e) {
+      return (
+        phoneNumber: input,
+        isValid: false,
+        countryCode: getCurrentCountryDialCode(),
+      );
+    }
+  }
+
+  static String getCurrentCountryDialCode() {
+    try {
+      final CountryDetails? details = Globals.countryDetails;
+
+      if (details?.dialCode != null) {
+        return details!.dialCode!.replaceAll('+', '');
+      } else {
+        return 'Unknown';
+      }
+    } catch (e) {
+      return 'Unknown';
+    }
+  }
+
   static List<Map<String, dynamic>> parseContacts(
     List<YapContact> contacts, {
     String? currentUserPhoneNumber,
@@ -185,14 +242,17 @@ class ContactsService {
 
       if (phones.isEmpty) continue;
 
-      for (final phone in phones) {
+      for (final (index, phone) in phones.indexed) {
         if (isNullOrBlank(phone)) continue;
 
-        final normalizePhoneRes = normalizePhoneNumber(phone);
+        final normalizePhoneRes = normalizePhoneNumber(phone,
+            countryCode: contact.countryCodes?.elementAtOrNull(index),
+            from: 'parse contact');
 
         final normalizedPhone = normalizePhoneRes.phoneNumber;
         if (updateContactsRaw) {
-          _contactsRaw?[normalizedPhone] = contact;
+          _contactsRaw?[normalizedPhone] =
+              contact.copyWith(countrCodes: [normalizePhoneRes.countryCode]);
         }
 
         dataMap[normalizedPhone] ??= {};
@@ -224,7 +284,8 @@ class ContactsService {
 
     if (currentUserPhoneNumber != null) {
       final normalizedCurrentUserPhone =
-          normalizePhoneNumber(currentUserPhoneNumber).phoneNumber;
+          normalizePhoneNumber(currentUserPhoneNumber, from: 'parse contact 2')
+              .phoneNumber;
       phonesToRemove.add(normalizedCurrentUserPhone);
     }
 
@@ -259,14 +320,17 @@ class ContactsService {
     }
 
     for (final contact in contacts) {
-      for (final phone in contact.phones) {
+      for (final (index, phone) in contact.phones.indexed) {
         if (phone == null || phone.isEmpty) continue;
 
-        final normalizePhoneRes = normalizePhoneNumber(phone);
+        final normalizePhoneRes = normalizePhoneNumber(phone,
+            countryCode: contact.countryCodes?.elementAtOrNull(index),
+            from: 'parse contact return map');
         final normalizedPhone = normalizePhoneRes.phoneNumber;
 
         if (updateContactsRaw) {
-          _contactsRaw![normalizedPhone] = contact;
+          _contactsRaw![normalizedPhone] =
+              contact.copyWith(countrCodes: [normalizePhoneRes.countryCode]);
         }
 
         dataMap.putIfAbsent(
@@ -285,8 +349,10 @@ class ContactsService {
     }
 
     if (currentUserPhoneNumber != null) {
-      final normalizedCurrentUserPhone =
-          normalizePhoneNumber(currentUserPhoneNumber).phoneNumber;
+      final normalizedCurrentUserPhone = normalizePhoneNumber(
+              currentUserPhoneNumber,
+              from: 'parse contact return map 2')
+          .phoneNumber;
       dataMap.remove(normalizedCurrentUserPhone);
     }
 
@@ -305,7 +371,8 @@ class ContactsService {
         LocalStorage.read<int>('lastAuthenticatedUserId');
 
     if (lastAuthenticatedUserId == currentUserId) {
-      final list = HiveStorage.read<List>(hiveStorageKey);
+      final list =
+          HiveStorage.read<List>('$hiveStorageKey${_permission.status}');
       return list?.map<YapContact>((e) => YapContact.fromJson(e)).toList();
     }
 
@@ -319,7 +386,7 @@ class ContactsService {
 
   static void _saveContactsToLocalStorage(List<YapContact> contacts) {
     HiveStorage.write(
-      hiveStorageKey,
+      '$hiveStorageKey${_permission.status}',
       contacts.map((e) => e.toJson(excludeContactObj: true)).toList(),
     );
   }
@@ -433,8 +500,9 @@ class ContactsService {
         if (contact == null) return;
 
         for (final phoneNumber in contact.phones) {
-          final normalizedPhone =
-              normalizePhoneNumber(phoneNumber.number).phoneNumber;
+          final normalizedPhone = normalizePhoneNumber(phoneNumber.number,
+                  from: 'fact contact image getter')
+              .phoneNumber;
 
           if (_contactsRaw?[normalizedPhone] != null) {
             final oldPhoto = _contactsRaw![normalizedPhone]!.photo ?? [];
@@ -454,8 +522,10 @@ class ContactsService {
         final newyapContacts = yapContacts.map((e) {
           if (e.phones.isEmpty) return e;
 
-          final normalizedPhoneNumber =
-              normalizePhoneNumber(e.phones.first).phoneNumber;
+          final normalizedPhoneNumber = normalizePhoneNumber(e.phones.first,
+                  from: 'fact contact image getter 2',
+                  countryCode: e.countryCodes?.first)
+              .phoneNumber;
 
           return _contactsRaw?[normalizedPhoneNumber] ?? e;
         }).toList();
@@ -489,7 +559,7 @@ class ContactsService {
 
         for (var e in contact.phones) {
           final res =
-              normalizePhoneNumber(e.number, countryCode: defaultCountryCode);
+              normalizePhoneNumber(e.number, from: 'fact contact isolate');
           countryCodes.add(res.countryCode);
           phones.add(res.phoneNumber);
         }
@@ -543,6 +613,7 @@ class ContactsService {
     List? contactsFromLocalStorage;
 
     final local = _getContactsFromLocalStorage(currentUserId: currentUserId);
+
     if (local != null && forceUpdateOverride != true) {
       contactsFromLocalStorage = parseContacts(
         local,
@@ -657,51 +728,6 @@ class ContactsService {
   static String? getContactName(String phone) =>
       _contactsRaw?[phone]?.displayName;
 
-  static ({String phoneNumber, bool isValid, String countryCode})
-      normalizePhoneNumber(String input, {String? countryCode}) {
-    try {
-      final utilInstance = dlibphonenumber.PhoneNumberUtil.instance;
-
-      String? dialCode;
-      String formattedNumber = input;
-      bool isValid = false;
-
-      String? finalCountryCode = countryCode ??
-          Globals.countryDetails?.countryCode?.replaceAll('hi_', '') ??
-          '';
-
-      final phoneNumber = utilInstance.parse(input, finalCountryCode);
-      formattedNumber = phoneNumber.nationalNumber.toString();
-      dialCode = phoneNumber.countryCode.toString();
-
-      return (
-        phoneNumber: formattedNumber,
-        isValid: isValid,
-        countryCode: dialCode,
-      );
-    } catch (e) {
-      return (
-        phoneNumber: input,
-        isValid: false,
-        countryCode: getCurrentCountryDialCode(),
-      );
-    }
-  }
-
-  static String getCurrentCountryDialCode() {
-    try {
-      final CountryDetails? details = Globals.countryDetails;
-
-      if (details?.dialCode != null) {
-        return details!.dialCode!.replaceAll('+', '');
-      } else {
-        return 'Unknown';
-      }
-    } catch (e) {
-      return 'Unknown';
-    }
-  }
-
   static Future<List<YapContact>?> getValidContacts({
     int? yapUserId,
     bool checkLocalStorage = true,
@@ -710,7 +736,9 @@ class ContactsService {
   }) async {
     currentUserPhoneNumber = currentUserPhoneNumber == null
         ? null
-        : normalizePhoneNumber(currentUserPhoneNumber).phoneNumber;
+        : normalizePhoneNumber(currentUserPhoneNumber,
+                from: 'get valid contact')
+            .phoneNumber;
 
     List<YapContact>? contacts;
 
@@ -731,12 +759,24 @@ class ContactsService {
 
       if (phones.isEmpty) continue;
 
+      final List<String> normalizedNumbers = [];
+      final List<String> normalizedCc = [];
+
+      for (final (i, phone) in phones.indexed) {
+        final normalized = normalizePhoneNumber(phone,
+            from: 'get valid contacts',
+            countryCode: contact.countryCodes?.elementAtOrNull(i));
+
+        normalizedNumbers.add(normalized.phoneNumber);
+        normalizedCc.add(normalized.countryCode);
+      }
+
       normalizedContacts.add(
         YapContact(
-            countryCodes: contact.countryCodes,
+            countryCodes: normalizedCc,
             contactId: contact.contactId,
             displayName: contact.displayName,
-            phones: contact.phones,
+            phones: normalizedNumbers,
             photo: contact.photo,
             emails: contact.emails),
       );
@@ -805,13 +845,14 @@ class ContactsService {
 
     final Map<String, dynamic> normalizedFormatterContacts = Map.fromEntries(
       formatterContacts.entries.map((entry) => MapEntry(
-            normalizePhoneNumber(entry.key).phoneNumber,
+            entry.key,
             entry.value,
           )),
     );
 
     for (String number in numbers) {
-      String normalizedNumber = normalizePhoneNumber(number).phoneNumber;
+      String normalizedNumber =
+          normalizePhoneNumber(number, from: 'get contact details').phoneNumber;
       if (normalizedFormatterContacts.containsKey(normalizedNumber)) {
         response[normalizedNumber] =
             normalizedFormatterContacts[normalizedNumber];

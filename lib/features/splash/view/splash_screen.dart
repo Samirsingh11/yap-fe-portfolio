@@ -92,7 +92,7 @@ class _SplashScreenState extends State<SplashScreen> {
       FirebaseMessaging.onMessage.listen(showFlutterNotification);
 
       FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-        notificationDataHandler(message.data);
+        notificationDataHandler(message.data, notifClicked: true);
         if (message.data['type'] != null) {
           BlocCache.getBloc<DataEventsBloc>().add(DataEventsEventSendEvent(
               meta: {'activated_from_type': message.data['type']},

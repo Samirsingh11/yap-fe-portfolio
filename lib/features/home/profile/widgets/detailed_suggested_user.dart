@@ -65,7 +65,7 @@ class _DetailedSuggestedUserState extends State<DetailedSuggestedUser> {
             ),
           ),
         ),
-        bottom: appBarButtomBorder(context),
+        bottom: appBarbottomBorder(context),
       ),
       body:
           BlocConsumer<ProfileRecommendationsBloc, ProfileRecommendationsState>(
@@ -120,7 +120,7 @@ class _DetailedSuggestedUserState extends State<DetailedSuggestedUser> {
   }
 }
 
-PreferredSizeWidget appBarButtomBorder(BuildContext context) {
+PreferredSizeWidget appBarbottomBorder(BuildContext context) {
   return PreferredSize(
     preferredSize: Size.fromHeight(1.h),
     child: Container(
