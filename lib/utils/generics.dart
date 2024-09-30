@@ -305,6 +305,10 @@ Future<bool> handlePermission(Permission permission,
 }
 
 void notificationDataHandler(Map<String, dynamic> data, {bool? notifClicked}) {
+  final authBlocState = BlocCache.getBloc<AuthBloc>().state;
+  if (authBlocState is! AuthAuthenticated) {
+    return;
+  }
   data['id'] = data['id'] ?? '${Random().nextDouble()}';
   final prevProcessed = Constants.notifsProcessed[data['id']];
   if (prevProcessed != null) {

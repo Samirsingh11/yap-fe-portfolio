@@ -158,6 +158,16 @@ class _SplashScreenState extends State<SplashScreen> {
 
         if (!mounted) return;
 
+        if (widget.toLoadIntermidiateData != true &&
+            widget.isSignupReload != true &&
+            widget.hardLogout != true) {
+          final initialMessage =
+              await FirebaseMessaging.instance.getInitialMessage();
+          if (initialMessage != null) {
+            notificationDataHandler(initialMessage.data, notifClicked: true);
+          }
+        }
+
         await AESEncryptor.instance.refetchKeys();
         if (authState is AuthAuthenticated && widget.hardLogout != true) {
           await PurchaseService.instance.initialize();
