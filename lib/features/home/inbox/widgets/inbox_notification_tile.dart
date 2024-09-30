@@ -201,8 +201,8 @@ class InboxNotifNotificationTile extends StatelessWidget {
               ),
             ),
             SizedBox(width: 8.w),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 CircleAvatar(
                   radius: 3.r,
@@ -210,7 +210,7 @@ class InboxNotifNotificationTile extends StatelessWidget {
                       ? Colors.transparent
                       : context.tokens.unreadInboxColor,
                 ),
-                SizedBox(height: 4.h),
+                SizedBox(width: 4.h),
                 Text(
                   getTimeStamp(notification.creationDatetime),
                   style: context.textTheme.labelSmall?.copyWith(
