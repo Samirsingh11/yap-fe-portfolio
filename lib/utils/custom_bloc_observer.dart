@@ -37,7 +37,7 @@ bool getIsNoInternetError(Object? error) =>
                 error.type == DioExceptionType.sendTimeout;
 
         errorMessage =
-            'Connection timed out. Please try again after some time!';
+            'oops, looks like it took a little too long. Try again in a bit!';
         break;
       case DioExceptionType.badResponse:
         logErrorToCrashReportTool = false;
@@ -75,7 +75,8 @@ bool getIsNoInternetError(Object? error) =>
             logErrorToCrashReportTool = true;
           } else {
             logErrorToCrashReportTool = false;
-            errorMessage = 'No internet connection!';
+            errorMessage =
+                'oops, no internet! check your connection and try again.';
           }
         }
         break;
@@ -84,11 +85,12 @@ bool getIsNoInternetError(Object? error) =>
     }
   } else if (getIsNoInternetError(error)) {
     logErrorToCrashReportTool = false;
-    errorMessage = 'No internet connection!';
+    errorMessage = 'oops, no internet! check your connection and try again.';
   }
 
   if (!isEmptyErrMsgFromApi) {
-    errorMessage ??= 'Something went wrong!';
+    errorMessage ??=
+        'looks like something broke🥴try again later, or hit up support if this keeps happening';
   }
 
   if (suffix != null && errorMessage != null) {
@@ -135,13 +137,16 @@ void handleError(
     logErrorToCrashReportTool: logErrorToCrashReportTool,
   );
 
-  if (showSnackBar) {
-    if (isDismissible) {
-      showErrorSnackBar(errorMessage ?? Constants.errorMessage);
-    } else {
-      showErrorSnackBar(
-        errorMessage ?? Constants.errorMessage,
-      );
+  if (errorMessage !=
+      'oops, looks like it took a little too long. Try again in a bit!') {
+    if (showSnackBar) {
+      if (isDismissible) {
+        showErrorSnackBar(errorMessage ?? Constants.errorMessage);
+      } else {
+        showErrorSnackBar(
+          errorMessage ?? Constants.errorMessage,
+        );
+      }
     }
   }
 }
