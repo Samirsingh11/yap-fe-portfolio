@@ -94,6 +94,8 @@ class _SplashScreenState extends State<SplashScreen> {
       FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
         notificationDataHandler(message.data, notifClicked: true);
         if (message.data['type'] != null) {
+          Globals.mixpannel?.track('notification_clicked',
+              properties: {'type': message.data['type']});
           BlocCache.getBloc<DataEventsBloc>().add(DataEventsEventSendEvent(
               meta: {'activated_from_type': message.data['type']},
               currentPageKey: RouteObserverService.instance.currentRoute,
@@ -165,6 +167,19 @@ class _SplashScreenState extends State<SplashScreen> {
               await FirebaseMessaging.instance.getInitialMessage();
           if (initialMessage != null) {
             notificationDataHandler(initialMessage.data, notifClicked: true);
+            if (initialMessage.data['type'] != null) {
+              Globals.mixpannel?.track('notification_clicked', properties: {
+                'type': initialMessage.data['type'],
+                'opened_app': true
+              });
+              BlocCache.getBloc<DataEventsBloc>().add(DataEventsEventSendEvent(
+                  meta: {
+                    'activated_from_type_app_opened':
+                        initialMessage.data['type']
+                  },
+                  currentPageKey: RouteObserverService.instance.currentRoute,
+                  eventOriginatedAt: getUtcCurrTime()));
+            }
           }
         }
 
