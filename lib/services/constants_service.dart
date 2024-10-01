@@ -399,5 +399,21 @@ class ConstantsService {
     Constants.trackFacebookLoginSignupEvents =
         data['trackFacebookLoginSignupEvents'] ??
             Constants.trackFacebookLoginSignupEvents;
+
+    Constants.invitePopupOnSendYapToAnyone =
+        data['invitePopupOnSendYapToAnyone'] ??
+            Constants.invitePopupOnSendYapToAnyone;
+    Constants.inviteImessageSendYapToAnyone =
+        data['inviteImessageSendYapToAnyone'] ??
+            Constants.inviteImessageSendYapToAnyone;
+    Constants.invitePopupOnSendYapToAnyoneTitle =
+        data['invitePopupOnSendYapToAnyoneTitle'] ??
+            Constants.invitePopupOnSendYapToAnyoneTitle;
+    Constants.invitePopupOnSendYapToAnyoneSubTitle =
+        data['invitePopupOnSendYapToAnyoneSubTitle'] ??
+            Constants.invitePopupOnSendYapToAnyoneSubTitle;
+    Constants.invitePopupOnSendYapToAnyoneBtnTitle =
+        data['invitePopupOnSendYapToAnyoneBtnTitle'] ??
+            Constants.invitePopupOnSendYapToAnyoneBtnTitle;
   }
 }

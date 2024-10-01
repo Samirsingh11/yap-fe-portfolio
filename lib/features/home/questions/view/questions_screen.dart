@@ -253,7 +253,7 @@ class _QuestionsScreenState extends State<QuestionsScreen>
         curve: _curve,
       );
 
-      Globals.currQuestionIndex = (Globals.currQuestionIndex ?? 0) + 1;
+      Globals.currQuestionIndex = nextPage;
 
       setState(() {
         attempted = false;

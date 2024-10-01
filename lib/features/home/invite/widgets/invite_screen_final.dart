@@ -129,7 +129,7 @@ class _InviteScreenFinalState extends State<InviteScreenFinal> {
                     widget.inviteScreenDataPage.totalInvites,
                     (index) => Row(
                           children: [
-                            Container(
+                            SizedBox(
                               width: 76.w,
                               height: 119.h,
                               child: Column(

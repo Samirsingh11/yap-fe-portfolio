@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
 import 'package:yap/features/auth/view/auth_screen.dart';
@@ -11,6 +12,7 @@ import 'package:yap/features/home/add/add_friends_repository.dart';
 import 'package:yap/features/home/add/bloc/users_bloc.dart';
 import 'package:yap/features/home/add/model/add_friend_response.dart';
 import 'package:yap/features/home/add/model/suggested_user.dart';
+import 'package:yap/features/home/invite/bloc/invite_bloc.dart';
 import 'package:yap/features/home/profile/bloc/product_details_bloc.dart';
 import 'package:yap/features/home/profile/enums/profile_enum.dart';
 import 'package:yap/features/home/profile/model/product.dart';
@@ -24,13 +26,18 @@ import 'package:yap/features/home/shop/widgets/not_enough_coins.dart';
 import 'package:yap/features/home/view/home_screen.dart';
 import 'package:yap/features/relations/bloc/relations_bloc.dart';
 import 'package:yap/services/contacts_service.dart';
+import 'package:yap/services/custom_invite_card_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/bloc_cache.dart';
+import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
+import 'package:yap/utils/custom_buttom_sheet.dart';
 import 'package:yap/utils/debouncer.dart';
+import 'package:yap/utils/generate_name.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/utils/globals.dart';
 import 'package:yap/utils/paginated_model.dart';
+import 'package:yap/utils/share_service.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
 import 'package:yap/widgets/custom_loader.dart';
@@ -139,6 +146,8 @@ class _SendYapUserScreenState extends State<SendYapUserScreen> {
   //     ),
   //   ),
   // );
+
+  SuggestedUser? selectedSuggestedProfileData;
 
   late Map<String, String>? contactsMap = null;
 
@@ -643,10 +652,41 @@ class _SendYapUserScreenState extends State<SendYapUserScreen> {
                                             consumed:
                                                 widget.product.price.round()));
 
-                                    widget.funcToExec?.call();
-
-                                    Navigator.pop(
-                                        Globals.getContext() ?? context);
+                                    // show popup
+                                    if (selectedSuggestedProfileData?.number !=
+                                        null) {
+                                      if (Constants
+                                              .invitePopupOnSendYapToAnyone ==
+                                          true) {
+                                        showInviteButtomSheet(
+                                            Globals.getContext() ?? context,
+                                            receiversName:
+                                                selectedSuggestedProfileData!
+                                                    .name,
+                                            numberToSend: int.parse(
+                                                selectedSuggestedProfileData!
+                                                    .number!),
+                                            resourceId:
+                                                selectedSuggestedProfileData!
+                                                    .id,
+                                            sendInvite: sendInvite, onTap: () {
+                                          Navigator.pop(context);
+                                          widget.funcToExec?.call();
+                                        });
+                                        return;
+                                      } else if (Constants
+                                              .inviteImessageSendYapToAnyone ==
+                                          true) {
+                                        await sendInvite();
+                                        Navigator.pop(
+                                            Globals.getContext() ?? context);
+                                        widget.funcToExec?.call();
+                                      }
+                                    } else {
+                                      widget.funcToExec?.call();
+                                      Navigator.pop(
+                                          Globals.getContext() ?? context);
+                                    }
                                   } else {
                                     final productBloc =
                                         BlocCache.getBloc<ProductDetailsBloc>();
@@ -704,6 +744,110 @@ class _SendYapUserScreenState extends State<SendYapUserScreen> {
         ));
   }
 
+  Future<void> sendInvite() async {
+    final authBloc = BlocCache.getBloc<AuthBloc>();
+    if (authBloc.state is! AuthAuthenticated) {
+      authBloc.stream.firstWhere((ele) => ele is AuthAuthenticated);
+    }
+    final user = (authBloc.state as AuthAuthenticated).user;
+    final UserId = (authBloc.state as AuthAuthenticated).user.id;
+    String? inviteLink = selectedSuggestedProfileData?.defaultInviteLink ??
+        Constants.inviteLinkData[selectedSuggestedProfileData?.id];
+    final contact = await ContactsService.getInstance().getContactsDetails(
+        numbers: [selectedSuggestedProfileData!.number!], userId: UserId);
+
+    final String contactDisplayName =
+        (contact[selectedSuggestedProfileData!.number]?['names']?.first) ??
+            'yap user';
+
+    final int inviteType = selectedSuggestedProfileData?.inviteType ?? 1;
+
+    final shareText = shareTextHandler(inviteType,
+        user.phaseOfLife?.institution?.name ?? Constants.yapInstiName);
+
+    final inviteLinkCreated = inviteLink == null
+        ? await getInviteCardLink(Globals.getContext() ?? context,
+            toUserShareName: contactDisplayName,
+            userSharingName: user.name,
+            shareText: Constants.embeddedTitleDeeplink,
+            forNumberId: selectedSuggestedProfileData!.number!,
+            cardType: inviteType,
+            initials: InitialsGenerator.generateInitials(
+                user.firstName!, user.lastName),
+            gradientNum: user.gradientNum,
+            firstUserImage: contact[selectedSuggestedProfileData!.number]
+                ?['photo'],
+            secondUsrImageUrl: user.profilePic)
+        : null;
+
+    if (inviteLinkCreated != null) {
+      inviteLink = inviteLinkCreated;
+    }
+
+    Constants.inviteLinkData[selectedSuggestedProfileData!.id] = inviteLink!;
+
+    final shareResponse = await ShareService().share(
+        pageId: SendYapUserScreen.id,
+        resourceId: selectedSuggestedProfileData!.id,
+        text: '$shareText\n$inviteLink',
+        toNumber: selectedSuggestedProfileData!.number,
+        onlyImessage: true);
+    if (shareResponse.shareServiceResponse.status ==
+        ShareResultStatus.success) {
+      final shareState = BlocCache.getBloc<InviteBloc>().state;
+
+      if (shareState is! InviteStateLoaded &&
+          selectedSuggestedProfileData!.number != null) {
+        () async {
+          BlocCache.getBloc<InviteBloc>().add(InviteEventInitialize(
+              inviteScreenData: null,
+              toInviteScreenData: null,
+              contact: [
+                YapContact(
+                    displayName: contact[selectedSuggestedProfileData!.number!]
+                                ?['names']
+                            ?.first ??
+                        'Yap User',
+                    phones: [selectedSuggestedProfileData!.number!],
+                    emails: [])
+              ],
+              numberId: {
+                selectedSuggestedProfileData!.id: 1
+              }));
+        }();
+      }
+
+      if (shareState is InviteStateLoaded) {
+        final contact = await ContactsService.getInstance().getContactsDetails(
+            numbers: [selectedSuggestedProfileData!.number!], userId: UserId);
+        if (contact[selectedSuggestedProfileData!.number!] != null) {
+          BlocCache.getBloc<InviteBloc>().add(InviteEventUpdateInvite(
+              contact: YapContact(
+                  displayName: contact[selectedSuggestedProfileData!.number!]
+                              ?['names']
+                          ?.first ??
+                      'Yap User',
+                  phones: [selectedSuggestedProfileData!.number!],
+                  emails: []),
+              numberId: selectedSuggestedProfileData!.id));
+        }
+      }
+    }
+    if (shareResponse.inventoryUpdate?.isNotEmpty == true && mounted) {
+      BlocCache.getBloc<InventoryBloc>().add(InventoryEventUpdate(
+          data: shareResponse.inventoryUpdate!, toAdd: true));
+    }
+
+    final eventSubtitle = selectedSuggestedProfileData?.subtitle;
+
+    Globals.mixpannel?.track('invite action taken', properties: {
+      'from_screen': SendYapUserScreen.id,
+      'medium': shareResponse.shareServiceResponse.raw,
+      'status': shareResponse.shareServiceResponse.status.toString(),
+      'sub_title': eventSubtitle
+    });
+  }
+
   Widget _buildUserTile(SuggestedUser user) {
     return CheckboxListTile(
       value: _selectedUserId == user.id,
@@ -745,6 +889,7 @@ class _SendYapUserScreenState extends State<SendYapUserScreen> {
           : null,
       onChanged: (_) {
         setState(() {
+          selectedSuggestedProfileData = user;
           _selectedUserId = user.id;
           selectedContact = user.number != null;
         });
@@ -804,4 +949,70 @@ class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
         minHeight != oldDelegate.minHeight ||
         child != oldDelegate.child;
   }
+}
+
+void showInviteButtomSheet(BuildContext context,
+    {required String receiversName,
+    required int numberToSend,
+    required int resourceId,
+    required Function onTap,
+    required Function sendInvite}) {
+  CustomBottomSheet.show(
+      context: context,
+      whenComplete: () {
+        onTap?.call();
+      },
+      shouldInvokeDismissCallbackOnInternalDismiss: false,
+      builder: (builder) {
+        return SizedBox(
+          height: 156.h,
+          width: 360.w,
+          child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+              child: Column(
+                children: [
+                  Text(
+                    Constants.invitePopupOnSendYapToAnyoneTitle.replaceAll(
+                        '<Contact Name>',
+                        receiversName
+                            .substring(
+                                0,
+                                receiversName.length > 10
+                                    ? 10
+                                    : receiversName.length)
+                            .trim()),
+                    style: context.textTheme.labelLarge
+                        ?.copyWith(color: context.tokens.contentPrimaryColor),
+                  ),
+                  SizedBox(
+                    height: 4.h,
+                  ),
+                  Text(
+                    Constants.invitePopupOnSendYapToAnyoneSubTitle,
+                    style: context.textTheme.paragraphMedium
+                        ?.copyWith(color: context.tokens.contentTertiaryColor),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(
+                    height: 24.h,
+                  ),
+                  CustomButton(
+                      width: 320.w,
+                      height: 48.h,
+                      ontap: () async {
+                        Navigator.pop(context);
+                        await sendInvite?.call();
+                        onTap?.call();
+                        // await ShareService().share(
+                        //     pageId: SendYapUserScreen.id, resourceId: resourceId);
+                      },
+                      child: Text(
+                        Constants.invitePopupOnSendYapToAnyoneBtnTitle,
+                        style: context.textTheme.labelLarge
+                            ?.copyWith(color: context.tokens.staticWhite),
+                      ))
+                ],
+              )),
+        );
+      });
 }

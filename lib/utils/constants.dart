@@ -368,4 +368,13 @@ class Constants {
   static late bool initializeFacebookAppevents = true;
 
   static late bool trackFacebookLoginSignupEvents = true;
+
+  static late bool invitePopupOnSendYapToAnyone = true;
+  static late bool inviteImessageSendYapToAnyone = true;
+
+  static late String invitePopupOnSendYapToAnyoneTitle =
+      'oops! <Contact Name> isn\'t on the app yet';
+  static late String invitePopupOnSendYapToAnyoneSubTitle =
+      'invite them and they\'ll get your YAP anonymously when they join 👀';
+  static late String invitePopupOnSendYapToAnyoneBtnTitle = 'invite';
 }
