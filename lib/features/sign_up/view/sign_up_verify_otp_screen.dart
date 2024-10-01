@@ -157,6 +157,12 @@ class _SignUpVerifyOtpScreenState extends State<SignUpVerifyOtpScreen> {
         }
       }
 
+      if (Constants.trackFacebookLoginSignupEvents) {
+        Globals.facebookAppEventsClient?.logEvent(
+          name: '${widget.type.toString()}_event',
+        );
+      }
+
       if (mounted) {
         if (suggestions != null) {
           BlocProvider.of<OnboardingSuggestionsBloc>(context)

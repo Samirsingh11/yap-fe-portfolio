@@ -22,6 +22,10 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>FacebookAppID</key>
+	<string></string>
+	<key>FacebookDisplayName</key>
+	<string>yap</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -32,6 +36,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>yap</string>
+				<string>fb</string>
 			</array>
 		</dict>
 	</array>
@@ -69,6 +74,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>camera access is needed to upload your profile picture, and it is stored on our server.</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>This app uses tracking data to show you personalized ads.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>access your contacts to suggest friends on app. we will upload your contacts’ information to our server and never share it with third parties.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>

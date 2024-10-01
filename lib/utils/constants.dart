@@ -309,7 +309,7 @@ class Constants {
   static late double inboxScreenShotHeight = 454;
   static late double inboxScreenShotWidth = 320;
 
-  static late double inboxScreenshotQuality = 0.0;
+  static late double inboxScreenshotQuality = 3.0;
 
   static late bool notificationPermissionDeniedBannerShow = true;
 
@@ -364,4 +364,8 @@ class Constants {
       'are you sure you want to delete your account?';
   static late String delAccFinalPopupSubtitle =
       'your friends will not be able to see your account. you can reactivate your account by logging in again.';
+
+  static late bool initializeFacebookAppevents = true;
+
+  static late bool trackFacebookLoginSignupEvents = true;
 }

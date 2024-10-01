@@ -392,5 +392,12 @@ class ConstantsService {
 
     Constants.deactivateAccPopupTitle =
         data['deactivateAccPopupTitle'] ?? Constants.deactivateAccPopupTitle;
+
+    Constants.initializeFacebookAppevents =
+        data['initializeFacebookAppevents'] ??
+            Constants.initializeFacebookAppevents;
+    Constants.trackFacebookLoginSignupEvents =
+        data['trackFacebookLoginSignupEvents'] ??
+            Constants.trackFacebookLoginSignupEvents;
   }
 }

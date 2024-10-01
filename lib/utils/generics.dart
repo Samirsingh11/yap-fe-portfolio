@@ -526,6 +526,13 @@ Future<bool> allPermissionHandler(BuildContext context,
 
   String? fcmToken;
 
+  // app tracking
+  final handleAppTrackingPermission = await handlePermission(
+      Permission.appTrackingTransparency,
+      openAppSettingsIfRequired: false);
+
+  Globals.appTrackingTransparency = handleAppTrackingPermission;
+
   // notification
   final handledPermission = await handlePermission(Permission.notification,
       openAppSettingsIfRequired: false);
@@ -534,6 +541,14 @@ Future<bool> allPermissionHandler(BuildContext context,
     fcmToken = await initializeFcmToken();
     await AuthRepository.instance.updateFcmToken(fcmToken: fcmToken);
   }
+
+  try {
+    Globals.mixpannel?.track('notif_ads_permission_handler_event', properties: {
+      'notif_permission': Permission.notification.status.toString(),
+      'ads_tracking_permission':
+          Permission.appTrackingTransparency.status.toString()
+    });
+  } catch (_) {}
 
   final authBloc = BlocCache.getBloc<AuthBloc>().state;
   if (authBloc is! AuthAuthenticated) {
@@ -569,6 +584,13 @@ Future<bool> allPermissionHandler(BuildContext context,
   ContactsService.computeDifferenceAndUpdate(
       currentUserId: authBloc.user.id,
       currentUserPhoneNumber: authBloc.user.phoneNumber?.number);
+  try {
+    Globals.mixpannel
+        ?.track('contact_location_permission_handler_event', properties: {
+      'location_permission': Permission.locationWhenInUse.status.toString(),
+      'contact_permission': Permission.contacts.status.toString()
+    });
+  } catch (_) {}
 
   return true;
 }

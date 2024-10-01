@@ -77,6 +77,11 @@ class PurchaseService {
           'product_title': product.title,
           'status': 'initiate'
         });
+        if (Constants.trackFacebookLoginSignupEvents) {
+          Globals.facebookAppEventsClient?.logEvent(
+            name: 'buy_initiate_event',
+          );
+        }
         await _inAppPurchase.buyConsumable(purchaseParam: purchaseParam);
         loadingStates += 1;
       }
@@ -104,6 +109,11 @@ class PurchaseService {
             'product_title': null,
             'status': purchaseDetails.status.toString()
           });
+          if (Constants.trackFacebookLoginSignupEvents) {
+            Globals.facebookAppEventsClient?.logEvent(
+              name: 'buy_${purchaseDetails.status.toString()}_event',
+            );
+          }
         }
       } else {
         if (purchaseDetails.status == PurchaseStatus.error) {
@@ -121,6 +131,11 @@ class PurchaseService {
             'product_title': null,
             'status': purchaseDetails.status.toString()
           });
+          if (Constants.trackFacebookLoginSignupEvents) {
+            Globals.facebookAppEventsClient?.logEvent(
+              name: 'buy_${purchaseDetails.status.toString()}_event',
+            );
+          }
         }
       }
       // if (purchaseDetails.status == PurchaseStatus.pending) {

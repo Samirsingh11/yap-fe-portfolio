@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:country_codes/country_codes.dart';
+import 'package:facebook_app_events/facebook_app_events.dart';
 import 'package:flutter/material.dart';
 import 'package:snapkit/snapkit.dart';
 import 'package:version/version.dart';
@@ -83,4 +84,8 @@ class Globals {
   static int? currQuestionIndex;
 
   static int? inboxInitPage = 0;
+
+  static FacebookAppEvents? facebookAppEventsClient;
+
+  static bool? appTrackingTransparency;
 }

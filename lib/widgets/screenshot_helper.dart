@@ -35,6 +35,7 @@ class _ScreenshotWidgetState extends State<ScreenshotWidget> {
   void takeScreenshot() {
     ScreenshotController()
         .captureFromWidget(widget.child,
+            pixelRatio: widget.quality,
             delay: Duration(milliseconds: widget.imageLoadTimeMin + 100),
             targetSize: widget.size)
         .then(widget.onScreenshotTaken);

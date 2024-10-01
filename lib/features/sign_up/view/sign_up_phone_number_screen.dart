@@ -126,15 +126,17 @@ class _SignUpPhoneNumberScreenState extends State<SignUpPhoneNumberScreen> {
                     ?.copyWith(color: context.tokens.staticWhite),
               ),
               ontap: () {
-                Navigator.pushNamed(
-                  context,
-                  SignUpVerifyOtpScreen.id,
-                  arguments: {
-                    'phoneNumber': _phoneNumberController.text,
-                    'type': widget.type,
-                    'concent': widget.concent
-                  },
-                );
+                if (_phoneNumberController.text.length == 10) {
+                  Navigator.pushNamed(
+                    context,
+                    SignUpVerifyOtpScreen.id,
+                    arguments: {
+                      'phoneNumber': _phoneNumberController.text,
+                      'type': widget.type,
+                      'concent': widget.concent,
+                    },
+                  );
+                }
               },
             )),
       ),

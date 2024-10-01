@@ -2,6 +2,7 @@ import 'dart:ffi';
 
 import 'package:country_codes/country_codes.dart';
 import 'package:custom_refresh_indicator/custom_refresh_indicator.dart';
+import 'package:facebook_app_events/facebook_app_events.dart';
 import 'package:firebase_notifications_handler/firebase_notifications_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -134,6 +135,13 @@ class _SplashScreenState extends State<SplashScreen> {
               );
             });
           }
+        }
+
+        if (Constants.initializeFacebookAppevents &&
+            Globals.facebookAppEventsClient != null) {
+          Globals.facebookAppEventsClient = FacebookAppEvents();
+          Globals.facebookAppEventsClient?.setAdvertiserTracking(
+              enabled: Globals.appTrackingTransparency ?? false);
         }
 
         TokensStorage.initializeTokens();
