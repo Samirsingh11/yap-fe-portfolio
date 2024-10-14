@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class CarouselController extends ChangeNotifier {
+class CustomCarouselController extends ChangeNotifier {
   _CustomCarouselState? _state;
   int get currentIndex => _state?._currentPage ?? 0;
 
@@ -35,7 +35,7 @@ class CustomCarousel extends StatefulWidget {
   final Widget Function(BuildContext, int, int, double)? indicatorBuilder;
   final IndicatorPosition indicatorPosition;
   final EdgeInsetsGeometry indicatorMargin;
-  final CarouselController? controller;
+  final CustomCarouselController? controller;
 
   CustomCarousel({
     Key? key,

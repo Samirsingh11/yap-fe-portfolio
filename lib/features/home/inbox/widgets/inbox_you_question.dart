@@ -293,7 +293,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
     void shareButtomSheet(BuildContext context,
         {bool toggle = false, ShareMedium? medium, required int id}) {
       final CustomToggle rootToggleController = CustomToggle();
-      final CarouselController _controller = CarouselController();
+      final CustomCarouselController _controller = CustomCarouselController();
 
       bool initial = false;
 
