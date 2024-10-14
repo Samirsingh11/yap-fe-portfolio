@@ -559,11 +559,13 @@ Future<bool> allPermissionHandler(BuildContext context,
     await AuthRepository.instance.updateFcmToken(fcmToken: fcmToken);
   }
 
+  final notifPermission = await Permission.notification.status;
+  final adsTrackingPermission = await Permission.appTrackingTransparency.status;
+
   try {
     Globals.mixpannel?.track('notif_ads_permission_handler_event', properties: {
-      'notif_permission': Permission.notification.status.toString(),
-      'ads_tracking_permission':
-          Permission.appTrackingTransparency.status.toString()
+      'notif_permission': notifPermission.toString(),
+      'ads_tracking_permission': adsTrackingPermission.toString()
     });
   } catch (_) {}
 
@@ -601,11 +603,14 @@ Future<bool> allPermissionHandler(BuildContext context,
   ContactsService.computeDifferenceAndUpdate(
       currentUserId: authBloc.user.id,
       currentUserPhoneNumber: authBloc.user.phoneNumber?.number);
+
+  final locationPermission = await Permission.locationWhenInUse.status;
+  final contactPermission = await Permission.contacts.status;
   try {
     Globals.mixpannel
         ?.track('contact_location_permission_handler_event', properties: {
-      'location_permission': Permission.locationWhenInUse.status.toString(),
-      'contact_permission': Permission.contacts.status.toString()
+      'location_permission': locationPermission.toString(),
+      'contact_permission': contactPermission.toString()
     });
   } catch (_) {}
 

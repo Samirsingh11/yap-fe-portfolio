@@ -57,7 +57,7 @@ class _InboxScreenState extends State<InboxScreen>
   void _pageListener() {
     final newPage = pageController.page?.round() ?? 0;
     if (_currentPage == 0 && pageController.offset < -40.w ||
-        _currentPage == 1 && pageController.offset > 480.w) {
+        _currentPage == 1 && pageController.offset > 450.w) {
       _centeredTabBarKey.currentState?.goToPage(
           pageController.offset < 0 ? 0 : 2,
           duration: const Duration(milliseconds: 50));

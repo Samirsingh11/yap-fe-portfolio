@@ -295,7 +295,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
       final CustomToggle rootToggleController = CustomToggle();
       final CustomCarouselController _controller = CustomCarouselController();
 
-      bool initial = false;
+      bool initial = true;
 
       CustomBottomSheet.show(
           context: context,
@@ -346,6 +346,14 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                       : rootToggleController.isFirstOptionSelected
                           ? initialMedium
                           : ShareMedium.snapchat;
+
+                  if (initial == false) {
+                    Globals.mixpannel?.track('share toggle action taken',
+                        properties: {
+                          'current_medium': defaultMedium.toString()
+                        });
+                  }
+
                   initial = false;
 
                   medium = defaultMedium;
@@ -1010,6 +1018,32 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                         if (Constants.instagramInstalled)
                           InkWell(
                               onTap: () async {
+                                final authBloc = BlocCache.getBloc<AuthBloc>();
+                                if (authBloc.state is! AuthAuthenticated) {
+                                  await authBloc.stream
+                                      .firstWhere((ele) => ele is! AuthLoading);
+                                }
+
+                                if (authBloc.state is AuthAuthenticated) {
+                                  final user =
+                                      (authBloc.state as AuthAuthenticated)
+                                          .user;
+                                  final shareMedium =
+                                      Constants.instagramInstalled
+                                          ? ShareMedium.instagram
+                                          : null;
+                                  if ((user.shareCountInbox ?? 0) <
+                                          Constants.inboxShareCount &&
+                                      shareMedium != null) {
+                                    shareButtomSheet(
+                                        Globals.getContext() ?? context,
+                                        id: widget.data.id,
+                                        medium: shareMedium,
+                                        toggle: false);
+
+                                    return;
+                                  }
+                                }
                                 try {
                                   if (photoData == null) {
                                     setState(() {
