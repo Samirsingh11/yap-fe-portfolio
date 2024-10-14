@@ -13,6 +13,8 @@
 	<key>CFBundleIdentifier</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
+	<key>LSMinimumSystemVersion</key>
+	<string>12.0.0</string>
 	<string>6.0</string>
 	<key>CFBundleName</key>
 	<string>yap</string>
