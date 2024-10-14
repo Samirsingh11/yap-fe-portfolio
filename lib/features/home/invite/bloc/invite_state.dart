@@ -6,7 +6,7 @@ class InviteStateInitial extends InviteState {}
 
 class InviteStateLoaded extends InviteState {
   final DateTime? lastLoadedAt;
-  final InviteScreenData? inviteScreenData;
+  final Map<String, InviteScreenData>? inviteScreenData;
   final ToInviteData? toInviteScreenData;
   final List<YapContact> alreadyInvited;
   final Map<int, int> alreadyInvitedMap;

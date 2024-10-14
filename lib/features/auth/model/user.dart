@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:yap/features/auth/enum/grade_status.dart';
+import 'package:yap/features/auth/enum/question_flow.dart';
 import 'package:yap/features/onboarding/model/phase_of_life.dart';
 
 part 'user.freezed.dart';
@@ -27,10 +28,15 @@ class User with _$User {
     int? gradeChangeCount,
     int? instiChangeCount,
     int? inviteCount,
+    int? shareCount,
+    int? shareCountInbox,
+    int? shareCountYaps,
     int? genderChangeCount,
+    @Default(UserFlow.normalFlow) UserFlow userFlows,
     int? lastNameChangeCount,
     int? gradientNum,
     String? profilePic,
+    int? freeSendYapDirectlyCount,
     @JsonKey(name: 'curr_pol') PhaseOfLife? phaseOfLife,
     @Default(0) @JsonKey(name: 'num_of_friends') int friendCount,
     @Default(0) @JsonKey(name: 'num_of_yaps') int yapCount,
@@ -57,6 +63,11 @@ class User with _$User {
         ].contains(phaseOfLife!.gradeStatus)
           ? true
           : false;
+
+  int getTotalInviteCount(int coinsCount, double sendYapDirectlyPrice) {
+    return (freeSendYapDirectlyCount ?? 0) +
+        ((coinsCount / sendYapDirectlyPrice).floor());
+  }
 
   factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
 }

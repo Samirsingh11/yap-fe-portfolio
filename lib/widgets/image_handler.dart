@@ -14,8 +14,8 @@ import 'package:yap/utils/generics.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
 
 class CustomImageHandler extends StatefulWidget {
-  final String? imageUrl;
-  final String? imagePath;
+  String? imageUrl;
+  String? imagePath;
   final Uint8List? imageBuffer;
 
   final String? initials;
@@ -43,7 +43,7 @@ class CustomImageHandler extends StatefulWidget {
   static const double _defaultAspectRatio = Constants.minImageAspectRatio;
   static const String _errorPngPath = Constants.profilePicErrorPngPath;
 
-  const CustomImageHandler({
+  CustomImageHandler({
     Key? key,
     this.imageUrl,
     this.imagePath,
@@ -139,6 +139,14 @@ class _CustomImageHandlerState extends State<CustomImageHandler> {
         widget.contentWidth ?? calculatedWidth * _currentContextFillRatio;
     calculatedContentHeight =
         widget.contentHeight ?? calculatedHeight * _currentContextFillRatio;
+
+    if (widget.imagePath?.contains('http') == true) {
+      widget.imagePath = null;
+    }
+    if (widget.imageUrl?.contains('assets/') == true &&
+        widget.imageUrl?.contains('http') == false) {
+      widget.imageUrl = null;
+    }
 
     return Container(
       width: calculatedWidth,

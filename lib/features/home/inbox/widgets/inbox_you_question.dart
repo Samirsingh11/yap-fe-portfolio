@@ -4,8 +4,10 @@ import 'dart:typed_data';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:mixpanel_flutter/mixpanel_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:share_plus/share_plus.dart';
@@ -23,6 +25,7 @@ import 'package:yap/features/home/profile/enums/profile_enum.dart';
 import 'package:yap/features/home/profile/model/product.dart';
 import 'package:yap/features/home/profile/view/profile_screen.dart';
 import 'package:yap/features/home/profile/widgets/product_card_builder.dart';
+import 'package:yap/features/test/test_screen.dart';
 import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/theme_extensions.dart';
 import 'package:yap/utils/bloc_cache.dart';
@@ -33,12 +36,18 @@ import 'package:yap/utils/routeObserver.dart';
 import 'package:yap/utils/share_service.dart';
 import 'package:yap/widgets/custom_button.dart';
 import 'package:yap/widgets/custom_cached_network_image.dart';
+import 'package:yap/widgets/custom_crousels.dart';
 import 'package:yap/widgets/custom_loader.dart';
+import 'package:yap/widgets/custom_text_image_processor.dart';
+import 'package:yap/widgets/custom_toggle.dart';
 import 'package:yap/widgets/gradient_text.dart';
 import 'package:yap/widgets/image_handler.dart';
 import 'package:yap/widgets/loading_overlay.dart';
 import 'package:yap/widgets/price_builder.dart';
 import 'package:yap/widgets/screenshot_helper.dart';
+import 'package:yap/widgets/test_snackbar.dart';
+
+enum ShareMedium { instagram, snapchat }
 
 class InboxQuestionView extends StatefulWidget {
   InboxQuestion data;
@@ -219,7 +228,10 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
 
     Uint8List? photoData = Globals.inboxScreenShotcache[widget.data.id];
 
+    bool takingScreeenshot = false;
+
     Future<void> getScreenShotData() async {
+      takingScreeenshot = true;
       await isSnapchatInstalled();
       Completer<void> completer = Completer<void>();
 
@@ -273,7 +285,260 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
         completer.completeError(Exception('No root overlay found'));
       }
 
+      takingScreeenshot = false;
+
       return await completer.future;
+    }
+
+    void shareButtomSheet(BuildContext context,
+        {bool toggle = false, ShareMedium? medium, required int id}) {
+      final CustomToggle rootToggleController = CustomToggle();
+      final CarouselController _controller = CarouselController();
+
+      bool initial = false;
+
+      CustomBottomSheet.show(
+          context: context,
+          headHoveringWidgets: toggle == false ||
+                  (isSnapchatInstalledBool && Constants.instagramInstalled) ==
+                      false
+              ? null
+              : CustomToggleWidget(
+                  firstOptionActiveWidget: CustomImageHandler(
+                    fontSizeFor: 31,
+                    width: 64.w,
+                    height: 31.h,
+                    imagePath: 'assets/images/instagram_active.png',
+                  ),
+                  firstOptionInactiveWidget: CustomImageHandler(
+                    fontSizeFor: 31,
+                    width: 64.w,
+                    height: 31.h,
+                    imagePath: 'assets/images/instagram_inactive.png',
+                  ),
+                  secondOptionActiveWidget: CustomImageHandler(
+                    fontSizeFor: 31,
+                    width: 64.w,
+                    height: 31.h,
+                    imagePath: 'assets/images/snapchat_active.png',
+                  ),
+                  secondOptionInactiveWidget: CustomImageHandler(
+                    fontSizeFor: 31,
+                    width: 64.w,
+                    height: 31.h,
+                    imagePath: 'assets/images/snapchat_inactive.png',
+                  ),
+                  borderRadius: const BorderRadius.all(Radius.circular(220)),
+                  height: 40,
+                  width: 138,
+                  controller: rootToggleController,
+                ),
+          builder: (builder) {
+            return ListenableBuilder(
+                listenable: rootToggleController,
+                builder: (context, state) {
+                  final initialMedium = Constants.instagramInstalled
+                      ? ShareMedium.instagram
+                      : ShareMedium.snapchat;
+
+                  final defaultMedium = initial
+                      ? medium ?? initialMedium
+                      : rootToggleController.isFirstOptionSelected
+                          ? initialMedium
+                          : ShareMedium.snapchat;
+                  initial = false;
+
+                  medium = defaultMedium;
+
+                  final titleElement = defaultMedium == ShareMedium.instagram
+                      ? Constants.shareTextsInsta
+                      : Constants.shareTextsSnapchat;
+                  final imgElement = defaultMedium == ShareMedium.instagram
+                      ? Constants.imgUrlsShareInstagram
+                      : Constants.imgUrlsShareSnapchat;
+                  final btnTexts = defaultMedium == ShareMedium.instagram
+                      ? Constants.btnTextsShareInstagram
+                      : Constants.btnTextsShareSnapchat;
+
+                  Globals.mixpannel?.track(
+                      'inbox reveal share buttom sheet opened',
+                      properties: {'id': id});
+                  return SizedBox(
+                    height: 510.h,
+                    child: Column(
+                      children: [
+                        SizedBox(
+                          height: 6.h,
+                        ),
+                        Text(
+                          Constants.shareBottomSheetTitle,
+                          style: context.textTheme.headingMedium?.copyWith(
+                              color: context.tokens.contentPrimaryColor),
+                        ),
+                        SizedBox(
+                          height: 12.h,
+                        ),
+                        CustomCarousel(
+                          controller: _controller,
+                          items: titleElement.asMap().entries.map((entry) {
+                            final index = entry.key;
+                            final r = entry.value;
+                            return Column(
+                              children: [
+                                SizedBox(
+                                  height: 12.h,
+                                ),
+                                TextImageProcessor.processShareText(r,
+                                    style: context.textTheme.labelXLarge
+                                        ?.copyWith(
+                                            color: context
+                                                .tokens.contentPrimaryColor)),
+                                SizedBox(
+                                  height: 16.h,
+                                ),
+                                if (imgElement.elementAtOrNull(index) != null)
+                                  CustomImageHandler(
+                                    fontSizeFor: 31,
+                                    height: 238.h,
+                                    width: 328.w,
+                                    borderRadius: 16,
+                                    shape: BoxShape.rectangle,
+                                    toFitImage: true,
+                                    imageLoadTimeMilis:
+                                        Constants.shareSheetInboxImgLoadTime,
+                                    imagePath: imgElement.elementAt(index),
+                                    imageUrl: imgElement.elementAt(index),
+                                  ),
+                              ],
+                            );
+                          }).toList(),
+                          height: 346,
+                          enableAutoPlay: false,
+                          enlargeCenterPage: false,
+                          // viewportFraction: 0.8,
+                          indicatorPosition: IndicatorPosition.top,
+                          indicatorMargin: EdgeInsets.symmetric(vertical: 12.h),
+                          indicatorBuilder:
+                              (context, currentIndex, itemCount, pageDelta) {
+                            return NumberedCircleIndicator(
+                              currentIndex: currentIndex,
+                              itemCount: itemCount,
+                              pageDelta: pageDelta,
+                            );
+                          },
+                        ),
+                        SizedBox(
+                          height: 12.h,
+                        ),
+                        ListenableBuilder(
+                            listenable: _controller,
+                            builder: (context, _) {
+                              return CustomButton(
+                                  width: 320.w,
+                                  height: 48.h,
+                                  ontap: () async {
+                                    final takeShareAction =
+                                        _controller.currentIndex ==
+                                            (titleElement.length - 1);
+
+                                    if (takeShareAction) {
+                                      setState(() {
+                                        isLoading = true;
+                                      });
+                                    }
+                                    if (photoData == null &&
+                                        (takeShareAction != true
+                                            ? !takingScreeenshot
+                                            : true)) {
+                                      await getScreenShotData();
+                                    }
+
+                                    if (takeShareAction) {
+                                      final Uint8List arr = photoData!;
+
+                                      if (arr.isNotEmpty) {
+                                        final tempDir =
+                                            await getTemporaryDirectory();
+                                        final file = await File(
+                                                '${tempDir.path}/screenshot.png')
+                                            .create();
+                                        await file.writeAsBytes(arr);
+
+                                        XFile xFile = XFile(file.path,
+                                            mimeType: 'image/png');
+                                        await Clipboard.setData(ClipboardData(
+                                            text: Constants.yapAppDeeplink));
+
+                                        final shareResponse =
+                                            await ShareService().share(
+                                                pageId:
+                                                    'share-purpose_${InboxQuestionView.id}',
+                                                resourceId: widget.data.id,
+                                                files: [xFile],
+                                                filePath: file.path,
+                                                link: Constants.yapAppDeeplink,
+                                                text: Constants.yapAppDeeplink,
+                                                shareOnInstagram: medium ==
+                                                    ShareMedium.instagram,
+                                                shareOnSnapchat: medium ==
+                                                    ShareMedium.snapchat);
+
+                                        final authBloc =
+                                            BlocCache.getBloc<AuthBloc>();
+
+                                        authBloc.add(AuthRefetchUser());
+
+                                        if (shareResponse.inventoryUpdate
+                                                    ?.isNotEmpty ==
+                                                true &&
+                                            mounted) {
+                                          BlocCache.getBloc<InventoryBloc>()
+                                              .add(InventoryEventUpdate(
+                                                  data: shareResponse
+                                                      .inventoryUpdate!,
+                                                  toAdd: true));
+                                        }
+
+                                        Globals.mixpannel?.track(
+                                            'share action taken',
+                                            properties: {
+                                              'inbox_top_share_btn': true,
+                                              'medium': shareResponse
+                                                  .shareServiceResponse.raw,
+                                              'status': shareResponse
+                                                  .shareServiceResponse.status
+                                                  .toString(),
+                                            });
+                                        if (takeShareAction) {
+                                          setState(() {
+                                            isLoading = false;
+                                          });
+                                        }
+
+                                        Navigator.pop(
+                                            Globals.getContext() ?? context);
+                                      }
+                                    } else {
+                                      _controller.nextPage();
+                                    }
+                                  },
+                                  child: Text(
+                                    btnTexts.elementAtOrNull(
+                                            _controller.currentIndex) ??
+                                        'next',
+                                    style: context.textTheme.labelLarge
+                                        ?.copyWith(
+                                            color: context.tokens.staticWhite),
+                                  ));
+                            }),
+                        SizedBox(
+                          height: 20.h,
+                        )
+                      ],
+                    ),
+                  );
+                });
+          });
     }
 
     Future<void> doReveal(
@@ -329,9 +594,13 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
         Navigator.pop(Globals.getContext() ?? context);
       }
       normalbottomSheetOpened = true;
+      widget.data = widget.data.copyWith(
+          toShare: widget.data.toShare == true
+              ? isSnapchatInstalledBool || Constants.instagramInstalled
+              : false);
       questionbottomSheet(
           Globals.getContext() ?? context, widget.data, doReveal, userOpened,
-          () {
+          shareButtomSheet: shareButtomSheet, () {
         normalbottomSheetOpened = false;
       }, () {
         if (loaderbottomSheetOpened == false) {
@@ -575,6 +844,34 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                       children: [
                         InkWell(
                             onTap: () async {
+                              final authBloc = BlocCache.getBloc<AuthBloc>();
+                              if (authBloc.state is! AuthAuthenticated) {
+                                await authBloc.stream
+                                    .firstWhere((ele) => ele is! AuthLoading);
+                              }
+
+                              if (authBloc.state is AuthAuthenticated) {
+                                final user =
+                                    (authBloc.state as AuthAuthenticated).user;
+                                final shareMedium =
+                                    isSnapchatInstalledBool == true
+                                        ? ShareMedium.snapchat
+                                        : Constants.instagramInstalled
+                                            ? ShareMedium.instagram
+                                            : null;
+                                if ((user.shareCountInbox ?? 0) <
+                                        Constants.inboxShareCount &&
+                                    shareMedium != null) {
+                                  shareButtomSheet(
+                                      Globals.getContext() ?? context,
+                                      id: widget.data.id,
+                                      medium: shareMedium,
+                                      toggle: false);
+
+                                  return;
+                                }
+                              }
+
                               try {
                                 if (photoData == null) {
                                   setState(() {
@@ -617,6 +914,13 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                                               isSnapchatInstalledBool == true
                                                   ? true
                                                   : false);
+
+                                  if (shareResponse
+                                              .shareServiceResponse.status ==
+                                          ShareResultStatus.success &&
+                                      authBloc.state is AuthAuthenticated) {
+                                    authBloc.add(AuthRefetchUser());
+                                  }
 
                                   if (shareResponse
                                               .inventoryUpdate?.isNotEmpty ==
@@ -981,13 +1285,18 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
   }
 
   void questionbottomSheet(
-    BuildContext context,
-    InboxQuestion question,
-    void Function({required bool doHintReveal}) doReveal,
-    bool userOpened,
-    VoidCallback onComplete,
-    VoidCallback onBuyClick,
-  ) async {
+      BuildContext context,
+      InboxQuestion question,
+      void Function({required bool doHintReveal}) doReveal,
+      bool userOpened,
+      VoidCallback onComplete,
+      VoidCallback onBuyClick,
+      {required Function(
+        BuildContext context, {
+        bool toggle,
+        ShareMedium? medium,
+        required int id,
+      }) shareButtomSheet}) async {
     Globals.mixpannel?.track('hint/reveal bottom sheet opened');
     context = context;
 
@@ -1034,10 +1343,20 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
     final User user =
         // ignore: use_build_context_synchronously
         (BlocCache.getBloc<AuthBloc>().state as AuthAuthenticated).user;
-    final bool shouldInvite =
+    bool shouldInvite =
         (user.inviteCount ?? 0) < Constants.lateInitTotalContactsInvite &&
             question.toInvite == true &&
             question.hintRevealed != null;
+
+    bool shouldShare =
+        (user.shareCountInbox ?? 0) < Constants.inboxShareCount &&
+            question.toShare == true &&
+            question.hintRevealed != null;
+
+    if (Constants.instagramInstalled != true &&
+        isSnapchatInstalledBool != true) {
+      shouldShare = false;
+    }
 
     CustomBottomSheet.show(
         whenComplete: onComplete,
@@ -1175,7 +1494,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                   ),
                   if (state.data[ProductMainFeaturesEnum.reveal]?.isValid !=
                           true &&
-                      !shouldInvite) ...[
+                      (!shouldInvite && !shouldShare)) ...[
                     SizedBox(
                       height: 22.h,
                     ),
@@ -1262,7 +1581,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                   ],
                   if (state.data[ProductMainFeaturesEnum.reveal]?.isValid ==
                           true &&
-                      !shouldInvite) ...[
+                      (!shouldInvite && !shouldShare)) ...[
                     SizedBox(
                       height: 20.h,
                     ),
@@ -1310,7 +1629,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                 ],
                 if (state.data[ProductMainFeaturesEnum.reveal]?.isValid ==
                         true &&
-                    !shouldInvite) ...[
+                    (!shouldInvite && !shouldShare)) ...[
                   SizedBox(
                     height: 20.h,
                   ),
@@ -1398,7 +1717,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                         true &&
                     state.data[ProductMainFeaturesEnum.premium]?.isValid !=
                         true &&
-                    !shouldInvite) ...[
+                    (!shouldInvite && !shouldShare)) ...[
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 20.w),
                     child: Column(
@@ -1524,6 +1843,55 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
                             ),
                             Text(
                               'invite friends to reveal name',
+                              style: context.textTheme.labelLarge
+                                  ?.copyWith(color: context.tokens.staticWhite),
+                            )
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    height: 16.h,
+                  )
+                ],
+                if (shouldShare && question.hintRevealed != null) ...[
+                  const SizedBox(
+                    height: 20,
+                  ),
+                  InkWell(
+                    onTap: () async {
+                      Navigator.pop(context);
+                      shareButtomSheet(Globals.getContext() ?? context,
+                          medium: ShareMedium.instagram,
+                          id: question.id,
+                          toggle: true);
+                    },
+                    child: Padding(
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
+                      child: Container(
+                        width: 320.w,
+                        height: 48.h,
+                        padding: EdgeInsets.only(
+                            top: 6.h, left: 20.w, right: 20.w, bottom: 8.h),
+                        decoration: ShapeDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment(0.00, -1.00),
+                            end: Alignment(0, 1),
+                            colors: [Color(0xFF427DFF), Color(0xFF2F1EF3)],
+                          ),
+                          shape: RoundedRectangleBorder(
+                            side: const BorderSide(
+                                width: 1, color: Color(0xFF394BF9)),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              Constants.shareBtnTxtReveal,
                               style: context.textTheme.labelLarge
                                   ?.copyWith(color: context.tokens.staticWhite),
                             )
@@ -1690,7 +2058,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
               Text(
                 'portfolio.example.invalid',
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: Color(0xffFFFFFF),
+                      color: const Color(0xffFFFFFF),
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       height: 1.287,

@@ -55,12 +55,16 @@ class SendYapUserScreen extends StatefulWidget {
   final ShopScreenProductDataPage? furtherScreensData;
   final String fromPage;
   final Function? funcToExec;
+  final String? prompt;
+  final bool? showPrice;
 
   const SendYapUserScreen(
       {super.key,
       this.questionId,
       this.activityId,
       this.funcToExec,
+      this.prompt,
+      this.showPrice,
       required this.fromPage,
       required this.productType,
       required this.product,
@@ -306,7 +310,8 @@ class _SendYapUserScreenState extends State<SendYapUserScreen> {
                   final names = contactData['names'] as List<String>? ?? [];
                   if (names.isNotEmpty) {
                     SuggestedUser suggUser = SuggestedUser(
-                      id: int.tryParse(number) ?? 0,
+                      id: int.tryParse(number) ??
+                          0, // TODO fix me real id should be here
                       photoBuff: contactData['photo'],
                       firstName: names.first.split(' ').first,
                       lastName: names.last.split(' ').skip(1).join(' '),
@@ -418,333 +423,422 @@ class _SendYapUserScreenState extends State<SendYapUserScreen> {
     return LoadingOverlay(
         isLoading: isLoading,
         child: Scaffold(
-          appBar: AppBar(
-            centerTitle: false,
-            shape: UnderlineInputBorder(
-              borderSide: BorderSide(
-                width: 1,
-                color: context.tokens.borderSecondary,
+            appBar: AppBar(
+              centerTitle: false,
+              shape: UnderlineInputBorder(
+                borderSide: BorderSide(
+                  width: 1,
+                  color: context.tokens.borderSecondary,
+                ),
               ),
             ),
-          ),
-          body: BlocBuilder<InventoryBloc, InventoryState>(
-            builder: (context, state) {
-              isLoading = false;
-              if (state is! InventoryStateLoaded) {
-                isLoading = true;
-              }
-              if (state is InventoryStateLoaded &&
-                  (state.data[ProductMainFeaturesEnum.coins]
-                              ?.isLoadingOrFailed ==
-                          true ||
-                      state.data[ProductMainFeaturesEnum.premium]
-                              ?.isLoadingOrFailed ==
-                          true)) {
-                isLoading = true;
-              }
+            body: BlocBuilder<InventoryBloc, InventoryState>(
+              builder: (context, state) {
+                isLoading = false;
+                if (state is! InventoryStateLoaded) {
+                  isLoading = true;
+                }
+                if (state is InventoryStateLoaded &&
+                    (state.data[ProductMainFeaturesEnum.coins]
+                                ?.isLoadingOrFailed ==
+                            true ||
+                        state.data[ProductMainFeaturesEnum.premium]
+                                ?.isLoadingOrFailed ==
+                            true)) {
+                  isLoading = true;
+                }
 
-              return LoadingOverlay(
-                  isLoading: isLoading,
-                  child: CustomScrollView(
-                    slivers: [
-                      SliverToBoxAdapter(
-                          child: Padding(
-                        padding: EdgeInsets.symmetric(
-                            vertical: 24.h, horizontal: 20.w),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            SizedBox(
-                              width: 269.w,
-                              child: Text(
-                                widget.furtherScreensData!.friendsPage!.title!,
-                                style:
-                                    context.textTheme.headlineLarge?.copyWith(
+                return LoadingOverlay(
+                    isLoading: isLoading,
+                    child: CustomScrollView(
+                      slivers: [
+                        SliverToBoxAdapter(
+                            child: Padding(
+                          padding: EdgeInsets.symmetric(
+                              vertical: 24.h, horizontal: 20.w),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              SizedBox(
+                                width: widget.prompt != null ? 340.w : 269.w,
+                                child: Text(
+                                  widget.prompt != null
+                                      ? '“${widget.prompt}”'
+                                      : widget.furtherScreensData!.friendsPage!
+                                          .title!,
+                                  style:
+                                      context.textTheme.headlineLarge?.copyWith(
+                                    color: context.tokens.contentPrimaryColor,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                widget
+                                    .furtherScreensData!.friendsPage!.subtitle!,
+                                style: context.textTheme.labelLarge?.copyWith(
                                   color: context.tokens.contentPrimaryColor,
                                 ),
-                                textAlign: TextAlign.center,
                               ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              widget.furtherScreensData!.friendsPage!.subtitle!,
-                              style: context.textTheme.labelLarge?.copyWith(
-                                color: context.tokens.contentPrimaryColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                      )),
-                      SliverPersistentHeader(
-                        pinned: true,
-                        delegate: _SliverAppBarDelegate(
-                          minHeight: 60,
-                          maxHeight: 60,
-                          child: Container(
-                            color: Theme.of(context).scaffoldBackgroundColor,
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 0.h, horizontal: 20.w),
-                              child: SearchField(
-                                hintText: widget.furtherScreensData!
-                                    .friendsPage!.searchFieldPage,
-                                controller: _searchController,
-                                onChanged: (v) async {
-                                  debouncer.run(() =>
-                                      _init(query: _searchController.text));
-                                },
+                            ],
+                          ),
+                        )),
+                        SliverPersistentHeader(
+                          pinned: true,
+                          delegate: _SliverAppBarDelegate(
+                            minHeight: 60,
+                            maxHeight: 60,
+                            child: Container(
+                              color: Theme.of(context).scaffoldBackgroundColor,
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(
+                                    vertical: 0.h, horizontal: 20.w),
+                                child: SearchField(
+                                  hintText: widget.furtherScreensData!
+                                      .friendsPage!.searchFieldPage,
+                                  controller: _searchController,
+                                  onChanged: (v) async {
+                                    debouncer.run(() =>
+                                        _init(query: _searchController.text));
+                                  },
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                      SliverPadding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 20, vertical: 12),
-                        sliver: SliverList(
-                          delegate: SliverChildBuilderDelegate(
-                            (context, index) {
-                              int currentIndex = 0;
-                              String? currentHeader;
-                              AddFriendResponse? currentResponse;
+                        SliverPadding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 20, vertical: 12),
+                          sliver: SliverList(
+                            delegate: SliverChildBuilderDelegate(
+                              (context, index) {
+                                int currentIndex = 0;
+                                String? currentHeader;
+                                AddFriendResponse? currentResponse;
 
-                              for (var entry in response!.entries) {
-                                if (index <
-                                    currentIndex + entry.value.resultsLength) {
-                                  currentHeader = entry.key;
-                                  currentResponse = entry.value;
-                                  break;
+                                for (var entry in response!.entries) {
+                                  if (index <
+                                      currentIndex +
+                                          entry.value.resultsLength) {
+                                    currentHeader = entry.key;
+                                    currentResponse = entry.value;
+                                    break;
+                                  }
+                                  currentIndex += entry.value.resultsLength;
                                 }
-                                currentIndex += entry.value.resultsLength;
-                              }
 
-                              if (currentHeader == null ||
-                                  currentResponse == null) {
-                                return null;
-                              }
+                                if (currentHeader == null ||
+                                    currentResponse == null) {
+                                  return null;
+                                }
 
-                              if (index == currentIndex) {
-                                return Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      currentHeader,
-                                      style: context.textTheme.headingSmall
-                                          ?.copyWith(
-                                        color:
-                                            context.tokens.contentPrimaryColor,
-                                      ),
-                                    ),
-                                    if (currentResponse.mainTitleSubtitle !=
-                                        null) ...[
-                                      SizedBox(height: 3.h),
+                                if (index == currentIndex) {
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
                                       Text(
-                                        currentResponse.mainTitleSubtitle!,
-                                        style: context.textTheme.labelMedium
+                                        currentHeader,
+                                        style: context.textTheme.headingSmall
                                             ?.copyWith(
-                                                color: const Color(0xff404040)),
-                                      )
+                                          color: context
+                                              .tokens.contentPrimaryColor,
+                                        ),
+                                      ),
+                                      if (currentResponse.mainTitleSubtitle !=
+                                          null) ...[
+                                        SizedBox(height: 3.h),
+                                        Text(
+                                          currentResponse.mainTitleSubtitle!,
+                                          style: context.textTheme.labelMedium
+                                              ?.copyWith(
+                                                  color:
+                                                      const Color(0xff404040)),
+                                        )
+                                      ],
+                                      SizedBox(height: 8.h),
+                                      _buildUserTile(
+                                          currentResponse.results.data[0]),
                                     ],
-                                    SizedBox(height: 8.h),
-                                    _buildUserTile(
-                                        currentResponse.results.data[0]),
-                                  ],
-                                );
-                              }
-                              if (currentResponse.results.hasMore &&
-                                  index - currentIndex ==
-                                      currentResponse.results.length - 1) {
-                                if (_searchController.text == null ||
-                                    _searchController.text == '') {
-                                  loadMore(
-                                      currentResponse.results
-                                          .data[index - currentIndex].id,
-                                      currentResponse.type,
-                                      currentHeader,
-                                      currentResponse.paginationResults ?? 0,
-                                      pageType: currentResponse.pageType);
-                                } else {
-                                  _init(query: _searchController.text);
+                                  );
                                 }
-                                return Column(
-                                  children: [
-                                    _buildUserTile(currentResponse
-                                        .results.data[index - currentIndex]),
-                                    const SizedBox(height: 8),
-                                    const CustomLoader(),
-                                  ],
-                                );
-                              }
+                                if (currentResponse.results.hasMore &&
+                                    index - currentIndex ==
+                                        currentResponse.results.length - 1) {
+                                  if (_searchController.text == null ||
+                                      _searchController.text == '') {
+                                    loadMore(
+                                        currentResponse.results
+                                            .data[index - currentIndex].id,
+                                        currentResponse.type,
+                                        currentHeader,
+                                        currentResponse.paginationResults ?? 0,
+                                        pageType: currentResponse.pageType);
+                                  } else {
+                                    _init(query: _searchController.text);
+                                  }
+                                  return Column(
+                                    children: [
+                                      _buildUserTile(currentResponse
+                                          .results.data[index - currentIndex]),
+                                      const SizedBox(height: 8),
+                                      const CustomLoader(),
+                                    ],
+                                  );
+                                }
 
-                              return _buildUserTile(currentResponse
-                                  .results.data[index - currentIndex]);
-                            },
+                                return _buildUserTile(currentResponse
+                                    .results.data[index - currentIndex]);
+                              },
+                            ),
                           ),
-                        ),
-                      )
-                    ],
-                  ));
-            },
-          ),
-          bottomNavigationBar: Padding(
-              padding: const EdgeInsets.all(20).copyWith(
-                bottom: MediaQuery.viewInsetsOf(context).bottom + 20,
-              ),
-              child: Opacity(
-                  opacity: _selectedUserId != null ? 1 : 0.5,
-                  child: CustomButton(
-                    width: 320.w,
-                    height: 48.h,
-                    ontap: _selectedUserId != null
-                        ? () async {
-                            setState(() {
-                              isLoading = true;
-                            });
+                        )
+                      ],
+                    ));
+              },
+            ),
+            bottomNavigationBar:
+                BlocBuilder<AuthBloc, AuthState>(builder: (context, state) {
+              return BlocBuilder<InventoryBloc, InventoryState>(
+                  builder: (contextInvetory, stateInvetory) {
+                bool isLoadingBtn = (state is AuthLoading) ||
+                    (stateInvetory is InventoryEventLoading) ||
+                    (stateInvetory is InventoryStateFailed) ||
+                    (stateInvetory is InventoryStateLoaded
+                        ? stateInvetory.data[ProductMainFeaturesEnum.coins]
+                                ?.isLoadingOrFailed ==
+                            true
+                        : false);
 
-                            try {
-                              if (widget.fromPage != QuestionsScreen.id) {
-                                await ShopRepository.instance
-                                    .buyCoinTransaction(
-                                        amt: widget.product.price,
-                                        productId: widget.product.id,
-                                        questionId: widget.questionId,
-                                        userId: _selectedUserId!);
+                double sendYapDirectlyPrice = Constants.SendYapDirectlyPrice;
 
-                                BlocCache.getBloc<InventoryBloc>().add(
-                                    InventoryEventConsumer(
-                                        data: ProductMainFeaturesEnum.coins,
-                                        consumed:
-                                            widget.product.price.round()));
+                final productDetailsBloc =
+                    BlocCache.getBloc<ProductDetailsBloc>();
 
-                                Navigator.pop(Globals.getContext() ?? context);
-                                Navigator.pop(Globals.getContext() ?? context);
-                              } else {
-                                final inventoryBloc =
-                                    BlocCache.getBloc<InventoryBloc>();
+                if (productDetailsBloc.state is! ProductDetailsStateLoaded) {
+                  (() async {
+                    await productDetailsBloc.stream
+                        .firstWhere((r) => r is ProductDetailsStateLoaded);
+                  })();
+                } else {
+                  final sendYapDirectlyProduct = (productDetailsBloc.state
+                          as ProductDetailsStateLoaded)
+                      .products
+                      .cast<Product?>()
+                      .firstWhere(
+                        (ele) => ele?.id == Constants.sendYapToUserProductId,
+                        orElse: () => null,
+                      );
+                  sendYapDirectlyPrice = sendYapDirectlyProduct?.price ??
+                      Constants.SendYapDirectlyPrice;
+                }
 
-                                if (inventoryBloc.state
-                                    is! InventoryStateLoaded) {
-                                  await inventoryBloc.stream.firstWhere(
-                                      (ele) => ele is InventoryStateLoaded);
-                                }
+                int? sendCounts = 0;
+                int countData = 0;
+                if (state is AuthAuthenticated &&
+                    stateInvetory is InventoryStateLoaded &&
+                    stateInvetory.data[ProductMainFeaturesEnum.coins]
+                            ?.isLoadingOrFailed ==
+                        false) {
+                  sendCounts = state.user.freeSendYapDirectlyCount;
+                  countData = (state.user.getTotalInviteCount(
+                      (stateInvetory
+                              .data[ProductMainFeaturesEnum.coins]?.count ??
+                          0),
+                      sendYapDirectlyPrice));
+                }
 
-                                if (inventoryBloc.state
-                                    is InventoryStateLoaded) {
-                                  final coins = (inventoryBloc.state
-                                              as InventoryStateLoaded)
-                                          .data[ProductMainFeaturesEnum.coins]
-                                          ?.count ??
-                                      0;
+                return Padding(
+                    padding: const EdgeInsets.all(20).copyWith(
+                      bottom: MediaQuery.viewInsetsOf(context).bottom + 20,
+                    ),
+                    child: Opacity(
+                        opacity: _selectedUserId != null ? 1 : 0.5,
+                        child: CustomButton(
+                            width: 320.w,
+                            height: 48.h,
+                            ontap: _selectedUserId != null
+                                ? () async {
+                                    if (isLoadingBtn) {
+                                      return;
+                                    }
+                                    setState(() {
+                                      isLoading = true;
+                                    });
 
-                                  if (coins > widget.product.price) {
-                                    await ShopRepository.instance
-                                        .buyCoinTransaction(
-                                            amt: widget.product.price,
-                                            selectecContact: selectedContact,
-                                            productId: widget.product.id,
-                                            questionId: widget.questionId,
-                                            activityId: widget.activityId,
-                                            userId: _selectedUserId!);
+                                    try {
+                                      if (widget.fromPage !=
+                                          QuestionsScreen.id) {
+                                        await ShopRepository.instance
+                                            .buyCoinTransaction(
+                                                amt: widget.product.price,
+                                                productId: widget.product.id,
+                                                questionId: widget.questionId,
+                                                userId: _selectedUserId!);
 
-                                    BlocCache.getBloc<InventoryBloc>().add(
-                                        InventoryEventConsumer(
-                                            data: ProductMainFeaturesEnum.coins,
-                                            consumed:
-                                                widget.product.price.round()));
+                                        BlocCache.getBloc<InventoryBloc>().add(
+                                            InventoryEventConsumer(
+                                                data: ProductMainFeaturesEnum
+                                                    .coins,
+                                                consumed: widget.product.price
+                                                    .round()));
 
-                                    // show popup
-                                    if (selectedSuggestedProfileData?.number !=
-                                        null) {
-                                      if (Constants
-                                              .invitePopupOnSendYapToAnyone ==
-                                          true) {
-                                        showInviteButtomSheet(
-                                            Globals.getContext() ?? context,
-                                            receiversName:
-                                                selectedSuggestedProfileData!
-                                                    .name,
-                                            numberToSend: int.parse(
-                                                selectedSuggestedProfileData!
-                                                    .number!),
-                                            resourceId:
-                                                selectedSuggestedProfileData!
-                                                    .id,
-                                            sendInvite: sendInvite, onTap: () {
-                                          Navigator.pop(context);
-                                          widget.funcToExec?.call();
-                                        });
-                                        return;
-                                      } else if (Constants
-                                              .inviteImessageSendYapToAnyone ==
-                                          true) {
-                                        await sendInvite();
                                         Navigator.pop(
                                             Globals.getContext() ?? context);
-                                        widget.funcToExec?.call();
+                                        Navigator.pop(
+                                            Globals.getContext() ?? context);
+                                      } else {
+                                        final inventoryBloc =
+                                            BlocCache.getBloc<InventoryBloc>();
+
+                                        if (inventoryBloc.state
+                                            is! InventoryStateLoaded) {
+                                          await inventoryBloc.stream.firstWhere(
+                                              (ele) =>
+                                                  ele is InventoryStateLoaded);
+                                        }
+
+                                        if (inventoryBloc.state
+                                            is InventoryStateLoaded) {
+                                          final coins = (inventoryBloc.state
+                                                      as InventoryStateLoaded)
+                                                  .data[ProductMainFeaturesEnum
+                                                      .coins]
+                                                  ?.count ??
+                                              0;
+
+                                          if (countData > 0) {
+                                            await ShopRepository.instance
+                                                .buyCoinTransaction(
+                                                    amt: widget.product.price,
+                                                    selectecContact:
+                                                        selectedContact,
+                                                    productId:
+                                                        widget.product.id,
+                                                    fromQuestionScreen: true,
+                                                    questionId:
+                                                        widget.questionId,
+                                                    activityId:
+                                                        widget.activityId,
+                                                    userId: _selectedUserId!);
+
+                                            BlocCache.getBloc<AuthBloc>()
+                                                .add(AuthRefetchUser());
+
+                                            BlocCache.getBloc<InventoryBloc>()
+                                                .add(InventoryEventConsumer(
+                                                    data:
+                                                        ProductMainFeaturesEnum
+                                                            .coins,
+                                                    consumed: widget
+                                                        .product.price
+                                                        .round()));
+
+                                            // show popup
+                                            if (selectedSuggestedProfileData
+                                                    ?.number !=
+                                                null) {
+                                              if (Constants
+                                                      .invitePopupOnSendYapToAnyone ==
+                                                  true) {
+                                                showInviteButtomSheet(
+                                                    Globals.getContext() ??
+                                                        context,
+                                                    receiversName:
+                                                        selectedSuggestedProfileData!
+                                                            .name,
+                                                    numberToSend: int.parse(
+                                                        selectedSuggestedProfileData!
+                                                            .number!),
+                                                    resourceId:
+                                                        selectedSuggestedProfileData!
+                                                            .id,
+                                                    sendInvite: sendInvite,
+                                                    onTap: () {
+                                                  Navigator.pop(context);
+                                                  widget.funcToExec?.call();
+                                                });
+                                                return;
+                                              } else if (Constants
+                                                      .inviteImessageSendYapToAnyone ==
+                                                  true) {
+                                                await sendInvite();
+                                                Navigator.pop(
+                                                    Globals.getContext() ??
+                                                        context);
+                                                widget.funcToExec?.call();
+                                              }
+                                            } else {
+                                              widget.funcToExec?.call();
+                                              Navigator.pop(
+                                                  Globals.getContext() ??
+                                                      context);
+                                            }
+                                          } else {
+                                            final productBloc = BlocCache
+                                                .getBloc<ProductDetailsBloc>();
+
+                                            if (productBloc.state
+                                                is! ProductDetailsStateLoaded) {
+                                              await productBloc.stream
+                                                  .firstWhere((ele) => ele
+                                                      is ProductDetailsStateLoaded);
+                                            }
+                                            final Product? premiumProduct =
+                                                (productBloc.state
+                                                        as ProductDetailsStateLoaded)
+                                                    .products
+                                                    .cast<Product?>()
+                                                    .firstWhere(
+                                                      (ele) =>
+                                                          ele?.productMainCategory ==
+                                                          ProductMainFeaturesEnum
+                                                              .premium,
+                                                      orElse: () => null,
+                                                    );
+
+                                            final Product? coinProduct =
+                                                (productBloc.state
+                                                        as ProductDetailsStateLoaded)
+                                                    .products
+                                                    .cast<Product?>()
+                                                    .firstWhere(
+                                                      (ele) => ele?.id == 3,
+                                                      orElse: () => null,
+                                                    );
+
+                                            NotEnoughCoinsbottomSheet(
+                                                Globals.getContext() ?? context,
+                                                premiumProduct!,
+                                                coinProduct!,
+                                                () {});
+                                            setState(() {
+                                              isLoading = false;
+                                            });
+                                          }
+                                        }
                                       }
-                                    } else {
-                                      widget.funcToExec?.call();
-                                      Navigator.pop(
-                                          Globals.getContext() ?? context);
+                                    } catch (e) {
+                                      setState(() {
+                                        isLoading = false;
+                                      });
                                     }
-                                  } else {
-                                    final productBloc =
-                                        BlocCache.getBloc<ProductDetailsBloc>();
-
-                                    if (productBloc.state
-                                        is! ProductDetailsStateLoaded) {
-                                      await productBloc.stream.firstWhere(
-                                          (ele) =>
-                                              ele is ProductDetailsStateLoaded);
-                                    }
-                                    final Product? premiumProduct = (productBloc
-                                            .state as ProductDetailsStateLoaded)
-                                        .products
-                                        .cast<Product?>()
-                                        .firstWhere(
-                                          (ele) =>
-                                              ele?.productMainCategory ==
-                                              ProductMainFeaturesEnum.premium,
-                                          orElse: () => null,
-                                        );
-
-                                    final Product? coinProduct = (productBloc
-                                            .state as ProductDetailsStateLoaded)
-                                        .products
-                                        .cast<Product?>()
-                                        .firstWhere(
-                                          (ele) => ele?.id == 3,
-                                          orElse: () => null,
-                                        );
-
-                                    NotEnoughCoinsbottomSheet(
-                                        Globals.getContext() ?? context,
-                                        premiumProduct!,
-                                        coinProduct!,
-                                        () {});
-                                    setState(() {
-                                      isLoading = false;
-                                    });
                                   }
-                                }
-                              }
-                            } catch (e) {
-                              setState(() {
-                                isLoading = false;
-                              });
-                            }
-                          }
-                        : () {},
-                    child: Text(
-                      widget.furtherScreensData!.friendsPage!.btnText!,
-                      style: context.textTheme.labelLarge
-                          ?.copyWith(color: context.tokens.staticWhite),
-                    ),
-                  ))),
-        ));
+                                : () {},
+                            child: isLoadingBtn
+                                ? const CustomLoader()
+                                : Text(
+                                    '${widget.furtherScreensData!.friendsPage!.btnText!} ${(sendCounts ?? 0) == 0 ? 'for $sendYapDirectlyPrice' : ''}',
+                                    style: context.textTheme.labelLarge
+                                        ?.copyWith(
+                                            color: context.tokens.staticWhite),
+                                  ))));
+              });
+            })));
   }
 
-  Future<void> sendInvite() async {
+  Future<void> sendInvite({bool? prepare}) async {
     final authBloc = BlocCache.getBloc<AuthBloc>();
     if (authBloc.state is! AuthAuthenticated) {
       authBloc.stream.firstWhere((ele) => ele is AuthAuthenticated);
@@ -785,6 +879,10 @@ class _SendYapUserScreenState extends State<SendYapUserScreen> {
     }
 
     Constants.inviteLinkData[selectedSuggestedProfileData!.id] = inviteLink!;
+
+    if (prepare == true) {
+      return;
+    }
 
     final shareResponse = await ShareService().share(
         pageId: SendYapUserScreen.id,
@@ -956,7 +1054,8 @@ void showInviteButtomSheet(BuildContext context,
     required int numberToSend,
     required int resourceId,
     required Function onTap,
-    required Function sendInvite}) {
+    required Function({bool? prepare}) sendInvite}) {
+  sendInvite(prepare: true);
   CustomBottomSheet.show(
       context: context,
       whenComplete: () {

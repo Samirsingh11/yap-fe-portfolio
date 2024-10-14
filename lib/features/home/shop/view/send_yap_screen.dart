@@ -39,6 +39,7 @@ class _SendYapScreenState extends State<SendYapScreen> {
   List<ShopQuestions> questions = [];
 
   int? selectedId = null;
+  String? selectedPrompt;
 
   void _init() async {
     final ProductQuestions responseQuestions =
@@ -131,6 +132,7 @@ class _SendYapScreenState extends State<SendYapScreen> {
                                 setState(
                                   () {
                                     selectedId = question.id;
+                                    selectedPrompt = question.text;
                                   },
                                 );
                               },
@@ -159,6 +161,8 @@ class _SendYapScreenState extends State<SendYapScreen> {
                               'questionId': selectedId,
                               'furtherScreensData': widget.furtherScreensData,
                               'product': widget.item,
+                              'fromPage': SendYapScreen.id,
+                              'prompt': selectedPrompt,
                             });
                       },
                 child: Text(

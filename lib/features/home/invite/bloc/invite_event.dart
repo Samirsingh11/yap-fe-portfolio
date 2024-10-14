@@ -3,7 +3,7 @@ part of 'invite_bloc.dart';
 class InviteEvent {}
 
 class InviteEventInitialize extends InviteEvent {
-  final InviteScreenData? inviteScreenData;
+  final Map<String, InviteScreenData>? inviteScreenData;
   final ToInviteData? toInviteScreenData;
 
   final List<YapContact>? contact;

@@ -10,8 +10,9 @@ class InviteRepository with BaseRepository {
   static final _instance = InviteRepository._internal();
 
   @override
-  Future<InviteScreenData> getInviteScreenData() async {
-    final response = await dio.get('/suggestions/invite_screen_data');
+  Future<InviteScreenData> getInviteScreenData(String fromPageId) async {
+    final response = await dio.get('/suggestions/invite_screen_data',
+        queryParameters: {'from_page_id': fromPageId});
     try {
       final data = InviteScreenData.fromJson(response.data);
 

@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:pinput/pinput.dart';
 import 'package:yap/widgets/custom_svg_icon.dart';
 
 class CustomBottomSheet {
@@ -10,33 +11,35 @@ class CustomBottomSheet {
       Queue<_BottomSheetItem>();
   static bool _isBottomSheetOpen = false;
 
-  static void show({
-    required BuildContext context,
-    required WidgetBuilder builder,
-    Color backgroundColor = Colors.white,
-    bool showCrossButton = false,
-    bool showSheetGlobalLoader = false,
-    VoidCallback? whenComplete,
-    bool wrapWithBottomSheet = false,
-    bool isScrollControlled = false,
-    bool enableDrag = true,
-    bool isDismissible = true,
-    bool shouldInvokeDismissCallbackOnInternalDismiss = true,
-  }) {
+  static void show(
+      {required BuildContext context,
+      required WidgetBuilder builder,
+      Color backgroundColor = Colors.white,
+      bool showCrossButton = false,
+      bool showSheetGlobalLoader = false,
+      VoidCallback? whenComplete,
+      bool wrapWithBottomSheet = false,
+      bool isScrollControlled = false,
+      bool enableDrag = true,
+      bool isDismissible = true,
+      bool shouldInvokeDismissCallbackOnInternalDismiss = true,
+      Widget? headHoveringWidgets,
+      int headHoveringWidgetsDistance = 20}) {
     _bottomSheetQueue.addLast(_BottomSheetItem(
-      context: context,
-      builder: builder,
-      backgroundColor: backgroundColor,
-      showCrossButton: showCrossButton,
-      showSheetGlobalLoader: showSheetGlobalLoader,
-      whenComplete: whenComplete,
-      wrapWithBottomSheet: wrapWithBottomSheet,
-      isScrollControlled: isScrollControlled,
-      enableDrag: enableDrag,
-      isDismissible: isDismissible,
-      shouldInvokeDismissCallbackOnInternalDismiss:
-          shouldInvokeDismissCallbackOnInternalDismiss,
-    ));
+        context: context,
+        builder: builder,
+        backgroundColor: backgroundColor,
+        showCrossButton: showCrossButton,
+        showSheetGlobalLoader: showSheetGlobalLoader,
+        whenComplete: whenComplete,
+        wrapWithBottomSheet: wrapWithBottomSheet,
+        isScrollControlled: isScrollControlled,
+        enableDrag: enableDrag,
+        isDismissible: isDismissible,
+        headHoveringWidgetsDistance: headHoveringWidgetsDistance,
+        shouldInvokeDismissCallbackOnInternalDismiss:
+            shouldInvokeDismissCallbackOnInternalDismiss,
+        headHoveringWidgets: headHoveringWidgets ?? const SizedBox.shrink()));
 
     if (!_isBottomSheetOpen) {
       _showNextBottomSheet();
@@ -90,57 +93,67 @@ class CustomBottomSheet {
                 ),
                 Align(
                   alignment: Alignment.bottomCenter,
-                  child: Container(
-                    width: MediaQuery.of(context).size.width,
-                    constraints: BoxConstraints(
-                      maxHeight: MediaQuery.of(context).size.height * 0.9,
-                    ),
-                    decoration: BoxDecoration(
-                      color: item.backgroundColor,
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(20),
-                        topRight: Radius.circular(20),
-                      ),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (item.showCrossButton)
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              IconButton(
-                                icon: Icon(Icons.close),
-                                onPressed: () => Navigator.of(context).pop(),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      if (item.headHoveringWidgets != null) ...[
+                        item.headHoveringWidgets!,
+                        SizedBox(height: item.headHoveringWidgetsDistance * 1.h)
+                      ],
+                      Container(
+                        width: MediaQuery.of(context).size.width,
+                        constraints: BoxConstraints(
+                          maxHeight: MediaQuery.of(context).size.height * 0.9,
+                        ),
+                        decoration: BoxDecoration(
+                          color: item.backgroundColor,
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(20),
+                            topRight: Radius.circular(20),
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (item.showCrossButton)
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  IconButton(
+                                    icon: Icon(Icons.close),
+                                    onPressed: () =>
+                                        Navigator.of(context).pop(),
+                                  ),
+                                ],
+                              ),
+                            SizedBox(
+                              height: 24.h,
+                              child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    CustomSvgIcon(
+                                      'assets/icons/bottom_nav_bar_top.svg',
+                                      width: 36.w,
+                                      height: 4.h,
+                                    ),
+                                  ]),
+                            ),
+                            Flexible(
+                              child: SingleChildScrollView(
+                                child: item.builder(context),
+                              ),
+                            ),
+                            if (item.showSheetGlobalLoader) ...[
+                              Divider(),
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: CircularProgressIndicator(),
                               ),
                             ],
-                          ),
-                        SizedBox(
-                          height: 24.h,
-                          child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                CustomSvgIcon(
-                                  'assets/icons/bottom_nav_bar_top.svg',
-                                  width: 36.w,
-                                  height: 4.h,
-                                ),
-                              ]),
+                          ],
                         ),
-                        Flexible(
-                          child: SingleChildScrollView(
-                            child: item.builder(context),
-                          ),
-                        ),
-                        if (item.showSheetGlobalLoader) ...[
-                          Divider(),
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: CircularProgressIndicator(),
-                          ),
-                        ],
-                      ],
-                    ),
+                      )
+                    ],
                   ),
                 ),
               ],
@@ -169,18 +182,21 @@ class _BottomSheetItem {
   final bool enableDrag;
   final bool isDismissible;
   bool shouldInvokeDismissCallbackOnInternalDismiss;
+  final Widget? headHoveringWidgets;
+  final int headHoveringWidgetsDistance;
 
-  _BottomSheetItem({
-    required this.context,
-    required this.builder,
-    required this.backgroundColor,
-    required this.showCrossButton,
-    required this.showSheetGlobalLoader,
-    required this.whenComplete,
-    required this.wrapWithBottomSheet,
-    required this.isScrollControlled,
-    required this.enableDrag,
-    required this.isDismissible,
-    required this.shouldInvokeDismissCallbackOnInternalDismiss,
-  });
+  _BottomSheetItem(
+      {required this.context,
+      required this.builder,
+      required this.backgroundColor,
+      required this.showCrossButton,
+      required this.showSheetGlobalLoader,
+      required this.whenComplete,
+      required this.wrapWithBottomSheet,
+      required this.isScrollControlled,
+      required this.enableDrag,
+      required this.isDismissible,
+      required this.shouldInvokeDismissCallbackOnInternalDismiss,
+      required this.headHoveringWidgetsDistance,
+      this.headHoveringWidgets});
 }

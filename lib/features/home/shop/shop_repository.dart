@@ -47,11 +47,13 @@ class ShopRepository with BaseRepository {
       int? activityId,
       bool? selectecContact,
       int? userId,
+      bool? fromQuestionScreen,
       required double amt}) async {
     try {
       await dio.post('/transactions/pay', data: {
         'transaction_plan_id': productId,
         'amount': amt,
+        'from_question_screen': fromQuestionScreen,
         'selected_contact': selectecContact,
         'target_user_id': userId,
         'question_id': questionId,

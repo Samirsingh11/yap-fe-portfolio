@@ -16,7 +16,9 @@ import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/data_events_bloc.dart';
 import 'package:yap/features/auth/bloc/inventory_bloc.dart';
+import 'package:yap/features/auth/enum/question_flow.dart';
 import 'package:yap/features/auth/view/auth_screen.dart';
+import 'package:yap/features/home/invite/invite_screen.dart';
 import 'package:yap/features/home/view/home_screen.dart';
 import 'package:yap/features/home/waitlist/view/waitlist_view.dart';
 import 'package:yap/features/onboarding/bloc/onboarding_bloc.dart';
@@ -122,132 +124,149 @@ class _SplashScreenState extends State<SplashScreen> {
       }
 
       if (mounted) {
-        final authBloc = BlocCache.getBloc<AuthBloc>();
-        final onBoardingBloc = BlocProvider.of<OnboardingBloc>(context);
-
-        await ConstantsService.initialize();
-        if (Constants.InitializeMixPannel && Constants.mixPannelToken != null) {
-          if (Globals.mixpannel == null) {
-            Future(() async {
-              Globals.mixpannel = await Mixpanel.init(
-                Constants.mixPannelToken!,
-                trackAutomaticEvents: true,
-              );
-            });
-          }
-        }
-
-        if (Constants.initializeFacebookAppevents &&
-            Globals.facebookAppEventsClient != null) {
-          Globals.facebookAppEventsClient = FacebookAppEvents();
-          Globals.facebookAppEventsClient?.setAdvertiserTracking(
-              enabled: Globals.appTrackingTransparency ?? false);
-        }
-
         TokensStorage.initializeTokens();
+        final authBloc = BlocCache.getBloc<AuthBloc>();
+        authBloc.add(const AuthInitialize());
+        final onBoardingBloc = BlocProvider.of<OnboardingBloc>(context);
+        await authBloc.stream.firstWhere((e) => e is! AuthLoading);
         onBoardingBloc.add(OnboardingInitialize());
         await onBoardingBloc.stream
             .firstWhere((e) => e is! OnBoardingDataLoading);
         final onBoardingBlocState = onBoardingBloc.state;
-
-        if (!mounted) return;
-
-        if ((onBoardingBlocState is OnboardingLoaded) &&
-            onBoardingBlocState.data.isNotEmpty &&
-            widget.isSignupReload != true &&
-            widget.doNotLoadOnboarding != true) {
-          Navigator.pushReplacementNamed(context, AuthScreen.id);
-          Navigator.pushNamed(context, EnterAgeScreen.id,
-              arguments: {'fromInit': true});
-          return;
-        }
-
-        authBloc.add(const AuthInitialize());
-        await authBloc.stream.firstWhere((e) => e is! AuthLoading);
-        final authState = authBloc.state;
-
-        if (!mounted) return;
-
-        if (widget.toLoadIntermidiateData != true &&
-            widget.isSignupReload != true &&
-            widget.hardLogout != true) {
-          final initialMessage =
-              await FirebaseMessaging.instance.getInitialMessage();
-          if (initialMessage != null) {
-            notificationDataHandler(initialMessage.data, notifClicked: true);
-            if (initialMessage.data['type'] != null) {
-              Globals.mixpannel?.track('notification_clicked', properties: {
-                'type': initialMessage.data['type'],
-                'opened_app': true
+        if (mounted) {
+          await ConstantsService.initialize();
+          if (Constants.InitializeMixPannel &&
+              Constants.mixPannelToken != null) {
+            if (Globals.mixpannel == null) {
+              Future(() async {
+                Globals.mixpannel = await Mixpanel.init(
+                  Constants.mixPannelToken!,
+                  trackAutomaticEvents: true,
+                );
               });
-              BlocCache.getBloc<DataEventsBloc>().add(DataEventsEventSendEvent(
-                  meta: {
-                    'activated_from_type_app_opened':
-                        initialMessage.data['type']
-                  },
-                  currentPageKey: RouteObserverService.instance.currentRoute,
-                  eventOriginatedAt: getUtcCurrTime()));
-            }
-          }
-        }
-
-        await AESEncryptor.instance.refetchKeys();
-        if (authState is AuthAuthenticated && widget.hardLogout != true) {
-          await PurchaseService.instance.initialize();
-          Constants.AuthUserId = authState.user.id;
-          if (mounted) {
-            final data =
-                await allPermissionHandler(context, functionToExec: () {
-              Navigator.pushNamed(context, SplashScreen.id,
-                  arguments: {'toLoadIntermidiateData': true});
-            }, runIfPermissionPage: true);
-            if (!data) {
-              return;
-            }
-          }
-          final user = authState.user;
-          if (user.fromWaitlist == true) {
-            if (mounted) {
-              Navigator.pushNamedAndRemoveUntil(
-                  context, WaitlistScreen.id, (_) => false);
-              return;
             }
           }
 
-          if (mounted) {
-            BlocCache.getBloc<InventoryBloc>().add(InventoryEventInit());
+          if (Constants.initializeFacebookAppevents &&
+              Globals.facebookAppEventsClient != null) {
+            Globals.facebookAppEventsClient = FacebookAppEvents();
+            Globals.facebookAppEventsClient?.setAdvertiserTracking(
+                enabled: Globals.appTrackingTransparency ?? false);
           }
-          if ((user.firstName == null ||
-                  user.gender == null ||
-                  (user.profilePic == null &&
-                      user.hasNotSeenOnboardingScreen)) &&
+
+          if (!mounted) return;
+
+          if ((onBoardingBlocState is OnboardingLoaded) &&
+              onBoardingBlocState.data.isNotEmpty &&
+              widget.isSignupReload != true &&
               widget.doNotLoadOnboarding != true) {
-            if (mounted) {
-              Navigator.pushReplacementNamed(context, AddNameScreen.id);
-            }
-            return;
-          } else if (user.fromWaitlist == true) {
-            Navigator.pushNamedAndRemoveUntil(Globals.getContext() ?? context,
-                WaitlistScreen.id, (_) => false);
-          } else {
-            if (mounted) {
-              Navigator.pushReplacementNamed(context, HomeScreen.id);
-            }
-            return;
-          }
-        } else if (authState is AuthNotAuthenticated ||
-            widget.hardLogout == true) {
-          if (mounted) {
             Navigator.pushReplacementNamed(context, AuthScreen.id);
+            Navigator.pushNamed(context, EnterAgeScreen.id,
+                arguments: {'fromInit': true});
+            return;
           }
-          return;
-        } else if (authState is AuthFailure) {
-          if (mounted) {
-            BlocCache.getBloc<AuthBloc>().add(AuthLogout());
+
+          final authState = authBloc.state;
+
+          if (!mounted) return;
+
+          if (widget.toLoadIntermidiateData != true &&
+              widget.isSignupReload != true &&
+              widget.hardLogout != true) {
+            final initialMessage =
+                await FirebaseMessaging.instance.getInitialMessage();
+            if (initialMessage != null) {
+              notificationDataHandler(initialMessage.data, notifClicked: true);
+              if (initialMessage.data['type'] != null) {
+                Globals.mixpannel?.track('notification_clicked', properties: {
+                  'type': initialMessage.data['type'],
+                  'opened_app': true
+                });
+                BlocCache.getBloc<DataEventsBloc>().add(
+                    DataEventsEventSendEvent(
+                        meta: {
+                      'activated_from_type_app_opened':
+                          initialMessage.data['type']
+                    },
+                        currentPageKey:
+                            RouteObserverService.instance.currentRoute,
+                        eventOriginatedAt: getUtcCurrTime()));
+              }
+            }
+          }
+
+          await AESEncryptor.instance.refetchKeys();
+          if (authState is AuthAuthenticated && widget.hardLogout != true) {
+            await PurchaseService.instance.initialize();
+            Constants.AuthUserId = authState.user.id;
+            if (mounted) {
+              final data =
+                  await allPermissionHandler(context, functionToExec: () {
+                Navigator.pushNamed(context, SplashScreen.id,
+                    arguments: {'toLoadIntermidiateData': true});
+              }, runIfPermissionPage: true);
+              if (!data) {
+                return;
+              }
+            }
+            final user = authState.user;
+
+            if (mounted) {
+              BlocCache.getBloc<InventoryBloc>().add(InventoryEventInit());
+            }
+            if ((user.firstName == null ||
+                    user.gender == null ||
+                    (user.profilePic == null &&
+                        user.hasNotSeenOnboardingScreen)) &&
+                widget.doNotLoadOnboarding != true) {
+              if (mounted) {
+                Navigator.pushReplacementNamed(context, AddNameScreen.id);
+              }
+              return;
+            } else if (user.fromWaitlist == true) {
+              Navigator.pushNamedAndRemoveUntil(Globals.getContext() ?? context,
+                  WaitlistScreen.id, (_) => false);
+            } else if (user.userFlows != UserFlow.normalFlow &&
+                (user.inviteCount ?? 0) <
+                    Constants.lateInitTotalContactsInvite) {
+              if (mounted) {
+                Navigator.pushReplacementNamed(
+                  context,
+                  InviteScreen.id,
+                  arguments: {
+                    'functionOnSumbit': () => Future.delayed(
+                            Duration(
+                                milliseconds: Constants
+                                    .inviteScreenFinalInviteFirstAfter), () {
+                          Navigator.pushReplacementNamed(
+                              Globals.getContext() ?? context, HomeScreen.id);
+                        }),
+                    'showBtn': false,
+                    'fromScreenId': '(signup/login)_flow'
+                  },
+                );
+              }
+              return;
+            } else {
+              if (mounted) {
+                Navigator.pushReplacementNamed(context, HomeScreen.id);
+              }
+              return;
+            }
+          } else if (authState is AuthNotAuthenticated ||
+              widget.hardLogout == true) {
+            if (mounted) {
+              Navigator.pushReplacementNamed(context, AuthScreen.id);
+            }
+            return;
+          } else if (authState is AuthFailure) {
+            if (mounted) {
+              BlocCache.getBloc<AuthBloc>().add(AuthLogout());
+            }
           }
         }
+        widget.callback?.call();
       }
-      widget.callback?.call();
     } catch (_) {}
     isLoading = false;
     setState(() {});
@@ -279,12 +298,12 @@ class _SplashScreenState extends State<SplashScreen> {
         ),
         extendBodyBehindAppBar: true,
         body: widget.toLoadIntermidiateData == true
-            ? Container(child: CustomLoader())
+            ? const CustomLoader()
             : CustomRefreshIndicator(
                 onRefresh: _refresh,
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  child: Container(
+                  child: SizedBox(
                     height: MediaQuery.of(context)
                         .size
                         .height, // Ensure the container takes full height for refresh to work
@@ -300,7 +319,7 @@ class _SplashScreenState extends State<SplashScreen> {
                           SizedBox(
                             height: 10.h,
                           ),
-                          if (isLoading) CustomLoader()
+                          if (isLoading) const CustomLoader()
                         ],
                       ),
                     ),

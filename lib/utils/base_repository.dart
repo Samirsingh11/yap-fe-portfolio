@@ -102,7 +102,6 @@ final _apiLogger = kDebugMode
 String _getCancelTokenKey(RequestOptions options) =>
     '${options.method}_${options.uri}';
 
-// holds session calls before app goes in background
 final _currentlyActiveCallsBeforeBackground = <String>[];
 
 final _cancelTokens = <String, CancelToken>{};

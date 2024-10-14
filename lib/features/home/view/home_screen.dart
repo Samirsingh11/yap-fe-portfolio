@@ -107,9 +107,22 @@ class _HomeScreenState extends State<HomeScreen> {
     BlocCache.getBloc<HomeScreenBloc>()
         .add(HomeScreenNewPageEvent(pageId: index));
 
-    RouteObserverService.instance.currentRoute = 'homeScreen$index';
+    String suffix = index.toString();
+
+    if (index == 1) {
+      if (InboxScreen.globalKey.currentState?.pageController.hasClients ==
+          true) {
+        suffix += InboxScreen.globalKey.currentState!.pageController.page!
+            .round()
+            .toString();
+      } else {
+        suffix += '0';
+      }
+    }
+
+    RouteObserverService.instance.currentRoute = 'homeScreen$suffix';
     BlocCache.getBloc<DataEventsBloc>().add(DataEventsEventSendEvent(
-        currentPageKey: 'homeScreen$index',
+        currentPageKey: 'homeScreen$suffix',
         eventOriginatedAt: getUtcCurrTime()));
 
     await mixPannelHandler(index);
@@ -147,7 +160,7 @@ class _HomeScreenState extends State<HomeScreen> {
               (authState is AuthAuthenticated) ? authState.user.id : null,
         });
       } else {
-        Globals.mixpannel?.track('$currChild page landed', properties: {
+        Globals.mixpannel?.track('$currChild', properties: {
           'inbox_red_dot': inboxActivityRedDot,
           'add_friend_red_dot': addFriendsScreenRedDot
         });
@@ -224,6 +237,12 @@ class _HomeScreenState extends State<HomeScreen> {
             2;
     BlocProvider.of<RedDotInboxBloc>(context).add(RedDotInboxEventIntialise());
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final questionBloc = BlocCache.getBloc<QuestionsBloc>();
+      if (questionBloc.state is QuestionsLoaded &&
+          (questionBloc.state as QuestionsLoaded).nextPollIn == null) {
+        _questionAttempted = false;
+        setState(() {});
+      }
       Globals.homeScreenInit = true;
       if (Globals.notifsPageDataPending != null) {
         toPageSwitchHandler(Globals.notifsPageDataPending!.pageName,
@@ -244,10 +263,9 @@ class _HomeScreenState extends State<HomeScreen> {
         BlocListener<HomeScreenBloc, HomeScreenState>(
           listener: (context, state) {
             if (state is HomeScreenLoadedState) {
-              setState(() {
-                _selectedIndex = _selectedIndex ?? state.pageIdx;
-                _questionAttempted = state.questionsAttempted ?? false;
-              });
+              _selectedIndex = _selectedIndex ?? state.pageIdx;
+              _questionAttempted = state.questionsAttempted ?? false;
+              setState(() {});
             }
           },
         ),

@@ -98,7 +98,10 @@ Future<void> setupFlutterNotifications() async {
 void showFlutterNotification(RemoteMessage message) {
   RemoteNotification? notification = message.notification;
   AndroidNotification? android = message.notification?.android;
-  // notificationDataHandler(message.data, notifClicked: true);
+  if (message.data['onreceiverun'] != null) {
+    notificationDataHandler(jsonDecode(message.data['onreceiverun']),
+        notifClicked: true);
+  }
 
   if (notification != null && android != null && !kIsWeb) {
     FlutterLocalNotificationsPlugin().show(

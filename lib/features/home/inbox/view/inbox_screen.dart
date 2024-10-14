@@ -34,8 +34,9 @@ class _InboxScreenState extends State<InboxScreen>
 
   bool onInbox = true;
 
-  late final PageController _pageController;
+  late final PageController pageController;
   int _currentPage = Globals.inboxInitPage ?? 0;
+  int _oldPage = Globals.inboxInitPage ?? 0;
 
   final CenteredTabBarGetter _centeredTabBarKey = CenteredTabBar.globalKey;
 
@@ -43,8 +44,8 @@ class _InboxScreenState extends State<InboxScreen>
   void initState() {
     super.initState();
 
-    _pageController = PageController();
-    _pageController.addListener(_pageListener);
+    pageController = PageController();
+    pageController.addListener(_pageListener);
 
     BlocCache.getBloc<InboxActivityBloc>()
         .add(const InboxActivityInitialize(onlyIfInitialState: true));
@@ -54,16 +55,17 @@ class _InboxScreenState extends State<InboxScreen>
   }
 
   void _pageListener() {
-    final newPage = _pageController.page?.round() ?? 0;
-    if (_pageController.page == 0 && _pageController.offset < 0 ||
-        _pageController.page == 1 && _pageController.offset > 393) {
+    final newPage = pageController.page?.round() ?? 0;
+    if (_currentPage == 0 && pageController.offset < -40.w ||
+        _currentPage == 1 && pageController.offset > 480.w) {
       _centeredTabBarKey.currentState?.goToPage(
-          _pageController.offset < 0 ? 0 : 2,
+          pageController.offset < 0 ? 0 : 2,
           duration: const Duration(milliseconds: 50));
     }
 
     if (newPage != _currentPage) {
       setState(() {
+        _oldPage = _currentPage;
         _currentPage = newPage;
         onInbox = _currentPage == 0;
       });
@@ -73,7 +75,7 @@ class _InboxScreenState extends State<InboxScreen>
 
   void changePage(int pageIndex) {
     if (pageIndex != _currentPage && (pageIndex == 0 || pageIndex == 1)) {
-      _pageController.animateToPage(
+      pageController.animateToPage(
         pageIndex,
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
@@ -82,9 +84,10 @@ class _InboxScreenState extends State<InboxScreen>
   }
 
   void _handlePageChange() {
-    RouteObserverService.instance.currentRoute = 'homeScreen1$_currentPage';
+    RouteObserverService.instance.currentRoute =
+        'homeScreen1${pageController.page?.round()}';
     BlocCache.getBloc<DataEventsBloc>().add(DataEventsEventSendEvent(
-        currentPageKey: 'homeScreen1$_currentPage',
+        currentPageKey: 'homeScreen1${pageController.page?.round()}',
         eventOriginatedAt: getUtcCurrTime()));
 
     const list = [
@@ -98,10 +101,10 @@ class _InboxScreenState extends State<InboxScreen>
     final page = onInbox ? list[1] : 'activity page landed';
     Globals.mixpannel?.track(page);
 
-    if (_currentPage == 0 && _pageController.page! < 0) {
+    if (_currentPage == 0 && pageController.page! < 0) {
       _centeredTabBarKey.currentState
           ?.goToPage(_centeredTabBarKey.currentState!.selectedIdx - 1);
-    } else if (_currentPage == 1 && _pageController.page! > 1) {
+    } else if (_currentPage == 1 && pageController.page! > 1) {
       _centeredTabBarKey.currentState
           ?.goToPage(_centeredTabBarKey.currentState!.selectedIdx + 1);
     }
@@ -109,8 +112,8 @@ class _InboxScreenState extends State<InboxScreen>
 
   @override
   void dispose() {
-    _pageController.removeListener(_pageListener);
-    _pageController.dispose();
+    pageController.removeListener(_pageListener);
+    pageController.dispose();
     super.dispose();
   }
 
@@ -127,7 +130,8 @@ class _InboxScreenState extends State<InboxScreen>
           SizedBox(height: 20.h),
           Expanded(
             child: PageView(
-              controller: _pageController,
+              controller: pageController,
+              physics: const AlwaysScrollableScrollPhysics(),
               children: [
                 _buildActivityTab(),
                 _buildNotificationTab(),
@@ -146,13 +150,13 @@ class _InboxScreenState extends State<InboxScreen>
         children: [
           _buildTab(context, 'you',
               selected: _currentPage == 0,
-              onTap: () => _pageController.animateToPage(0,
+              onTap: () => pageController.animateToPage(0,
                   duration: Duration(milliseconds: 300),
                   curve: Curves.easeInOut)),
           SizedBox(width: 8.w),
           _buildTab(context, 'friends',
               selected: _currentPage == 1,
-              onTap: () => _pageController.animateToPage(1,
+              onTap: () => pageController.animateToPage(1,
                   duration: Duration(milliseconds: 300),
                   curve: Curves.easeInOut)),
         ],

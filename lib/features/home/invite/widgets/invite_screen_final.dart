@@ -19,11 +19,13 @@ class InviteScreenFinal extends StatefulWidget {
       required this.functionOnSumbit,
       required this.alreadyInvited,
       this.finalBtnStr,
+      this.showBtn,
       required this.inviteScreenDataPage});
 
   static const id = 'InviteScreenFinal';
 
   final VoidCallback functionOnSumbit;
+  bool? showBtn = true;
   final String? finalBtnStr;
   final List<YapContact> alreadyInvited;
   final InviteScreenData inviteScreenDataPage;
@@ -55,6 +57,12 @@ class _InviteScreenFinalState extends State<InviteScreenFinal> {
     Globals.mixpannel?.track(
       'invite final page landed',
     );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (widget.showBtn != true) {
+        widget.functionOnSumbit.call();
+      }
+    });
   }
 
   @override
@@ -123,116 +131,50 @@ class _InviteScreenFinalState extends State<InviteScreenFinal> {
                 )),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.w),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              child: Center(
+                  child: Wrap(
+                direction: Axis.horizontal,
+                alignment: WrapAlignment.center,
+                spacing: 24.w,
+                runSpacing: 24.h,
                 children: List.generate(
-                    widget.inviteScreenDataPage.totalInvites,
-                    (index) => Row(
-                          children: [
-                            SizedBox(
-                              width: 76.w,
-                              height: 119.h,
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  if (index < widget.alreadyInvited.length) ...[
-                                    CustomImageHandler(
-                                      fontSizeFor: 76,
-                                      width: 76.w,
-                                      height: 76.h,
-                                      fullName: widget
-                                          .alreadyInvited[index].displayName,
-                                      imageBuffer:
-                                          widget.alreadyInvited[index].photo,
-                                    ),
-                                  ] else ...[
-                                    CustomSvgIcon(
-                                      'assets/icons/invite_friends.svg',
-                                      height: 76.h,
-                                      width: 76.w,
-                                    )
-                                  ],
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    index < widget.alreadyInvited.length
-                                        ? widget
-                                            .alreadyInvited[index].displayName
-                                        : 'no friends\ninvited yet',
-                                    style: context.textTheme.paragraphSmall
-                                        ?.copyWith(
-                                      color: const Color(0xFFD4D4D4),
-                                    ),
-                                    textAlign: TextAlign.center,
+                  widget.inviteScreenDataPage.totalInvites,
+                  (index) => SizedBox(
+                    width: 76.w,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (index < widget.alreadyInvited.length) ...[
+                          CustomImageHandler(
+                            fontSizeFor: 76,
+                            width: 76.w,
+                            height: 76.h,
+                            fullName: widget.alreadyInvited[index].displayName,
+                            imageBuffer: widget.alreadyInvited[index].photo,
+                          ),
+                        ] else ...[
+                          CustomSvgIcon(
+                            'assets/icons/invite_friends.svg',
+                            height: 76.h,
+                            width: 76.w,
+                          )
+                        ],
+                        SizedBox(height: 6.h),
+                        Text(
+                          index < widget.alreadyInvited.length
+                              ? widget.alreadyInvited[index].displayName
+                              : 'no friends\ninvited yet',
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: const Color(0xFFD4D4D4),
                                   ),
-                                ],
-                              ),
-                            ),
-                            if (index != widget.alreadyInvited.length - 1)
-                              SizedBox(
-                                width: 24.w,
-                              )
-                          ],
-                        )
-                    //  Row(
-                    //       mainAxisAlignment: MainAxisAlignment.center,
-                    //       crossAxisAlignment: CrossAxisAlignment.center,
-                    //       children: [
-                    //         Column(
-                    //           mainAxisAlignment: MainAxisAlignment.center,
-                    //           children: [
-                    //             if (index < widget.alreadyInvited.length) ...[
-                    //               CustomImageHandler(
-                    //                 fontSizeFor: 76,
-                    //                 width: 76.w,
-                    //                 height: 76.h,
-                    //                 fullName: widget
-                    //                     .alreadyInvited[index].displayName,
-                    //                 imageBuffer:
-                    //                     widget.alreadyInvited[index].photo,
-                    //               ),
-                    //               //   Image(
-                    //               //     image: MemoryImage(widget
-                    //               //         .alreadyInvited[index].photo!),
-                    //               //     height: 76.h,
-                    //               //     width: 76.w,
-                    //               //   )
-                    //               // else
-                    //               //   CustomCachedNetworkImage(
-                    //               //     url: null,
-                    //               //     name: widget
-                    //               //         .alreadyInvited[index].displayName,
-                    //               //     isCircle: true,
-                    //               //     padding: 2,
-                    //               //     height: 76.h,
-                    //               //     width: 76.w,
-                    //               //   )
-                    //             ] else ...[
-                    //               CustomSvgIcon(
-                    //                 'assets/icons/invite_friends.svg',
-                    //                 height: 76.h,
-                    //                 width: 76.w,
-                    //               )
-                    //             ],
-                    //             const SizedBox(height: 6),
-                    //             Text(
-                    //               index < widget.alreadyInvited.length
-                    //                   ? widget.alreadyInvited[index].displayName
-                    //                   : 'no friends\ninvited yet',
-                    //               style: context.textTheme.paragraphSmall
-                    //                   ?.copyWith(
-                    //                 color: const Color(0xFFD4D4D4),
-                    //               ),
-                    //             )
-                    //           ],
-                    //         ),
-                    //         SizedBox(
-                    //             // width: 24.w,
-                    //             )
-                    //       ],
-                    //     )
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
                     ),
-              ),
+                  ),
+                ),
+              )),
             )
           ],
         ),
@@ -252,22 +194,25 @@ class _InviteScreenFinalState extends State<InviteScreenFinal> {
           //   defRadius: 8,
           //   applyGradient: true,
           // ),
-          child: CustomButton(
-            ontap: () {
-              widget.functionOnSumbit.call();
-              Navigator.pop(context);
-              if (Navigator.canPop(context)) {
-                Navigator.pop(context);
-              }
-            },
-            width: 320.w,
-            height: 48.h,
-            child: Text(
-              widget.finalBtnStr ?? widget.inviteScreenDataPage.finalPageBtnTxt,
-              style: context.textTheme.labelLarge
-                  ?.copyWith(color: context.tokens.staticWhite),
-            ),
-          ),
+          child: widget.showBtn != true
+              ? const SizedBox.shrink()
+              : CustomButton(
+                  ontap: () {
+                    widget.functionOnSumbit.call();
+                    Navigator.pop(context);
+                    if (Navigator.canPop(context)) {
+                      Navigator.pop(context);
+                    }
+                  },
+                  width: 320.w,
+                  height: 48.h,
+                  child: Text(
+                    widget.finalBtnStr ??
+                        widget.inviteScreenDataPage.finalPageBtnTxt,
+                    style: context.textTheme.labelLarge
+                        ?.copyWith(color: context.tokens.staticWhite),
+                  ),
+                ),
         ));
   }
 }

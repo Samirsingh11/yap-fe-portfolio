@@ -21,6 +21,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:yap/features/auth/auth_repository.dart';
 import 'package:yap/features/auth/bloc/auth_bloc.dart';
 import 'package:yap/features/auth/bloc/data_events_bloc.dart';
+import 'package:yap/features/auth/bloc/inventory_bloc.dart';
+import 'package:yap/features/auth/enum/question_flow.dart';
 import 'package:yap/features/home/add/view/add_friend_screen.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_activity_bloc.dart';
 import 'package:yap/features/home/inbox/bloc/inbox_notification_bloc.dart';
@@ -315,6 +317,11 @@ void notificationDataHandler(Map<String, dynamic> data, {bool? notifClicked}) {
     return;
   }
 
+  String? reloadInventory = data['reload_inventory'];
+  if (reloadInventory != null) {
+    BlocCache.getBloc<InventoryBloc>().add(InventoryEventInit());
+  }
+
   String? afrdStr = data['afrd_do'];
   if (afrdStr != null) {
     BlocCache.getBloc<RedDotInboxBloc>().add(
@@ -349,7 +356,12 @@ void notificationDataHandler(Map<String, dynamic> data, {bool? notifClicked}) {
     AddFriendScreen.globalKey.currentState?.toRefreshAddFriendScreenPage();
   }
 
-  if (notifClicked == true) {
+  final user = authBlocState.user;
+
+  if (notifClicked == true &&
+      (user.userFlows == UserFlow.invite
+          ? (user.inviteCount ?? 0) > Constants.lateInitTotalContactsInvite
+          : true)) {
     String? switchPage = data['s_p'];
     String? switchPageId = data['s_p_id'];
 
@@ -359,6 +371,11 @@ void notificationDataHandler(Map<String, dynamic> data, {bool? notifClicked}) {
             switchPage, switchPageId != null ? int.parse(switchPageId) : null);
       } catch (_) {}
     }
+  }
+
+  String? questionToolTip = data['q_tooltip'];
+  if (questionToolTip != null) {
+    toolTipQuestionScreenController.showTooltip();
   }
 }
 

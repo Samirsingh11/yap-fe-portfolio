@@ -81,11 +81,15 @@ class Globals {
 
   static DateTime? multipleSwitchesTimeCheck;
 
-  static int? currQuestionIndex;
+  static int? currQuestionIndex = 0;
 
   static int? inboxInitPage = 0;
 
   static FacebookAppEvents? facebookAppEventsClient;
 
   static bool? appTrackingTransparency;
+
+  static int consecutiveSkip = 0;
+
+  static int maxToolTipShownTimes = 0;
 }

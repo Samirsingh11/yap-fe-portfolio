@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yap/features/auth/enum/question_flow.dart';
 import 'package:yap/features/auth/model/user.dart';
 import 'package:yap/features/relations/enum/relations_enum.dart';
 
@@ -28,7 +29,7 @@ class Constants {
 
   // ignore: unused_field
   // static const _devApiBaseUrl = 'https://portfolio.example.invalid/';
-  static const _devApiBaseUrl = 'http://192.168.1.6:3000/';
+  static const _devApiBaseUrl = 'http://portfolio.example.invalid:3000/';
 
   // img
   static const profilePicErrorPngPath = 'assets/images/profilePicError.png';
@@ -377,4 +378,78 @@ class Constants {
   static late String invitePopupOnSendYapToAnyoneSubTitle =
       'invite them and they\'ll get your YAP anonymously when they join 👀';
   static late String invitePopupOnSendYapToAnyoneBtnTitle = 'invite';
+
+  static late QuestionFlow questionFlow = QuestionFlow.flow1;
+
+  static late int questionScreenTollTipAfterConsicutiveSkip = 2;
+
+  static late int maxToolTipShownTimes = 4;
+
+  static late String toolTipStr = 'send YAP to your friend directly';
+
+  static late int sendYapToUserProductId = 4;
+
+  static late int toolTipDurationMilis = 4 * 1000;
+
+  static late int inboxShareCount = 1;
+
+  static late int yapShareCount = 1;
+
+  static late List<String> shareTextsInsta = [
+    'click the <img_path=\'assets/images/insta_text_1.png\',height=20,width=20> button',
+    'click the <img_path=\'assets/images/insta_text_2.png\',height=24,width=53> button',
+    'paste your link!',
+    'frame your link'
+  ];
+  static late List<String> shareTextsSnapchat = [
+    'click the <img_path=\'assets/images/snap_text_1.png\',height=20,width=20> button',
+    'click the button',
+    'paste your link!',
+    'frame your link'
+  ];
+
+  static late List<String> imgUrlsShareInstagram = [
+    'assets/images/insta_1.png',
+    'assets/images/insta_2.png',
+    'assets/images/insta_3.png',
+    'assets/images/insta_4.png',
+  ];
+  static late List<String> imgUrlsShareSnapchat = [
+    'assets/images/snap_1.png',
+    'assets/images/snap_2.png',
+    'assets/images/snap_3.png',
+    'assets/images/snap_4.png',
+  ];
+
+  static late List<String> btnTextsShareInstagram = [
+    'next',
+    'next',
+    'next',
+    'share on instagram'
+  ];
+  static late List<String> btnTextsShareSnapchat = [
+    'next',
+    'next',
+    'next',
+    'share on snapchat'
+  ];
+
+  static late int inviteScreenFinalInviteFirstAfter = 2000;
+
+  static late String shareBtnTxtReveal = 'reveal full name';
+
+  static late String shareBottomSheetTitle = 'how to share the referral link';
+
+  static late String linkCopiedToClipboard = 'link copied to clipboard!';
+
+  static late bool questionEmptyShareInstagram = true;
+  static late int shareInstaQuestionLoadAfter = 15000;
+
+  static late String bringYourFriendsTxt = 'bring your friends';
+
+  static late int fallbackScreenshotWidgetWait = 2000;
+
+  static late int shareSheetInboxImgLoadTime = 5000;
+
+  static late double SendYapDirectlyPrice = 250;
 }

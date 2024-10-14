@@ -205,6 +205,7 @@ class _CenteredTabBarState extends State<CenteredTabBar>
 
   @override
   Widget build(BuildContext context) {
+    _updateTitleColors();
     final screenWidth = MediaQuery.sizeOf(context).width;
     final titleWidth = screenWidth / 3;
     final padding = MediaQuery.paddingOf(context);

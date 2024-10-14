@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:yap/utils/globals.dart';
 
 enum SnackBarType { success, error, gift, info }
 
@@ -15,7 +16,7 @@ void showSuccessSnackBar(
   bool showCloseIcon = true,
 }) {
   showSnackBar(
-    context,
+    Globals.getContext() ?? context,
     text,
     popDuration: popDuration,
     showDuration: showDuration,
@@ -34,7 +35,7 @@ void showErrorSnackBar(
   bool showCloseIcon = true,
 }) {
   showSnackBar(
-    context,
+    Globals.getContext() ?? context,
     text,
     popDuration: popDuration,
     showDuration: showDuration,
@@ -55,7 +56,7 @@ void showSnackBar(
 }) {
   if (text.isEmpty) return;
 
-  final overlay = Overlay.of(context);
+  final overlay = Overlay.of(Globals.getContext() ?? context);
   final overlayEntry = OverlayEntry(
     builder: (context) => AnimatedSnackBar(
       text: text,

@@ -1,3 +1,4 @@
+import 'package:appinio_social_share/appinio_social_share.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:dio/dio.dart';
@@ -40,6 +41,7 @@ class ShareService with BaseRepository {
       List<XFile>? files,
       String? filePath,
       bool? shareOnInstagram,
+      bool? shareOnInstagramChat,
       bool? shareOnSnapchat,
       String? link,
       List<String>? allowedTargets,
@@ -83,43 +85,55 @@ class ShareService with BaseRepository {
       final logShareData = await _logShareToApi(
         pageId,
         resourceId,
-        '',
+        'success',
         'instagram',
       );
       return ShareServiceResponse(
           inventoryUpdate: logShareData,
           shareServiceResponse: const ShareResult(
-            '',
+            'instagram',
             ShareResultStatus.success,
           ));
     } else if (shareOnInstagram == true) {
       return const ShareServiceResponse(
           shareServiceResponse: ShareResult(
-        '',
-        ShareResultStatus.success,
+        'instagram',
+        ShareResultStatus.dismissed,
       ));
     }
 
+    if (shareOnInstagramChat == true && text != null) {
+      AppinioSocialShare appinioSocialShare = AppinioSocialShare();
+      appinioSocialShare.iOS.shareToInstagramDirect(text);
+
+      final logShareData = await _logShareToApi(
+        pageId,
+        resourceId,
+        'success',
+        'instagram_chat',
+      );
+
+      return ShareServiceResponse(
+          inventoryUpdate: logShareData,
+          shareServiceResponse: const ShareResult(
+            'instagram_chat',
+            ShareResultStatus.success,
+          ));
+    }
+
     if (shareOnSnapchat == true) {
-      Globals.snapkit ??= Snapkit();
-
-      // await Globals.snapkit!.share(SnapchatMediaType.NONE,
-      //     sticker: SnapchatSticker(image: FileImage(File(filePath!))),
-      //     caption: Constants.snapchatShareText,
-      //     attachmentUrl: Constants.lateInitInstagramAttributionURL);
-
       await SnapchatShare.shareImageToSnapchat(filePath!);
 
       final logShareData = await _logShareToApi(
         pageId,
         resourceId,
-        '',
+        'success',
         'snapchat',
       );
       return ShareServiceResponse(
           inventoryUpdate: logShareData,
           shareServiceResponse: const ShareResult(
-            '',
+            'snapchat',
             ShareResultStatus.success,
           ));
     }

@@ -86,10 +86,15 @@ class InboxNotificationBloc
       }
 
       if (oldState is InboxNotificationLoaded) {
-        oldState.notifications.update(inboxResponse.notifData!);
+        for (var ele in oldState.notifications.data) {
+          oldState.notifications.updateItemWithId(ele.id,
+              updater: (notif) => notif.copyWith(seen: true));
+        }
+        inboxResponse.notifData.update(oldState.notifications);
+        emit(InboxNotificationLoaded(inboxResponse.notifData!));
+      } else {
+        emit(InboxNotificationLoaded(inboxResponse.notifData!));
       }
-
-      emit(InboxNotificationLoaded(inboxResponse.notifData!));
     } catch (e, s) {
       if (oldState is InboxNotificationLoaded) {
         emit(InboxNotificationLoaded(oldState.notifications));

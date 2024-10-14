@@ -46,6 +46,7 @@ import 'package:yap/features/sign_up/view/sign_up_verify_otp_screen.dart';
 import 'package:yap/features/splash/view/maintenance_screen.dart';
 import 'package:yap/features/splash/view/permission_settings_screen.dart';
 import 'package:yap/features/splash/view/splash_screen.dart';
+import 'package:yap/features/test/test_screen.dart';
 import 'package:yap/utils/bloc_cache.dart';
 
 class _CustomRouteBuilder extends MaterialPageRoute {
@@ -111,6 +112,10 @@ class RouteGenerator {
       case AuthScreen.id:
         return routeBuilder(
           builder: (_) => const AuthScreen(),
+        );
+      case TestScreen.id:
+        return routeBuilder(
+          builder: (_) => const TestScreen(),
         );
 
       case InboxQuestionView.id:
@@ -302,6 +307,7 @@ class RouteGenerator {
             activityId: args['activityId'],
             funcToExec: args['funcToExec'],
             fromPage: args['fromPage'],
+            prompt: args['prompt'],
           ),
         );
 
@@ -314,6 +320,8 @@ class RouteGenerator {
                   alreadyInvited: args['alreadyInvited'],
                   inviteScreenDataPage: args['inviteScreenDataPage'],
                   functionOnSumbit: args['functionOnSumbit'],
+                  finalBtnStr: args['finalBtnStr'],
+                  showBtn: args['showBtn'],
                 ));
       case EditProfileScreen.id:
         return routeBuilder(

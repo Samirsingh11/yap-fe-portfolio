@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:reflectable/reflectable.dart';
 import 'package:yap/features/auth/auth_repository.dart';
+import 'package:yap/features/auth/enum/question_flow.dart';
 import 'package:yap/features/relations/enum/relations_enum.dart';
 import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/generics.dart';
@@ -415,5 +416,99 @@ class ConstantsService {
     Constants.invitePopupOnSendYapToAnyoneBtnTitle =
         data['invitePopupOnSendYapToAnyoneBtnTitle'] ??
             Constants.invitePopupOnSendYapToAnyoneBtnTitle;
+
+    Constants.questionFlow = data['questionFlow'] != null
+        ? QuestionFlow.fromJson(data['questionFlow'])
+        : Constants.questionFlow;
+
+    if (data['questionFlow'] != null) {
+      Constants.questionFlow = QuestionFlow.fromJson(data['questionFlow']);
+    }
+
+    Constants.questionScreenTollTipAfterConsicutiveSkip =
+        data['questionScreenTollTipAfterConsicutiveSkip'] ??
+            Constants.questionScreenTollTipAfterConsicutiveSkip;
+    Constants.maxToolTipShownTimes =
+        data['maxToolTipShownTimes'] ?? Constants.maxToolTipShownTimes;
+    Constants.toolTipStr = data['toolTipStr'] ?? Constants.toolTipStr;
+    Constants.sendYapToUserProductId =
+        data['sendYapToUserProductId'] ?? Constants.sendYapToUserProductId;
+    Constants.toolTipDurationMilis =
+        data['toolTipDurationMilis'] ?? Constants.toolTipDurationMilis;
+    Constants.inboxShareCount =
+        data['inboxShareCount'] ?? Constants.inboxShareCount;
+    Constants.yapShareCount = data['yapShareCount'] ?? Constants.yapShareCount;
+
+    if (data['shareTextsInsta'] != null && data['shareTextsInsta'] is List) {
+      Constants.shareTextsInsta = [];
+      for (var ele in (data['shareTextsInsta'] as List)) {
+        Constants.shareTextsInsta.add(ele);
+      }
+    }
+
+    if (data['shareTextsSnapchat'] != null &&
+        data['shareTextsSnapchat'] is List) {
+      Constants.shareTextsSnapchat = [];
+      for (var ele in (data['shareTextsSnapchat'] as List)) {
+        Constants.shareTextsSnapchat.add(ele);
+      }
+    }
+
+    if (data['imgUrlsShareInstagram'] != null &&
+        data['imgUrlsShareInstagram'] is List) {
+      Constants.imgUrlsShareInstagram = [];
+      for (var ele in (data['imgUrlsShareInstagram'] as List)) {
+        Constants.imgUrlsShareInstagram.add(ele);
+      }
+    }
+
+    if (data['imgUrlsShareSnapchat'] != null &&
+        data['imgUrlsShareSnapchat'] is List) {
+      Constants.imgUrlsShareSnapchat = [];
+      for (var ele in (data['imgUrlsShareSnapchat'] as List)) {
+        Constants.imgUrlsShareSnapchat.add(ele);
+      }
+    }
+
+    if (data['btnTextsShareInstagram'] != null &&
+        data['btnTextsShareInstagram'] is List) {
+      Constants.btnTextsShareInstagram = [];
+      for (var ele in (data['btnTextsShareInstagram'] as List)) {
+        Constants.btnTextsShareInstagram.add(ele);
+      }
+    }
+
+    if (data['btnTextsShareSnapchat'] != null &&
+        data['btnTextsShareSnapchat'] is List) {
+      Constants.btnTextsShareSnapchat = [];
+      for (var ele in (data['btnTextsShareSnapchat'] as List)) {
+        Constants.btnTextsShareSnapchat.add(ele);
+      }
+    }
+
+    Constants.inviteScreenFinalInviteFirstAfter =
+        data['inviteScreenFinalInviteFirstAfter'] ??
+            Constants.inviteScreenFinalInviteFirstAfter;
+    Constants.shareBtnTxtReveal =
+        data['shareBtnTxtReveal'] ?? Constants.shareBtnTxtReveal;
+    Constants.shareBottomSheetTitle =
+        data['shareBottomSheetTitle'] ?? Constants.shareBottomSheetTitle;
+    Constants.linkCopiedToClipboard =
+        data['linkCopiedToClipboard'] ?? Constants.linkCopiedToClipboard;
+    Constants.questionEmptyShareInstagram =
+        data['questionEmptyShareInstagram'] ??
+            Constants.questionEmptyShareInstagram;
+    Constants.shareInstaQuestionLoadAfter =
+        data['shareInstaQuestionLoadAfter'] ??
+            Constants.shareInstaQuestionLoadAfter;
+    Constants.bringYourFriendsTxt =
+        data['bringYourFriendsTxt'] ?? Constants.bringYourFriendsTxt;
+    Constants.fallbackScreenshotWidgetWait =
+        data['fallbackScreenshotWidgetWait'] ??
+            Constants.fallbackScreenshotWidgetWait;
+    Constants.shareSheetInboxImgLoadTime = data['shareSheetInboxImgLoadTime'] ??
+        Constants.shareSheetInboxImgLoadTime;
+    Constants.SendYapDirectlyPrice =
+        data['SendYapDirectlyPrice'] ?? Constants.SendYapDirectlyPrice;
   }
 }

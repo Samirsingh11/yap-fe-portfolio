@@ -33,14 +33,27 @@ class _ScreenshotWidgetState extends State<ScreenshotWidget> {
   }
 
   void takeScreenshot() {
-    ScreenshotController()
-        .captureFromWidget(widget.child,
-            pixelRatio: widget.quality,
-            delay: Duration(milliseconds: widget.imageLoadTimeMin + 100),
-            targetSize: widget.size)
-        .then(widget.onScreenshotTaken);
+    try {
+      ScreenshotController()
+          .captureFromWidget(widget.child,
+              pixelRatio: widget.quality,
+              delay: Duration(milliseconds: Constants.imgLoadTimeMilis + 1000),
+              targetSize: widget.size)
+          .then(widget.onScreenshotTaken);
+    } catch (e) {
+      Future.delayed(Duration(seconds: Constants.fallbackScreenshotWidgetWait));
+
+      ScreenshotController()
+          .captureFromWidget(widget.child,
+              pixelRatio: widget.quality,
+              delay: Duration(milliseconds: Constants.imgLoadTimeMilis + 1000),
+              targetSize: widget.size)
+          .then(widget.onScreenshotTaken);
+    }
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    return IgnorePointer(child: widget.child);
+  }
 }

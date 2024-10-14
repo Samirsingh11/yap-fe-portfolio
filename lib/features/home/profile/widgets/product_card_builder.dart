@@ -283,7 +283,7 @@ void premiumExplanerPopup(
                       height: 15.h,
                     ),
                     FlutterCarousel(
-                      options: CarouselOptions(
+                      options: FlutterCarouselOptions(
                           height: 208.81.h,
                           enableInfiniteScroll: true,
                           autoPlayInterval: Duration(seconds: 4),

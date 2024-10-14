@@ -184,7 +184,7 @@ Widget InviteProfileQeCard(BuildContext context, {required String title}) {
 Widget _buildOptionWithoutScale(BuildContext context,
     {required InboxQuestionOption option,
     required bool? selectedOpt,
-    int imageLoadTime = 200}) {
+    int? imageLoadTime}) {
   final isNotVisible = option.type == 'contact' ? true : false;
   return isNotVisible
       ? Container(
@@ -228,7 +228,8 @@ Widget _buildOptionWithoutScale(BuildContext context,
                   fontSizeFor: 36,
                   width: 36,
                   height: 36,
-                  imageLoadTimeMilis: imageLoadTime,
+                  imageLoadTimeMilis:
+                      imageLoadTime ?? Constants.imgLoadTimeMilis,
                   imageUrl: option.imageUrl,
                   fullName: option.name,
                   initialsTextStyle: const TextStyle(

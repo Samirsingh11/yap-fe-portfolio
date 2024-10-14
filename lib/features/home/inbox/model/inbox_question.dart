@@ -21,6 +21,7 @@ class InboxQuestion with _$InboxQuestion {
     required int selectedIdx,
     String? hintRevealed,
     bool? toInvite,
+    bool? toShare,
     int? nameRevealed,
     bool? attempterNotActive,
     bool? fromAnon,

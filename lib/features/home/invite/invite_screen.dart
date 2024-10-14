@@ -230,7 +230,7 @@ class _InviteScreenState extends State<InviteScreen> {
           state.lastLoadedAt != null &&
           state.lastLoadedAt!.difference(DateTime.now()) <
               Duration(seconds: Constants.inviteScreenCacheTtlSeconds)) {
-        inviteScreenData = state.inviteScreenData;
+        inviteScreenData = state.inviteScreenData?[widget.fromScreenId];
         toInviteData = state.toInviteScreenData;
         alreadyInvited = state.alreadyInvited;
         alreadyInvitedMap = state.alreadyInvitedMap;
@@ -250,7 +250,8 @@ class _InviteScreenState extends State<InviteScreen> {
       ];
 
       if (inviteScreenData == null) {
-        futures.add(InviteRepository.instance.getInviteScreenData());
+        futures.add(
+            InviteRepository.instance.getInviteScreenData(widget.fromScreenId));
       }
 
       if (toInviteData == null) {
@@ -268,7 +269,7 @@ class _InviteScreenState extends State<InviteScreen> {
 
         toInviteData ??= results[resultIndex] as ToInviteData;
         BlocCache.getBloc<InviteBloc>().add(InviteEventInitialize(
-          inviteScreenData: inviteScreenData,
+          inviteScreenData: {widget.fromScreenId: inviteScreenData},
           toInviteScreenData: toInviteData,
           contact: alreadyInvited,
           numberId: alreadyInvitedMap,
@@ -464,61 +465,72 @@ class _InviteScreenState extends State<InviteScreen> {
                                                   context.tokens.staticWhite),
                                     )),
                               const SizedBox(height: 28),
-                              Container(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 42)
-                                        .copyWith(top: 12, bottom: 16),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: List.generate(
-                                    inviteScreenDataPage!.totalInvites,
-                                    (index) => SizedBox(
-                                        width: 76.w,
-                                        height: 119.h,
-                                        child: Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.start,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.center,
-                                          children: [
-                                            if (index <
-                                                alreadyInvited.length) ...[
-                                              CustomImageHandler(
-                                                fontSizeFor: 76,
-                                                height: 76.h,
-                                                width: 76.w,
-                                                fullName: alreadyInvited[index]
-                                                    .displayName,
-                                                imageBuffer:
-                                                    alreadyInvited[index].photo,
-                                              ),
-                                            ] else ...[
-                                              // Handle the case when index is out of bounds
-                                              const CustomSvgIcon(
-                                                'assets/icons/invite_friends.svg',
-                                                height: 76,
-                                                width: 76,
-                                              )
-                                            ],
-                                            const SizedBox(height: 6),
-                                            Text(
-                                              index < alreadyInvited.length
-                                                  ? alreadyInvited[index]
-                                                      .displayName
-                                                  : 'no friends\ninvited yet',
-                                              style: context
-                                                  .textTheme.paragraphSmall
-                                                  ?.copyWith(
-                                                color: const Color(0xFFD4D4D4),
-                                              ),
-                                              textAlign: TextAlign.center,
-                                            )
-                                          ],
-                                        )),
-                                  ),
-                                ),
-                              ),
+                              SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: List.generate(
+                                        inviteScreenDataPage!.totalInvites,
+                                        (index) {
+                                      return Row(
+                                        children: [
+                                          SizedBox(
+                                            width: 12.w,
+                                          ),
+                                          SizedBox(
+                                              width: 76.w,
+                                              height: 119.h,
+                                              child: Column(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.start,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.center,
+                                                children: [
+                                                  if (index <
+                                                      alreadyInvited
+                                                          .length) ...[
+                                                    CustomImageHandler(
+                                                      fontSizeFor: 76,
+                                                      height: 76.h,
+                                                      width: 76.w,
+                                                      fullName:
+                                                          alreadyInvited[index]
+                                                              .displayName,
+                                                      imageBuffer:
+                                                          alreadyInvited[index]
+                                                              .photo,
+                                                    ),
+                                                  ] else ...[
+                                                    // Handle the case when index is out of bounds
+                                                    const CustomSvgIcon(
+                                                      'assets/icons/invite_friends.svg',
+                                                      height: 76,
+                                                      width: 76,
+                                                    )
+                                                  ],
+                                                  const SizedBox(height: 6),
+                                                  Text(
+                                                    index <
+                                                            alreadyInvited
+                                                                .length
+                                                        ? alreadyInvited[index]
+                                                            .displayName
+                                                        : 'no friends\ninvited yet',
+                                                    style: context.textTheme
+                                                        .paragraphSmall
+                                                        ?.copyWith(
+                                                      color: const Color(
+                                                          0xFFD4D4D4),
+                                                    ),
+                                                    textAlign: TextAlign.center,
+                                                  )
+                                                ],
+                                              ))
+                                        ],
+                                      );
+                                    }),
+                                  ))
                             ],
                           ]),
                     ),

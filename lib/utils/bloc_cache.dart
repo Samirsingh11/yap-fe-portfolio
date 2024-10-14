@@ -81,7 +81,7 @@ class BlocCache {
       }
 
       AppBlocProvider.reinitGlobally();
-    } catch (e) {}
+    } catch (_) {}
   }
 
   static T getBloc<T>() {
@@ -97,5 +97,17 @@ class BlocCache {
     }
 
     return _cachedBlocs[T]! as T;
+  }
+
+  static Future<State>
+      getLoadedStateData<B extends Bloc<dynamic, State>, State>(
+    B Function() blocGetter,
+    bool Function(State) isLoadedState,
+  ) async {
+    final bloc = blocGetter();
+    if (!isLoadedState(bloc.state)) {
+      await bloc.stream.firstWhere(isLoadedState);
+    }
+    return bloc.state;
   }
 }

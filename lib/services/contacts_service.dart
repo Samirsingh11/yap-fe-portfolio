@@ -182,8 +182,6 @@ class ContactsService {
       String formattedNumber = input;
       bool isValid = false;
 
-      // print('frommm: ${from}');
-
       String? finalCountryCode =
           Globals.countryDetails?.countryCode?.replaceAll('hi_', '') ?? '';
 
