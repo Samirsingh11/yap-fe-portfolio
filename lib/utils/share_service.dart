@@ -20,6 +20,10 @@ import 'package:yap/utils/generics.dart';
 import 'package:yap/utils/globals.dart';
 import 'dart:async';
 import 'package:flutter/services.dart';
+import 'dart:io';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'dart:convert';
 
 class ShareServiceResponse {
   final ShareResult shareServiceResponse;
@@ -48,6 +52,7 @@ class ShareService with BaseRepository {
       String? toNumber,
       bool? onlyImessage}) async {
     files ??= [];
+    await Clipboard.setData(ClipboardData(text: Constants.yapAppDeeplink));
 
     if (imageLinks != null && imageLinks.isNotEmpty) {
       files = await getImagesAsXFiles(imageLinks);
@@ -75,7 +80,7 @@ class ShareService with BaseRepository {
     }
 
     if (shareOnInstagram == true && filePath != null) {
-      SocialShare.shareInstagramStory(
+      await InstagramStoryShare.share(
         appId: Constants.lateInitInstaAppId ?? 'abc',
         imagePath: filePath,
         attributionURL: Constants.lateInitInstagramAttributionURL,
@@ -246,5 +251,46 @@ class SnapchatShare {
       await _channel
           .invokeMethod('shareImageToSnapchat', {'imagePath': imagePath});
     } on PlatformException catch (_) {}
+  }
+}
+
+class InstagramStoryShare {
+  static Future<bool> share({
+    required String appId,
+    required String imagePath,
+    String? attributionURL,
+    String backgroundTopColor = '#000000',
+    String backgroundBottomColor = '#000000',
+  }) async {
+    try {
+      final file = File(imagePath);
+      if (!await file.exists()) {
+        return false;
+      }
+
+      final bytes = await file.readAsBytes();
+      final image = base64Encode(bytes);
+
+      final params = {
+        'background_top_color': backgroundTopColor,
+        'background_bottom_color': backgroundBottomColor,
+        'app_id': appId,
+        'image_data': Uri.encodeComponent('data:image/jpeg;base64,$image'),
+      };
+
+      if (attributionURL != null) {
+        params['attribution_url'] = Uri.encodeComponent(attributionURL);
+      }
+
+      final queryString =
+          params.entries.map((e) => '${e.key}=${e.value}').join('&');
+
+      final url = Uri.parse('instagram-stories://share?$queryString');
+
+      final result = await launchUrl(url, mode: LaunchMode.externalApplication);
+      return result;
+    } catch (e) {
+      return false;
+    }
   }
 }
