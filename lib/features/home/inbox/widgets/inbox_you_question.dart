@@ -474,8 +474,7 @@ class _InboxQuestionViewState extends State<InboxQuestionView> {
 
                                         XFile xFile = XFile(file.path,
                                             mimeType: 'image/png');
-                                        await Clipboard.setData(ClipboardData(
-                                            text: Constants.yapAppDeeplink));
+                                        Globals.currentCopy = true;
 
                                         final shareResponse =
                                             await ShareService().share(

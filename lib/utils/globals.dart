@@ -92,4 +92,6 @@ class Globals {
   static int consecutiveSkip = 0;
 
   static int maxToolTipShownTimes = 0;
+
+  static bool currentCopy = false;
 }

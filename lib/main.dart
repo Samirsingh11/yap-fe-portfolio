@@ -42,6 +42,7 @@ import 'package:yap/services/purchase_service.dart';
 import 'package:yap/theme/app_theme.dart';
 import 'package:yap/utils/base_repository.dart';
 import 'package:yap/utils/bloc_cache.dart';
+import 'package:yap/utils/constants.dart';
 import 'package:yap/utils/custom_bloc_observer.dart';
 import 'package:yap/utils/generics.dart';
 import 'package:yap/utils/globals.dart';
@@ -186,12 +187,17 @@ class _MainAppState extends State<_MainApp> {
                 Navigator.pushNamed(context, SplashScreen.id);
               }, runIfPermissionPage: true);
 
-              Globals.mixpannel?.track(
-                'app foreground: ${event == FGBGType.foreground}',
-              );
-
               await Globals.mixpannel?.flush();
+            } else {
+              if (Constants.AlwaysCopyOnBackground || Globals.currentCopy) {
+                await Clipboard.setData(
+                    ClipboardData(text: Constants.yapAppDeeplink));
+                Globals.currentCopy = false;
+              }
             }
+            Globals.mixpannel?.track(
+              'app state: ${event.toString()}',
+            );
             log<_MainApp>(msg: 'App is now in ${event.name}!');
           },
           child: ScreenUtilInit(

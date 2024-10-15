@@ -510,5 +510,8 @@ class ConstantsService {
         Constants.shareSheetInboxImgLoadTime;
     Constants.SendYapDirectlyPrice =
         data['SendYapDirectlyPrice'] ?? Constants.SendYapDirectlyPrice;
+
+    Constants.AlwaysCopyOnBackground =
+        data['AlwaysCopyOnBackground'] ?? Constants.AlwaysCopyOnBackground;
   }
 }

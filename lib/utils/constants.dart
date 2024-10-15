@@ -452,4 +452,6 @@ class Constants {
   static late int shareSheetInboxImgLoadTime = 5000;
 
   static late double SendYapDirectlyPrice = 250;
+
+  static late bool AlwaysCopyOnBackground = false;
 }
