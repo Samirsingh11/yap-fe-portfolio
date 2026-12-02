@@ -46,3 +46,23 @@ app.*.map.json
 *.g.dart
 *.freezed.dart
 
+
+# Private configuration and signing material
+.env
+.env.*
+!.env.example
+*.p8
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+**/key.properties
+**/service-account*.json
+**/serviceAccount*.json
+**/fire.json
+**/google-services.json
+**/GoogleService-Info.plist
+/firebase.json
+/config/*.json
+!/config/*.example.json

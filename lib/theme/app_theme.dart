@@ -6,7 +6,7 @@ part 'figma_tokens.dart';
 part 'snack_bar_style.dart';
 
 class AppTheme {
-  static const fontFamily = 'VisbyRoundCF';
+  static const String? fontFamily = null;
 
   static final lightTheme = ThemeData(
     fontFamily: fontFamily,

@@ -325,7 +325,7 @@ class _PermissionSettingsScreenState extends State<PermissionSettingsScreen>
                       child: Text(
                     title,
                     style: TextStyle(
-                      fontFamily: 'VisbyRoundCF',
+                      fontFamily: null,
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w600,
                     ),

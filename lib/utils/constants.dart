@@ -29,7 +29,7 @@ class Constants {
 
   // ignore: unused_field
   // static const _devApiBaseUrl = 'https://portfolio.example.invalid/';
-  static const _devApiBaseUrl = 'http://portfolio.example.invalid:3000/';
+  static const _devApiBaseUrl = 'http://127.0.0.1:3000/';
 
   // img
   static const profilePicErrorPngPath = 'assets/images/profilePicError.png';
@@ -37,7 +37,10 @@ class Constants {
   // ignore: unused_field
   static const _productionApiBaseUrl = 'https://portfolio.example.invalid/';
   static const _productionApiBaseUrlInd = 'https://portfolio.example.invalid/';
-  static const apiBaseUrl = _productionApiBaseUrl;
+  static const apiBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://127.0.0.1:3000/',
+  );
 
   static const isDevApp = apiBaseUrl == _devApiBaseUrl;
 
@@ -103,7 +106,7 @@ class Constants {
   static late String lateInitRateAppLink =
       'https://apps.apple.com/app/yap-see-who-is-yapping/id0';
   static late String lateInitBuyMeACoffeeLink =
-      'https://buymeacoffee.com/teamyap';
+      'https://portfolio.example.invalid/support';
 
   static late String lateInitInstagramAttributionURL = 'https://portfolio.example.invalid/';
 

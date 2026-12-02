@@ -98,27 +98,6 @@ flutter:
     - assets/icons/
 
   fonts:
-    - family: VisbyRoundCF
-      fonts:
-        - asset: assets/fonts/VisbyRoundCF/VisbyRoundCF-ExtraLight.otf
-          weight: 100
-        - asset: assets/fonts/VisbyRoundCF/VisbyRoundCF-ExtraLight.otf
-          weight: 200
-        - asset: assets/fonts/VisbyRoundCF/VisbyRoundCF-Light.otf
-          weight: 300
-        - asset: assets/fonts/VisbyRoundCF/VisbyRoundCF-Regular.otf
-          weight: 400
-        - asset: assets/fonts/VisbyRoundCF/VisbyRoundCF-Medium.otf
-          weight: 500
-        - asset: assets/fonts/VisbyRoundCF/VisbyRoundCF-DemiBold.otf
-          weight: 600
-        - asset: assets/fonts/VisbyRoundCF/VisbyRoundCF-Bold.otf
-          weight: 700
-        - asset: assets/fonts/VisbyRoundCF/VisbyRoundCF-ExtraBold.otf
-          weight: 800
-        - asset: assets/fonts/VisbyRoundCF/VisbyRoundCF-Heavy.otf
-          weight: 900
-
     - family: Kalam
       fonts:
         - asset: assets/fonts/Kalam/Kalam-Light.ttf
